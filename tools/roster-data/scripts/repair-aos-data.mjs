@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findMarkup, fullTextReport, indexEntry, normaliseAosFaction, refreshAosReport, warscrollRefs } from './import-wahapedia-aos.mjs';
+import { addExportGapRefs, findMarkup, fullTextReport, indexEntry, normaliseAosFaction, refreshAosReport, warscrollRefs } from './import-wahapedia-aos.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -34,7 +34,7 @@ const parsed = files.map((file) => {
   return { file, p, before, data: JSON.parse(before) };
 });
 // правкам copyFrom (curated.warscrollOverrides) нужен варскролл другой фракции — сначала читаются все файлы
-const refs = warscrollRefs(Object.fromEntries(parsed.map((l) => [l.file, l.data])));
+const refs = addExportGapRefs(warscrollRefs(Object.fromEntries(parsed.map((l) => [l.file, l.data]))), curated);
 const loaded = parsed.map((l) => ({ ...l, data: normaliseAosFaction(l.data, curated, refs) }));
 // без CSV длина исходного HTML неизвестна: обрыв по лимиту 1024 символа точно отмечает только импорт;
 // здесь отмечаются лишь видимые признаки (обрывок тега, заглушка таблицы) — см. normaliseAosFaction

@@ -47,21 +47,28 @@ jobs:
         continue-on-error: true
         run: node scripts/aos-faction-diff.mjs --old FY --new KH
       - name: Import and repair
+        id: import
         working-directory: tools/roster-data
         run: |
-          node scripts/import-wahapedia-aos.mjs
+          set +e
+          node scripts/import-wahapedia-aos.mjs; code=$?
+          node -e "const r=require('./aos/import-report.json'); for (const k of ['errors','warnings']) { console.log('== '+k+': '+r[k].length); for (const x of r[k].slice(0,80)) console.log('  '+x) }"
+          [ $code -eq 0 ] || exit $code
           node scripts/repair-aos-data.mjs
       - name: Compare with BSData
+        if: always() && steps.import.outcome == 'success'
         working-directory: tools/roster-data
         run: |
           git clone -q --depth 1 https://github.com/BSData/age-of-sigmar-4th /tmp/aos4
           git -C /tmp/aos4 log -1 --format="BSData %h %cs %s"
           python3 scripts/bsdata-aos-compare.py /tmp/aos4
       - name: Tests (with the CSV export present)
+        if: always() && steps.import.outcome == 'success'
         working-directory: tools/roster-data
         continue-on-error: true
-        run: bun test tests/ 2>&1 | tail -40
+        run: bun test tests/ 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$|AssertionError|Expected|Received' | head -80
       - name: Commit regenerated data to this branch
+        if: always() && steps.import.outcome == 'success'
         run: |
           git config user.name "warphub-data-bot"
           git config user.email "actions@users.noreply.github.com"
