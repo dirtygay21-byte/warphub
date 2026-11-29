@@ -8,6 +8,7 @@
 import { gameSaveKey, readSavedGame, setAsideSavedGame, writeSavedGame, type KeyValueStore, type SavedRead } from './autosave';
 import { totals } from './scoring';
 import type { GameCatalog, GameEvent, GameState, Seat } from './types';
+import { tr } from '../engine/lang';
 
 /** Сколько игр хранится; сверх — удаляются самые старые (сначала законченные). */
 export const LIBRARY_LIMIT = 20;
@@ -78,7 +79,7 @@ function writeIndex(store: KeyValueStore, suffix: string, list: SavedEntry[]): s
     store.setItem(indexKey(suffix), JSON.stringify(out));
     return null;
   } catch (e) {
-    return `Список игр не удалось сохранить: ${e instanceof Error ? e.message : String(e)}`;
+    return tr(`Список игр не удалось сохранить: ${e instanceof Error ? e.message : String(e)}`, `Could not save the game list: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -113,7 +114,7 @@ export function readLibrary(store: KeyValueStore, suffix: string, catalog: GameC
     else safeRemove(store, gameSaveKey(suffix));
   } else if (legacy.kind === 'bad') {
     setAsideSavedGame(store, gameSaveKey(suffix));
-    warnings.push(`Старое сохранение не читается и отложено: ${legacy.error}`);
+    warnings.push(tr(`Старое сохранение не читается и отложено: ${legacy.error}`, `An old save cannot be read and was set aside: ${legacy.error}`));
   }
   return { entries: sorted(readIndex(store, suffix)), warnings };
 }

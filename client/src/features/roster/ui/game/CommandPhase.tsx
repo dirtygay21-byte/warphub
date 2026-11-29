@@ -7,7 +7,8 @@ import { cx } from '../util';
 import { CardLink } from './CardSheet';
 import { ScoreRows } from './ScoreRows';
 import type { GameHook } from './useGame';
-import { tx } from '../common/i18n';
+import { isEn, tx } from '../common/i18n';
+import { withLang } from '../../engine/lang';
 
 /**
  * Фаза командования активного игрока (G3.3), по правилам колоды миссий:
@@ -25,7 +26,7 @@ export function CommandPhase({ game }: { game: GameHook }) {
   const p = state.players[seat];
   const card = (id: string) => missions.cards.find((c) => c.id === id);
   const top = nextDraw(state, seat);
-  const pending = commandPhasePending(state, seat, catalog);
+  const pending = withLang(isEn() ? 'en' : 'ru', () => commandPhasePending(state, seat, catalog));
   const drawnNow = p.secondaryMode === 'tactical' ? [...p.active].filter((a) => a.round === state.round).sort((a, b) => (a.n ?? 0) - (b.n ?? 0)) : [];
   const noteCards = p.active.filter((a) => card(a.id)?.onDraw?.action === 'note');
 

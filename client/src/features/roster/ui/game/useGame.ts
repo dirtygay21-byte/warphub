@@ -27,7 +27,11 @@ import {
 } from '../../game';
 import { createOnlineGame, getOnlineEvents, joinOnlineGame, postOnlineEvent, type OnlineGame } from '../../online';
 import { haptic, tg } from '../../telegram';
-import { tx } from '../common/i18n';
+import { withLang } from '../../engine/lang';
+import { isEn, tx } from '../common/i18n';
+
+/** Сообщения движка игры (game/*) — на языке 40K на устройстве (RU/EN). */
+const inLang = <T,>(fn: () => T): T => withLang(isEn() ? 'en' : 'ru', fn);
 
 // сохранение — своё у каждого аккаунта Telegram (как ростеры в storage.ts)
 const USER_SUFFIX = tg?.initDataUnsafe.user?.id ? `.${tg.initDataUnsafe.user.id}` : '';
@@ -144,7 +148,7 @@ export function useGame(): GameHook {
         // ссылка на игру на двух телефонах из прежней версии — в список
         const old = readOnlineRef();
         if (old && !rememberOnlineGame(s, USER_SUFFIX, { gameId: old.id, seat: old.seat, code: old.code }, null, catalog)) dropOnlineRef();
-        const lib = readLibrary(s, USER_SUFFIX, catalog);
+        const lib = inLang(() => readLibrary(s, USER_SUFFIX, catalog));
         setLibrary(lib.entries);
         if (lib.warnings.length) setError(lib.warnings.join(' '));
       },
@@ -158,7 +162,7 @@ export function useGame(): GameHook {
     (list: GameEvent[], st: GameState | null): string | null => {
       if (onlineRef.current || !st) return null;
       const s = store();
-      return data && s ? saveLocalGame(s, USER_SUFFIX, list, st, data.catalog) : null;
+      return data && s ? inLang(() => saveLocalGame(s, USER_SUFFIX, list, st, data.catalog)) : null;
     },
     [data],
   );
@@ -171,7 +175,7 @@ export function useGame(): GameHook {
 
   const refreshLibrary = useCallback(() => {
     const s = store();
-    if (s && data) setLibrary(readLibrary(s, USER_SUFFIX, data.catalog).entries);
+    if (s && data) setLibrary(inLang(() => readLibrary(s, USER_SUFFIX, data.catalog)).entries);
   }, [data]);
 
   const stamp = useCallback((body: EventBody, seq: number): GameEvent => {
@@ -207,7 +211,7 @@ export function useGame(): GameHook {
       setError(tx('Это игра Age of Sigmar — откройте её в разделе Age of Sigmar → «Начать игру».', 'This is an Age of Sigmar game — open it in Age of Sigmar → “Start game”.'));
       return false;
     }
-    const rp = replay(r.data.events, data.catalog);
+    const rp = inLang(() => replay(r.data.events, data.catalog));
     if (!rp.ok) {
       setError(tx(`Журнал игры на сервере не проигрывается (событие №${rp.seq}): ${rp.error}`, `The game log on the server does not replay (event #${rp.seq}): ${rp.error}`));
       return false;
@@ -262,7 +266,7 @@ export function useGame(): GameHook {
       if (!r.data.events.length) return;
       const merged = appendRemote(eventsRef.current, r.data.events);
       if (!merged) return void resync();
-      const rp = replay(merged, data.catalog);
+      const rp = inLang(() => replay(merged, data.catalog));
       if (!rp.ok) return setError(tx(`Событие соперника не принято движком (№${rp.seq}): ${rp.error}`, `The engine rejected the opponent's event (#${rp.seq}): ${rp.error}`));
       commit(merged, rp.state);
       haptic.tap();
@@ -289,7 +293,7 @@ export function useGame(): GameHook {
       const names = { p1: r.data.players.p1?.name || tx('Игрок 1', 'Player 1'), p2: tx('Игрок 2', 'Player 2') };
       const created = { type: 'game-created' as const, schema: GAME_SCHEMA, seed: newSeed(), names, ...(mode === 'dominatus' ? { mode } : {}) };
       const list = [stamp(created, 1), ...initial.map((b, i) => stamp(b, i + 2))];
-      const rp = replay(list, data.catalog);
+      const rp = inLang(() => replay(list, data.catalog));
       if (!rp.ok) return (reject(rp.error), false);
       commit(list, rp.state);
       setError(null);
@@ -317,7 +321,7 @@ export function useGame(): GameHook {
       const myName = r.data.players[seat]?.name;
       if (st && myName && st.players[seat].name !== myName && st.stage === 'setup') {
         const ev = stamp({ type: 'player-set', target: seat, patch: { name: myName } }, st.lastSeq + 1);
-        const a = applyEvent(st, ev, data.catalog);
+        const a = inLang(() => applyEvent(st, ev, data.catalog));
         if (a.ok) {
           commit([...eventsRef.current, ev], a.state);
           send([ev]);
@@ -388,7 +392,7 @@ export function useGame(): GameHook {
         1,
       );
       const list = [ev, ...initial.map((b, i) => stamp(b, i + 2))];
-      const r = replay(list, data.catalog);
+      const r = inLang(() => replay(list, data.catalog));
       if (!r.ok) return reject(r.error);
       commit(list, r.state);
       setError(persist(list, r.state));
@@ -401,7 +405,7 @@ export function useGame(): GameHook {
       const st = stateRef.current;
       if (!data || !st) return false;
       const ev = stamp(body, st.lastSeq + 1);
-      const r = applyEvent(st, ev, data.catalog);
+      const r = inLang(() => applyEvent(st, ev, data.catalog));
       if (!r.ok) {
         reject(r.error);
         return false;
@@ -428,7 +432,7 @@ export function useGame(): GameHook {
     // отмене нужна история — журнал проигрывается целиком
     const ev = stamp({ type: 'event-reverted', target: t.id }, st.lastSeq + 1);
     const next = [...list, ev];
-    const r = replay(next, data.catalog);
+    const r = inLang(() => replay(next, data.catalog));
     if (!r.ok) return reject(r.error);
     haptic.tap();
     commit(next, r.state);

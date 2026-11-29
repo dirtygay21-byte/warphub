@@ -3,7 +3,8 @@ import type { MissionCard } from '../../data';
 import { cardVp, type CatalogCard, type Round, type RowPick, type SecondaryMode } from '../../game';
 import { Button, Icon } from '../kit';
 import { cx } from '../util';
-import { tx } from '../common/i18n';
+import { isEn, tx } from '../common/i18n';
+import { withLang } from '../../engine/lang';
 
 /** Строка «за каждую …» — со счётчиком; остальные — один раз. */
 const perEach = (text: string) => /за кажд/i.test(text);
@@ -36,7 +37,7 @@ export function ScoreRows({
     const [b, r] = k.split(':').map(Number);
     return { block: b!, row: r!, count };
   });
-  const preview = picks.length ? cardVp({ card: card as CatalogCard, picks, round, mode: mode ?? undefined, endOfBattle }) : null;
+  const preview = picks.length ? withLang(isEn() ? 'en' : 'ru', () => cardVp({ card: card as CatalogCard, picks, round, mode: mode ?? undefined, endOfBattle })) : null;
 
   const toggle = (b: number, r: number) =>
     setCounts((c) => {

@@ -5,6 +5,7 @@
 import { hashSeed } from './rng';
 import { replay } from './reducer';
 import { GAME_SCHEMA, type ApplyResult, type GameCatalog, type GameEvent } from './types';
+import { tr } from '../engine/lang';
 
 export const SAVE_FORMAT = 'warphub-game';
 
@@ -43,19 +44,19 @@ export function loadGame(text: string, catalog: GameCatalog): LoadResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'Сохранение повреждено: это не JSON', warnings };
+    return { ok: false, error: tr('Сохранение повреждено: это не JSON', 'The save is damaged: not JSON'), warnings };
   }
   const saved = raw as Partial<SavedGame> | null;
-  if (!saved || typeof saved !== 'object' || saved.format !== SAVE_FORMAT) return { ok: false, error: 'Это не сохранённая игра WarpHub', warnings };
-  if (!Number.isInteger(saved.schema) || (saved.schema as number) < 1) return { ok: false, error: 'В сохранении нет версии схемы', warnings };
-  if ((saved.schema as number) > GAME_SCHEMA) return { ok: false, error: `Игра сохранена более новой версией приложения (схема ${saved.schema}, здесь ${GAME_SCHEMA}) — обновите приложение`, warnings };
-  if (!Array.isArray(saved.events) || !saved.events.length) return { ok: false, error: 'В сохранении нет журнала игры', warnings };
+  if (!saved || typeof saved !== 'object' || saved.format !== SAVE_FORMAT) return { ok: false, error: tr('Это не сохранённая игра WarpHub', 'This is not a saved WarpHub game'), warnings };
+  if (!Number.isInteger(saved.schema) || (saved.schema as number) < 1) return { ok: false, error: tr('В сохранении нет версии схемы', 'The save has no schema version'), warnings };
+  if ((saved.schema as number) > GAME_SCHEMA) return { ok: false, error: tr(`Игра сохранена более новой версией приложения (схема ${saved.schema}, здесь ${GAME_SCHEMA}) — обновите приложение`, `The game was saved by a newer app version (schema ${saved.schema}, here ${GAME_SCHEMA}) — update the app`), warnings };
+  if (!Array.isArray(saved.events) || !saved.events.length) return { ok: false, error: tr('В сохранении нет журнала игры', 'The save has no game log'), warnings };
   let events = saved.events as GameEvent[];
   for (let v = saved.schema as number; v < GAME_SCHEMA; v++) {
     const m = MIGRATIONS[v];
-    if (!m) return { ok: false, error: `Нет перевода сохранения со схемы ${v} на ${v + 1}`, warnings };
+    if (!m) return { ok: false, error: tr(`Нет перевода сохранения со схемы ${v} на ${v + 1}`, `No save migration from schema ${v} to ${v + 1}`), warnings };
     events = m(events);
   }
-  if (saved.catalog !== catalogFingerprint(catalog)) warnings.push('Данные миссий изменились после начала этой игры: журнал проигран по новым данным, очки уже засчитанных карт могли измениться.');
+  if (saved.catalog !== catalogFingerprint(catalog)) warnings.push(tr('Данные миссий изменились после начала этой игры: журнал проигран по новым данным, очки уже засчитанных карт могли измениться.', 'Mission data changed after this game started: the log was replayed with the new data, VP of already scored cards may have changed.'));
   return { ...replay(events, catalog), events, warnings };
 }

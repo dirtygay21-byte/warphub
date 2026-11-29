@@ -77,7 +77,7 @@ function PlayerCard({ seat, game, rosters, index }: { seat: Seat; game: GameHook
     try {
       r = decodeRoster(c, index.factions.map((f) => f.id));
     } catch (e) {
-      const msg = e instanceof Error && e.message.startsWith('Ростер для') ? e.message : null;
+      const msg = e instanceof Error && e.message.startsWith('Ростер для') ? tx(e.message, 'The roster is for an unknown faction — update the data') : null;
       setErr(msg ?? tx('Не получилось прочитать код. Скопируйте его целиком (начинается с WH1.).', 'Could not read the code. Copy all of it (it starts with WH1.).'));
       haptic.error();
       return;
