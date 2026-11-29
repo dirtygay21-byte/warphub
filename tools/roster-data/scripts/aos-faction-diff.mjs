@@ -57,3 +57,11 @@ for (const t of csv('Faction_ability_subtypes').filter((x) => x.faction_id === N
   console.log(`  ${t.id} | ${types.get(t.type_id) ?? t.type_id} | ${t.name} | ${(t.legend ?? '').slice(0, 80)} | ${(t.description ?? '').replace(/<[^>]+>/g, '').slice(0, 160)}`);
 console.log(`== правила ${NEW} с очками (points_type/points)`);
 for (const a of fa.filter((x) => x.points || x.points_type)) console.log(`  ${a.subtype_name} / ${a.name}: ${a.points_type} ${a.points}`);
+console.log('== тексты подтипов (первое правило): 000004929, 000004931, 000004928, 000004930');
+for (const sid of ['000004929', '000004931', '000004928', '000004930']) {
+  const a = fa.find((x) => x.subtype_id === sid);
+  console.log(`  ${sid} ${a?.name}: ${(a?.description ?? '').replace(/<[^>]+>/g, '').slice(0, 220)}`);
+}
+console.log(`== ${NEW}: варскроллы (id | имя | Cost | legend-заметка | source)`);
+const src = new Map(csv('Source').map((s) => [s.id, s.name]));
+for (const w of newWs) console.log(`  ${w.id} | ${w.name} | ${w.Cost || '-'} | ${/legend/i.test(w.notes ?? '') ? 'Legends' : ''} | ${src.get(w.source_id) ?? w.source_id}`);
