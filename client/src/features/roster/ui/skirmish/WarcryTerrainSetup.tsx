@@ -5,6 +5,7 @@ import { confirmAsk } from '../../telegram';
 import { Button, Segmented } from '../kit';
 import { cx } from '../util';
 import { OfficialImage, SkirmishMapPanel } from './SkirmishMaps';
+import { wc } from '../../skirmish/wcTerms';
 
 const TYPES: Record<WarcryTerrainFeatureType, { label: string; short: string; fill: string }> = {
   ruin: { label: 'Руины', short: 'Р', fill: 'rgba(168,140,110,0.65)' },
@@ -117,7 +118,7 @@ function AlternativeEditor({ features, onChange, onRandomize }: { features: Warc
 export function WarcryTerrainBackground({ setup }: { setup: WarcryTerrainSetup }) {
   if (setup.mode === 'card') {
     const card = warcryTerrainCard(setup.cardId);
-    return <OfficialImage src={card.image} alt={`${card.name} — официальная terrain card`} large={false} />;
+    return <OfficialImage src={card.image} alt={`${card.name} — официальная карта террейна (terrain card)`} large={false} />;
   }
   return (
     <svg viewBox="0 0 30 22" className="block h-full w-full" role="img" aria-label="Пользовательская расстановка террейна Warcry">
@@ -138,17 +139,17 @@ export function WarcryTerrainSetup({ setup, onChange, onContinue }: { setup: War
   return (
     <section className="space-y-3">
       <div>
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">Шаг 1 из 2 · Terrain setup</p>
-        <p className="mt-1 text-[12px] leading-relaxed text-fg-3">Сначала террейн, затем deployment groups. Правила — Warcrier.</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">Шаг 1 из 2 · {wc('Terrain setup')}</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-fg-3">Сначала террейн, затем {wc('Deployment groups')}. Правила — Warcrier.</p>
       </div>
-      <Segmented<WarcryTerrainMode> value={setup.mode} onChange={(mode) => onChange({ ...setup, mode })} options={[{ value: 'card', label: 'Terrain card' }, { value: 'alternative', label: 'Alternative rules' }]} />
+      <Segmented<WarcryTerrainMode> value={setup.mode} onChange={(mode) => onChange({ ...setup, mode })} options={[{ value: 'card', label: wc('Terrain card') }, { value: 'alternative', label: wc('Alternative rules') }]} />
       {setup.mode === 'card' ? (
         <>
           <select value={setup.cardId} onChange={(event) => onChange({ ...setup, cardId: event.target.value })} className="h-11 w-full rounded-xl border border-white/10 bg-app-elevated px-3 text-sm">
             {WARCRY_TERRAIN_CARDS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
-          <SkirmishMapPanel title={card.name} subtitle="Официальная terrain card · Heart of Ghur" sourceName="Warcrier" sourceUrl={card.sourceImage} legend={<p className="text-[12px] leading-relaxed text-fg-3">Расположение terrain features — непосредственно с официальной карты. Deployment следует следующим шагом.</p>}>
-            {(large) => <OfficialImage src={card.image} alt={`${card.name} — официальная terrain card`} large={large} />}
+          <SkirmishMapPanel title={card.name} subtitle={`Официальная ${wc('Terrain card')} · Heart of Ghur`} sourceName="Warcrier" sourceUrl={card.sourceImage} legend={<p className="text-[12px] leading-relaxed text-fg-3">Расположение {wc('Terrain features')} — непосредственно с официальной карты. {wc('Deployment')} — следующим шагом.</p>}>
+            {(large) => <OfficialImage src={card.image} alt={`${card.name} — официальная карта террейна (terrain card)`} large={large} />}
           </SkirmishMapPanel>
         </>
       ) : (
@@ -164,7 +165,7 @@ export function WarcryTerrainSetup({ setup, onChange, onContinue }: { setup: War
           )}
         </>
       )}
-      <Button variant="primary" className="h-12 w-full" disabled={setup.mode === 'alternative' && issues.length > 0} onClick={onContinue}>Перейти к deployment</Button>
+      <Button variant="primary" className="h-12 w-full" disabled={setup.mode === 'alternative' && issues.length > 0} onClick={onContinue}>Перейти к {wc('Deployment')}</Button>
     </section>
   );
 }

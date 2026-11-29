@@ -1,6 +1,7 @@
 import type { SimActionDef, SimContext, SimRules } from './sim';
 import { COHERENCY_AOS } from './deploy';
 import { kt } from '../skirmish/ktTerms';
+import { wc } from '../skirmish/wcTerms';
 
 /**
  * Симулятор игровых моментов (этап 3, 27.11.2026): Age of Sigmar 4, Kill Team (2024), Warcry.
@@ -113,10 +114,10 @@ function actionsWarcry(c: SimContext): SimActionDef[] {
   const f = c.flags;
   const base = first(!c.placed && 'боец не на столе', !c.active && 'сейчас активация другого игрока', f.expended && 'боец уже активирован в этом раунде');
   return [
-    { id: 'move', label: 'Move', en: 'Move', kind: 'move', ap: 1, distance: { move: true }, blocked: first(base, c.engaged && 'враг в 1″ — только Disengage', c.move == null && 'нет характеристики Move'), hint: `до ${inch(c.move)}; нельзя начать в 1″ от врага`, rule: 'Move action' },
-    { id: 'disengage', label: 'Disengage', en: 'Disengage', kind: 'move', ap: 1, distance: { fixed: 3 }, endUnengaged: true, blocked: first(base, !c.engaged && 'только в 1″ от врага'), hint: 'до 3″; закончить дальше 1″ от всех врагов', rule: 'Disengage action' },
-    { id: 'attack', label: 'Attack', en: 'Attack', kind: 'shoot', ap: 1, blocked: base, hint: c.engaged ? 'враг в 1″ — цель только из них' : 'видимый враг в дальности оружия', rule: 'Attack action' },
-    { id: 'wait', label: 'Wait', en: 'Wait', kind: 'wait', ap: 1, blocked: base, hint: (f.spent ?? 0) === 0 ? 'первым действием — можно активировать позже с 1 действием' : 'завершить активацию', rule: 'Wait action' },
+    { id: 'move', label: wc('Move'), en: 'Move', kind: 'move', ap: 1, distance: { move: true }, blocked: first(base, c.engaged && `враг в 1″ — только ${wc('Disengage')}`, c.move == null && 'нет характеристики Move'), hint: `до ${inch(c.move)}; нельзя начать в 1″ от врага`, rule: 'Move action' },
+    { id: 'disengage', label: wc('Disengage'), en: 'Disengage', kind: 'move', ap: 1, distance: { fixed: 3 }, endUnengaged: true, blocked: first(base, !c.engaged && 'только в 1″ от врага'), hint: 'до 3″; закончить дальше 1″ от всех врагов', rule: 'Disengage action' },
+    { id: 'attack', label: wc('Attack'), en: 'Attack', kind: 'shoot', ap: 1, blocked: base, hint: c.engaged ? 'враг в 1″ — цель только из них' : 'видимый враг в дальности оружия', rule: 'Attack action' },
+    { id: 'wait', label: wc('Wait'), en: 'Wait', kind: 'wait', ap: 1, blocked: base, hint: (f.spent ?? 0) === 0 ? 'первым действием — можно активировать позже с 1 действием' : 'завершить активацию', rule: 'Wait action' },
   ];
 }
 
@@ -124,9 +125,9 @@ export const rulesWarcry: SimRules = {
   system: 'warcry',
   title: 'Warcry',
   phases: [
-    { id: 'initiative', label: 'Initiative', en: 'Initiative phase' },
-    { id: 'reserve', label: 'Reserve', en: 'Reserve phase' },
-    { id: 'combat', label: 'Combat', en: 'Combat phase' },
+    { id: 'initiative', label: wc('Initiative phase'), en: 'Initiative phase' },
+    { id: 'reserve', label: wc('Reserve phase'), en: 'Reserve phase' },
+    { id: 'combat', label: wc('Combat phase'), en: 'Combat phase' },
   ],
   engagement: WC_ENGAGE,
   actions: actionsWarcry,
