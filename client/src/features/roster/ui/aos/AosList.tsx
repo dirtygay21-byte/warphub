@@ -11,8 +11,9 @@ import { confirmAsk, haptic, openExternal } from '../../telegram';
 import { Button, Empty, Field, Icon, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
 import { ListHeader, RosterCard, ToolMenus } from '../common/BuilderKit';
+import { aos } from '../../aos/aosTerms';
 
-const ALLIANCE_RU: Record<string, string> = { ORDER: 'Порядок', CHAOS: 'Хаос', DEATH: 'Смерть', DESTRUCTION: 'Разрушение' };
+const ALLIANCE_RU: Record<string, string> = { ORDER: aos('Order'), CHAOS: aos('Chaos'), DEATH: aos('Death'), DESTRUCTION: aos('Destruction') };
 
 /** Список ростеров Age of Sigmar. switcher — переключатель игровой системы. */
 export function AosList({
@@ -52,7 +53,7 @@ export function AosList({
       <ToolMenus
         rules={[
           { icon: 'book', title: 'Правила', sub: 'Core Rules · Wahapedia', onClick: () => openExternal('https://wahapedia.ru/aos4/the-rules/the-core-rules/') },
-          { icon: 'shield', title: 'Сезон', sub: 'General’s Handbook 2026-27', onClick: () => openExternal('https://wahapedia.ru/aos4/the-rules/general-s-handbook-2026-27/') },
+          { icon: 'shield', title: aos('Season'), sub: 'General’s Handbook 2026-27', onClick: () => openExternal('https://wahapedia.ru/aos4/the-rules/general-s-handbook-2026-27/') },
           { icon: 'spark', title: 'Как играть', sub: 'Обучение для новичков: ход, бой, объекты', onClick: () => navigate('/learn/aos') },
           // обучающая игра — после карточек «Как играть» (13.11.2026)
           ...(learnDone('aos') ? [{ icon: 'shield', title: 'Обучающая игра', sub: 'Раунд по шагам за столом', onClick: () => navigate('/learn/aos/round') }] : []),
@@ -181,7 +182,7 @@ function CreateSheet({ open, index, onClose, onCreate }: { open: boolean; index:
             className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-white outline-none placeholder:text-fg-3 focus:border-accent"
           />
         </Field>
-        <Field label="Лимит очков">
+        <Field label={aos('Points limit')}>
           <Segmented
             value={String(limit) as '1000' | '2000'}
             onChange={(v) => setLimit(Number(v) as AosPointsLimit)}
@@ -189,7 +190,7 @@ function CreateSheet({ open, index, onClose, onCreate }: { open: boolean; index:
           />
         </Field>
         {groups.map(([alliance, list]) => (
-          <Field key={alliance} label={ALLIANCE_RU[alliance] ?? 'Прочие'}>
+          <Field key={alliance} label={ALLIANCE_RU[alliance] ?? aos('Other')}>
             <div className="grid grid-cols-2 gap-1.5">
               {list.map((f) => (
                 <button

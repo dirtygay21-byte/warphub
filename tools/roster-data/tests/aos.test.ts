@@ -629,13 +629,13 @@ test('террейн: правила размещения фракции най�
   // Nighthaunt: «Nexuses of Grief»
   assert.ok(placement('NT')[0]!.measures.some((m) => m.includes('12"')));
   // Kharadron: способность варскролла в фазе деплоя
-  assert.ok(placement('KO')[0]!.rules.some((r) => r.from === 'Варскролл террейна'));
+  assert.ok(placement('KO')[0]!.rules.some((r) => r.from === 'Terrain warscroll (Варскролл террейна)'));
   // правила берутся только из своей фракции
   for (const f of ALL) {
     const { L } = ctx(f.id);
     const own = new Set([...f.battleTraits, ...f.formations.flatMap((x) => x.rules)].map((r) => r.text));
     for (const w of f.warscrolls.filter((x) => x.kind === 'terrain'))
-      for (const r of terrainPlacementOf(w, L).rules) assert.ok(r.from === 'Варскролл террейна' ? w.abilities.includes(r.rule) : own.has(r.rule.text), `${f.id} ${w.name}`);
+      for (const r of terrainPlacementOf(w, L).rules) assert.ok(r.from === 'Terrain warscroll (Варскролл террейна)' ? w.abilities.includes(r.rule) : own.has(r.rule.text), `${f.id} ${w.name}`);
   }
   // запятые внутри условия не теряют часть перечисления
   assert.deepEqual(measuresOf('Set it up more than 3" from all units, objectives and other terrain features, and more than 12" from X.'), [

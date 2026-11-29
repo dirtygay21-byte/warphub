@@ -1,5 +1,6 @@
 import type { AosBattlepack, AosBattleplanMap, AosTerritory } from '../../aos/types';
 import { cx } from '../util';
+import { aos } from '../../aos/aosTerms';
 
 const OBJ_SHORT: Record<string, string> = { 'sun-seekers': 'SS', 'golden-lions': 'GL', heldenhain: 'H', scions: 'SC' };
 const TERRAIN: Record<AosBattleplanMap['terrain'][number]['type'], { label: string; short: string; fill: string }> = {
@@ -16,7 +17,7 @@ const ZONE = { A: 'rgba(96,165,250,0.18)', B: 'rgba(248,113,113,0.16)' } as cons
 export function BattleplanMap({ bp, map, attacker, onPick }: { bp: AosBattlepack; map: AosBattleplanMap; attacker?: AosTerritory | null; onPick?: (t: AosTerritory) => void }) {
   const { width: W, height: H, objectiveRange, objectiveMarkerMm } = bp.battlefield;
   const marker = objectiveMarkerMm / 25.4 / 2;
-  const label = (t: AosTerritory) => (attacker ? (t === attacker ? 'Атакующий' : 'Защитник') : `Территория ${t}`);
+  const label = (t: AosTerritory) => (attacker ? (t === attacker ? aos('Attacker') : aos('Defender')) : `Территория ${t}`);
   const centre = (t: AosTerritory) => {
     // подпись — в самом большом прямоугольнике территории
     const [x, y, w, h] = [...map.territories[t]].sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]!;

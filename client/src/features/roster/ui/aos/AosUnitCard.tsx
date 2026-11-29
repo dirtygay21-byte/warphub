@@ -11,6 +11,7 @@ import { seasonLabel } from '../../aos/rules';
 import { AosRuleCard } from './AosPanels';
 import { RuleTrigger } from '../common/RulePopover';
 import { aosKeywordHint, aosWeaponHint, splitAosAbilities } from '../../aos/coreRules';
+import { aos } from '../../aos/aosTerms';
 
 export interface UnitActions {
   onToggle: () => void;
@@ -77,7 +78,7 @@ export function AosUnitCard({
               <span className="min-w-0 break-words">{ws.name}</span>
             </p>
             <p className="mt-0.5 text-[12px] leading-snug text-fg-3">
-              {[leader ? 'Лидер полка' : ws.hero ? 'Герой' : null, models > 1 ? `${models} мод.` : null, unit.reinforced ? 'усилен' : null, seasonLabel(ws.season), ws.legends ? 'Legends' : null]
+              {[leader ? aos('Regiment leader') : ws.hero ? aos('Hero') : null, models > 1 ? `${models} мод.` : null, unit.reinforced ? aos('reinforced') : null, seasonLabel(ws.season), ws.legends ? 'Legends' : null]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
@@ -102,7 +103,7 @@ export function AosUnitCard({
           <UnitPhotoBlock photoKey={photoKey('aos', ws.id)} name={ws.name} readOnly={readOnly} />
           {enhRefs.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Улучшения юнита</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Unit enhancements')}</p>
               {enhRefs.map((e) => (
                 <AosRuleCard key={e.item.id} rule={e.item} L={L} open={readOnly} extraSub={[e.type.name, e.item.points ? `+${e.item.points} очк.` : null, seasonLabel(e.table.season)].filter(Boolean).join(' · ')} />
               ))}
@@ -154,11 +155,11 @@ function Controls({
     <div className="space-y-2">
       {leader && (
         <Row
-          label="Генерал"
+          label={aos('General')}
           value={isGeneral ? 'Да' : 'Нет'}
           action={
             isGeneral ? (
-              <Tag tone="accent">Генерал</Tag>
+              <Tag tone="accent">{aos('General')}</Tag>
             ) : (
               <Button className="h-9 px-3 text-xs" disabled={!general?.ok} onClick={actions.onGeneral}>
                 <Icon name="crown" className="size-4" /> Сделать
@@ -170,7 +171,7 @@ function Controls({
       )}
       {(ws.reinforceable || unit.reinforced) && (
         <Row
-          label="Усиление"
+          label={aos('Reinforced')}
           value={unit.reinforced ? `${ws.unitSize * 2} моделей · ×2 очков` : `${ws.unitSize} → ${ws.unitSize * 2} моделей, +${ws.cost ?? 0} очк.`}
           action={
             <Button className="h-9 px-3 text-xs" disabled={!unit.reinforced && !reinforce.ok} onClick={() => actions.onReinforce(!unit.reinforced)}>
@@ -281,7 +282,7 @@ export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }
           {melee.length > 0 && <Weapons title="Ближний бой" list={melee} extra={extraRules} />}
           {ws.abilities.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Способности</p>
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Abilities')}</p>
               {ws.abilities.map((a, i) => (
                 <AosRuleCard key={i} rule={a} L={L} link={ws.link} />
               ))}

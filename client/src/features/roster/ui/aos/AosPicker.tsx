@@ -5,18 +5,19 @@ import type { AosRoster, AosWarscroll } from '../../aos/types';
 import { haptic } from '../../telegram';
 import { Icon, Sheet } from '../kit';
 import { cx } from '../util';
+import { aos } from '../../aos/aosTerms';
 
 export type PickTarget = { kind: 'leader' } | { kind: 'regiment'; regUid: string } | { kind: 'aux' };
 
 /** Группы по роли из Battle Profiles. */
 const GROUPS: { key: string; label: string; test: (w: AosWarscroll) => boolean }[] = [
-  { key: 'hero', label: 'Герои', test: (w) => w.hero },
-  { key: 'infantry', label: 'Пехота', test: (w) => /infantry/i.test(w.role) },
-  { key: 'cavalry', label: 'Кавалерия', test: (w) => /cavalry/i.test(w.role) },
-  { key: 'beast', label: 'Звери', test: (w) => /beast/i.test(w.role) },
-  { key: 'monster', label: 'Монстры', test: (w) => /monster/i.test(w.role) },
-  { key: 'machine', label: 'Машины', test: (w) => /war machine/i.test(w.role) },
-  { key: 'other', label: 'Прочие', test: () => true },
+  { key: 'hero', label: aos('Heroes'), test: (w) => w.hero },
+  { key: 'infantry', label: aos('Infantry'), test: (w) => /infantry/i.test(w.role) },
+  { key: 'cavalry', label: aos('Cavalry'), test: (w) => /cavalry/i.test(w.role) },
+  { key: 'beast', label: aos('Beasts'), test: (w) => /beast/i.test(w.role) },
+  { key: 'monster', label: aos('Monsters'), test: (w) => /monster/i.test(w.role) },
+  { key: 'machine', label: aos('War Machines'), test: (w) => /war machine/i.test(w.role) },
+  { key: 'other', label: aos('Other'), test: () => true },
 ];
 const groupOf = (w: AosWarscroll) => GROUPS.find((g) => g.test(w))!.key;
 
@@ -62,7 +63,7 @@ export function AosPicker({
   const okCount = rows.filter((r) => r.fit.ok).length;
   const legendsCount = L.faction.warscrolls.filter((w) => w.kind === 'unit' && w.legends).length;
 
-  const title = target?.kind === 'leader' ? 'Новый полк: лидер' : target?.kind === 'aux' ? 'Вспомогательный юнит' : `В полк: ${leader?.name ?? ''}`;
+  const title = target?.kind === 'leader' ? 'Новый полк: лидер' : target?.kind === 'aux' ? aos('Auxiliary unit') : `В полк: ${leader?.name ?? ''}`;
   return (
     <Sheet open={!!target} onClose={onClose} title={title} tall>
       <div className="sticky top-0 z-10 -mx-4 space-y-2.5 bg-app-elevated px-4 pb-3">

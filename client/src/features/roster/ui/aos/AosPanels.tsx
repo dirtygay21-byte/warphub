@@ -8,6 +8,7 @@ import { RuleText } from '../DetachmentPanel';
 import { Icon, Tag } from '../kit';
 import { Warscroll } from './AosUnitCard';
 import { cx } from '../util';
+import { aos } from '../../aos/aosTerms';
 
 /*
  * Блоки «Заклинания и молитвы» и «Улучшения армии» на главном экране ростера AoS, а также общий вид правила
@@ -192,8 +193,8 @@ function ManifestationCard({ entry, L }: { entry: ManifestationEntry; L: AosLook
     <details className="group rounded-xl border border-violet-300/20 bg-app-elevated" data-manifestation>
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5">
         <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold leading-snug text-white/90">{ws?.name ?? spell?.name ?? 'Манифестация'}</span>
-          <span className="block text-[12px] text-violet-200/60">{[ws?.role, ws?.bases ? `подставка ${ws.bases}` : null].filter(Boolean).join(' · ') || 'Манифестация'}</span>
+          <span className="block text-[14px] font-semibold leading-snug text-white/90">{ws?.name ?? spell?.name ?? aos('Manifestation')}</span>
+          <span className="block text-[12px] text-violet-200/60">{[ws?.role, ws?.bases ? `подставка ${ws.bases}` : null].filter(Boolean).join(' · ') || aos('Manifestation')}</span>
         </span>
         {cast && <CastBadge value={spell!.value} />}
         <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
@@ -201,7 +202,7 @@ function ManifestationCard({ entry, L }: { entry: ManifestationEntry; L: AosLook
       <div className="space-y-3 border-t border-white/[0.06] px-3 pb-3 pt-3">
         {spell ? (
           <div className="space-y-1.5">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-violet-200/60">Призыв</p>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-violet-200/60">{aos('Summoning')}</p>
             <AosRuleCard rule={spell} L={L} open />
           </div>
         ) : (
@@ -209,7 +210,7 @@ function ManifestationCard({ entry, L }: { entry: ManifestationEntry; L: AosLook
         )}
         {ws ? (
           <div className="space-y-1.5">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-violet-200/60">Варскролл</p>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-violet-200/60">{aos('Warscroll')}</p>
             <Warscroll ws={ws} L={L} embedded />
           </div>
         ) : (

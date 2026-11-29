@@ -25,6 +25,7 @@ import { cx } from '../util';
 import { Warscroll } from './AosUnitCard';
 import { AosRuleCard } from './AosPanels';
 import { cleanRuleText } from '../../text';
+import { aos } from '../../aos/aosTerms';
 
 const LORE_TITLE: Record<LoreKind, string> = { spell: 'Spell Lore', prayer: 'Prayer Lore', manifestation: 'Manifestation Lore' };
 
@@ -110,7 +111,7 @@ export function FormationSheet({ open, onClose, roster, L, onPick }: { open: boo
       };
     });
   return (
-    <Sheet open={open} onClose={onClose} title="Боевое построение" tall>
+    <Sheet open={open} onClose={onClose} title={aos('Battle Formation')} tall>
       <p className="mb-3 text-[12.5px] text-fg-3">Армия выбирает одно построение — оно даёт способность на бой. Нажмите на название, чтобы прочитать правило.</p>
       <ChoiceList choices={choices} selected={roster.formationId} onPick={onPick} />
       {hiddenLegends > 0 && <p className="pb-2 text-center text-[12px] text-fg-3">Ещё в Warhammer Legends: {hiddenLegends} — включите «Показывать Warhammer Legends» в меню ростера (⋯).</p>}
@@ -191,7 +192,7 @@ export function TerrainSheet({ open, onClose, roster, L, onPick, onGuide }: { op
       ),
     }));
   return (
-    <Sheet open={open} onClose={onClose} title="Террейн фракции" tall>
+    <Sheet open={open} onClose={onClose} title={aos('Faction Terrain')} tall>
       <p className="mb-3 text-[12.5px] text-fg-3">Не больше одного террейна фракции. Ставится целиком в своей территории, дальше 3" от объективов и другого террейна (Core Rules 10.1).</p>
       <ChoiceList choices={choices} selected={roster.terrainId} onPick={onPick} onClear={() => onPick(null)} clearLabel="Без террейна" />
     </Sheet>
@@ -249,7 +250,7 @@ export function RorSheet({ open, onClose, roster, L, onPick }: { open: boolean; 
     };
   });
   return (
-    <Sheet open={open} onClose={onClose} title="Полк славы" tall>
+    <Sheet open={open} onClose={onClose} title={aos('Regiment of Renown')} tall>
       <p className="mb-3 text-[12.5px] text-fg-3">
         Regiment of Renown — готовый отряд союзников, не больше одного, сверх 5 полков. Его юниты не могут быть генералом и не получают улучшения и правила вашей фракции.
       </p>
@@ -311,7 +312,7 @@ export function MoveSheet({ uid, onClose, roster, L, onMove }: { uid: string | n
           })),
           {
             id: 'aux',
-            title: 'Вспомогательные юниты',
+            title: aos('Auxiliary units'),
             sub: `доплата за следующий: +${nextAuxiliarySurcharge(roster.auxiliaries.filter((x) => x.uid !== uid).length)} очк.`,
             points: null,
             fit: here('aux') ? ({ ok: false, reason: 'Юнит уже здесь.' } as Fit) : auxiliaryFit(ws, roster, L, uid),

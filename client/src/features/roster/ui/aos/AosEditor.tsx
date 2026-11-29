@@ -36,6 +36,7 @@ import { PhotoStrip, RosterPhotos } from '../common/UnitPhoto';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
 import { EnhancementSheet, FormationSheet, LoreSheet, MoveSheet, RorSheet, TerrainSheet } from './AosSheets';
+import { aos } from '../../aos/aosTerms';
 
 /** Редактор ростера Age of Sigmar: загрузка данных фракции. */
 export function AosEditor(props: {
@@ -266,26 +267,26 @@ function Editor({
             {armyOpen && !view && (
               <div className="space-y-4 border-t border-white/[0.06] px-4 pb-4 pt-4">
                 {f.rulesNotice && <p className="rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-[12.5px] leading-snug text-amber-100">{f.rulesNotice}</p>}
-                <Field label="Лимит очков">
+                <Field label={aos('Points limit')}>
                   <Segmented
                     value={String(roster.pointsLimit) as '1000' | '2000'}
                     onChange={(v) => set({ pointsLimit: Number(v) as 1000 | 2000 })}
                     options={AOS_RULES.pointsLimits.map((p) => ({ value: String(p) as '1000' | '2000', label: POINTS_LIMIT_LABEL[p] }))}
                   />
                 </Field>
-                <PickRow label="Боевое построение" value={formation?.name} points={formation?.points} warn={!formation && formationsOf(L).length > 0} empty={formationsOf(L).length ? 'Выбрать' : 'Нет в данных'} onClick={formationsOf(L).length ? () => setSheet('formation') : undefined} />
+                <PickRow label={aos('Battle Formation')} value={formation?.name} points={formation?.points} warn={!formation && formationsOf(L).length > 0} empty={formationsOf(L).length ? 'Выбрать' : 'Нет в данных'} onClick={formationsOf(L).length ? () => setSheet('formation') : undefined} />
                 {(['spell', 'prayer', 'manifestation'] as LoreKind[]).map((k) => {
                   const l = roster.lores[k] ? L.lore.get(roster.lores[k]!) : null;
                   const avail = f.lores.some((x) => x.kind === k);
                   return <PickRow key={k} label={LORE_LABEL[k]} value={l?.name} points={l?.points} empty={avail ? 'Выбрать' : 'Нет у фракции'} onClick={avail ? () => setLoreSheet(k) : undefined} />;
                 })}
-                <PickRow label="Террейн фракции" value={terrain?.name} points={terrain?.cost} empty={f.warscrolls.some((w) => w.kind === 'terrain') ? 'Выбрать' : 'Нет у фракции'} onClick={f.warscrolls.some((w) => w.kind === 'terrain') ? () => setSheet('terrain') : undefined} />
+                <PickRow label={aos('Faction Terrain')} value={terrain?.name} points={terrain?.cost} empty={f.warscrolls.some((w) => w.kind === 'terrain') ? 'Выбрать' : 'Нет у фракции'} onClick={f.warscrolls.some((w) => w.kind === 'terrain') ? () => setSheet('terrain') : undefined} />
                 {terrainOf(L).length > 0 && (
                   <Button variant="outline" className="w-full justify-start" onClick={() => setGuide((terrain ?? terrainOf(L)[0]).id)}>
                     <Icon name="map" className="size-4" /> Как ставить террейн фракции
                   </Button>
                 )}
-                <PickRow label="Полк славы" value={ror?.name} points={ror ? cr.points.ror : null} empty={f.rors.length ? 'Выбрать' : 'Нет'} onClick={f.rors.length ? () => setSheet('ror') : undefined} />
+                <PickRow label={aos('Regiment of Renown')} value={ror?.name} points={ror ? cr.points.ror : null} empty={f.rors.length ? 'Выбрать' : 'Нет'} onClick={f.rors.length ? () => setSheet('ror') : undefined} />
                 {f.battleTraits.length > 0 && (
                   <Button variant="outline" className="w-full justify-start" onClick={() => setSheet('traits')}>
                     <Icon name="book" className="size-4" /> Боевые черты фракции · {f.battleTraits.length}
@@ -313,7 +314,7 @@ function Editor({
               <section key={reg.uid}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">
-                    {isGen ? 'Полк генерала' : `Полк ${regs[0]?.leader.uid === roster.generalUid ? n : n + 1}`}
+                    {isGen ? aos("General's Regiment") : ((k) => `Regiment ${k} (Полк ${k})`)(regs[0]?.leader.uid === roster.generalUid ? n : n + 1)}
                     <span className="ml-2 font-sans text-xs font-semibold text-fg-3">
                       {used}/{cap}
                     </span>
@@ -348,7 +349,7 @@ function Editor({
             <section>
               <div className="mb-2 flex items-baseline justify-between px-1">
                 <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">
-                  Вспомогательные
+                  {aos('Auxiliary units')}
                   <span className="ml-2 font-sans text-xs font-semibold text-fg-3">{roster.auxiliaries.length}</span>
                 </h2>
                 {cr.points.auxiliary > 0 && <span className="text-xs font-semibold text-warn">доплата +{auxiliarySurcharge(roster.auxiliaries.length)}</span>}
@@ -373,7 +374,7 @@ function Editor({
           {ror && (
             <section>
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">Полк славы</h2>
+                <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">{aos('Regiment of Renown')}</h2>
                 <span className="text-xs font-semibold tabular-nums text-fg-3">{fmtPts(cr.points.ror)}</span>
               </div>
               <button type="button" onClick={() => !view && setSheet('ror')} className="w-full rounded-2xl border border-white/10 bg-app-elevated px-3.5 py-3 text-left">
@@ -526,13 +527,13 @@ function ArmyView({ roster, L, onGuide }: { roster: AosRoster; L: AosLookup; onG
       {f.rulesNotice && <p className="rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-[12.5px] leading-snug text-amber-100">{f.rulesNotice}</p>}
       <div>
         {line('Лимит', POINTS_LIMIT_LABEL[roster.pointsLimit])}
-        {line('Построение', formation?.name, formation?.points)}
+        {line(aos('Battle Formation'), formation?.name, formation?.points)}
         {(['spell', 'prayer', 'manifestation'] as LoreKind[]).map((k) => {
           const l = roster.lores[k] ? L.lore.get(roster.lores[k]!) : null;
           return <div key={k}>{line(LORE_LABEL[k], l?.name, l?.points)}</div>;
         })}
-        {line('Террейн', terrain?.name, terrain?.cost)}
-        {line('Полк славы', ror?.name)}
+        {line(aos('Faction Terrain'), terrain?.name, terrain?.cost)}
+        {line(aos('Regiment of Renown'), ror?.name)}
       </div>
       {terrainOf(L).length > 0 && (
         <Button variant="outline" className="w-full justify-start" onClick={() => onGuide((terrain ?? terrainOf(L)[0]).id)}>

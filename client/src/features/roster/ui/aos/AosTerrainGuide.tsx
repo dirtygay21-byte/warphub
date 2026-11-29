@@ -6,6 +6,7 @@ import { openExternal } from '../../telegram';
 import { Sheet, Tag } from '../kit';
 import { AosRuleCard } from './AosPanels';
 import { Warscroll } from './AosUnitCard';
+import { aos } from '../../aos/aosTerms';
 
 /*
  * «Как ставить террейн фракции»: обязательное правило Core Rules, правила самой фракции (из данных),
@@ -106,7 +107,7 @@ export function AosTerrainGuide({ ws, L, onClose }: { ws: AosWarscroll | null; L
           </div>
           <Block b={FACTION_TERRAIN_CORE} />
           <section className="space-y-1.5 rounded-2xl border border-violet-300/25 bg-violet-400/[0.04] px-3.5 py-3">
-            <p className="text-[14px] font-semibold">Правила фракции</p>
+            <p className="text-[14px] font-semibold">{aos('Faction rules')}</p>
             {p.rules.length ? (
               <>
                 <p className="text-[12px] leading-snug text-fg-3">Особые правила {L.faction.name}, которые ставят этот террейн или работают от него при расстановке. Обязательны, если вы их используете.</p>
@@ -120,7 +121,7 @@ export function AosTerrainGuide({ ws, L, onClose }: { ws: AosWarscroll | null; L
                   </div>
                 )}
                 {p.rules.map((r, i) => (
-                  <AosRuleCard key={i} rule={r.rule} L={L} extraSub={r.from} link={r.from === 'Варскролл террейна' ? ws.link : undefined} />
+                  <AosRuleCard key={i} rule={r.rule} L={L} extraSub={r.from} link={r.from === aos('Terrain warscroll') ? ws.link : undefined} />
                 ))}
               </>
             ) : (
@@ -130,7 +131,7 @@ export function AosTerrainGuide({ ws, L, onClose }: { ws: AosWarscroll | null; L
           <TerrainDiagram name={ws.name} />
           <Block b={BATTLEFIELD_TERRAIN_GH} />
           <section className="space-y-1.5">
-            <p className="px-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Варскролл террейна</p>
+            <p className="px-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Terrain warscroll')}</p>
             <Warscroll ws={ws} L={L} />
           </section>
         </div>

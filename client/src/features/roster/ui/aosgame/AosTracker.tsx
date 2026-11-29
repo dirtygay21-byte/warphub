@@ -9,6 +9,7 @@ import type { AosGameHook } from './useAosGame';
 import { DiceModeSwitch } from '../common/DiceMode';
 import { useDiceMode } from '../common/useDiceMode';
 import { ScoreboardGrid } from '../common/ScoreboardGrid';
+import { aos } from '../../aos/aosTerms';
 
 /** Трекер битвы AoS: счёт, priority в начале раунда, ресурсы игроков, конец хода (батлплан и тактики), итог. */
 export function AosTracker({ game }: { game: AosGameHook }) {
@@ -92,19 +93,19 @@ function Priority({ game }: { game: AosGameHook }) {
   return (
     <div className="rounded-2xl border border-accent/30 bg-white/[0.03] p-4">
       <div className="flex items-center gap-2">
-        <p className="font-display min-w-0 flex-1 text-lg font-semibold uppercase">Priority · раунд {s.round}</p>
+        <p className="font-display min-w-0 flex-1 text-lg font-semibold uppercase">{aos('Priority roll')} · раунд {s.round}</p>
         <DiceModeSwitch />
       </div>
       <p className="mt-1 text-[12.5px] leading-snug text-fg-2">{bp.priority.roll}</p>
-      {s.underdog === null && s.round > 1 && <p className="mt-1 text-[12px] text-fg-3">Очки равны — underdog нет.</p>}
+      {s.underdog === null && s.round > 1 && <p className="mt-1 text-[12px] text-fg-3">Очки равны — {aos('Underdog')} нет.</p>}
       {dice === 'manual' ? (
         <div className="mt-3 space-y-2">
-          <p className="text-[12.5px] text-fg-2">Бросьте priority сами. Кто ходит первым?</p>
+          <p className="text-[12.5px] text-fg-2">Сделайте {aos('Priority roll')} сами. Кто ходит первым?</p>
           <div className="grid grid-cols-2 gap-2">{SEATS.map((x) => firstBtn(x, 'manual', `Первым — ${names[x]}`))}</div>
         </div>
       ) : !rolled ? (
         <Button variant="primary" className="mt-3 w-full" onClick={() => setRolled(true)}>
-          Бросить priority
+          Бросить: {aos('Priority roll')}
         </Button>
       ) : (
         <div className="mt-3 space-y-2">
@@ -277,16 +278,16 @@ function Resources({ game }: { game: AosGameHook }) {
           <div key={seat} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
             <p className="truncate text-[12px] font-semibold text-fg-2">
               {p.name}
-              {s.underdog === seat ? ' · underdog' : ''}
+              {s.underdog === seat ? ` · ${aos('Underdog')}` : ''}
             </p>
-            <Counter readOnly={!game.mine(seat)} label="CP" value={p.cp} onMinus={() => game.dispatch({ type: 'cp-changed', target: seat, delta: -1, reason: 'spent' })} onPlus={() => game.dispatch({ type: 'cp-changed', target: seat, delta: 1, reason: 'gained' })} />
+            <Counter readOnly={!game.mine(seat)} label={aos('CP')} value={p.cp} onMinus={() => game.dispatch({ type: 'cp-changed', target: seat, delta: -1, reason: 'spent' })} onPlus={() => game.dispatch({ type: 'cp-changed', target: seat, delta: 1, reason: 'gained' })} />
             <Counter readOnly={!game.mine(seat)} label="Кубы ярости" value={p.rage} onMinus={() => game.dispatch({ type: 'rage-changed', target: seat, dice: -1 })} onPlus={() => game.dispatch({ type: 'rage-changed', target: seat, dice: 1 })} />
-            <Counter readOnly={!game.mine(seat)} label="Уровень ярости" value={p.fury} onMinus={() => game.dispatch({ type: 'rage-changed', target: seat, fury: -1 })} onPlus={() => game.dispatch({ type: 'rage-changed', target: seat, fury: 1 })} />
+            <Counter readOnly={!game.mine(seat)} label={aos('Fury')} value={p.fury} onMinus={() => game.dispatch({ type: 'rage-changed', target: seat, fury: -1 })} onPlus={() => game.dispatch({ type: 'rage-changed', target: seat, fury: 1 })} />
           </div>
         );
       })}
       <p className="col-span-2 text-[12px] leading-snug text-fg-3">
-        В начале раунда: {bp.cp.perRound} CP, +{bp.cp.underdog} underdog, +{bp.cp.fewerAuxiliaries} у кого меньше вспомогательных отрядов; неистраченные CP сгорают. Кубы ярости — по уровню ярости.
+        В начале раунда: {bp.cp.perRound} CP, +{bp.cp.underdog} {aos('Underdog')}, +{bp.cp.fewerAuxiliaries} у кого меньше вспомогательных отрядов; неистраченные CP сгорают. {aos('Rage dice')} — по уровню ярости.
       </p>
     </div>
   );
