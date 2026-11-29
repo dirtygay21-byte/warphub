@@ -87,7 +87,7 @@ export function KtMapPanel({ map, mapKey, interactive = true }: { map: KtMapData
   const withKey = !!mapKey && !!map.frame;
   return (
     <SkirmishMapPanel
-      title={`${map.killzone} · Map ${map.map}`}
+      title={`${map.killzone} · карта ${map.map}`}
       subtitle={map.frame && !map.frame.toScale ? 'Официальная карта Approved Ops 2025 · не в масштабе' : 'Официальная карта Approved Ops 2025 · поле 30×22″'}
       sourceName="Wahapedia"
       sourceUrl={map.sourceImage}
@@ -95,7 +95,8 @@ export function KtMapPanel({ map, mapKey, interactive = true }: { map: KtMapData
         withKey ? (
           <KtMapLegend map={map} mapKey={mapKey} selected={selected} onSelect={setSelected} markup={markup} onMarkup={setMarkup} />
         ) : (
-          <OfficialNote>Drop zones, стены, террейн и objective markers — непосредственно с карты Wahapedia.</OfficialNote>
+          <OfficialNote>Зоны высадки (drop zones), стены, террейн и маркеры целей (objective markers) — непосредственно с карты Wahapedia.</OfficialNote>
+
         )
       }
       interactive={interactive}

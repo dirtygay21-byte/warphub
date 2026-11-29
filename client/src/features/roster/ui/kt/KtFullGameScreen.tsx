@@ -11,6 +11,7 @@ import { haptic, openExternal, pushOverlay } from '../../telegram';
 import { KtEditor } from './KtEditor';
 import { Button, Icon, Segmented, HeroWorm } from '../kit';
 import { cx } from '../util';
+import { kt } from '../../skirmish/ktTerms';
 import { useSkirmishOnline } from '../skirmish/useSkirmishOnline';
 import { OnlineBar, OnlineStart } from '../game/Online';
 import { SkirmishRuleText } from '../skirmish/SkirmishLayout';
@@ -203,7 +204,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
           <Icon name="map" className="size-5 text-accent" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">Поле боя</span>
-            <span className="block text-[12px] text-fg-3">Просмотр без игры: официальные карты killzone</span>
+            <span className="block text-[12px] text-fg-3">Просмотр без игры: официальные карты {kt('Killzone')}</span>
           </span>
           <Icon name="chevron" className="size-4 text-fg-3" />
         </button>
@@ -253,7 +254,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
                 !revealedSeats.has(onlineGame.online.seat) ? <Button variant="primary" className="mt-3 w-full" onClick={revealOnlineSecret}>Раскрыть мой секрет</Button>
                   : !SEATS.every((seat) => revealedSeats.has(seat)) ? <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-sm text-fg-2">Ваш секрет раскрыт. Ждём соперника.</p>
                     : <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'finish' })}>Завершить битву</Button>
-              ) : <Button variant="primary" className="mt-3 w-full" onClick={finishLocalBattle}>Завершить битву и раскрыть primary ops</Button>)}
+              ) : <Button variant="primary" className="mt-3 w-full" onClick={finishLocalBattle}>Завершить битву и раскрыть {kt('Primary ops')}</Button>)}
             </>
           )}
           {state.stage === 'finished' && <Result state={state} />}
@@ -285,7 +286,9 @@ function StartCard({ library, game, onNew, onOnline, onList }: { library: KtSave
       <div className="relative overflow-hidden rounded-[20px] bg-accent p-4 text-[#111110]">
         <HeroWorm />
         <p className="relative font-display text-xl font-semibold uppercase">Новая игра</p>
-        <p className="relative mt-1 pr-16 text-sm leading-snug text-[#111110]/80">Crit Op, Kill Op, Tac Op, primary op, initiative cards и четыре turning points. Подготовка по Approved Ops 2025, затем компактный tracker с сохранением после каждого действия.</p>
+        <p className="relative mt-1 pr-16 text-sm leading-snug text-[#111110]/80">
+          {kt('Crit Op')}, {kt('Kill Op')}, {kt('Tac Op')}, {kt('Primary op')}, {kt('Initiative cards')} и четыре {kt('Turning points')}. Подготовка по Approved Ops 2025, затем компактный трекер с сохранением после каждого действия.
+        </p>
         <Button variant="ink" className="relative mt-3 w-full" onClick={onNew}><Icon name="spark" /> Начать подготовку</Button>
       </div>
       <OnlineStart game={game} onCreate={async () => { await onOnline(); }} busy={false} />
@@ -300,7 +303,7 @@ function KtSavedList({ entries, onClose, onOpen, onRemove }: { entries: KtSavedE
         {entries.map((entry) => (
           <li key={entry.key} className={cx('rounded-2xl border bg-white/[0.03]', entry.summary.stage === 'finished' ? 'border-white/10' : 'border-accent/30')}>
             <button type="button" onClick={() => onOpen(entry)} className="w-full px-3 pb-2 pt-2.5 text-left active:bg-white/5">
-              <span className="block text-[12px] text-fg-3">{new Date(entry.updatedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {entry.summary.stage === 'setup' ? 'Подготовка' : entry.summary.stage === 'finished' ? 'Битва окончена' : `Turning point ${entry.summary.round}`} · {entry.online ? `2 телефона · ${entry.online.code}` : '1 телефон'}</span>
+              <span className="block text-[12px] text-fg-3">{new Date(entry.updatedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {entry.summary.stage === 'setup' ? 'Подготовка' : entry.summary.stage === 'finished' ? 'Битва окончена' : `${kt('Turning point')} ${entry.summary.round}`} · {entry.online ? `2 телефона · ${entry.online.code}` : '1 телефон'}</span>
               <span className="mt-1 flex items-baseline gap-2"><span className="min-w-0 flex-1 truncate text-sm font-semibold">{entry.summary.names.p1} — {entry.summary.names.p2}</span><span className="font-display shrink-0 text-lg font-semibold tabular-nums">{entry.summary.score.p1} : {entry.summary.score.p2}</span></span>
               <span className="mt-0.5 block text-xs text-fg-2">{entry.summary.mission || 'Миссия ещё не выбрана'}</span>
             </button>
@@ -318,9 +321,9 @@ const SEAT_CHOICES: Choice<Seat>[] = [
   { value: 'p2', label: 'Игрок 2' },
 ];
 const MARKERS: Choice<string>[] = [
-  { value: 'home', label: 'Home' },
-  { value: 'centre', label: 'Centre' },
-  { value: 'enemy', label: 'Enemy' },
+  { value: 'home', label: kt('Home') },
+  { value: 'centre', label: kt('Centre') },
+  { value: 'enemy', label: kt('Enemy') },
 ];
 type KtData = import('../../skirmish/types').KtGameData;
 const rosterChoices = (rosters: KtRoster[], index: KtIndex): Choice<string>[] =>
@@ -359,10 +362,10 @@ function Setup({ rosters, index, initialRosterId, data, online, onSetup }: { ros
           <RosterChoice key={seat} seat={seat} rosters={rosters} index={index} selected={selection[seat].id} onSelect={(id) => chooseRoster(seat, id)} onCode={(code) => chooseCode(seat, code)} />
         ))}
       </SetupStep>
-      <SetupStep n={2} title="Crit Op и официальная карта" done={!!missionId && !!killzone && !!mapData}>
-        <ChoiceField label="Crit Op" value={missionId} onChange={setMission} options={data.critOps.map((m) => ({ value: m.id, label: m.name }))} />
+      <SetupStep n={2} title={`${kt('Crit Op')} и официальная карта`} done={!!missionId && !!killzone && !!mapData}>
+        <ChoiceField label={kt('Crit Op')} value={missionId} onChange={setMission} options={data.critOps.map((m) => ({ value: m.id, label: m.name }))} />
         <ChoiceField
-          label="Killzone"
+          label={kt('Killzone')}
           value={killzone}
           onChange={(k) => (setKillzone(k), setMap(1))}
           options={data.missionPack.killzones.map((k) => ({ value: k, label: k }))}
@@ -370,7 +373,7 @@ function Setup({ rosters, index, initialRosterId, data, online, onSetup }: { ros
         <ChoiceField label="Карта" value={map} onChange={setMap} inlineMax={6} options={Array.from({ length: 6 }, (_, i) => ({ value: i + 1, label: String(i + 1) }))} />
         {mapData && <KtMapPanel map={mapData} mapKey={data.mapKey} />}
       </SetupStep>
-      <SetupStep n={3} title="Секретные Tac Ops" done={!!ready}>
+      <SetupStep n={3} title={`Секретные ${kt('Tac Ops')}`} done={!!ready}>
         {SEATS.map((seat) =>
           online && online.seat !== seat ? (
             <p key={seat} className="rounded-xl border border-white/10 bg-black/20 p-3 text-[12px] text-fg-3">
@@ -387,8 +390,8 @@ function Setup({ rosters, index, initialRosterId, data, online, onSetup }: { ros
           ),
         )}
       </SetupStep>
-      <SetupStep n={4} title="Drop zone и начало" done={false}>
-        <ChoiceField label="Проиграл roll-off и получил Re-roll initiative" value={dropZoneLoser} onChange={setLoser} options={SEAT_CHOICES} />
+      <SetupStep n={4} title={`${kt('Drop zone')} и начало`} done={false}>
+        <ChoiceField label={`Проиграл ${kt('Roll-off')} и получил ${kt('Re-roll initiative')}`} value={dropZoneLoser} onChange={setLoser} options={SEAT_CHOICES} />
         <Button variant="primary" className="h-12 w-full" disabled={!ready} onClick={() => onSetup({ type: 'setup', missionId, killzone, map, dropZoneLoser, rosters: selection })}>
           Начать битву
         </Button>
@@ -404,8 +407,8 @@ function OnlinePlayerSetup({ rosters, index, data, onlineSeat, onRoster, onTac }
   return (
     <div className="mb-3 space-y-2 rounded-2xl border border-accent/30 bg-accent/10 p-3">
       <p className="text-sm font-semibold">{seatName(onlineSeat)} · ваш ростер и секрет</p>
-      <ChoiceField label="Kill team" placeholder="Выберите kill team" value={rosterId} onChange={(id) => (setRosterId(id), setSaved(false))} options={rosterChoices(rosters, index)} inlineMax={0} />
-      <ChoiceField label="Tac Op" value={tacOp} onChange={(id) => (setTacOp(id), setSaved(false))} options={tacChoices(data)} />
+      <ChoiceField label={kt('Kill team')} placeholder="Выберите команду" value={rosterId} onChange={(id) => (setRosterId(id), setSaved(false))} options={rosterChoices(rosters, index)} inlineMax={0} />
+      <ChoiceField label={kt('Tac Op')} value={tacOp} onChange={(id) => (setTacOp(id), setSaved(false))} options={tacChoices(data)} />
       <div className="grid grid-cols-2 gap-2">
         <Button disabled={!rosterId} onClick={() => onRoster(rosterId, rosters.find((r) => r.id === rosterId)?.operatives.length ?? 0)}>
           Сохранить ростер
@@ -413,7 +416,7 @@ function OnlinePlayerSetup({ rosters, index, data, onlineSeat, onRoster, onTac }
         <Button variant="primary" onClick={() => {
             if (onTac(tacOp)) setSaved(true);
           }}>
-          {saved ? 'Tac Op сохранён ✓' : 'Подтвердить Tac Op'}
+          {saved ? 'Tac Op сохранена ✓' : `Подтвердить ${kt('Tac Op')}`}
         </Button>
       </div>
     </div>
@@ -434,7 +437,7 @@ function RosterChoice({ seat, rosters, index, selected, onSelect, onCode }: { se
       </div>
       <Segmented value={mode} onChange={setMode} options={[{ value: 'own', label: 'Мой ростер' }, { value: 'code', label: 'По коду' }]} />
       {mode === 'own' ? (
-        <ChoiceField placeholder="Выберите kill team" value={selected} onChange={onSelect} options={rosterChoices(rosters, index)} inlineMax={0} />
+        <ChoiceField placeholder="Выберите команду" value={selected} onChange={onSelect} options={rosterChoices(rosters, index)} inlineMax={0} />
       ) : (
         <>
           <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={2} placeholder="KT1.…" className="w-full rounded-xl border border-white/10 bg-white/[0.04] p-2.5 font-mono text-xs outline-none focus:border-accent" />
@@ -463,7 +466,7 @@ function BattleHeader({ state, data, onInitiative, onPhase }: { state: KtState; 
   return (
     <div className="mb-3 rounded-2xl border border-white/10 bg-app-elevated p-3.5">
       <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">
-        {state.stage === 'finished' ? 'Битва окончена' : `Turning point ${Math.min(state.round, 4)} / ${data.game.turningPoints} · ${state.phase === 'strategy' ? 'Strategy' : 'Firefight'}`}
+        {state.stage === 'finished' ? 'Битва окончена' : `${kt('Turning point')} ${Math.min(state.round, 4)} / ${data.game.turningPoints} · ${state.phase === 'strategy' ? kt('Strategy phase') : kt('Firefight phase')}`}
       </p>
       <p className="mt-1 text-sm text-fg-2">
         {data.critOps.find((m) => m.id === state.missionId)?.name} · {state.killzone} · Карта {state.map}
@@ -481,7 +484,7 @@ function BattleHeader({ state, data, onInitiative, onPhase }: { state: KtState; 
       )}
       {state.phase === 'strategy' && state.initiativeRolls && (
         <Button variant="primary" className="mt-3 w-full" onClick={onPhase} disabled={state.round === 1 && (!state.players.p1.primaryOp || !state.players.p2.primaryOp)}>
-          Перейти к Firefight
+          Перейти к {kt('Firefight phase')}
         </Button>
       )}
     </div>
@@ -563,10 +566,10 @@ function Player({ state, seat, roster, rosterName, tacOpName, reveal, dispatch }
           {state.round === 1 && (
             <div className="mt-2">
               <ChoiceField
-                label="Primary op"
+                label={kt('Primary op')}
                 value={p.primaryOp ?? ''}
                 onChange={(op) => dispatch({ type: 'primary-op', seat, op })}
-                options={(['crit', 'kill', 'tac'] as Op[]).map((op) => ({ value: op, label: op === 'crit' ? 'Crit' : op === 'kill' ? 'Kill' : 'Tac' }))}
+                options={(['crit', 'kill', 'tac'] as Op[]).map((op) => ({ value: op, label: op === 'crit' ? kt('Crit') : op === 'kill' ? kt('Kill') : kt('Tac') }))}
               />
             </div>
           )}
@@ -578,16 +581,16 @@ function Player({ state, seat, roster, rosterName, tacOpName, reveal, dispatch }
 }
 
 const ACTIONS: Record<string, { action: string; label: string }[]> = {
-  secure: [{ action: 'secure', label: 'Secure 1AP' }],
-  loot: [{ action: 'loot', label: 'Loot 1AP' }],
-  transmission: [{ action: 'transmit', label: 'Initiate Transmission 1AP' }],
-  orb: [{ action: 'orb', label: 'Move Orb 1AP' }],
-  download: [{ action: 'download', label: 'Download 1AP' }],
+  secure: [{ action: 'secure', label: `${kt('Secure')} 1AP` }],
+  loot: [{ action: 'loot', label: `${kt('Loot')} 1AP` }],
+  transmission: [{ action: 'transmit', label: `${kt('Initiate Transmission')} 1AP` }],
+  orb: [{ action: 'orb', label: `${kt('Move Orb')} 1AP` }],
+  download: [{ action: 'download', label: `${kt('Download')} 1AP` }],
   data: [
-    { action: 'compile', label: 'Compile Data 1AP' },
-    { action: 'send', label: 'Send Data 1AP' },
+    { action: 'compile', label: `${kt('Compile Data')} 1AP` },
+    { action: 'send', label: `${kt('Send Data')} 1AP` },
   ],
-  reboot: [{ action: 'reboot', label: 'Reboot 2AP' }],
+  reboot: [{ action: 'reboot', label: `${kt('Reboot')} 2AP` }],
 };
 
 function InitiativeAndActions({ state, dispatch }: { state: KtState; dispatch: (body: KtEventBody) => boolean }) {
@@ -612,27 +615,27 @@ function InitiativeAndActions({ state, dispatch }: { state: KtState; dispatch: (
           ))}
           {state.missionId === 'reboot' && (
             <Button className="w-full" onClick={() => dispatch({ type: 'crit-action', seat, action: 'reboot-select', marker, target })}>
-              Выбрать inert: P1={marker}, P2={target}
+              Выбрать {kt('Inert')}: P1={marker}, P2={target}
             </Button>
           )}
         </div>
       )}
       <div className="space-y-2 border-t border-white/10 pt-3">
-        <GameLabel>Вражеский оперативник incapacitated</GameLabel>
-        <ChoiceField label="Wounds" value={wounds} onChange={setWounds} inlineMax={4} options={[4, 8, 12, 16].map((n) => ({ value: n, label: String(n) }))} />
+        <GameLabel>Вражеский оперативник — {kt('Incapacitated')}</GameLabel>
+        <ChoiceField label={kt('Wounds')} value={wounds} onChange={setWounds} inlineMax={4} options={[4, 8, 12, 16].map((n) => ({ value: n, label: String(n) }))} />
         <ToggleChip checked={within6} onChange={setWithin6}>
-          В 6″ от drop zone
+          В 6″ от {kt('Drop zone')}
         </ToggleChip>
         <Button className="w-full" onClick={() => dispatch({ type: 'incapacitated', seat, wounds, within6, marker, manualTacOp: true })}>
-          Записать incapacitation
+          Записать: выведен из строя
         </Button>
       </div>
       <div className="space-y-2 border-t border-white/10 pt-3">
-        <GameLabel>Tac Op</GameLabel>
-        <p className="text-[12px] leading-snug text-fg-3">Включая Rout: подтвердите результат по тексту карты (не больше 2VP за turning point).</p>
+        <GameLabel>{kt('Tac Op')}</GameLabel>
+        <p className="text-[12px] leading-snug text-fg-3">Включая {kt('Rout')}: подтвердите результат по тексту карты (не больше 2 ПО за {kt('Turning point')}).</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => dispatch({ type: 'tac-score', seat, points: 1 })}>+1 Tac VP</Button>
-          <Button onClick={() => dispatch({ type: 'tac-score', seat, points: 2 })}>+2 Tac VP</Button>
+          <Button onClick={() => dispatch({ type: 'tac-score', seat, points: 1 })}>+1 ПО (Tac VP)</Button>
+          <Button onClick={() => dispatch({ type: 'tac-score', seat, points: 2 })}>+2 ПО (Tac VP)</Button>
         </div>
       </div>
     </section>
@@ -651,7 +654,7 @@ function EndRound({ state, dispatch }: { state: KtState; dispatch: (body: KtEven
       {Object.keys(controls).map((marker) => (
         <div key={marker} className="space-y-1.5">
           <ChoiceField
-            label={marker[0]!.toUpperCase() + marker.slice(1)}
+            label={kt(marker[0]!.toUpperCase() + marker.slice(1))}
             value={controls[marker] ?? 'none'}
             onChange={(v) => setControls((c) => ({ ...c, [marker]: v === 'none' ? null : (v as Seat) }))}
             options={[{ value: 'none', label: 'Никто' }, ...SEAT_CHOICES]}
@@ -679,7 +682,7 @@ function EndRound({ state, dispatch }: { state: KtState; dispatch: (body: KtEven
       {state.missionId === 'stake-claim' &&
         SEATS.map((seat) => (
           <div key={seat} className="space-y-1.5 rounded-xl bg-black/25 p-3">
-            <GameLabel>{seatName(seat)} · claim</GameLabel>
+            <GameLabel>{seatName(seat)} · {kt('Claim')}</GameLabel>
             <ChoiceField
               value={claims[seat]?.marker ?? 'home'}
               onChange={(m) => setClaims((c) => ({ ...c, [seat]: { marker: m, control: c[seat]?.control ?? true, uncontested: false } }))}
@@ -690,13 +693,13 @@ function EndRound({ state, dispatch }: { state: KtState; dispatch: (body: KtEven
               onChange={(v) => setClaims((c) => ({ ...c, [seat]: { marker: c[seat]?.marker ?? 'home', control: v === 'control', uncontested: v !== 'control' } }))}
               options={[
                 { value: 'control', label: 'Буду контролировать' },
-                { value: 'uncontested', label: 'Враг не будет contest' },
+                { value: 'uncontested', label: 'Враг не будет оспаривать (contest)' },
               ]}
             />
           </div>
         ))}
       <Button variant="primary" className="w-full" onClick={() => dispatch({ type: 'end-round', controls, carrying, claims: state.missionId === 'stake-claim' ? claims : undefined })}>
-        Завершить turning point
+        Завершить {kt('Turning point')}
       </Button>
     </section>
   );
@@ -809,7 +812,7 @@ function BattleMap({ state, data }: { state: KtState; data: KtData }) {
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
         <Icon name="map" className="size-4 text-accent" />
         <span className="min-w-0 flex-1">
-          Карта · {state.killzone} · Map {state.map}
+          Карта · {state.killzone} · карта {state.map}
         </span>
       </summary>
       <div className="mt-3">
@@ -827,7 +830,7 @@ function FieldView({ data }: { data: KtData }) {
   return (
     <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
       <p className="font-display text-xl font-semibold uppercase">Поле боя</p>
-      <ChoiceField label="Killzone" value={killzone} onChange={(k) => (setKillzone(k), setMap(1))} options={data.missionPack.killzones.map((k) => ({ value: k, label: k }))} />
+      <ChoiceField label={kt('Killzone')} value={killzone} onChange={(k) => (setKillzone(k), setMap(1))} options={data.missionPack.killzones.map((k) => ({ value: k, label: k }))} />
       <ChoiceField label="Карта" value={map} onChange={setMap} inlineMax={6} options={Array.from({ length: data.missionPack.mapsPerKillzone }, (_, i) => ({ value: i + 1, label: String(i + 1) }))} />
       {shown ? <KtMapPanel map={shown} mapKey={data.mapKey} /> : <p className="text-sm text-fg-3">Этой карты нет в данных.</p>}
     </section>
@@ -876,7 +879,7 @@ function PloysPanel({ state, seat, roster, dispatch }: { state: KtState; seat: S
   return (
     <div className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-2.5">
       <GameLabel>
-        {title} · {state.phase === 'strategy' ? 'Strategy' : 'Firefight'} phase
+        {title} · {state.phase === 'strategy' ? kt('Strategy phase') : kt('Firefight phase')}
       </GameLabel>
       {!team && <p className="text-[12px] text-fg-3">Загрузка уловок…</p>}
       {team && !list.length && <p className="text-[12px] text-fg-3">В данных команды нет таких уловок.</p>}

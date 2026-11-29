@@ -1,5 +1,6 @@
 import type { SimActionDef, SimContext, SimRules } from './sim';
 import { COHERENCY_AOS } from './deploy';
+import { kt } from '../skirmish/ktTerms';
 
 /**
  * Симулятор игровых моментов (этап 3, 27.11.2026): Age of Sigmar 4, Kill Team (2024), Warcry.
@@ -36,13 +37,13 @@ function actionsAos(c: SimContext): SimActionDef[] {
       return [{ id: 'shoot', label: 'Стрелять', en: 'Shoot', kind: 'shoot', mark: 'shot', blocked: first(notPlaced, notActive, f.shot && 'отряд уже стрелял', ranOrRetreated, c.engaged && c.shootInCombat === false && 'отряд в бою — нужно оружие Shoot in Combat (16.0)'), hint: c.engaged ? 'в бою: только оружие Shoot in Combat, цель — отряд в бою с ним (16.0)' : 'выберите цель: проверка дистанции', rule: '14.2 Shoot; 16.0' }];
     case 'charge':
       return [
-        { id: 'charge', label: 'Charge', en: 'Charge', kind: 'move', distance: { dice: 2 }, endNear: 0.5, failable: true, mark: 'charged', blocked: first(notPlaced, notActive, f.charged && 'отряд уже нападал', c.engaged && 'отряд в бою', ranOrRetreated), hint: 'бросок 2D6 — дистанция; закончить в ½″ от врага', rule: 'Charge' },
+        { id: 'charge', label: kt('Charge'), en: 'Charge', kind: 'move', distance: { dice: 2 }, endNear: 0.5, failable: true, mark: 'charged', blocked: first(notPlaced, notActive, f.charged && 'отряд уже нападал', c.engaged && 'отряд в бою', ranOrRetreated), hint: 'бросок 2D6 — дистанция; закончить в ½″ от врага', rule: 'Charge' },
       ];
     case 'combat': {
       const can = c.engaged || f.charged;
       return [
         { id: 'pilein', label: 'Pile-in', en: 'Pile-in', kind: 'move', distance: { fixed: 3 }, mark: 'pileIn', keepEngaged: true, blocked: first(notPlaced, f.pileIn && 'уже было', !can && 'только отряд в бою или нападавший'), hint: 'до 3″, не дальше от цели; остаться в бою со всеми, с кем был (15.3)', rule: '15.3 Pile-in' },
-        { id: 'fight', label: 'Fight', en: 'Fight', kind: 'fight', mark: 'fought', blocked: first(notPlaced, f.fought && 'отряд уже сражался', !can && 'отряд не в бою и не нападал'), hint: 'выберите цель в бою', rule: 'Fight' },
+        { id: 'fight', label: kt('Fight'), en: 'Fight', kind: 'fight', mark: 'fought', blocked: first(notPlaced, f.fought && 'отряд уже сражался', !can && 'отряд не в бою и не нападал'), hint: 'выберите цель в бою', rule: 'Fight' },
       ];
     }
     default:
@@ -77,16 +78,16 @@ function actionsKt(c: SimContext): SimActionDef[] {
   const f = c.flags;
   const did = f.did ?? [];
   const conceal = (f.order ?? 'conceal') === 'conceal';
-  const base = first(!c.placed && 'оперативник не на столе', !c.active && 'сейчас активация другого игрока', f.expended && 'оперативник уже активирован в этом turning point');
+  const base = first(!c.placed && 'оперативник не на столе', !c.active && 'сейчас активация другого игрока', f.expended && `оперативник уже активирован в этом ${kt('Turning point')}`);
   // одно и то же действие — не больше раза за активацию
   const again = (id: string) => did.includes(id) && 'это действие уже было в этой активации';
   return [
-    { id: 'reposition', label: 'Reposition', en: 'Reposition', kind: 'move', ap: 1, distance: { move: true }, endUnengaged: true, blocked: first(base, again('reposition'), c.engaged && 'враг в control range', did.includes('fallback') && 'в этой активации был Fall Back', did.includes('charge') && 'в этой активации был Charge', c.move == null && 'нет Move'), hint: `1AP · до ${inch(c.move)}`, rule: 'Reposition' },
-    { id: 'dash', label: 'Dash', en: 'Dash', kind: 'move', ap: 1, distance: { fixed: 3 }, endUnengaged: true, blocked: first(base, again('dash'), c.engaged && 'враг в control range', did.includes('charge') && 'в этой активации был Charge'), hint: '1AP · до 3″', rule: 'Dash' },
-    { id: 'fallback', label: 'Fall Back', en: 'Fall Back', kind: 'move', ap: 2, distance: { move: true }, endUnengaged: true, blocked: first(base, again('fallback'), !c.engaged && 'только когда враг в control range', did.includes('reposition') && 'в этой активации был Reposition', did.includes('charge') && 'в этой активации был Charge', c.move == null && 'нет Move'), hint: `2AP · до ${inch(c.move)}; нельзя закончить в control range`, rule: 'Fall Back' },
-    { id: 'charge', label: 'Charge', en: 'Charge', kind: 'move', ap: 1, distance: { move: true, plus: 2 }, endNear: KT_CONTROL, blocked: first(base, again('charge'), conceal && 'приказ Conceal', c.engaged && 'враг уже в control range', did.includes('reposition') && 'в этой активации был Reposition', did.includes('dash') && 'в этой активации был Dash', did.includes('fallback') && 'в этой активации был Fall Back', c.move == null && 'нет Move'), hint: `1AP · до ${c.move != null ? `${c.move + 2}″` : 'Move + 2″'}; закончить в control range (1″) врага`, rule: 'Charge' },
-    { id: 'shoot', label: 'Shoot', en: 'Shoot', kind: 'shoot', ap: 1, blocked: first(base, again('shoot'), conceal && 'приказ Conceal', c.engaged && 'враг в control range'), hint: '1AP · цель видима и без своих оперативников в её control range', rule: 'Shoot' },
-    { id: 'fight', label: 'Fight', en: 'Fight', kind: 'fight', ap: 1, blocked: first(base, again('fight'), !c.engaged && 'враг не в control range'), hint: '1AP · цель в control range', rule: 'Fight' },
+    { id: 'reposition', label: kt('Reposition'), en: 'Reposition', kind: 'move', ap: 1, distance: { move: true }, endUnengaged: true, blocked: first(base, again('reposition'), c.engaged && `враг в ${kt('control range')}`, did.includes('fallback') && `в этой активации был ${kt('Fall Back')}`, did.includes('charge') && `в этой активации был ${kt('Charge')}`, c.move == null && 'нет характеристики Move'), hint: `1AP · до ${inch(c.move)}`, rule: 'Reposition' },
+    { id: 'dash', label: kt('Dash'), en: 'Dash', kind: 'move', ap: 1, distance: { fixed: 3 }, endUnengaged: true, blocked: first(base, again('dash'), c.engaged && `враг в ${kt('control range')}`, did.includes('charge') && `в этой активации был ${kt('Charge')}`), hint: '1AP · до 3″', rule: 'Dash' },
+    { id: 'fallback', label: kt('Fall Back'), en: 'Fall Back', kind: 'move', ap: 2, distance: { move: true }, endUnengaged: true, blocked: first(base, again('fallback'), !c.engaged && `только когда враг в ${kt('control range')}`, did.includes('reposition') && `в этой активации был ${kt('Reposition')}`, did.includes('charge') && `в этой активации был ${kt('Charge')}`, c.move == null && 'нет характеристики Move'), hint: `2AP · до ${inch(c.move)}; нельзя закончить в ${kt('control range')}`, rule: 'Fall Back' },
+    { id: 'charge', label: kt('Charge'), en: 'Charge', kind: 'move', ap: 1, distance: { move: true, plus: 2 }, endNear: KT_CONTROL, blocked: first(base, again('charge'), conceal && `приказ ${kt('Conceal')}`, c.engaged && `враг уже в ${kt('control range')}`, did.includes('reposition') && `в этой активации был ${kt('Reposition')}`, did.includes('dash') && `в этой активации был ${kt('Dash')}`, did.includes('fallback') && `в этой активации был ${kt('Fall Back')}`, c.move == null && 'нет характеристики Move'), hint: `1AP · до ${c.move != null ? `${c.move + 2}″` : 'Move + 2″'}; закончить в ${kt('control range')} (1″) врага`, rule: 'Charge' },
+    { id: 'shoot', label: kt('Shoot'), en: 'Shoot', kind: 'shoot', ap: 1, blocked: first(base, again('shoot'), conceal && `приказ ${kt('Conceal')}`, c.engaged && `враг в ${kt('control range')}`), hint: `1AP · цель видима и без своих оперативников в её ${kt('control range')}`, rule: 'Shoot' },
+    { id: 'fight', label: kt('Fight'), en: 'Fight', kind: 'fight', ap: 1, blocked: first(base, again('fight'), !c.engaged && `враг не в ${kt('control range')}`), hint: `1AP · цель в ${kt('control range')}`, rule: 'Fight' },
   ];
 }
 
@@ -94,8 +95,8 @@ export const rulesKt: SimRules = {
   system: 'kt',
   title: 'Kill Team',
   phases: [
-    { id: 'strategy', label: 'Strategy', en: 'Strategy phase' },
-    { id: 'firefight', label: 'Firefight', en: 'Firefight phase' },
+    { id: 'strategy', label: kt('Strategy phase'), en: 'Strategy phase' },
+    { id: 'firefight', label: kt('Firefight phase'), en: 'Firefight phase' },
   ],
   engagement: KT_CONTROL,
   actions: actionsKt,
@@ -112,7 +113,7 @@ function actionsWarcry(c: SimContext): SimActionDef[] {
   const f = c.flags;
   const base = first(!c.placed && 'боец не на столе', !c.active && 'сейчас активация другого игрока', f.expended && 'боец уже активирован в этом раунде');
   return [
-    { id: 'move', label: 'Move', en: 'Move', kind: 'move', ap: 1, distance: { move: true }, blocked: first(base, c.engaged && 'враг в 1″ — только Disengage', c.move == null && 'нет Move'), hint: `до ${inch(c.move)}; нельзя начать в 1″ от врага`, rule: 'Move action' },
+    { id: 'move', label: 'Move', en: 'Move', kind: 'move', ap: 1, distance: { move: true }, blocked: first(base, c.engaged && 'враг в 1″ — только Disengage', c.move == null && 'нет характеристики Move'), hint: `до ${inch(c.move)}; нельзя начать в 1″ от врага`, rule: 'Move action' },
     { id: 'disengage', label: 'Disengage', en: 'Disengage', kind: 'move', ap: 1, distance: { fixed: 3 }, endUnengaged: true, blocked: first(base, !c.engaged && 'только в 1″ от врага'), hint: 'до 3″; закончить дальше 1″ от всех врагов', rule: 'Disengage action' },
     { id: 'attack', label: 'Attack', en: 'Attack', kind: 'shoot', ap: 1, blocked: base, hint: c.engaged ? 'враг в 1″ — цель только из них' : 'видимый враг в дальности оружия', rule: 'Attack action' },
     { id: 'wait', label: 'Wait', en: 'Wait', kind: 'wait', ap: 1, blocked: base, hint: (f.spent ?? 0) === 0 ? 'первым действием — можно активировать позже с 1 действием' : 'завершить активацию', rule: 'Wait action' },
