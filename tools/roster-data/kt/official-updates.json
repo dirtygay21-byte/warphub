@@ -1,5 +1,5 @@
 {
- "_doc": "Официальное обновление GW «Kill Team: October Update» (28.10.2026), которого нет в ktdash. Применяется import-ktdash.mjs после импорта: find → replace в тексте правила (find обязан встретиться ровно 1 раз в каждом найденном правиле; find: null — текст правила заменяется целиком). Тексты замен — дословно из раздела Update Log (Errata October ’26) PDF правил команд с warhammer-community.com (скачаны 29.11.2026, в репозиторий не кладутся). Решение владельца 29.11.2026.",
+ "_doc": "Официальное обновление GW «Kill Team: October Update» (28.10.2026), которого нет в ktdash. Применяется import-ktdash.mjs после импорта: find → replace в тексте правила (find обязан встретиться ровно 1 раз в каждом найденном правиле; find: null — текст правила заменяется целиком). Тексты замен — дословно из раздела Update Log (Errata October ’26 и прежние эррата, id …-E<n>, сверка 29.11.2026) PDF правил команд с warhammer-community.com (скачаны 29.11.2026, в репозиторий не кладутся). Решение владельца 29.11.2026.",
  "source": {
   "name": "Kill Team: October Update (Games Workshop)",
   "url": "https://www.warhammer-community.com/en-gb/articles/k04goqrk/kill-team-october-update/",
@@ -269,6 +269,308 @@
    "find": "Once per turning point, when an enemy operative within 8\" of this operative is activated,",
    "replace": "Once per turning point, when your opponent would activate an enemy operative within 8\" of this operative is activated,",
    "doc": "Kill Team Team Rules: XV26 Stealth Battlesuits (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "team": "NEC-CAN",
+   "target": {
+    "ability": "Obelisk Node Control"
+   },
+   "find": "Whenever this operative would perform a mission action (excluding Retrieve, Approved Ops 2025), if it requires this operative to",
+   "replace": "Whenever this operative would perform a mission action (excluding Pick Up Marker or Retrieve, Approved Ops 2025), if it requires this operative to",
+   "doc": "Kill Team Team Rules: canoptek_circle (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "CAN-E1"
+  },
+  {
+   "team": "NEC-CAN",
+   "target": {
+    "ability": "*Dimensional Banishment"
+   },
+   "find": "if the result is higher than the target's remaining wounds, the target is incapacitated (taking precedence over rules that prevent incapacitation, e.g. Medic!, FELLGOR RAVAGER Frenzy) and your opponent cannot place a Reanimation marker (HIEROTEK CIRCLE ) for that operative, if relevant",
+   "replace": "if the result is higher than the target’s remaining wounds, the target is incapacitated (taking precedence over rules that prevent incapacitation, e.g. Medic!, FELLGOR RAVAGER Frenzy) and your opponent cannot place a Reanimation marker (HIEROTEK CIRCLE ) for that operative, if relevant. This rule has no effect if the target is a NEMESIS operative or Red Terror NPO",
+   "doc": "Kill Team Team Rules: canoptek_circle (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "CAN-E2"
+  },
+  {
+   "team": "CHAOS-CULT",
+   "target": {
+    "ploy": "Exaltation In Pain"
+   },
+   "find": "You can ignore any changes to the Hit stat of friendly CHAOS CULT operatives' weapons from being injured",
+   "replace": "You can ignore any changes to the Hit stat of friendly CHAOS CULT operatives’ weapons from being injured (including their weapons’ stats)",
+   "doc": "Kill Team Team Rules: chaos_cult (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "CULT-E1"
+  },
+  {
+   "team": "CHAOS-CULT",
+   "target": {
+    "ploy": "Unleash The Daemon"
+   },
+   "find": "Use this firefight ploy during a friendly CHAOS CULT MUTANT or CHAOS CULT TORMENT operative's activation",
+   "replace": "Use this firefight ploy during a friendly CHAOS CULT MUTANT or CHAOS CULT TORMENT operative’s activation, before or after it performs an action",
+   "doc": "Kill Team Team Rules: chaos_cult (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "CULT-E2"
+  },
+  {
+   "team": "IMP-DW",
+   "target": {
+    "ploy": "Mission Tactics"
+   },
+   "find": "Whenever a friendly DEATHWATCH operative is shooting against or fighting against an enemy operative that has that order",
+   "replace": "Whenever a friendly DEATHWATCH operative is shooting against, fighting against, or retaliating against an enemy operative that has that order,",
+   "doc": "Kill Team Team Rules: deathwatch (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "DW-E1"
+  },
+  {
+   "team": "IMP-DW",
+   "target": {
+    "ploy": "The Shield That Slays"
+   },
+   "find": "Whenever a friendly DEATHWATCH operative is wholly within your opponent's territory, Normal Dmg of 4 or more inflicts 1 less damage on it",
+   "replace": "Whenever a friendly DEATHWATCH operative is wholly within your opponent’s territory, Normal and Critical Dmg of 4 or more inflicts 1 less damage on it",
+   "doc": "Kill Team Team Rules: deathwatch (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "DW-E2"
+  },
+  {
+   "team": "IMP-DW",
+   "target": {
+    "ploy": "Suffer Not The Alien"
+   },
+   "find": "if it's shooting against or fighting against an operative that doesn't have the CHAOS or IMPERIUM keyword",
+   "replace": "if it’s shooting against, fighting against, or retaliating against an operative that doesn’t have the CHAOS or IMPERIUM keyword",
+   "doc": "Kill Team Team Rules: deathwatch (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "DW-E3"
+  },
+  {
+   "team": "IMP-AES",
+   "target": {
+    "ability": "Veriscant"
+   },
+   "find": "that friendly operative's weapons have the Lethal 5+ and Severe weapon rules",
+   "replace": "that friendly operative’s weapons have the Lethal 5+ and Severe weapon rules ; if the weapon already has that weapon rule, it also has the Lethal 5+ weapon rule",
+   "doc": "Kill Team Team Rules: exaction_squad (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "AES-E1"
+  },
+  {
+   "team": "IMP-AES",
+   "target": {
+    "ability": "Spot"
+   },
+   "find": "Select one enemy operative visible to and within 8\" of this operative. Until the end of the turning point, whenever a friendly EXACTION SQUAD operative is shooting that enemy operative,\r you can use this effect. If you do",
+   "replace": "SUPPORT. Select one enemy operative visible to and within 8” of this operative. Until the end of the turning point, whenever a friendly EXACTION SQUAD operative within 3” of this operative is shooting that enemy operative, you can use this effect. If you do",
+   "doc": "Kill Team Team Rules: exaction_squad (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "AES-E2"
+  },
+  {
+   "team": "CHAOS-FELL",
+   "target": {
+    "ability": "Frenzy"
+   },
+   "find": "An enemy operative is shooting it and Critical Dmg is inflicted on it",
+   "replace": "An enemy operative is shooting it and Normal Dmg from two or more attack dice is inflicted on it",
+   "doc": "Kill Team Team Rules: fellgor_ravagers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "FELL-E1"
+  },
+  {
+   "team": "CHAOS-FELL",
+   "target": {
+    "ploy": "Ambush"
+   },
+   "find": "Whenever a friendly FELLGOR RAVAGER operative that's ambushing is fighting,\r you can retain one of your normal successes as a critical success instead",
+   "replace": "Whenever a friendly FELLGOR RAVAGER operative that’s ambushing is fighting, you can retain one of your fails as a normal success instead of discarding it, or you can retain one of your normal successes as a critical success instead",
+   "doc": "Kill Team Team Rules: fellgor_ravagers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "FELL-E2"
+  },
+  {
+   "team": "CHAOS-GPI",
+   "target": {
+    "equipment": "Mutoid Vermin"
+   },
+   "find": "After revealing this equipment option, add four GELLERPOX INFECTED MUTOID VERMIN operatives to your kill team for the battle",
+   "replace": "After revealing this equipment option, add four GELLERPOX INFECTED MUTOID VERMIN operatives to your kill team for the battle. You can select this equipment option up to twice per battle",
+   "doc": "Kill Team Team Rules: gellerpox_infected (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GPI-E1"
+  },
+  {
+   "team": "CHAOS-GPI",
+   "target": {
+    "ploy": "Rust Emanations"
+   },
+   "find": "Whenever a friendly GELLERPOX INFECTED NIGHTMARE HULK operative is fighting, your opponent cannot retain results of 3 as successes",
+   "replace": "Whenever a friendly GELLERPOX INFECTED operative (excluding MUTOID VERMIN) is fighting or retaliating, your opponent cannot retain results of 3 as successes",
+   "doc": "Kill Team Team Rules: gellerpox_infected (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GPI-E2"
+  },
+  {
+   "team": "CHAOS-GORE",
+   "target": {
+    "ability": "Khorne's Favour"
+   },
+   "find": "Once during each of this operative's activations, if its GORE TANK is empty",
+   "replace": "Once during each of this operative’s activations, before or after it performs an action, if its GORE TANK is empty,",
+   "doc": "Kill Team Team Rules: goremongers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GORE-E1"
+  },
+  {
+   "team": "CHAOS-GORE",
+   "target": {
+    "ability": "Impending Apotheosis"
+   },
+   "find": "Once per battle, when an attack dice inflicts Normal damage on this operative",
+   "replace": "Once per battle, when an attack dice inflicts Normal Dmg on this operative,",
+   "doc": "Kill Team Team Rules: goremongers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GORE-E2"
+  },
+  {
+   "team": "AEL-HOTA",
+   "target": {
+    "ability": "Cunning"
+   },
+   "find": "In the Gambit step of each Strategy phase, if you pass at the first opportunity, you gain 1CP",
+   "replace": "In the Gambit step of each Strategy phase, if this operative is in the killzone and you pass at the first opportunity, you gain 1CP",
+   "doc": "Kill Team Team Rules: hand_of_the_archon (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HOTA-E1"
+  },
+  {
+   "team": "AEL-HOTA",
+   "target": {
+    "ability": "Power From Pain"
+   },
+   "find": "You cannot use more than one invigoration per activation or counteraction, except Stimulated Senses, which can be used in addition to",
+   "replace": "You cannot use more than one invigoration per activation or counteraction, except Stimulated Senses, which can be used once per activation or counteraction in addition to another invigoration.",
+   "doc": "Kill Team Team Rules: hand_of_the_archon (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HOTA-E2"
+  },
+  {
+   "team": "VOT-HKY",
+   "target": {
+    "equipment": "Stabilized Bolt Shells"
+   },
+   "find": "improve the Hit stat of that weapon by 1 and add 1 to both of its damage stats",
+   "replace": "improve the Hit stat of that weapon by 1 and add 1 to both of its Dmg stats, and that weapon has the Accurate 1 weapon rule",
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HKY-E1"
+  },
+  {
+   "team": "IMP-INB",
+   "target": {
+    "equipment": "Slugs"
+   },
+   "find": "improve the Hit stat of that weapon by 1 and add 1 to both of its Dmg stats",
+   "replace": "improve the Hit stat of that weapon by 1 and add 1 to both of its Dmg stats, and that weapon has the Accurate 1 weapon rule",
+   "doc": "Kill Team Team Rules: imperial_navy_breachers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INB-E1"
+  },
+  {
+   "team": "IMP-INQ",
+   "target": {
+    "ability": "Expendable",
+    "operative": "Tome-Skull"
+   },
+   "find": "survive' or be incapacitated (if it escapes/survives/is incapacitated by enemy operatives",
+   "replace": "survive’ or be incapacitated by enemy operatives",
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INQ-E1"
+  },
+  {
+   "team": "IMP-INQ",
+   "target": {
+    "ability": "Scrivener"
+   },
+   "find": "Each subsequent time your opponent uses each ploy during the battle (excluding Command Re-roll), you gain 1CP",
+   "replace": "Each subsequent time your opponent uses each ploy during the battle (excluding Command Re-roll), if this operative is in the killzone, you gain 1CP",
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INQ-E3"
+  },
+  {
+   "team": "CHAOS-BLD",
+   "target": {
+    "ploy": "Glory Kill"
+   },
+   "find": "Select one enemy operative. Until",
+   "replace": "Select one enemy operative visible to a friendly BLOODED operative. Until",
+   "doc": "Kill Team Team Rules: blooded (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "BLD-E1"
+  },
+  {
+   "team": "VOT-HKY",
+   "target": {
+    "ability": "Veteran Adventurer"
+   },
+   "find": "if this operative is not within control range of enemy operatives,",
+   "replace": "if this operative is in the killzone and isn’t within control range of enemy operatives,",
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HKY-E2"
+  },
+  {
+   "team": "IMP-INB",
+   "target": {
+    "ploy": "Deck Hand"
+   },
+   "find": "before or after it performs an action.\r That operative can move",
+   "replace": "before or after it performs an action if it has an APL stat of 1 or 2. That operative can move",
+   "doc": "Kill Team Team Rules: imperial_navy_breachers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INB-E2"
+  },
+  {
+   "team": "IMP-INQ",
+   "target": {
+    "ability": "Inquisitorial Tomes"
+   },
+   "find": "STRATEGIC GAMBIT and/or when this operative is activated.",
+   "replace": "STRATEGIC GAMBIT if this operative is in the killzone and/or when this operative is activated.",
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INQ-E4"
+  },
+  {
+   "team": "IMP-INQ",
+   "target": {
+    "ability": "Inquisitorial Tomes"
+   },
+   "find": "(they can be the same,",
+   "replace": "(they cannot be the same,",
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INQ-E5"
+  },
+  {
+   "team": "CHAOS-GORE",
+   "target": {
+    "equipment": "Wrist Chains"
+   },
+   "find": "great chainaxe (ignore its Brutal weapon rule), pickrippers.",
+   "replace": "great chainaxe (ignore its Brutal weapon rule), pickrippers. If that melee weapon has the Balanced or Relentless weapon rules as a result of the Enhanced Violence strategy ploy, it has those weapon rules while it is a ranged weapon.",
+   "doc": "Kill Team Team Rules: goremongers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GORE-E3"
+  },
+  {
+   "team": "CHAOS-GORE",
+   "target": {
+    "ability": "Obsessive Bloodlust"
+   },
+   "find": "Once during each of this operative's activations, when this operative ends the Fight action,",
+   "replace": "Once per turning point, when an operative with this rule ends the Fight action,",
+   "doc": "Kill Team Team Rules: goremongers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "GORE-E4"
+  },
+  {
+   "team": "IMP-INB",
+   "target": {
+    "ability": "Boost"
+   },
+   "find": "Until the end of the activation, add 6\" to this operative's Move stat.",
+   "replace": "The next time this operative performs a Charge action during this activation, add 4\" to the distance it can move (instead of 2\").",
+   "doc": "Kill Team Team Rules: imperial_navy_breachers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INB-E3"
+  },
+  {
+   "team": "IMP-INQ",
+   "target": {
+    "ability": "Expendable",
+    "operative": "Navis"
+   },
+   "find": "It's also ignored for victory conditions that require operatives to ‘escape', ‘survive' or be incapacitated (if it escapes/survives/is incapacitated, determining",
+   "replace": "It’s also ignored for victory conditions and scoring VPs if either require operatives to ‘escape’, ‘survive’ or be incapacitated by enemy operatives, determining",
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "INQ-E2"
   }
  ],
  "notApplied": [
@@ -306,6 +608,26 @@
    "team": "—",
    "rule": "Rules Commentary October ’26 (Q&A команд и основных правил)",
    "reason": "комментарии (вопрос-ответ) в данных WarpHub не хранятся"
+  },
+  {
+   "team": "IMP-HC",
+   "rule": "Team selection: «You cannot select more than seven of these operatives combined.»",
+   "reason": "ограничение состава — в WarpHub состав из composition.json (разобран вручную); правка состава — отдельно"
+  },
+  {
+   "team": "IMP-INB",
+   "rule": "Team selection (Endurant): «Other than ARMSMAN and GUNNER operatives, your kill team …»",
+   "reason": "ограничение состава — как выше"
+  },
+  {
+   "team": "NEC-CAN",
+   "rule": "Macrocyte Warrior, Aggressive Defence",
+   "reason": "цитата в Update Log не совпадает со структурой текста ktdash — нужна ручная сверка по PDF"
+  },
+  {
+   "team": "AEL-HOTA, IMP-AES",
+   "rule": "Chain Snare, Manacles: «activation/counteraction»",
+   "reason": "только формулировка (смысл тот же) — не меняется"
   }
  ]
 }

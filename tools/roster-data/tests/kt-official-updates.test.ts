@@ -8,12 +8,14 @@ const ROOT = join(import.meta.dirname, '../../..');
 const official = JSON.parse(readFileSync(join(ROOT, 'tools/roster-data/kt/official-updates.json'), 'utf8'));
 const team = (id: string) => JSON.parse(readFileSync(join(ROOT, 'backend/roster-data/kt/t', `${id}.json`), 'utf8'));
 
-test('каждая правка October ’26 есть в данных команды (у всех найденных правил)', () => {
+test('каждая официальная правка (October ’26 и прежние эррата Update Log) есть в данных команды (у всех найденных правил)', () => {
   assert.equal(official.source.date, '2026-10-28');
   for (const it of official.items) {
     const t = team(it.team);
     const rules = it.target.ploy
       ? t.ploys.filter((p: { name: string }) => p.name === it.target.ploy)
+      : it.target.equipment
+      ? t.equipment.filter((e: { name: string }) => e.name === it.target.equipment)
       : t.operatives.filter((o: { name: string }) => !it.target.operative || o.name.includes(it.target.operative)).flatMap((o: { abilities?: { name: string }[] }) => (o.abilities ?? []).filter((a) => a.name === it.target.ability));
     assert.ok(rules.length > 0, it.id);
     for (const r of rules) {
