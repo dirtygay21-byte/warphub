@@ -174,6 +174,33 @@ for (const [id, t] of Object.entries(files)) {
   t.structure = COMPOSITION[id] ?? null;
   if (!t.special && !COMPOSITION[id]) report.warnings.push(`нет разобранного состава для ${id} — счётчик по тексту`);
 }
+// официальные правки GW, которых нет в ktdash (решение владельца 29.11.2026): tools/roster-data/kt/official-updates.json
+const OFFICIAL = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'kt', 'official-updates.json'), 'utf8'));
+function applyOfficialUpdates(teamFiles, official, rep) {
+  let applied = 0;
+  for (const it of official.items) {
+    const t = teamFiles[it.team];
+    if (!t) { rep.errors.push(`официальная правка ${it.id}: нет команды ${it.team}`); continue; }
+    const hits = [];
+    if (it.target.ploy) for (const p of t.ploys) if (p.name === it.target.ploy) hits.push(p);
+    if (it.target.ability) for (const o of t.operatives) if (!it.target.operative || o.name.includes(it.target.operative)) for (const a of o.abilities ?? []) if (a.name === it.target.ability) hits.push(a);
+    if (!hits.length) { rep.errors.push(`официальная правка ${it.id}: правило не найдено (${JSON.stringify(it.target)})`); continue; }
+    let ok = true;
+    for (const h of hits) {
+      if (it.find === null) { h.text = it.replace; continue; }
+      if (h.text.includes(it.replace)) continue; // уже в новой редакции
+      const n = h.text.split(it.find).length - 1;
+      if (n !== 1) { ok = false; rep.errors.push(`официальная правка ${it.id}: «${it.find.slice(0, 50)}…» встречается ${n} раз в ${it.team} ${h.name}`); continue; }
+      h.text = h.text.replace(it.find, () => it.replace);
+    }
+    if (ok) applied++;
+  }
+  rep.info.push(`официальные правки GW (${official.source.name}, ${official.source.date}): применено ${applied} из ${official.items.length}; не применено (пробелы источника) — ${official.notApplied.length}, см. tools/roster-data/kt/official-updates.json`);
+  return applied;
+}
+applyOfficialUpdates(files, OFFICIAL, report);
+index.officialUpdates = { name: OFFICIAL.source.name, url: OFFICIAL.source.url, date: OFFICIAL.source.date, items: OFFICIAL.items.length };
+
 const out = new Map([[path.join(OUT, 'index.json'), index], ...Object.entries(files).map(([id, t]) => [path.join(OUT, 't', `${id}.json`), t])]);
 if (process.argv.includes('--check')) {
   const stale = [...out].filter(([f, v]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== JSON.stringify(v) + '\n').map(([f]) => path.basename(f));

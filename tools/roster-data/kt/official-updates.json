@@ -1,0 +1,311 @@
+{
+ "_doc": "Официальное обновление GW «Kill Team: October Update» (28.10.2026), которого нет в ktdash. Применяется import-ktdash.mjs после импорта: find → replace в тексте правила (find обязан встретиться ровно 1 раз в каждом найденном правиле; find: null — текст правила заменяется целиком). Тексты замен — дословно из раздела Update Log (Errata October ’26) PDF правил команд с warhammer-community.com (скачаны 29.11.2026, в репозиторий не кладутся). Решение владельца 29.11.2026.",
+ "source": {
+  "name": "Kill Team: October Update (Games Workshop)",
+  "url": "https://www.warhammer-community.com/en-gb/articles/k04goqrk/kill-team-october-update/",
+  "downloads": "https://www.warhammer-community.com/en-gb/downloads/kill-team/",
+  "date": "2026-10-28",
+  "checked": "2026-11-29"
+ },
+ "items": [
+  {
+   "id": "BLD-1",
+   "team": "CHAOS-BLD",
+   "target": {
+    "operative": "Traitor Thug",
+    "ability": "Tough"
+   },
+   "find": "inflicts 1 less damage on it.",
+   "replace": "inflicts 1 less damage on it. This isn't cumulative with the Fortified STIMM rule (see CORPSEMAN).",
+   "doc": "Kill Team Team Rules: Blooded (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "BBRO-1",
+   "team": "TYR-BBRO",
+   "target": {
+    "ability": "Jam"
+   },
+   "find": "or until your opponent has activated a number of enemy operatives after this action equal to the roll (whichever comes first)",
+   "replace": "or until your opponent has completed the activation of a number of enemy operatives after this action equal to the result of the D6 (whichever comes first).",
+   "doc": "Kill Team Team Rules: Brood Brothers (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "BBRO-2",
+   "team": "TYR-BBRO",
+   "target": {
+    "ability": "Jam"
+   },
+   "find": "This operative cannot perform this action while within control range of an enemy operative.",
+   "replace": "This operative cannot perform this action while within control range of an enemy operative or more than once per turning point.",
+   "doc": "Kill Team Team Rules: Brood Brothers (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "CULT-1",
+   "team": "CHAOS-CULT",
+   "target": {
+    "ability": "Accursed Mutant"
+   },
+   "find": "(excluding Operate Hatch)",
+   "replace": "(excluding Breach and Operate Hatch)",
+   "doc": "Kill Team Team Rules: Chaos Cult (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "CULT-2",
+   "team": "CHAOS-CULT",
+   "target": {
+    "ability": "Accursed Torment"
+   },
+   "find": "This operative cannot use any weapons that are not on its datacard, or perform the Pick Up Marker, unique or mission actions (excluding Operate Hatch).",
+   "replace": "This operative cannot use any weapons that aren’t on its datacard, or perform the Pick Up Marker, unique or mission actions (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Chaos Cult (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "DW-1",
+   "team": "IMP-DW",
+   "target": {
+    "ability": "Advanced Omni-Scrambler"
+   },
+   "find": "- Your opponent has activated a number of enemy operatives equal to the result of the D6.",
+   "replace": "- Your opponent has completed the activation of a number of enemy operatives equal to the result of the D6.",
+   "doc": "Kill Team Team Rules: Deathwatch (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "AES-1",
+   "team": "IMP-AES",
+   "target": {
+    "ploy": "Execution Order"
+   },
+   "find": "Use this firefight ploy when an enemy operative performs a mission action (excluding Operate Hatch).",
+   "replace": "Use this firefight ploy when an enemy operative performs a mission action (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Exaction Squad (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "FELL-1",
+   "team": "CHAOS-FELL",
+   "target": {
+    "ability": "Frenzy"
+   },
+   "find": "- It cannot perform the Pick Up Marker,unique (excluding Sweeping Blow, see VANDAL), or mission actions (excluding Operate Hatch).",
+   "replace": "- It cannot perform the Pick Up Marker, unique (excluding Sweeping Blow, see VANDAL) or mission actions (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Fellgor Ravagers (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "FELL-2",
+   "team": "CHAOS-FELL",
+   "target": {
+    "ability": "Berserker"
+   },
+   "find": "(excluding Operate Hatch)",
+   "replace": "(excluding Breach and Operate Hatch)",
+   "doc": "Kill Team Team Rules: Fellgor Ravagers (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "GPI-1",
+   "team": "CHAOS-GPI",
+   "target": {
+    "ability": "Nightmare Hulk"
+   },
+   "find": "(excluding Operate Hatch)",
+   "replace": "(excluding Breach and Operate Hatch)",
+   "doc": "Kill Team Team Rules: Gellerpox Infected (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "HOTA-1",
+   "team": "AEL-HOTA",
+   "target": {
+    "ploy": "Merciless Sadists"
+   },
+   "find": "is shooting against or fighting against a wounded enemy operative,",
+   "replace": "is shooting against or fighting against an enemy operative that was wounded at the start of the action,",
+   "doc": "Kill Team Team Rules: Hand of the Archon (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "HOTA-2",
+   "team": "AEL-HOTA",
+   "target": {
+    "ploy": "Prey On The Wounded"
+   },
+   "find": "if it's shooting against or fighting against a wounded enemy operative.",
+   "replace": "if it’s shooting against or fighting against an enemy operative that was wounded at the start of the action.",
+   "doc": "Kill Team Team Rules: Hand of the Archon (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "HKY-1",
+   "team": "VOT-HKY",
+   "target": {
+    "ploy": "Stalwart Defence"
+   },
+   "find": "(i.e, Devastating with a distance)",
+   "replace": "(i.e, Devastating with a distance)\nYou cannot use this ploy during an activation in which you’ve interrupted with the Guard action (or vice versa).",
+   "doc": "Kill Team Team Rules: Hernkyn Yaegirs (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "HC-1",
+   "team": "IMP-HC",
+   "target": {
+    "ploy": "Scrap Code Overload"
+   },
+   "find": "would perform the Pick Up Marker or a mission action (excluding Operate Hatch).",
+   "replace": "would perform the Pick Up Marker or a mission action (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Hunter Clade (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "INQ-1",
+   "team": "IMP-INQ",
+   "target": {
+    "ploy": "Denounce"
+   },
+   "find": "or your opponent has activated a number of enemy operatives equal to the result of the D3 (whichever comes first).",
+   "replace": "or your opponent has completed the activation of a number of enemy operatives equal to the result of the D3 (whichever comes first).",
+   "doc": "Kill Team Team Rules: Inquisitorial Agents (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "INQ-2",
+   "team": "IMP-INQ",
+   "target": {
+    "ploy": "Intimidating Presence"
+   },
+   "find": "performs the Pick Up Marker or a mission action (excluding Operate Hatch).",
+   "replace": "performs the Pick Up Marker or a mission action (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Inquisitorial Agents (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "LEG-1",
+   "team": "CHAOS-LEG",
+   "target": {
+    "ability": "Unleash Daemon"
+   },
+   "find": "- This operative cannot perform the Pick Up Marker or mission actions (excluding Operate Hatch).",
+   "replace": "- This operative cannot perform the Pick Up Marker or mission actions (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Legionaries (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "NC-1",
+   "team": "CHAOS-NC",
+   "target": {
+    "ploy": "The Black Hunt"
+   },
+   "find": "is shooting against, fighting against or retaliating against a wounded enemy operative,",
+   "replace": "is shooting against, fighting against or retaliating against an enemy operative that was wounded at the start of the action,",
+   "doc": "Kill Team Team Rules: Nemesis Claw (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "PHO-1",
+   "team": "IMP-PHO",
+   "target": {
+    "ability": "Omni-Scrambler"
+   },
+   "find": "- Your opponent has activated a number of enemy operatives equal to the number of friendly INFILTRATOR operatives",
+   "replace": "- Your opponent has completed the activation of a number of enemy operatives equal to the number of friendly INFILTRATOR operatives",
+   "doc": "Kill Team Team Rules: Phobos Strike Team (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "PHO-2",
+   "team": "IMP-PHO",
+   "target": {
+    "ploy": "Deadly Shots"
+   },
+   "find": "or against an operative that is not in cover and is more than 6\" from it,\r that friendly operative's ranged weapons have the Balanced weapon rule.",
+   "replace": "or against an operative that isn’t in cover and is more than 6\" from it, that friendly operative’s ranged weapons have the Balanced weapon rule.",
+   "doc": "Kill Team Team Rules: Phobos Strike Team (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "PHO-3",
+   "team": "IMP-PHO",
+   "target": {
+    "ability": "Medic!",
+    "operative": "Helix"
+   },
+   "find": null,
+   "replace": "The first time during each turning point that another friendly PHOBOS STRIKE TEAM operative would be incapacitated while visible to and within 3” of this operative, you can use this rule, providing neither this nor that operative is within control range of an enemy operative. If you do, that friendly operative isn’t incapacitated, has D3 wounds remaining and cannot be incapacitated for the remainder of the action. After that action, that friendly operative can then immediately perform a free Dash action, but must end that move within this operative’s control range. Subtract 1 from this and that operative’s APL stats until the end of their next activations respectively, and if this rule was used during that friendly operative’s activation, that activation ends. You cannot use this rule if this operative is incapacitated, or if it’s a Shoot action and this operative would be a primary or secondary target.",
+   "doc": "Kill Team Team Rules: Phobos Strike Team (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "RAT-1",
+   "team": "IMP-RAT",
+   "target": {
+    "ability": "Slow-Witted"
+   },
+   "find": "You must spend 1 additional AP for this operative to perform the Pick Up Marker and Mission actions (excluding Operate Hatch).",
+   "replace": "You must spend 1 additional AP for this operative to perform the Pick Up Marker and mission actions (excluding Breach and Operate Hatch).",
+   "doc": "Kill Team Team Rules: Ratlings (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "VESP-1",
+   "team": "TAU-VESP",
+   "target": {
+    "ability": "Communion"
+   },
+   "find": "- Whenever you would perform the Pick Up Marker or a mission action (excluding Operate Hatch) with a friendly VESPID STINGWING operative,",
+   "replace": "- Whenever you would perform the Pick Up Marker or a mission action (excluding Breach and Operate Hatch) with a friendly VESPID STINGWING operative,",
+   "doc": "Kill Team Team Rules: Vespid Stingwings (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "VDT-1",
+   "team": "AEL-VDT",
+   "target": {
+    "ability": "Fog Of Dreams"
+   },
+   "find": "or until your opponent has activated a number of enemy operatives after this action equal to the result of the D6 (whichever comes first).",
+   "replace": "or until your opponent has completed the activation of a number of enemy operatives after this action equal to the result of the D6 (whichever comes first).",
+   "doc": "Kill Team Team Rules: Void-Dancer Troupe (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "VDT-2",
+   "team": "AEL-VDT",
+   "target": {
+    "ability": "Fog Of Dreams"
+   },
+   "find": "This operative cannot perform this action while within control range of an enemy operative.",
+   "replace": "This operative cannot perform this action while within control range of an enemy operative, or more than once per turning point.",
+   "doc": "Kill Team Team Rules: Void-Dancer Troupe (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  },
+  {
+   "id": "XV26-1",
+   "team": "TAU-XV26",
+   "target": {
+    "ability": "Multispectrum Sensor Package"
+   },
+   "find": "Once per turning point, when an enemy operative within 8\" of this operative is activated,",
+   "replace": "Once per turning point, when your opponent would activate an enemy operative within 8\" of this operative is activated,",
+   "doc": "Kill Team Team Rules: XV26 Stealth Battlesuits (warhammer-community.com, 28.10.2026), Update Log, Errata October ’26"
+  }
+ ],
+ "notApplied": [
+  {
+   "team": "CHAOS-BLD",
+   "rule": "Ogryn Operative, Slow-Witted",
+   "reason": "в ktdash у Traitor Ogryn нет правила Slow-Witted (добавлено более ранним GW-эррата) — частичная правка October ’26 не на что накладывать"
+  },
+  {
+   "team": "TAU-PF",
+   "rule": "Markerlights, Markerlight action (до 5 токенов)",
+   "reason": "в ktdash таблица Markerlights до 4 токенов (более ранняя версия); в PDF 28.10 — строка 5 токенов (Seek). Одна правка «максимум пять» без таблицы исказила бы правило"
+  },
+  {
+   "team": "TAU-VESP",
+   "rule": "Strain Leader, Communion Helm",
+   "reason": "в ktdash старый текст без пунктов (до более ранней GW-эррата); October ’26 меняет часть второго пункта, которого в данных нет"
+  },
+  {
+   "team": "NEC-CAN",
+   "rule": "Tomb Crawler, *Dimensional Banishment",
+   "reason": "уже в данных ktdash в новой редакции («if the target wasn't incapacitated»)"
+  },
+  {
+   "team": "—",
+   "rule": "Exodite Dragon Masters (Drakesteed Agility, Sprint/Turn)",
+   "reason": "команды нет в ktdash и в WarpHub"
+  },
+  {
+   "team": "—",
+   "rule": "Core Rules: Fight (Resolve Attack Dice), Vantage (rampart); Approved Ops (Dominate, Sweep & Clear)",
+   "reason": "тексты основных правил и Approved Ops в WarpHub не хранятся"
+  },
+  {
+   "team": "—",
+   "rule": "Rules Commentary October ’26 (Q&A команд и основных правил)",
+   "reason": "комментарии (вопрос-ответ) в данных WarpHub не хранятся"
+  }
+ ]
+}
