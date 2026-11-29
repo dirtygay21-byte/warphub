@@ -525,7 +525,8 @@ export function importAos(src, { curated, eligibility }) {
         const key = typeName === 'Heroic Traits' ? 'heroic' : typeName === 'Artefacts of Power' ? 'artefact' : typeName === 'Monstrous Traits' ? 'monstrous' : 'x:' + norm(typeName);
         const label = typeName === 'Heroic Traits' ? 'Героические черты' : typeName === 'Artefacts of Power' ? 'Артефакты силы' : typeName === 'Monstrous Traits' ? 'Черты чудовищ' : typeName;
         const desc = [subDesc.get(`${fid}|${sid}`), typeDesc.get(`${fid}|${items[0].type_id}`)].filter(Boolean).join(' ');
-        let elig = eligibility.rules[`${fid}|${subName}`];
+        // по id подтипа — когда у фракции две таблицы с одним названием (KH: две «Marks of Vulcatrix», выгрузка 2026-11-22)
+        let elig = eligibility.rules[`${fid}|${sid}`] ?? eligibility.rules[`${fid}|${subName}`];
         if (!elig) {
           if (/hero only/i.test(desc) || /instead of from other/i.test(desc) || key === 'heroic' || key === 'artefact') elig = { hero: true, text: 'HERO only' };
           else if (key === 'monstrous') elig = { all: ['MONSTER'], text: 'MONSTER only' };
