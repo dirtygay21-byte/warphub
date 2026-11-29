@@ -36,6 +36,12 @@ jobs:
             echo "$t: $(wc -c < wahapedia-aos-csv/$t.csv) bytes, sha256 $(sha256sum wahapedia-aos-csv/$t.csv | cut -c1-16)"
           done
           echo "Last_update:"; cat wahapedia-aos-csv/Last_update.csv
+      - name: Diagnostics (curated copyFrom sources)
+        working-directory: tools/roster-data
+        run: |
+          head -c 600 wahapedia-aos-csv/Warscrolls.csv | head -2 | cut -c1-400
+          grep -i "grombrindal" wahapedia-aos-csv/Warscrolls.csv | cut -c1-300 || true
+          grep -c "" wahapedia-aos-csv/Warscrolls.csv
       - name: Import and repair
         working-directory: tools/roster-data
         run: |
