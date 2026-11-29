@@ -504,8 +504,12 @@ test('смена генерала не оставляет прежний пол�
 });
 
 test('полк славы: UNIQUE и «без других UNIQUE» проверяются в обе стороны', () => {
-  const { L, data } = ctx('StD');
-  const athol = data.warscrolls.find((w) => w.noOtherUnique)!;
+  // выгрузка 2026-11-22: у Athol Khul вместо «без других UNIQUE» теперь «не вместе с Korghos Khul или Khul Ascended»
+  // (exclusiveWith), других таких юнитов в данных нет — признак ставится на копию данных
+  const data = JSON.parse(JSON.stringify(ALL.find((f) => f.id === 'StD')!)) as AosFactionData;
+  const athol = data.warscrolls.find((w) => w.name === 'Athol Khul')!;
+  athol.noOtherUnique = true;
+  const L = makeAosLookup(data);
   let r = ok(addRegiment({ ...newAosRoster('StD'), showLegends: true }, athol, L));
   const withUnique = data.rors.find((x) => !x.built && x.units.some((u) => L.ws.get(u.id)?.unique) && rorFit(x, { ...newAosRoster('StD') }, L).ok);
   if (withUnique) assert.match(reason(rorFit(withUnique, r, L)), /UNIQUE/);

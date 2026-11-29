@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 // @ts-expect-error — .mjs без типов
-import { indexEntry, normaliseAosFaction, officialUpdatesReport, warscrollRefs } from '../scripts/import-wahapedia-aos.mjs';
+import { indexEntry, normaliseAosFaction, officialUpdatesReport, warscrollRefs, addExportGapRefs } from '../scripts/import-wahapedia-aos.mjs';
 import { computeAos, legendsLabel, loreFit, makeAosLookup, rorFit } from '../../../client/src/features/roster/aos/engine';
 import { newAosRoster } from '../../../client/src/features/roster/aos/roster';
 import type { AosFactionData, AosIndex } from '../../../client/src/features/roster/aos/types';
@@ -20,9 +20,10 @@ const curated = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 
 const ou = curated.officialUpdates;
 
 const STUMBLEFOOT = '000002030';
-const GOTREK = '000002216';
+// выгрузка 2026-11-22: Fyreslayers → Khazalite Holds, у полков Gotrek и Fjori’s Flamebearers новые id (были 000002216 и 000001984)
+const GOTREK = '000003877';
 const NORGRIMM = '000001837';
-const FJORI = '000001984';
+const FJORI = '000003876';
 const KRITTOK = '000001785';
 const VOLT = '000001776';
 const filesWith = (id: string) => ALL.filter((f) => f.rors.some((r) => r.id === id)).map((f) => f.id).sort();
@@ -42,10 +43,10 @@ test('официальные правки: все применены, отлож
   for (const ref of ['A262', 'A391', 'A417', 'A419', 'A439', 'F04', 'F05', 'F06']) assert.ok(ou.reviewed.some((r: { ref: string }) => r.ref === ref), ref);
 });
 
-test('Stumblefoot Gargant (удалён из Battle Profiles 09.2026): нет ни в одном файле, у 26 фракций запись withdrawnRors', () => {
+test('Stumblefoot Gargant (удалён из Battle Profiles 09.2026): нет ни в одном файле, у 25 фракций запись withdrawnRors', () => {
   assert.deepEqual(filesWith(STUMBLEFOOT), []);
   const gone = ALL.filter((f) => f.withdrawnRors?.some((w) => w.id === STUMBLEFOOT)).map((f) => f.id);
-  assert.equal(gone.length, 26);
+  assert.equal(gone.length, 25); // 27 фракций без SoB (свой юнит) и KH (у Khazalite Holds полка в выгрузке не было)
   assert.ok(!gone.includes('SoB'), 'SoB — владелец полка, в его файле записи полка не было');
   // юнит полка (Mancrusher Gargant) не остался висеть без полка
   for (const f of ALL) {
@@ -58,7 +59,7 @@ test('Stumblefoot Gargant (удалён из Battle Profiles 09.2026): нет н
   assert.match(msg!, /уберите его из ростера/);
 });
 
-test('Gotrek Gurnisson: 220 для 8 фракций (Khazalite Holds BP 10.2026), у Fyreslayers убран с причиной', () => {
+test('Gotrek Gurnisson: 220 для 8 фракций (Khazalite Holds BP 10.2026; в выгрузке 270), у Khazalite Holds — обычный варскролл', () => {
   const allowed = ['CoS', 'DoK', 'ID', 'KO', 'LRL', 'SE', 'SN', 'SY'];
   assert.deepEqual(filesWith(GOTREK), allowed);
   for (const fid of allowed) {
@@ -67,9 +68,8 @@ test('Gotrek Gurnisson: 220 для 8 фракций (Khazalite Holds BP 10.2026)
     assert.deepEqual(r.allowed, allowed, fid);
     assert.ok(rorFit(r, newAosRoster(fid, 2000), makeAosLookup(byId[fid]!)).ok, fid);
   }
-  assert.ok(!byId.FY!.rorUnits.some((w) => w.name === 'Gotrek Gurnisson'));
-  const [msg] = errorsOf(byId.FY!, GOTREK);
-  assert.match(msg!, /«Gotrek Gurnisson» больше не разрешён этой фракции: Battle Profiles: Khazalite Holds, October 2026 \(2026-10-14, с\. 3\)/);
+  assert.ok(!byId.KH!.rors.some((r) => r.id === GOTREK));
+  assert.equal(byId.KH!.warscrolls.find((w) => w.name === 'Gotrek Gurnisson')!.cost, 220);
   // правила убранных полков Stage A (Bonesplitterz, Beasts of Chaos) тоже дают причину
   assert.match(errorsOf(byId.BS!, '000001935')[0]!, /«Bundo Whalebiter» больше не разрешён этой фракции/);
 });
@@ -112,10 +112,10 @@ test('Krittok’s Clawpack и Volt-Klaw’s Enginecoven: Beasts of Chaos доб�
 });
 
 test('Magmic Invocations: дата перехода в Legends у лора, лор доступен; Blade-limbs — имя и 20 очков, героическая черта не тронута', () => {
-  const fy = byId.FY!;
+  const fy = byId.KH!;
   const lore = fy.lores.find((l) => l.name === 'Magmic Invocations')!;
   assert.equal(lore.legendsDate, '2027-06-01');
-  assert.ok(loreFit(lore, newAosRoster('FY', 2000), makeAosLookup(fy)).ok);
+  assert.ok(loreFit(lore, newAosRoster('KH', 2000), makeAosLookup(fy)).ok);
   assert.equal(fy.lores.filter((l) => l.legendsDate).length, 1);
   const items = byId.BoK!.enhancementTypes.flatMap((t) => t.tables.flatMap((tb) => tb.items.map((it) => ({ table: tb.name, ...it }))));
   const bl = items.find((it) => it.id === '000004483:3')!;
@@ -161,7 +161,7 @@ test('index.json: строки фракций = данные (indexEntry), Bones
 
 test('повторная обработка готовых данных ничего не меняет (стабильность repair)', () => {
   const files = Object.fromEntries(ALL.map((f) => [f.id, clone(f)]));
-  const refs = warscrollRefs(files);
+  const refs = addExportGapRefs(warscrollRefs(files), curated);
   for (const f of ALL) assert.equal(JSON.stringify(normaliseAosFaction(files[f.id], curated, refs)), JSON.stringify(f), f.id);
 });
 
@@ -180,7 +180,7 @@ test('механизм: allowedAdd вставляет полк и юниты о�
   };
   const old = { ...ror, id: 'r2', name: 'Old' };
   const files: Record<string, any> = { A: mk('A', [], []), B: mk('B', [clone(ror), old], [clone(unit)]), C: mk('C', [], []) };
-  const refs = warscrollRefs(files);
+  const refs = addExportGapRefs(warscrollRefs(files), curated);
   for (let run = 0; run < 2; run++) for (const id of ['B', 'C']) normaliseAosFaction(files[id], cur, refs);
   assert.deepEqual(files.C.rors.map((r: { id: string; allowed: string[] }) => [r.id, r.allowed]), [['r1', ['B', 'C']]]);
   assert.deepEqual(files.C.rorUnits.map((w: { id: string }) => w.id), ['u1']);

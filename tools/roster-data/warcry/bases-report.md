@@ -1,10 +1,10 @@
 # Warcry: размеры баз — отчёт сопоставления
 
-Источник: варскроллы AoS 4 (Wahapedia, выгрузка 2026-10-22 18:12:05), сопоставление по названию в том же альянсе. Генерирует `scripts/warcry-bases.mjs`.
+Источник: варскроллы AoS 4 (Wahapedia, выгрузка 2026-11-22 21:15:57), сопоставление по названию в том же альянсе. Генерирует `scripts/warcry-bases.mjs`.
 
-Бойцов: 1345. С базой: 499 (точно 230, без снаряжения 27, мн. число 242). Неоднозначно: 0. Нет данных: 846.
+Бойцов: 1345. С базой: 501 (точно 230, без снаряжения 27, мн. число 244). Неоднозначно: 0. Нет данных: 844.
 
-## Проверить: совпадение по множественному числу (242)
+## Проверить: совпадение по множественному числу (244)
 
 - chaos — Chaos Warhound → Chaos Warhounds (Beasts of Chaos): 60 × 35mm
 - Beasts of Chaos — Gor with Pair of Gor Blades → Gors (Beasts of Chaos): 32mm
@@ -166,6 +166,8 @@
 - Daughters of Khaine — Khinerai Lifetaker → Khinerai Lifetakers (Daughters of Khaine): 40mm
 - Daughters of Khaine — Blood Sister → Blood Sisters (Daughters of Khaine): 40mm
 - Daughters of Khaine — Blood Stalker → Blood Stalkers (Daughters of Khaine): 40mm
+- Fyreslayers — Hearthguard Berzerker with Flamestrike Poleaxe → Hearthguard Berzerkers (Khazalite Holds): 32mm
+- Fyreslayers — Hearthguard Berzerker with Berzerker Broadaxe → Hearthguard Berzerkers (Khazalite Holds): 32mm
 - Hunters of Huanchi — Terrawing → Terrawings (Seraphon): 32mm
 - Idoneth Deepkin — Namarti Thrall → Namarti Thralls (Idoneth Deepkin): 32mm
 - Idoneth Deepkin — Namarti Reaver → Namarti Reavers (Idoneth Deepkin): 32mm
@@ -261,7 +263,7 @@
 ## Неоднозначно — база не задана (0)
 
 
-## Нет данных (846)
+## Нет данных (844)
 
 - **chaos** (1): Fury
 - **Beasts of Chaos** (14): Ungor Halfhorn, Ungor Raider Halfhorn, Foe-render, Gouge-horn, Gorehoof, Bloodkine with Bullgor Axe and Bullshield, Bloodkine with Bullgor Great Axe, Bloodkine with Paired Bullgor Axes, Korsh 'the Sneak', Murghoth Half-Horn, Gnarl, Ushkor, Draknar, Grashrak Fellhoof
@@ -313,7 +315,7 @@
 - **Cities of Sigmar: Darkling Covens** (7): Lordling, Guardmaster, Black Ark Reaver, Captain of the Black Guard, Draich Master, Dark Rider Herald, Dread Knight
 - **Cities of Sigmar: Dispossessed** (4): Ironbeard with Drakefire Pistol and Cinderblast Bomb, Old Guard with Ancestral Weapon and Gromril Shield, Keeper of the Gate, Ironwarden with Grudgehammer Torpedo
 - **Daughters of Khaine** (27): Sister of Slaughter with Kruiplash and Bladed Buckler, Sister of Slaughter with Kruiplash and Sacrificial Knife, Witch Aelf Hag, Handmaiden, Master of Warlocks, Harridynn, Shryke, Krone, Gorgai, Thrialla, the Lash, Retaria the Entangler, Traxyaa, the Aegis, Kalexis the Silvered Blur, Gryselle the Slaughterer, Khamyss, Kyrssa, Lethyr, Morgwaeth the Bloodied, Kyrae, Sylarc Greyblood, Valyssa Umbrael, Drusylla Vyserax, Slythael Shadestalker, Kaerna Vix, Krieta, Wing of the Crone, Tazari, Azphel, the Hag's Eye
-- **Fyreslayers** (12): Vulkite Berzerker with Fyresteel Weapon and Bladed Slingshield, Vulkite Berzerker with Pair of Fyresteel Handaxes, Hearthguard Berzerker with Flamestrike Poleaxe, Hearthguard Berzerker with Berzerker Broadaxe, Vulkite Berzerker Karl, Auric Hearthguard Karl, Hearthguard Berzerker Karl with Berzerker Broadaxe, Hearthguard Berzerker Karl with Flamestrike Poleaxe, Mad Maegrim, Tefk Flamebearer, Vol Orrukbane, Fjul-Grimnir
+- **Fyreslayers** (10): Vulkite Berzerker with Fyresteel Weapon and Bladed Slingshield, Vulkite Berzerker with Pair of Fyresteel Handaxes, Vulkite Berzerker Karl, Auric Hearthguard Karl, Hearthguard Berzerker Karl with Berzerker Broadaxe, Hearthguard Berzerker Karl with Flamestrike Poleaxe, Mad Maegrim, Tefk Flamebearer, Vol Orrukbane, Fjul-Grimnir
 - **Hunters of Huanchi** (7): Chameleon Skink with Dartpipe, Chameleon Skink with Moonstone Club, Chameleon Skink Hornblower with Moonstone Club, Chameleon Skink Hornblower with Dartpipe, Huanchi's Claw, Chameleon Skink Alpha with Dartpipe, Chameleon Skink Alpha with Moonstone Club
 - **Idoneth Deepkin** (11): Akhelian Ishlaen Guard Lochian Prince, Akhelian Morrsarr Guard Lochian Prince, Spinefin, Tammael, Fuirann, Duinclaw, Elathain Ill-fated, Cyreni of the Abyss, Alathyrr, Renglaith, Cephanyr
 - **Khainite Shadowstalkers** (7): Shroudblade with Cursed Swords, Shroudblade with Umbral Spear, Darkflame Warlock with Repeater Crossbows, Darkflame Warlock with Doomfire Ring, Slaughtershade with Umbral Spears, Slaughtershade with Shadow Whip, Shroud Queen

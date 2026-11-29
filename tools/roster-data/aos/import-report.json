@@ -3,8 +3,7 @@
  "warnings": [
   "BoC: лор «Bestial Manifestations» — нет очков",
   "KB: «Hobgrot Slittaboss» — вариант полка «Monster» не подходит ни одному юниту фракции",
-  "LRL: «Scourge of Aqshy Alarith Stonemage» — может присоединиться к полку: не найден «the»",
-  "неполные тексты в выгрузке: обрезано лимитом 1024 символа — 24, таблица не выгружена — 0; в конструкторе помечены, полный текст на Wahapedia"
+  "LRL: «Scourge of Aqshy Alarith Stonemage» — может присоединиться к полку: не найден «the»"
  ],
  "info": [
   "StD: «Athol Khul» — «нельзя вместе с korghos khul or khul ascended»: юнита нет, проверяется только полк славы",
@@ -24,11 +23,9 @@
   "IJ: «Dakkbad Grotkicker» — вариант полка «IRONSUNZ» не подходит ни одному юниту фракции",
   "IJ: «Dakkbad Grotkicker» — неразобранная заметка: This unit can only be included in an Ironsunz Army of Renown",
   "FY: фракции нет в выгрузке — снимок «Grombrindal, The White Dwarf» (000002684) только источник copyFrom",
-  "полные тексты правил (aos/curated.json → fullTexts, сайт Wahapedia 2026-10-30): подставлено 232",
+  "полные тексты правил (aos/curated.json → fullTexts, сайт Wahapedia 2026-10-30): подставлено 256",
   "полный текст затем заменён официальной правкой GW (officialUpdates): KB|trait «DIRTY TRICKS»; SY|lore:Lore of the Spirit-Song «SONG OF THE LOST»",
-  "полный текст из curated не подставлен (правило не найдено, уже полное или текст не совпал с началом): FY|ws:Auric Runemaster «Master of the Runes»; FY|ws:Grimwrath Berzerker «Grimwrath Oaths»; FE|ws:Abhorrant Ghoul King on Royal Zombie Dragon «For The Kingdom!»; FY|ws:Codewright «Advisory Role»; FY|ror:Sigil Convocation «CYCLE MANIFESTATION»; FY|lore:Vulkyn Gifts «ICHOR OF THE UR‑SALAMANDER»; FY|lore:Zharrgrim Blessings «PRAYER OF GRIMNIR’S FURY»; FY|ws:Arkanaut Frigate «Assault Boat»; FY|ws:Auric Flamekeeper «Masterflame Rune»; OM|trait «EAT ’EM ALIVE»; FY|ror:Bundo Whalebiter «DEAD CUNNING, FOR A GARGANT»",
-  "официальные правки GW (aos/curated.json → officialUpdates, Battle Profiles, September 2026 2026-09-23; Rules Updates, September 2026 2026-09-23; Battle Profiles: Khazalite Holds, October 2026 2026-10-14): применено 353 из 359",
-  "официальные правки не применены (значение в данных не совпало с previous или цель не найдена): A209  «Bundo Whalebiter» allowedRemove; A210  «One-eyed Grunnock» allowedRemove; A275 LRL «Avalenor, The Stoneheart King» options; A423  «BLAZING IMPETUS» text (цель не найдена); A448  «Fjori’s Flamebearers» legendsDate (цель не найдена); A449  «Gotrek Gurnisson» cost (цель не найдена)",
+  "официальные правки GW (aos/curated.json → officialUpdates, Battle Profiles, September 2026 2026-09-23; Rules Updates, September 2026 2026-09-23; Battle Profiles: Khazalite Holds, October 2026 2026-10-14): применено 356 из 356",
   "проверено по официальным документам: A262 «Pyrofane Fusiliers, Pyrofane Great Cannon, Pyrofane Fusil-Major on Ogor Warhulk, Pyrofane Steelhelms (DoT)» — marked Warhammer Legends (curated.warscrollOverrides, set.legends); points unchanged",
   "проверено по официальным документам: A391 «Iron March: Immolator Cogfort, Linebreaker Cogfort (CoS)» — no change",
   "проверено по официальным документам: A417 «Oracular Visions — Chaos Sorcerer Lord on Manticore (StD)» — no text change",
@@ -58,7 +55,11 @@
   "проверено по официальным документам: A447 «Magmic Battleforge (FY) legendsDate: null → \"2027-06-01\"» — superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
   "проверено по официальным документам: A449b «Gotrek Gurnisson (RoR) allowedRemove: [\"CoS\", \"DoK\", \"FY\", \"ID\", \"KO\", \"LRL\", \"SE\", \"SN\", \"SY\"] → [\"CoS\", \"DoK\", \"ID\", \"KO\", \"LRL\", \"SE\", \"SN\", \"SY\"]» — superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
   "проверено по официальным документам: A449 «Gotrek Gurnisson as a Khazalite Holds hero (220)» — resolved by the Wahapedia export 2026-11-22: KH warscroll 000003847 Gotrek Gurnisson, 220 points (KH Battle Profiles 10.2026, p. 1)",
-  "полные тексты восстановлены: обрезанных — 214 из 238, без таблицы — 21 из 21"
+  "проверено по официальным документам: A209 «Bundo Whalebiter allowedRemove» — export already applies it: Bonesplitterz removed; Fyreslayers → Khazalite Holds (KH listed). Conflict: the export no longer lists Sylvaneth (SY), which the September BP p. 59 lists — recorded in unresolved",
+  "проверено по официальным документам: A210 «One-eyed Grunnock allowedRemove» — export already applies it: Bonesplitterz and Beasts of Chaos removed (LCA also gone; faction not in the app)",
+  "проверено по официальным документам: A423 «BLAZING IMPETUS text» — superseded: the FYRESLAYERS version of Vulkyn Gifts is the expired Scourge of Ghyran lore of Khazalite Holds; the Scourge of Aqshy version (000004931, GRIMMDRON) already has the official wording (\"not set up this turn\")",
+  "не решено: A209-SY «Bundo Whalebiter for Sylvaneth» — Battle Profiles, September 2026 p. 59 lists Sylvaneth; the Wahapedia export 2026-11-22 does not. No later GW document found; not added by hand (the app has no allowedAdd source for it).",
+  "полные тексты восстановлены: обрезанных — 238 из 238, без таблицы — 21 из 21"
  ],
  "exportIncomplete": {
   "truncated": 238,

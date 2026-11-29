@@ -228,6 +228,76 @@ function unitOf(v: unknown, seen: Set<string>): AosUnit | null {
 }
 
 /**
+ * Переходы фракций между выгрузками (29.11.2026): в выгрузке Wahapedia 2026-11-22 Fyreslayers (FY) заменены
+ * Battletome: Khazalite Holds (KH) с новыми id варскроллов. Сохранённый ростер FY открывается как KH: юниты — по
+ * названию (KH Battle Profiles 10.2026), чего в KH нет (Chosen Axes, Grombrindal) — убирается; построение и улучшения
+ * сбрасываются (в KH другие), лоры с тем же названием переносятся, общие манифестации остаются.
+ */
+export const AOS_FACTION_MIGRATIONS: Record<string, { to: string; why: string; warscrolls: Record<string, string>; lores: Record<string, string> }> = {
+  FY: {
+    to: 'KH',
+    why: 'Fyreslayers → Khazalite Holds (Wahapedia, выгрузка 2026-11-22)',
+    warscrolls: {
+      '000000226': '000003871', // Auric Runefather
+      '000000227': '000003882', // Auric Runemaster
+      '000000228': '000003854', // Auric Runesmiter
+      '000000229': '000003865', // Auric Runeson
+      '000000230': '000003883', // Battlesmith
+      '000000233': '000003866', // Auric Runefather on Magmadroth
+      '000000234': '000003856', // Auric Runesmiter on Magmadroth
+      '000000235': '000003863', // Auric Runeson on Magmadroth
+      '000000236': '000003850', // Auric Hearthguard
+      '000000237': '000003887', // Doomseeker
+      '000000238': '000003885', // Grimwrath Berzerker
+      '000000244': '000003881', // Zharrgron Flame-spitter
+      '000000245': '000003880', // Runic Fyrewall
+      '000000246': '000003878', // Molten Infernoth
+      '000000247': '000003886', // Magmic Battleforge
+      '000001410': '000003879', // Vulkite Berzerkers with Bladed Slingshields
+      '000001411': '000003872', // Auric Flamekeeper
+      '000001649': '000003859', // Grimhold Exile
+      '000001704': '000003869', // Vulkyn Flameseekers
+      '000001981': '000003861', // Hearthguard Berzerkers with Broadaxes → Hearthguard Berzerkers (один профиль в KH)
+      '000001982': '000003884', // Vulkite Berzerkers with Fyresteel Weapons
+      '000001983': '000003861', // Hearthguard Berzerkers with Flamestrike Poleaxes → Hearthguard Berzerkers
+      '000002382': '000003844', // Scourge of Ghyran Auric Runeson on Magmadroth
+      '000003557': '000003845', // Scourge of Aqshy Auric Runeson on Magmadroth
+      '000003558': '000003846', // Scourge of Aqshy Vulkyn Flameseekers
+    },
+    lores: { '000002360': '000004955', '000004468': '000004931' }, // Magmic Invocations, Vulkyn Gifts (Scourge of Aqshy)
+  },
+};
+
+/** Ростер фракции, которой больше нет в данных, — в фракцию-преемника (AOS_FACTION_MIGRATIONS); иначе как есть. */
+export function migrateAosFaction(r: AosRoster): AosRoster {
+  const m = AOS_FACTION_MIGRATIONS[r.factionId];
+  if (!m) return r;
+  const unit = (u: AosUnit): AosUnit | null => (m.warscrolls[u.warscrollId] ? { ...u, warscrollId: m.warscrolls[u.warscrollId]!, enhancements: {} } : null);
+  const auxiliaries: AosUnit[] = [];
+  const regiments: AosRegiment[] = [];
+  for (const g of r.regiments) {
+    const units = g.units.map(unit).filter((u): u is AosUnit => !!u);
+    const leader = unit(g.leader);
+    if (leader) regiments.push({ ...g, leader, units });
+    else auxiliaries.push(...units); // героя полка нет в KH — его юниты остаются во вспомогательных
+  }
+  auxiliaries.push(...r.auxiliaries.map(unit).filter((u): u is AosUnit => !!u));
+  const lore = (id: string | null) => (id && /^00000258[0-5]$/.test(id) ? id : id ? m.lores[id] ?? null : null); // общие манифестации — те же id
+  const leaders = new Set(regiments.map((g) => g.leader.uid));
+  return {
+    ...r,
+    factionId: m.to,
+    formationId: null,
+    regiments,
+    auxiliaries,
+    generalUid: r.generalUid && leaders.has(r.generalUid) ? r.generalUid : null,
+    lores: { spell: lore(r.lores.spell), prayer: lore(r.lores.prayer), manifestation: lore(r.lores.manifestation) },
+    terrainId: r.terrainId ? m.warscrolls[r.terrainId] ?? null : null,
+    dataVersion: null,
+  };
+}
+
+/**
  * Приводит «чужой» AoS-ростер (код, localStorage, CloudStorage) к ожидаемой форме. Форма — не законность:
  * законность после загрузки проверяет computeAos и показывает каждую ошибку.
  */
@@ -248,7 +318,7 @@ export function sanitizeAosRoster(raw: unknown): AosRoster | null {
   const leaders = new Set(regiments.map((g) => g.leader.uid));
   const now = Date.now();
   const s = raw.summary;
-  return {
+  return migrateAosFaction({
     system: 'aos',
     id: str(raw.id) || uid(),
     name: str(raw.name).slice(0, 80) || 'Ростер',
@@ -266,5 +336,5 @@ export function sanitizeAosRoster(raw: unknown): AosRoster | null {
     summary: isObj(s) ? { points: num(s.points), errors: num(s.errors), warnings: num(s.warnings) } : undefined,
     createdAt: num(raw.createdAt, now),
     updatedAt: num(raw.updatedAt, now),
-  };
+  });
 }

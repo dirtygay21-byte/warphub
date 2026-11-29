@@ -10,7 +10,7 @@ const W40K: Record<string, string> = {
   TYR: '#9b59b6', WE: '#c0392b',
 };
 const AOS: Record<string, string> = {
-  CoS: '#4a7bd0', DoK: '#b8324a', FY: '#e07a2e', ID: '#3fa5b8', KO: '#b8925a', LRL: '#d8d2c2', SN: '#3fb27a',
+  CoS: '#4a7bd0', DoK: '#b8324a', KH: '#e07a2e', ID: '#3fa5b8', KO: '#b8925a', LRL: '#d8d2c2', SN: '#3fb27a',
   SE: '#d9b34a', SY: '#6aa84f', BoC: '#8a6a4a', BoK: '#c0392b', DoT: '#3f8fd8', HS: '#c45aa8', HoH: '#b85a2e',
   MoN: '#8aa04a', ST: '#7a9a3a', StD: '#8a7a6a', FE: '#a04a5a', NT: '#4ac0b0', OB: '#d8cfb8', SG: '#7a4ab8',
   BS: '#d8823a', GG: '#a8c04a', IJ: '#d8b33a', KB: '#5aa05a', OM: '#c0603a', SoB: '#a08a6a',
