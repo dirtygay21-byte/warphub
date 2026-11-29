@@ -619,6 +619,10 @@ tools/roster-data/tests/kt-data.test.ts                              струк�
   (цитаты удалённого текста — ложные срабатывания, проверяются вручную), `scripts/kt-pdf/propose.py` предлагает место замены;
   принятые правки — `official-updates.json`, id `<команда>-E<n>`, текст замены проверен по телу PDF. Соответствие команд и PDF —
   `kt/pdf-map.json` (у Strike Force Variel PDF на warhammer-community.com нет). Тексты PDF: `pdftotext` (без `-layout`).
+  Этап 2 (29.11.2026, 15 команд: LEG, MND, MW, NC, NOV, PF, PHO, PM, RAT, RAV, SANC, SCT, SPECT, TEMPAQ, VESP) + сверка характеристик и
+  оружия этапов 1–2 (`scripts/kt-pdf/compare.py <team.json> <pdf -layout> <pdf raw> <weaponRules.json>`): правки `set` (Wounds Raveners,
+  Mangler vicious claws, Yaegir bolt shotgun, Scout Sergeant fists). Принимается только текст, который есть и в теле PDF (не только в
+  Update Log): старые записи лога, позже изменённые снова, отбрасываются. Карточки, которые скрипт не разобрал (две колонки), не сверены.
 - Русский интерфейс (вариант А, 28.11.2026): термины — «English (Русский)», словарь `client/src/features/roster/skirmish/ktTerms.ts`
   (перевод WarpHub; официального русского Kill Team нет). Тексты правил остаются английскими (источник один).
 

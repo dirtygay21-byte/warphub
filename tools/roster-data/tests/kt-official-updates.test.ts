@@ -12,6 +12,15 @@ test('каждая официальная правка (October ’26 и пре�
   assert.equal(official.source.date, '2026-10-28');
   for (const it of official.items) {
     const t = team(it.team);
+    if (it.set) {
+      const ops = t.operatives.filter((o: { name: string }) => o.name.includes(it.target.operative));
+      const objs = it.target.weapon
+        ? ops.flatMap((o: { weapons: { name: string; profiles: { name: string }[] }[] }) => o.weapons.filter((w) => w.name === it.target.weapon).flatMap((w) => w.profiles.filter((pr) => pr.name === (it.target.profile ?? ''))))
+        : ops.map((o: { stats: object }) => o.stats);
+      assert.ok(objs.length > 0, it.id);
+      for (const o of objs) for (const [k, v] of Object.entries(it.set)) assert.equal((o as Record<string, unknown>)[k], v, it.id);
+      continue;
+    }
     const rules = it.target.ploy
       ? t.ploys.filter((p: { name: string }) => p.name === it.target.ploy)
       : it.target.equipment
