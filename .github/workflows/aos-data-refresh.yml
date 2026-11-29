@@ -42,6 +42,10 @@ jobs:
           name: wahapedia-aos-csv
           path: tools/roster-data/wahapedia-aos-csv/
           retention-days: 3
+      - name: Faction diff (Fyreslayers → Khazalite Holds)
+        working-directory: tools/roster-data
+        continue-on-error: true
+        run: node scripts/aos-faction-diff.mjs --old FY --new KH
       - name: Import and repair
         working-directory: tools/roster-data
         run: |
