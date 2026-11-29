@@ -630,6 +630,17 @@ export function importAos(src, { curated, eligibility }) {
     pointsSource: curated.sources,
     factions: factions.sort((a, b) => ALLIANCES.indexOf(a.grandAlliance) - ALLIANCES.indexOf(b.grandAlliance) || a.name.localeCompare(b.name)),
   };
+  // дефекты выгрузки: варскролла нет в CSV, а страница на сайте есть — подставляем проверенный снимок (curated.exportGaps)
+  for (const gap of curated.exportGaps?.items ?? []) {
+    const data = files[gap.faction];
+    if (!data) throw new Error(`curated.exportGaps: нет фракции ${gap.faction}`);
+    if (data.warscrolls.some((w) => w.id === gap.id)) {
+      report.info.push(`${gap.faction}: «${gap.warscroll.name}» снова есть в выгрузке — запись curated.exportGaps можно убрать`);
+      continue;
+    }
+    data.warscrolls.push(structuredClone(gap.warscroll));
+    report.warnings.push(`${gap.faction}: «${gap.warscroll.name}» (${gap.id}) нет в выгрузке — подставлен снимок curated.exportGaps (проверено ${gap.checked})`);
+  }
   const refs = warscrollRefs(files);
   // сколько неполных текстов в самой выгрузке (до подстановки полных текстов из curated.fullTexts)
   report.exportIncomplete = incompleteCounts(files);

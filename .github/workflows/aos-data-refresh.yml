@@ -1,13 +1,13 @@
 # AoS data refresh (29.11.2026): downloads the current Wahapedia AoS 4 export (13 CSV tables), re-imports it,
 # compares with BSData age-of-sigmar-4th and commits the regenerated data back to this branch for review.
 # The CSV export itself is never committed (it stays gitignored). Runs only on pushes to data/aos-refresh* branches
-# that change this file, and by hand. No secrets.
+# that change this file, the curated AoS data or the import scripts, and by hand. No secrets.
 name: AoS data refresh
 
 on:
   push:
     branches: ["data/aos-refresh*"]
-    paths: [".github/workflows/aos-data-refresh.yml"]
+    paths: [".github/workflows/aos-data-refresh.yml", "tools/roster-data/aos/curated.json", "tools/roster-data/scripts/**"]
   workflow_dispatch:
 
 permissions:
@@ -36,12 +36,6 @@ jobs:
             echo "$t: $(wc -c < wahapedia-aos-csv/$t.csv) bytes, sha256 $(sha256sum wahapedia-aos-csv/$t.csv | cut -c1-16)"
           done
           echo "Last_update:"; cat wahapedia-aos-csv/Last_update.csv
-      - name: Diagnostics (curated copyFrom sources)
-        working-directory: tools/roster-data
-        run: |
-          head -c 600 wahapedia-aos-csv/Warscrolls.csv | head -2 | cut -c1-400
-          grep -i "grombrindal" wahapedia-aos-csv/Warscrolls.csv | cut -c1-300 || true
-          grep -c "" wahapedia-aos-csv/Warscrolls.csv
       - name: Import and repair
         working-directory: tools/roster-data
         run: |

@@ -9057,5 +9057,132 @@
     "reason": "Khazalite Holds has no data in the app (no Wahapedia export yet); Khazalite Holds stays separate from Fyreslayers."
    }
   ]
+ },
+ "exportGaps": {
+  "about": "Варскроллы, которых нет в текущей выгрузке Wahapedia, хотя страница на сайте есть (дефект выгрузки). Подставляются в импорте, только если строки в выгрузке нет; снимок — проверенные данные прошлой выгрузки. Применяется в import-wahapedia-aos.mjs (до правок copyFrom).",
+  "items": [
+   {
+    "id": "000002684",
+    "faction": "FY",
+    "why": "Grombrindal, The White Dwarf (Fyreslayers): в выгрузке 2026-11-22 строки нет, а страница Wahapedia есть и совпадает со снимком (Move 4\", Save 4+, Control 2, Health 8, 360 очков, Legends, White Dwarf 11/24 «The Duardin Ascendant»). Снимок — из выгрузки 2026-10-22; нужен и как источник copyFrom для CoS/KO.",
+    "source": [
+     "https://wahapedia.ru/aos4/factions/fyreslayers/Grombrindal-The-White-Dwarf"
+    ],
+    "checked": "2026-11-29",
+    "warscroll": {
+     "id": "000002684",
+     "faction": "FY",
+     "name": "Grombrindal, The White Dwarf",
+     "baseName": "Grombrindal, The White Dwarf",
+     "role": "Infantry Hero",
+     "kind": "unit",
+     "hero": true,
+     "unitSize": 1,
+     "cost": 360,
+     "reinforceable": false,
+     "unique": true,
+     "warmaster": false,
+     "keywords": [
+      "HERO",
+      "INFANTRY",
+      "UNIQUE",
+      "WARD"
+     ],
+     "factionKeywords": [
+      "DUARDIN",
+      "ORDER"
+     ],
+     "regimentKeywords": [],
+     "wizard": null,
+     "priest": null,
+     "params": {
+      "WARD": "3+"
+     },
+     "stats": {
+      "move": "4\"",
+      "save": "4+",
+      "control": "2",
+      "health": "8",
+      "ward": "3+"
+     },
+     "weapons": [
+      {
+       "name": "Rune Axe of Grimnir",
+       "type": "melee",
+       "range": "",
+       "attacks": "5",
+       "hit": "3+",
+       "wound": "3+",
+       "rend": "2",
+       "damage": "3",
+       "abilities": "Crit (2 Hits)"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Armour of Glimril Scales",
+       "text": "Effect: If this unit would be automatically destroyed, it is not automatically destroyed. Instead, allocate D3 damage points to it (ward rolls cannot be made for those damage points).",
+       "timing": "Passive",
+       "type": "Defensive"
+      },
+      {
+       "name": "Rune Axe of Grimnir",
+       "text": "Effect: The Attacks characteristic of this unit’s Rune Axe of Grimnir is 7 if this unit charged this turn.",
+       "timing": "Passive",
+       "type": "Offensive"
+      },
+      {
+       "name": "As Stern as Stone",
+       "text": "Effect: Friendly DUARDIN INFANTRY units have WARD (5+) while they are wholly within 12\" of this unit.",
+       "timing": "Passive",
+       "type": "Defensive"
+      },
+      {
+       "name": "Living Legend",
+       "text": "Effect: Add 2 to the control scores of friendly DUARDIN INFANTRY units while they are wholly within 12\" of this unit.",
+       "timing": "Passive",
+       "type": "Control"
+      }
+     ],
+     "bases": "40mm",
+     "composition": [],
+     "legends": true,
+     "legendsDate": null,
+     "season": null,
+     "notes": "Legends Warscroll",
+     "link": "https://wahapedia.ru/aos4/factions/fyreslayers/Grombrindal-The-White-Dwarf",
+     "source": "The Duardin Ascendant",
+     "options": [
+      {
+       "q": "any",
+       "required": false,
+       "label": "ORDER DUARDIN",
+       "kind": "keyword",
+       "ids": [
+        "000000232",
+        "000000236",
+        "000001410",
+        "000001704",
+        "000001981",
+        "000001982",
+        "000001983",
+        "000003558"
+       ]
+      }
+     ],
+     "joinAs": [],
+     "joinLeaderIds": [],
+     "onlyInIds": [],
+     "perUnitOf": null,
+     "regimentCap": null,
+     "requiresInRegiment": null,
+     "exclusiveWithIds": [],
+     "aorOnly": null,
+     "freeSlot": false,
+     "noOtherUnique": false,
+     "exclusiveWithRorIds": []
+    }
+   }
+  ]
  }
 }
