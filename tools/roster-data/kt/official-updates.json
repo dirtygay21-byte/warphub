@@ -968,6 +968,118 @@
     "hit": "3+"
    },
    "doc": "Kill Team Team Rules: battleclade (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Technoarchaeologist operative, servo-arc claw; карточка: 4 3+ 3/4"
+  },
+  {
+   "id": "GPI-E3",
+   "team": "CHAOS-GPI",
+   "target": {
+    "operative": "Bloatspawn",
+    "weapon": "Mutant Tentacles"
+   },
+   "set": {
+    "atk": "5"
+   },
+   "doc": "Kill Team Team Rules: gellerpox_infected (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Bloatspawn, Mutant tentacles 5 4+ 3/4"
+  },
+  {
+   "id": "INQ-E6",
+   "team": "IMP-INQ",
+   "target": {
+    "operative": "Gun Servitor"
+   },
+   "set": {
+    "move": "5\""
+   },
+   "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Requisitioned Gun Servitor, APL 1, Move 5\", Save 4+, Wounds 11"
+  },
+  {
+   "id": "SANC-E3",
+   "team": "IMP-SANC",
+   "target": {
+    "operative": "Sanctifier Miraculist",
+    "weapon": "Fists"
+   },
+   "set": {
+    "atk": "2"
+   },
+   "doc": "Kill Team Team Rules: sanctifiers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Sanctifier Miraculist, Fists 2 5+ 1/2"
+  },
+  {
+   "id": "WS-E8",
+   "team": "IMP-WS",
+   "target": {
+    "operative": "Rune Priest Skjald",
+    "weapon": "Jaws of the World Wolf"
+   },
+   "set": {
+    "atk": "4"
+   },
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Rune Priest Skjald, Jaws of the World Wolf 4 3+ 3/5"
+  },
+  {
+   "id": "WS-E9",
+   "team": "IMP-WS",
+   "target": {
+    "operative": "Fenrisian Wolf",
+    "weapon": "Fangs"
+   },
+   "set": {
+    "atk": "4"
+   },
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Fenrisian Wolf, Fangs 4 3+ 4/5"
+  },
+  {
+   "id": "HKY-E4",
+   "team": "VOT-HKY",
+   "target": {
+    "operative": "Yeagir Theyn",
+    "weapon": "Bolt Shotgun",
+    "profile": "Long Range"
+   },
+   "set": {
+    "dmg": "2/3"
+   },
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Theyn & Warrior, Bolt shotgun (long range): Dmg stat changed to ‘2/3’"
+  },
+  {
+   "id": "XV26-E3",
+   "team": "TAU-XV26",
+   "target": {
+    "ability": "Homing Beacon"
+   },
+   "find": "In the Ready step of each Strategy phase, when you gain CP, if your Homing Beacon marker is in the killzone, roll one D6 if it is more than 6\" from your drop zone; roll two D6 instead if it is within your opponent's territory; roll three D6 instead if it is within 6\" of your opponent's drop zone.  \nIf any result is a 4+, you gain one additional CP.",
+   "replace": "In the Ready step of each Strategy phase, when you gain CP, if your Homing Beacon marker is placed in the killzone, roll one D6, adding 1 to the result for each objective marker your Homing Beacon marker is within 6\" of. If the result is 5+, you gain 1CP.",
+   "doc": "Kill Team Team Rules: xv26_stealth_battlesuits (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Lodestar operative, Homing Beacon rule"
+  },
+  {
+   "id": "XV26-E4",
+   "team": "TAU-XV26",
+   "target": {
+    "equipment": "XV26 Multitrackers"
+   },
+   "find": "you can use this rule. If you do, until the end of that action, that weapon has the Torrent 2\" weapon rule.",
+   "replace": "you can use this rule. If you do, select one of the following:\n- Until the end of that action, that weapon has the Torrent 2\" weapon rule.\n- Until the end of that action, that weapon has the Torrent 3\" weapon rule, but you cannot select more than one secondary target.",
+   "doc": "Kill Team Team Rules: xv26_stealth_battlesuits (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Faction equipment, XV26 Multitrackers"
+  },
+  {
+   "id": "MW-E2",
+   "team": "CHAOS-MW",
+   "target": {
+    "ability": "Slice The Veil"
+   },
+   "find": "it cannot use more than 4\" of move distance.",
+   "replace": "it cannot use more than 4\" of move distance. Until the Ready step of the next Strategy phase, this operative is obscured to operatives more than 3\" from it.",
+   "doc": "Kill Team Team Rules: murderwing (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Warp Talon operative, Slice the Veil rule"
+  },
+  {
+   "id": "RAV-E7",
+   "team": "TYR-RAV",
+   "target": {
+    "ability": "Toxic Lunge"
+   },
+   "find": "- Select one enemy operative within 2\" of this operative.",
+   "replace": "- Select one enemy operative visible to and within 2\" of this operative. If enemy operatives are within control range of this operative, you cannot select an enemy operative that isn’t.",
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Felltalon operative, Toxic Lunge action"
   }
  ],
  "notApplied": [
@@ -1025,6 +1137,21 @@
    "team": "AEL-HOTA, IMP-AES",
    "rule": "Chain Snare, Manacles: «activation/counteraction»",
    "reason": "только формулировка (смысл тот же) — не меняется"
+  },
+  {
+   "team": "VOT-HKY, TAU-XV26",
+   "rule": "Названия оперативников в ktdash с опечатками: Yeagir Theyn, Yeaegir Riflekyn, MV76 Marker Drone (GW: Yaegir Theyn, Yaegir Riflekyn, MV75 Marker Drone)",
+   "reason": "названия не меняются (по ним сверяются данные и сохранённые ростеры); правила и характеристики сверены"
+  },
+  {
+   "team": "IMP-INQ",
+   "rule": "Союзные оперативники Death Korps и др. в Inquisitorial Agents",
+   "reason": "карточек этих оперативников в PDF Inquisitorial Agents нет — характеристики сверены по PDF их команд"
+  },
+  {
+   "team": "AEL-HOTA",
+   "rule": "Kabalite Archsybarite",
+   "reason": "карточка в PDF не разобрана скриптом — характеристики не сверены"
   }
  ]
 }
