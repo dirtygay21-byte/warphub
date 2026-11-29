@@ -63,7 +63,12 @@ export function detailVars(details: ReservationDetails | null | undefined) {
       армия: '',
       очки: '',
       опыт: '',
-      покраска: escapeHtml(`Фракция: ${details.faction}\nМодель: ${details.model}\nКраски: ${paintSourceLabel(details.paintSource)}`),
+      покраска: escapeHtml([
+        details.faction ? `Фракция: ${details.faction}` : '',
+        details.model ? `Модель: ${details.model}` : '',
+        `Краски: ${paintSourceLabel(details.paintSource)}`,
+        details.comment ? `Комментарий: ${details.comment}` : '',
+      ].filter(Boolean).join('\n')),
     };
   }
   return { игра: '', армия: '', очки: '', опыт: '', покраска: '' };

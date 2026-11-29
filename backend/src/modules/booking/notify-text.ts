@@ -79,10 +79,10 @@ export function bookingNoticeText(n: BookingNotice): string {
     );
   } else if (d?.kind === 'painting') {
     lines.push(
-      `Фракция: ${escapeHtml(d.faction)}`,
-      `Модель: ${escapeHtml(d.model)}`,
+      d.faction ? `Фракция: ${escapeHtml(d.faction)}` : '',
+      d.model ? `Модель: ${escapeHtml(d.model)}` : '',
       `Краски: ${escapeHtml(paintSourceLabel(d.paintSource))}`,
-      `Нужна помощь: ${d.needsHelp ? 'да' : 'нет'}`,
+      d.needsHelp ? 'Нужна помощь: да' : '',
       d.comment ? `Комментарий: ${escapeHtml(d.comment)}` : '',
     );
   }

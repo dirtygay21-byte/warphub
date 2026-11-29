@@ -581,9 +581,13 @@ export function validateDetails(
   if (!isPaintSource(data.paintSource)) {
     throw new DetailsValidationError('paintSource is invalid');
   }
-  if (typeof data.needsHelp !== 'boolean') {
+  // Решение владельца 30.11.2026: в форме покраски только «Краски» и комментарий (какую миниатюру — пишет сам).
+  // Фракция, модель и «нужна помощь» больше не обязательны; старые записи хранят их как раньше.
+  if (data.needsHelp !== undefined && typeof data.needsHelp !== 'boolean') {
     throw new DetailsValidationError('needsHelp must be true or false');
   }
+  const optionalText = (value: unknown, field: string, max: number) =>
+    value === undefined || value === null || (typeof value === 'string' && !value.trim()) ? '' : cleanText(value, field, max);
   const comment =
     data.comment === undefined || data.comment === null || data.comment === ''
       ? null
@@ -591,10 +595,10 @@ export function validateDetails(
 
   return {
     kind,
-    faction: cleanText(data.faction, 'faction', 80),
-    model: cleanText(data.model, 'model', 120),
+    faction: optionalText(data.faction, 'faction', 80),
+    model: optionalText(data.model, 'model', 120),
     paintSource: data.paintSource,
-    needsHelp: data.needsHelp,
+    needsHelp: data.needsHelp === true,
     comment,
   };
 }

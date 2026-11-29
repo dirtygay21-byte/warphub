@@ -46,7 +46,10 @@ function extras(r: SummaryRow): string {
   const parts: string[] = [];
   if ((r.partySize ?? 1) > 1) parts.push(`${r.partySize} мест`);
   if ((r.clubArmy ?? []).some(Boolean)) parts.push(d?.kind === 'wh_player' ? clubArmyLabel(d.game).toLowerCase() : 'армия клуба');
-  if (d?.kind === 'painting') parts.push(`${escapeHtml(d.faction)}: ${escapeHtml(d.model)}`, ...(d.needsHelp ? ['нужна помощь'] : []));
+  if (d?.kind === 'painting') {
+    const what = [d.faction, d.model].filter(Boolean).join(': ') || d.comment || '';
+    parts.push(...(what ? [escapeHtml(what)] : []), ...(d.needsHelp ? ['нужна помощь'] : []));
+  }
   return parts.length ? ` · ${parts.join(' · ')}` : '';
 }
 

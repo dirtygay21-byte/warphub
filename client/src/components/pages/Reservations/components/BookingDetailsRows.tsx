@@ -51,18 +51,22 @@ export function BookingDetailsRows({
   if (isPaintingDetails(details)) {
     return (
       <>
-        <DetailRow
-          icon={<Shield className="size-4" />}
-          label="Фракция"
-          value={details.faction}
-          isLoading={false}
-        />
-        <DetailRow
-          icon={<Brush className="size-4" />}
-          label="Модель"
-          value={details.model}
-          isLoading={false}
-        />
+        {details.faction && (
+          <DetailRow
+            icon={<Shield className="size-4" />}
+            label="Фракция"
+            value={details.faction}
+            isLoading={false}
+          />
+        )}
+        {details.model && (
+          <DetailRow
+            icon={<Brush className="size-4" />}
+            label="Модель"
+            value={details.model}
+            isLoading={false}
+          />
+        )}
         <DetailRow
           icon={<Palette className="size-4" />}
           label="Краски"
@@ -72,12 +76,22 @@ export function BookingDetailsRows({
           }
           isLoading={false}
         />
-        <DetailRow
-          icon={<HelpCircle className="size-4" />}
-          label="Помощь"
-          value={details.needsHelp ? "Нужна" : "Не нужна"}
-          isLoading={false}
-        />
+        {details.needsHelp && (
+          <DetailRow
+            icon={<HelpCircle className="size-4" />}
+            label="Помощь"
+            value="Нужна"
+            isLoading={false}
+          />
+        )}
+        {details.comment && (
+          <DetailRow
+            icon={<Brush className="size-4" />}
+            label="Комментарий"
+            value={details.comment}
+            isLoading={false}
+          />
+        )}
       </>
     );
   }
