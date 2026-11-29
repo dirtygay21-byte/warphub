@@ -4,6 +4,7 @@ import { KtMapImage, KtMapLegend } from './KtMap';
 import { openExternal, pushOverlay } from '../../telegram';
 import { IconButton } from '../kit';
 import { cx } from '../util';
+import { wc } from '../../skirmish/wcTerms';
 
 export function OfficialImage({ src, alt, large }: { src: string; alt: string; large: boolean }) {
   return (
@@ -120,7 +121,7 @@ export function WarcryDeploymentPanel({ deployment, color, interactive = true }:
       subtitle="Официальная расстановка Warcry · поле 30×22″"
       sourceName="Warcrier"
       sourceUrl={deployment.image}
-      legend={<OfficialNote>Dagger / Shield / Hammer, резервы RND и размеры — непосредственно с карты Warcrier.</OfficialNote>}
+      legend={<OfficialNote>{wc('Dagger')} / {wc('Shield')} / {wc('Hammer')}, резервы RND и размеры — непосредственно с карты Warcrier.</OfficialNote>}
       interactive={interactive}
     >
       {(large) => <OfficialImage src={officialWarcryMapPath(deployment)} alt={`${deployment.name} — официальная расстановка Warcry; выбрана сторона ${side}`} large={large} />}

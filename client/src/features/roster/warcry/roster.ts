@@ -17,6 +17,7 @@
  */
 import { uid } from '../engine/roster';
 import type { WarcryAbility, WarcryFaction, WarcryFighter } from './types';
+import { wc } from '../skirmish/wcTerms';
 
 export type WarcryRole = 'warband' | 'ally' | 'thrall' | 'monster';
 export type WarcryGroup = 'dagger' | 'shield' | 'hammer';
@@ -204,7 +205,7 @@ export function addBlockReason(r: WarcryRoster, data: Data, factionId: string, f
 }
 
 export const ROLE_LABEL: Record<WarcryRole, string> = { warband: 'Боец', ally: 'Союзник', thrall: 'Тралл', monster: 'Монстр' };
-export const GROUP_LABEL: Record<WarcryGroup, string> = { dagger: 'Dagger', shield: 'Shield', hammer: 'Hammer' };
+export const GROUP_LABEL: Record<WarcryGroup, string> = { dagger: wc('Dagger'), shield: wc('Shield'), hammer: wc('Hammer') };
 
 // ---------- код варбанды и чистка «чужих» данных ----------
 export const WARCRY_CODE_PREFIX = 'WC1.';

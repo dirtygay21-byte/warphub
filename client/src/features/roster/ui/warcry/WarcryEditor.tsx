@@ -34,9 +34,10 @@ import { cx } from '../util';
 import { RuleTrigger } from '../common/RulePopover';
 import { runemarkHint } from '../../warcry/runemarks';
 import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue } from '../common/BuilderKit';
+import { wc } from '../../skirmish/wcTerms';
 
-const ALLIANCE: Record<string, string> = { chaos: 'Chaos', death: 'Death', destruction: 'Destruction', order: 'Order' };
-const COST: Record<string, string> = { double: 'Double', triple: 'Triple', quad: 'Quad', reaction: 'Reaction', passive: 'Passive', battletrait: 'Battle trait' };
+const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
+const COST: Record<string, string> = { double: wc('Double'), triple: wc('Triple'), quad: wc('Quad'), reaction: wc('Reaction'), passive: wc('Passive'), battletrait: wc('Battle trait') };
 const COST_TONE: Record<string, 'muted' | 'accent' | 'warn' | 'danger'> = { double: 'muted', triple: 'accent', quad: 'danger', reaction: 'warn', passive: 'muted', battletrait: 'muted' };
 const COST_ORDER = ['reaction', 'double', 'triple', 'quad', 'passive', 'battletrait'];
 
@@ -363,9 +364,9 @@ function GroupPicker({ value, onGroup, readOnly }: { value: WarcryRosterFighter[
 }
 
 const FIGHTER_STATS = (f: WarcryFighter) => [
-  { label: 'Move', value: f.movement },
-  { label: 'Tough', value: f.toughness },
-  { label: 'Wounds', value: f.wounds },
+  { label: wc('Move'), value: f.movement },
+  { label: wc('Tough'), value: f.toughness },
+  { label: wc('Wounds'), value: f.wounds },
   { label: 'Очки', value: f.points },
 ];
 
@@ -662,7 +663,7 @@ function ExportSheet({ open, onClose, roster, data, points }: { open: boolean; o
     roster.fighters.forEach((x, i) => {
       const f = fighterOf(data, x);
       const label = x.name ? `${x.name} (${f?.name ?? x.fighterId})` : (f?.name ?? x.fighterId);
-      const tags = [i === 0 ? 'Leader' : '', x.role !== 'warband' ? x.role : '', x.group ? GROUP_LABEL[x.group] : ''].filter(Boolean);
+      const tags = [i === 0 ? wc('Leader') : '', x.role !== 'warband' ? x.role : '', x.group ? GROUP_LABEL[x.group] : ''].filter(Boolean);
       lines.push(`${i + 1}. ${label} — ${f?.points ?? '?'} pts${tags.length ? ` [${tags.join(', ')}]` : ''}`);
     });
     lines.push('', 'Created with WarpHub WarpBuilder (data: warcry_data)');

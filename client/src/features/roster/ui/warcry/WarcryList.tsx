@@ -10,8 +10,9 @@ import type { WarcryIndex } from '../../warcry/types';
 import { confirmAsk, haptic, openExternal } from '../../telegram';
 import { Button, Empty, Field, Icon, Sheet, Tag } from '../kit';
 import { BottomAction, ListHeader, PickTile, RosterCard, SearchField, ToolMenus } from '../common/BuilderKit';
+import { wc } from '../../skirmish/wcTerms';
 
-const ALLIANCE: Record<string, string> = { chaos: 'Chaos', death: 'Death', destruction: 'Destruction', order: 'Order' };
+const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
 
 /** Список варбанд Warcry (W5, вид R2 30.10.2026 — как в AoS): варбанды, создание по фракции, импорт по коду WC1.…. */
 export function WarcryList({

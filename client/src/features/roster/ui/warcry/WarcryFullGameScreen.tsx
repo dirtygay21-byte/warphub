@@ -23,10 +23,11 @@ import { ChoiceField, GameLabel, type Choice } from '../common/GameControls';
 import { DiceHead } from '../common/DiceMode';
 import { useDiceMode } from '../common/useDiceMode';
 import { WarcryDeploymentPanel } from '../skirmish/SkirmishMaps';
+import { wc } from '../../skirmish/wcTerms';
 
 const SEATS: Seat[] = ['p1', 'p2'];
 const ACTIONS: WcAction[] = ['move', 'attack', 'disengage', 'wait'];
-const COST_LABEL = { double: 'Double', triple: 'Triple', quad: 'Quad', reaction: 'Reaction', passive: 'Passive' } as const;
+const COST_LABEL = { double: wc('Double'), triple: wc('Triple'), quad: wc('Quad'), reaction: wc('Reaction'), passive: wc('Passive') } as const;
 const abilityRank = (cost: 'double' | 'triple' | 'quad' | 'reaction' | 'passive') => cost === 'double' ? 2 : cost === 'triple' ? 3 : cost === 'quad' ? 4 : null;
 
 type FactionMap = ReadonlyMap<string, WarcryFaction>;
@@ -185,11 +186,11 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
           <div className="space-y-3">
             {SEATS.map((seat) => <Player key={seat} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} deployment={deployment} canAct={!onlineGame.online || onlineGame.online.seat === seat} catalog={catalog} dispatch={dispatch} />)}
           </div>
-          {state.stage === 'battle' && state.phase === 'combat' && state.passes >= 2 && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'end-round' })}>Завершить battle round {state.round}</Button>}
+          {state.stage === 'battle' && state.phase === 'combat' && state.passes >= 2 && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'end-round' })}>Завершить {wc('Battle round')} {state.round}</Button>}
           {state.stage === 'battle' && (state.endRound ? state.round > state.endRound : state.phase === 'combat') && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'finish' })}>Завершить битву</Button>}
           {state.stage === 'finished' && <Result state={state} />}
           <details className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-            <summary className="cursor-pointer text-sm font-semibold">Victory condition, twist и официальная карта</summary>
+            <summary className="cursor-pointer text-sm font-semibold">{wc('Victory condition')}, {wc('Twist')} и официальная карта</summary>
             <div className="mt-2">
               <SkirmishRuleText text={victory.text} />
             </div>
@@ -221,7 +222,9 @@ function StartCard({ library, game, onNew, onOnline, onList }: { library: WcSave
       <div className="relative overflow-hidden rounded-[20px] bg-accent p-4 text-[#111110]">
         <HeroWorm />
         <p className="relative font-display text-xl font-semibold uppercase">Новая игра</p>
-        <p className="relative mt-1 pr-16 text-sm leading-snug text-[#111110]/80">Battleplan, официальная расстановка, initiative и wild dice, резервы, пошаговые активации, реальные способности бойцов и victory condition.</p>
+        <p className="relative mt-1 pr-16 text-sm leading-snug text-[#111110]/80">
+          {wc('Battleplan')}, официальная расстановка, инициатива и {wc('Wild dice')}, резервы, пошаговые активации, реальные способности бойцов и {wc('Victory condition')}.
+        </p>
         <Button variant="ink" className="relative mt-3 w-full" onClick={onNew}><Icon name="spark" /> Начать подготовку</Button>
       </div>
       <OnlineStart game={game} onCreate={async () => { await onOnline(); }} busy={false} />
@@ -297,35 +300,35 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
       setBusy(false);
     }
   };
-  const tableTag = (table: string) => (table === 'tableA' ? 'Table A' : 'Table B');
+  const tableTag = (table: string) => (table === 'tableA' ? wc('Table A') : wc('Table B'));
   return (
     <section className="space-y-3">
       {error && <p className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{error}</p>}
-      <SetupStep n={1} title="Battleplan и официальная карта" done={!!deploymentId && !!victoryId}>
+      <SetupStep n={1} title={`${wc('Battleplan')} и официальная карта`} done={!!deploymentId && !!victoryId}>
         <ChoiceField
           label="Формат"
           value={matchedPlay ? 'matched' : 'standard'}
           onChange={(value) => chooseFormat(value === 'matched')}
           options={[
-            { value: 'matched', label: 'Matched play', sub: 'Table A' },
-            { value: 'standard', label: 'Стандартная', sub: 'A/B + twist' },
+            { value: 'matched', label: wc('Matched play'), sub: wc('Table A') },
+            { value: 'standard', label: 'Стандартная', sub: `A/B + ${wc('Twist')}` },
           ]}
         />
         <ChoiceField
-          label="Deployment map"
+          label={wc('Deployment map')}
           value={deploymentId}
           onChange={setDeployment}
           inlineMax={0}
           options={tables.flatMap((table) => data.deployments.filter((item) => item.table === table).map((item) => ({ value: item.id, label: item.name, sub: tableTag(table) })))}
         />
         <ChoiceField
-          label="Victory condition"
+          label={wc('Victory condition')}
           value={victoryId}
           onChange={setVictory}
           inlineMax={0}
           options={tables.flatMap((table) => data.victories[table as 'tableA' | 'tableB'].map((item) => ({ value: item.id, label: item.name, sub: tableTag(table) })))}
         />
-        {!matchedPlay && <ChoiceField label="Twist" value={twistId} onChange={setTwist} inlineMax={0} options={data.twists.map((twist) => ({ value: twist.id, label: twist.name }))} />}
+        {!matchedPlay && <ChoiceField label={wc('Twist')} value={twistId} onChange={setTwist} inlineMax={0} options={data.twists.map((twist) => ({ value: twist.id, label: twist.name }))} />}
         <WarcryDeploymentPanel deployment={deployment} color={colors.p1} />
       </SetupStep>
       <SetupStep n={2} title="Игроки, варбанды и стороны" done={ready}>
@@ -337,7 +340,7 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
           Сменить цвета: {colors.p1} ⇄ {colors.p2}
         </Button>
       </SetupStep>
-      <SetupStep n={3} title="Dagger, Shield и Hammer" done={ready}>
+      <SetupStep n={3} title={`${wc('Dagger')}, ${wc('Shield')} и ${wc('Hammer')}`} done={ready}>
         {SEATS.map((seat) => selected[seat] && <GroupEditor key={seat} seat={seat} roster={selected[seat]!} onChange={(roster) => setSelected((current) => ({ ...current, [seat]: roster }))} />)}
         <Button variant="primary" className="h-12 w-full" disabled={!ready || busy} onClick={() => void start()}>
           {busy ? 'Загрузка данных…' : 'Начать битву'}
@@ -472,7 +475,7 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
   return (
     <div className="mb-3 rounded-2xl border border-white/10 bg-app-elevated p-3.5">
       <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">
-        {state.stage === 'finished' ? 'Битва окончена' : `Battle round ${state.round}${state.endRound ? ` / ${state.endRound}` : ''} · ${state.phase === 'initiative' ? 'Initiative' : state.phase === 'reserve' ? 'Reserve' : 'Combat'}`}
+        {state.stage === 'finished' ? 'Битва окончена' : `${wc('Battle round')} ${state.round}${state.endRound ? ` / ${state.endRound}` : ''} · ${state.phase === 'initiative' ? wc('Initiative phase') : state.phase === 'reserve' ? wc('Reserve phase') : wc('Combat phase')}`}
       </p>
       <p className="mt-1 text-sm text-fg-2">
         {deploymentName} · {victoryName}
@@ -481,7 +484,7 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
         Атакующий: {seatName(state.attacker)} · Инициатива: {seatName(state.initiative)}
       </p>
       {state.stage === 'battle' && !state.initiativeDice && <InitiativeRoll dispatch={dispatch} />}
-      {state.abilityDiceManual && state.stage === 'battle' && <p className="mt-1 text-[12px] text-fg-3">Инициатива записана итогом — ability dice отслеживаете сами.</p>}
+      {state.abilityDiceManual && state.stage === 'battle' && <p className="mt-1 text-[12px] text-fg-3">Инициатива записана итогом — {wc('Ability dice')} отслеживаете сами.</p>}
       {state.initiativeDice && (
         <div className="mt-2 space-y-1">
           {SEATS.map((seat) => (
@@ -490,20 +493,20 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
                 {seatName(seat)}: <span className="tabular-nums">{state.initiativeDice![seat].join(' · ')}</span>
               </p>
               <p>
-                singles {state.players[seat].singles} · ability {state.players[seat].abilityRank ?? '—'} · wild saved {state.players[seat].wildSaved}
+                одиночные (singles) {state.players[seat].singles} · способность (ability) {state.players[seat].abilityRank ?? '—'} · сохранено диких (wild saved) {state.players[seat].wildSaved}
               </p>
             </div>
           ))}
         </div>
       )}
       {state.phase === 'initiative' && state.initiativeDice && wildSeat && (!onlineSeat || onlineSeat === wildSeat) && <WildPanel key={`${state.round}-${wildSeat}`} state={state} seat={wildSeat} onDeclare={(body) => dispatch(body)} />}
-      {state.stage === 'battle' && state.phase === 'initiative' && state.initiativeDice && onlineSeat && wildSeat && onlineSeat !== wildSeat && <p className="mt-2 text-[12px] text-fg-3">Соперник объявляет wild dice.</p>}
+      {state.stage === 'battle' && state.phase === 'initiative' && state.initiativeDice && onlineSeat && wildSeat && onlineSeat !== wildSeat && <p className="mt-2 text-[12px] text-fg-3">Соперник объявляет {wc('Wild dice')}.</p>}
       {state.phase === 'reserve' && state.initiativeDice && (
         <div className="mt-3 space-y-2 rounded-xl bg-black/25 p-3">
           <p className="text-[12px] text-fg-3">Инициативный игрок выбирает, кто активируется первым.</p>
           <ChoiceField label="Первым активируется" value={first} onChange={setFirst} options={SEAT_CHOICES} />
           <Button variant="primary" className="w-full" onClick={() => dispatch({ type: 'phase-advanced', first })}>
-            Перейти к Combat phase
+            Перейти к {wc('Combat phase')}
           </Button>
         </div>
       )}
@@ -543,7 +546,7 @@ function InitiativeRoll({ dispatch }: { dispatch: (body: WcEventBody) => boolean
             value={kind}
             onChange={setKind}
             options={[
-              { value: 'dice', label: 'Ввести кубики', sub: 'ability и wild dice считаются' },
+              { value: 'dice', label: 'Ввести кубики', sub: `${wc('Ability dice')} и ${wc('Wild dice')} считаются` },
               { value: 'winner', label: 'Только итог', sub: 'кто получил инициативу' },
             ]}
           />
@@ -563,7 +566,7 @@ function InitiativeRoll({ dispatch }: { dispatch: (body: WcEventBody) => boolean
                   />
                 </label>
               ))}
-              {tie && <ChoiceField label="Singles поровну — roll-off выиграл" value={winner} onChange={setWinner} options={SEAT_CHOICES} />}
+              {tie && <ChoiceField label={`${wc('Singles')} поровну — ${wc('Roll-off')} выиграл`} value={winner} onChange={setWinner} options={SEAT_CHOICES} />}
               <Button variant="primary" className="w-full" disabled={!okDice} onClick={() => dispatch({ type: 'initiative-roll', manual: { dice: { p1: values.p1.slice(0, 6), p2: values.p2.slice(0, 6) }, ...(tie && winner ? { winner } : {}) } })}>
                 Записать кубики
               </Button>
@@ -592,9 +595,9 @@ function WildPanel({ state, seat, onDeclare }: { state: WcState; seat: Seat; onD
     const out: { from: 1 | 2 | 3; value: number; label: string }[] = [];
     for (const value of new Set(state.initiativeDice![seat])) {
       const count = state.initiativeDice![seat].filter((item) => item === value).length;
-      if (count === 1) out.push({ from: 1, value, label: `Single ${value} → Double` });
-      if (count === 2) out.push({ from: 2, value, label: `Double ${value} → Triple` });
-      if (count === 3) out.push({ from: 3, value, label: `Triple ${value} → Quad` });
+      if (count === 1) out.push({ from: 1, value, label: `${wc('Single')} ${value} → ${wc('Double')}` });
+      if (count === 2) out.push({ from: 2, value, label: `${wc('Double')} ${value} → ${wc('Triple')}` });
+      if (count === 3) out.push({ from: 3, value, label: `${wc('Triple')} ${value} → ${wc('Quad')}` });
     }
     return out;
   }, [state.initiativeDice, seat]);
@@ -605,7 +608,7 @@ function WildPanel({ state, seat, onDeclare }: { state: WcState; seat: Seat; onD
   };
   return (
     <div className="mt-3 space-y-2 rounded-xl bg-black/25 p-3">
-      <GameLabel>{seatName(seat)} · wild dice</GameLabel>
+      <GameLabel>{seatName(seat)} · {wc('Wild dice')}</GameLabel>
       <p className="text-[12px] leading-snug text-fg-3">Доступно {total}. Добавьте singles, улучшите разные ability dice или сохраните остаток.</p>
       {targets.length > 0 && (
         <div className="grid grid-cols-2 gap-1.5">
@@ -626,14 +629,14 @@ function WildPanel({ state, seat, onDeclare }: { state: WcState; seat: Seat; onD
         </div>
       )}
       <ChoiceField
-        label={`Добавить singles · сохранить ${save}`}
+        label={`Добавить одиночные (singles) · сохранить ${save}`}
         value={Math.min(singles, save + singles)}
         onChange={setSingles}
         inlineMax={5}
         options={Array.from({ length: total - improve.length + 1 }, (_, value) => ({ value, label: String(value) }))}
       />
       <Button variant="primary" className="w-full" onClick={() => onDeclare({ type: 'wild-set', seat, singles, save, improve })}>
-        Подтвердить wild dice
+        Подтвердить {wc('Wild dice')}
       </Button>
       {p.abilityRank && <p className="text-[12px] text-fg-3">Текущий максимум ability dice: {p.abilityRank}</p>}
     </div>
@@ -759,7 +762,7 @@ function ActivationPanel({ state, seat, catalog, dispatch }: { state: WcState; s
         <>
           {!manualDice && (
           <ChoiceField
-            label="Ability dice"
+            label={wc('Ability dice')}
             placeholder="Выберите кубик"
             value={diceIndex ?? ''}
             onChange={setDice}

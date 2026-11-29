@@ -1,5 +1,6 @@
 import type { WarcryGameData } from '../skirmish/types';
 import { makeRng, pickIndex, rollOff } from '../game/rng';
+import { wc } from '../skirmish/wcTerms';
 
 export const WARCRY_GAME_SCHEMA = 2;
 export type Seat = 'p1' | 'p2';
@@ -141,8 +142,8 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       if (s.stage !== 'setup') return fail(s, 'Подготовка уже завершена');
       const victory = victoryOf(data, ev.victoryId);
       const deployment = deploymentOf(data, ev.deploymentId);
-      if (!deployment || !victory) return fail(s, 'Неверный battleplan');
-      if (!ev.matchedPlay && ev.twistId && !data.twists.some((t) => t.id === ev.twistId)) return fail(s, 'Неизвестный twist');
+      if (!deployment || !victory) return fail(s, `Неверный ${wc('Battleplan')}`);
+      if (!ev.matchedPlay && ev.twistId && !data.twists.some((t) => t.id === ev.twistId)) return fail(s, `Неизвестный ${wc('Twist')}`);
       for (const seat of SEATS) {
         const error = validateRoster(ev.rosters[seat]);
         if (error) return fail(s, `${seat}: ${error}`);
@@ -203,25 +204,25 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'wild-set': {
-      if (s.stage !== 'battle' || s.phase !== 'initiative' || !s.initiativeDice || !s.baseSingles) return fail(s, 'Сначала бросьте initiative dice');
+      if (s.stage !== 'battle' || s.phase !== 'initiative' || !s.initiativeDice || !s.baseSingles) return fail(s, `Сначала бросьте ${wc('Initiative dice')}`);
       const expected = !s.wildDeclared.p1 && !s.wildDeclared.p2 ? s.initiative : other(s.initiative);
-      if (ev.seat !== expected || s.wildDeclared[ev.seat]) return fail(s, `${expected === 'p1' ? 'Игрок 1' : 'Игрок 2'} должен объявить wild dice следующим`);
+      if (ev.seat !== expected || s.wildDeclared[ev.seat]) return fail(s, `${expected === 'p1' ? 'Игрок 1' : 'Игрок 2'} должен объявить ${wc('Wild dice')} следующим`);
       const p = s.players[ev.seat];
       const total = 1 + p.wildSaved;
       const targets = new Set<string>();
-      if (!Number.isInteger(ev.singles) || !Number.isInteger(ev.save) || ev.singles < 0 || ev.save < 0 || ev.singles + ev.save + ev.improve.length !== total) return fail(s, `${p.name}: распределите все ${total} wild dice`);
+      if (!Number.isInteger(ev.singles) || !Number.isInteger(ev.save) || ev.singles < 0 || ev.save < 0 || ev.singles + ev.save + ev.improve.length !== total) return fail(s, `${p.name}: распределите все ${total} ${wc('Wild dice')}`);
       for (const improvement of ev.improve) {
-        if (!Number.isInteger(improvement.value) || improvement.value < 1 || improvement.value > 6) return fail(s, 'Неверное значение ability dice');
+        if (!Number.isInteger(improvement.value) || improvement.value < 1 || improvement.value > 6) return fail(s, `Неверное значение ${wc('Ability dice')}`);
         const key = `${improvement.from}:${improvement.value}`;
         if (targets.has(key)) return fail(s, 'Один и тот же кубик нельзя улучшать дважды');
         targets.add(key);
         if (improvement.from === 1) {
-          if (s.initiativeDice[ev.seat].filter((value) => value === improvement.value).length !== 1 || p.singles < 1) return fail(s, `Single ${improvement.value} недоступен`);
+          if (s.initiativeDice[ev.seat].filter((value) => value === improvement.value).length !== 1 || p.singles < 1) return fail(s, `${wc('Single')} ${improvement.value} недоступен`);
           p.singles -= 1;
           p.dice.push({ value: improvement.value, rank: 2, used: false });
         } else {
           const die = p.dice.find((item) => item.value === improvement.value && item.rank === improvement.from);
-          if (!die) return fail(s, `${improvement.from === 2 ? 'Double' : 'Triple'} ${improvement.value} недоступен`);
+          if (!die) return fail(s, `${improvement.from === 2 ? wc('Double') : wc('Triple')} ${improvement.value} недоступен`);
           die.rank = (die.rank + 1) as Rank;
         }
       }
@@ -249,7 +250,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
         const wild = ev.wild?.[seat] ?? {};
         const total = 1 + p.wildSaved;
         const save = wild.save ?? 0, singles = wild.singles ?? 0, improve = wild.improve ?? 0;
-        if (save < 0 || singles < 0 || improve < 0 || improve > 3 || save + singles + improve > total) return fail(s, `${p.name}: неправильное число wild dice`);
+        if (save < 0 || singles < 0 || improve < 0 || improve > 3 || save + singles + improve > total) return fail(s, `${p.name}: неправильное число ${wc('Wild dice')}`);
         let rank = abilityOf(dice[seat]);
         if (improve > 0) rank = Math.min(4, (rank ?? 1) + improve) as Rank;
         p.abilityRank = rank;
@@ -262,7 +263,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
     }
     case 'phase-advanced': {
       if (s.stage !== 'battle' || !s.initiativeDice) return fail(s, 'Сначала определите инициативу');
-      if (s.phase !== 'reserve') return fail(s, 'Combat phase уже началась');
+      if (s.phase !== 'reserve') return fail(s, `${wc('Combat phase')} уже началась`);
       s.phase = 'combat';
       s.turn = ev.first ?? null;
       if (ev.first) s.sequenced = true;
@@ -271,7 +272,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'activate': {
-      if (s.stage !== 'battle' || !s.initiativeDice || s.phase !== 'combat') return fail(s, 'Активации выполняются в Combat phase');
+      if (s.stage !== 'battle' || !s.initiativeDice || s.phase !== 'combat') return fail(s, `Активации выполняются в ${wc('Combat phase')}`);
       if (s.turn && ev.seat !== s.turn) return fail(s, `Сейчас очередь ${s.turn === 'p1' ? 'игрока 1' : 'игрока 2'}`);
       const p = s.players[ev.seat];
       if (!p.fighters.includes(ev.fighterId)) return fail(s, 'Этого бойца нет в варбанде');
@@ -292,10 +293,10 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
             log.abilityAfter = ev.abilityAfter ?? 0;
             p.activationLog[ev.fighterId] = log;
           } else {
-          if (ev.diceIndex == null || !Number.isInteger(ev.diceIndex)) return fail(s, 'Выберите ability dice');
+          if (ev.diceIndex == null || !Number.isInteger(ev.diceIndex)) return fail(s, `Выберите ${wc('Ability dice')}`);
           const die = p.dice[ev.diceIndex];
-          if (!die || die.used) return fail(s, 'Ability dice уже использован');
-          if (die.rank < required) return fail(s, `Нужен ability dice ${required}`);
+          if (!die || die.used) return fail(s, `${wc('Ability dice')} уже использован`);
+          if (die.rank < required) return fail(s, `Нужен ${wc('Ability dice')} ${required}`);
           if (ev.abilityAfter != null && ![0, 1, 2].includes(ev.abilityAfter)) return fail(s, 'Неверный момент способности');
           die.used = true;
           log.abilityId = ev.abilityId; log.diceIndex = ev.diceIndex; log.abilityAfter = ev.abilityAfter ?? 0;
@@ -311,11 +312,11 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'ability': {
-      if (s.stage !== 'battle' || s.phase !== 'combat') return fail(s, 'Способности используются в Combat phase');
+      if (s.stage !== 'battle' || s.phase !== 'combat') return fail(s, `Способности используются в ${wc('Combat phase')}`);
       if (s.turn && ev.seat !== s.turn) return fail(s, 'Способность используется во время своей активации');
       const p = s.players[ev.seat];
       if (!p.fighters.includes(ev.fighterId)) return fail(s, 'Этого бойца нет в варбанде');
-      if (!s.abilityDiceManual && (!p.abilityRank || p.abilityRank > ev.rank)) return fail(s, `Нужен ability dice ${ev.rank}`);
+      if (!s.abilityDiceManual && (!p.abilityRank || p.abilityRank > ev.rank)) return fail(s, `Нужен ${wc('Ability dice')} ${ev.rank}`);
       if (p.abilities.includes(ev.fighterId)) return fail(s, 'Боец уже использовал способность в этой активации');
       p.abilities.push(ev.fighterId);
       return { ok: true, state: s };
@@ -334,7 +335,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'pass': {
-      if (s.stage !== 'battle' || s.phase !== 'combat' || !s.turn) return fail(s, 'Пас доступен только в пошаговой Combat phase');
+      if (s.stage !== 'battle' || s.phase !== 'combat' || !s.turn) return fail(s, `Пас доступен только в пошаговой ${wc('Combat phase')}`);
       if (ev.seat !== s.turn) return fail(s, `Сейчас очередь ${s.turn === 'p1' ? 'игрока 1' : 'игрока 2'}`);
       const p = s.players[ev.seat];
       if (p.fighters.some((fighterId) => !p.activations.includes(fighterId) && !p.reserves.includes(fighterId))) return fail(s, 'Сначала активируйте доступного бойца — пас возможен только когда активировать некого');
@@ -344,7 +345,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'reserve': {
-      if (s.stage !== 'battle' || s.round < 2 || s.phase !== 'reserve') return fail(s, 'Резервы прибывают в Reserve phase после первого раунда');
+      if (s.stage !== 'battle' || s.round < 2 || s.phase !== 'reserve') return fail(s, `Резервы прибывают в ${wc('Reserve phase')} после первого раунда`);
       const p = s.players[ev.seat];
       const deployment = deploymentOf(data, s.deploymentId)!;
       const point = deployment.points.find((x) => x.side === p.color && x.group === ev.group);
@@ -356,13 +357,13 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'score': {
-      if (s.stage !== 'battle' || s.phase !== 'combat' || !Number.isInteger(ev.points) || ev.points < 0 || ev.points > 100) return fail(s, 'Счёт записывается в Combat phase');
+      if (s.stage !== 'battle' || s.phase !== 'combat' || !Number.isInteger(ev.points) || ev.points < 0 || ev.points > 100) return fail(s, `Счёт записывается в ${wc('Combat phase')}`);
       s.players[ev.seat].score += ev.points;
       return { ok: true, state: s };
     }
     case 'end-round': {
-      if (s.stage !== 'battle' || s.phase !== 'combat') return fail(s, 'Сначала завершите Combat phase');
-      if (s.turn && s.passes < 2) return fail(s, 'Combat phase заканчивается после двух последовательных пасов');
+      if (s.stage !== 'battle' || s.phase !== 'combat') return fail(s, `Сначала завершите ${wc('Combat phase')}`);
+      if (s.turn && s.passes < 2) return fail(s, `${wc('Combat phase')} заканчивается после двух последовательных пасов`);
       for (const seat of SEATS) {
         const p = s.players[seat];
         p.activations = []; p.activationLog = {}; p.abilities = []; p.reactions = []; p.singles = 0; p.abilityRank = null; p.dice = [];
@@ -374,15 +375,15 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'finish': {
-      if (s.stage !== 'battle' || (s.endRound ? s.sequenced && s.round <= s.endRound : s.phase !== 'combat')) return fail(s, 'Завершение определяется выбранным victory condition');
+      if (s.stage !== 'battle' || (s.endRound ? s.sequenced && s.round <= s.endRound : s.phase !== 'combat')) return fail(s, `Завершение определяется выбранным ${wc('Victory condition')}`);
       const p1 = s.players.p1.score, p2 = s.players.p2.score;
       s.winner = p1 === p2 ? 'draw' : p1 > p2 ? 'p1' : 'p2'; s.stage = 'finished';
       return { ok: true, state: s };
     }
   }
 }
-export const GROUP_LABEL: Record<Group, string> = { dagger: 'Dagger', shield: 'Shield', hammer: 'Hammer' };
-export const ACTION_LABEL: Record<WcAction, string> = { move: 'Move', attack: 'Attack', disengage: 'Disengage', wait: 'Wait' };
+export const GROUP_LABEL: Record<Group, string> = { dagger: wc('Dagger'), shield: wc('Shield'), hammer: wc('Hammer') };
+export const ACTION_LABEL: Record<WcAction, string> = { move: wc('Move'), attack: wc('Attack'), disengage: wc('Disengage'), wait: wc('Wait') };
 export function replayWarcry(events: WcEvent[], data: WarcryGameData): { ok: true; state: WcState | null } | { ok: false; error: string; seq: number } {
   let state: WcState | null = null;
   const undo: { state: WcState | null }[] = [];
