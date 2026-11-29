@@ -27,6 +27,7 @@ import {
 } from '../../game';
 import { createOnlineGame, getOnlineEvents, joinOnlineGame, postOnlineEvent, type OnlineGame } from '../../online';
 import { haptic, tg } from '../../telegram';
+import { tx } from '../common/i18n';
 
 // сохранение — своё у каждого аккаунта Telegram (как ростеры в storage.ts)
 const USER_SUFFIX = tg?.initDataUnsafe.user?.id ? `.${tg.initDataUnsafe.user.id}` : '';
@@ -203,12 +204,12 @@ export function useGame(): GameHook {
       return true;
     }
     if (isAosLog(r.data.events)) {
-      setError('Это игра Age of Sigmar — откройте её в разделе Age of Sigmar → «Начать игру».');
+      setError(tx('Это игра Age of Sigmar — откройте её в разделе Age of Sigmar → «Начать игру».', 'This is an Age of Sigmar game — open it in Age of Sigmar → “Start game”.'));
       return false;
     }
     const rp = replay(r.data.events, data.catalog);
     if (!rp.ok) {
-      setError(`Журнал игры на сервере не проигрывается (событие №${rp.seq}): ${rp.error}`);
+      setError(tx(`Журнал игры на сервере не проигрывается (событие №${rp.seq}): ${rp.error}`, `The game log on the server does not replay (event #${rp.seq}): ${rp.error}`));
       return false;
     }
     commit(r.data.events, rp.state);
@@ -232,7 +233,7 @@ export function useGame(): GameHook {
             const conflict = r.status === 409 && r.code === 'CONFLICT';
             setSync((x) => ({ ...x, offline: r.status === 0 }));
             await resync();
-            setError(conflict ? 'Соперник успел сделать действие раньше — игра обновлена, повторите своё действие.' : r.error);
+            setError(conflict ? tx('Соперник успел сделать действие раньше — игра обновлена, повторите своё действие.', 'Your opponent acted first — the game is updated, repeat your action.') : r.error);
             haptic.error();
           } else setSync((x) => ({ ...x, offline: false }));
         }
@@ -262,7 +263,7 @@ export function useGame(): GameHook {
       const merged = appendRemote(eventsRef.current, r.data.events);
       if (!merged) return void resync();
       const rp = replay(merged, data.catalog);
-      if (!rp.ok) return setError(`Событие соперника не принято движком (№${rp.seq}): ${rp.error}`);
+      if (!rp.ok) return setError(tx(`Событие соперника не принято движком (№${rp.seq}): ${rp.error}`, `The engine rejected the opponent's event (#${rp.seq}): ${rp.error}`));
       commit(merged, rp.state);
       haptic.tap();
     }, POLL_MS);
@@ -285,7 +286,7 @@ export function useGame(): GameHook {
       const r = await createOnlineGame();
       if (!r.ok) return (reject(r.error), false);
       enterOnline(r.data, 'p1');
-      const names = { p1: r.data.players.p1?.name || 'Игрок 1', p2: 'Игрок 2' };
+      const names = { p1: r.data.players.p1?.name || tx('Игрок 1', 'Player 1'), p2: tx('Игрок 2', 'Player 2') };
       const created = { type: 'game-created' as const, schema: GAME_SCHEMA, seed: newSeed(), names, ...(mode === 'dominatus' ? { mode } : {}) };
       const list = [stamp(created, 1), ...initial.map((b, i) => stamp(b, i + 2))];
       const rp = replay(list, data.catalog);
@@ -304,7 +305,7 @@ export function useGame(): GameHook {
       const r = await joinOnlineGame(code);
       if (!r.ok) return (reject(r.error), false);
       const seat = r.data.seat;
-      if (!seat) return (reject('Не удалось занять место в игре'), false);
+      if (!seat) return (reject(tx('Не удалось занять место в игре', 'Could not take a seat in the game')), false);
       enterOnline(r.data, seat);
       if (!(await resync())) {
         onlineRef.current = null;
@@ -342,7 +343,8 @@ export function useGame(): GameHook {
       if (!data || !s) return false;
       if (entry.kind === 'local') {
         const r = loadLocalGame(s, USER_SUFFIX, entry.key, data.catalog);
-        if (r.kind !== 'ok') return (reject(r.kind === 'bad' ? `Игру не удалось открыть: ${r.error}` : 'Игра не найдена на телефоне'), false);
+        if (r.kind !== 'ok') return (reject(r.kind === 'bad' ? tx(`Игру не удалось открыть: ${r.error}`, `Could not open the game: ${r.error}`) : tx('Игра не найдена на телефоне', 'Game not found on this phone'))
+, false);
         onlineRef.current = null;
         setOnline(null);
         commit(r.events, r.state);
@@ -382,7 +384,7 @@ export function useGame(): GameHook {
       setOnline(null);
       // обычная игра — без поля mode (журнал как до DM1)
       const ev = stamp(
-        { type: 'game-created', schema: GAME_SCHEMA, seed: newSeed(), names: { p1: names.p1 ?? 'Игрок 1', p2: names.p2 ?? 'Игрок 2' }, ...(mode === 'dominatus' ? { mode } : {}) },
+        { type: 'game-created', schema: GAME_SCHEMA, seed: newSeed(), names: { p1: names.p1 ?? tx('Игрок 1', 'Player 1'), p2: names.p2 ?? tx('Игрок 2', 'Player 2') }, ...(mode === 'dominatus' ? { mode } : {}) },
         1,
       );
       const list = [ev, ...initial.map((b, i) => stamp(b, i + 2))];

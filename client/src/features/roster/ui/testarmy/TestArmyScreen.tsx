@@ -12,6 +12,7 @@ import { Board, type BoardArmy as BoardArmyView, type BoardField } from './Board
 import { UnitInfo } from './UnitInfo';
 import { CombatSheet } from './CombatSheet';
 import { shootProfileOf } from '../../testarmy/combatInput';
+import { txName } from '../common/i18n';
 
 const LETTERS = ['A', 'B', 'C'];
 
@@ -186,7 +187,7 @@ export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { on
     const dep = bf.deployments.find((d) => d.id === layout.deployment)!;
     if (!armies) return <Spinner full />;
     const field: BoardField = {
-      title: dep.nameRu,
+      title: txName(dep),
       background: <BattleMap layout={layout} dep={dep} guides="none" className="block h-full w-full" />,
       objectives: layout.objectives,
       snapPoints: [...layout.objectives.map((o) => [o.x, o.y] as Pt), ...layout.pieces.filter((pc) => pc.kind === 'area').flatMap((pc) => pc.poly as Pt[])],
@@ -290,7 +291,7 @@ function SavedCard({ bf, rosterId, rosters, onContinue }: { bf: BattlefieldData;
     <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/10 p-3">
       <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">Сохранённая расстановка · {when}</p>
       <p className="mt-1 text-sm">
-        {dep?.nameRu ?? '—'} · раскладка {LETTERS[layout.variant - 1] ?? layout.variant} · {saved.side === 'attacker' ? 'атакующий' : 'защитник'} · на столе {placed} из {mineUnits.length}
+        {txName(dep) ?? '—'} · раскладка {LETTERS[layout.variant - 1] ?? layout.variant} · {saved.side === 'attacker' ? 'атакующий' : 'защитник'} · на столе {placed} из {mineUnits.length}
         {foeName && ` · соперник: ${foeName}`}
       </p>
       <Button variant="primary" className="mt-2 w-full" onClick={() => onContinue(saved)}>
@@ -359,7 +360,7 @@ function FieldPicker({
           onClick={() => set(d.id)}
           className={cx('rounded-xl border px-2.5 py-2 text-left text-sm font-semibold', value === d.id ? 'border-accent bg-accent/15' : 'border-white/10 bg-white/[0.03] active:bg-white/10')}
         >
-          {d.nameRu}
+          {txName(d)}
           <span className="block text-[12px] font-normal text-fg-3">{d.name}</span>
         </button>
       ))}
@@ -389,7 +390,7 @@ function FieldPicker({
           >
             <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">Раскладка</span>
             <span className="font-display block text-2xl font-semibold leading-none">{LETTERS[i]}</span>
-            <span className="mt-1 block break-words text-[12px] leading-tight text-fg-3">{bf.deployments.find((d) => d.id === l.deployment)?.nameRu}</span>
+            <span className="mt-1 block break-words text-[12px] leading-tight text-fg-3">{txName(bf.deployments.find((d) => d.id === l.deployment))}</span>
           </button>
         ))}
       </div>

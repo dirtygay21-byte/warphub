@@ -7,8 +7,10 @@ import { MissionCardView } from '../MissionCard';
 import { cx } from '../util';
 import { useOpenCard } from './cardViewer';
 import type { GameHook } from './useGame';
+import { tx, txName } from '../common/i18n';
 
 const TURN_RU = { own: 'конец вашего хода', opponent: 'конец хода противника', any: 'конец любого хода', 'opponent-or-r5': 'конец хода противника или конец 5-го раунда' } as const;
+const TURN_EN = { own: 'end of your turn', opponent: "end of your opponent's turn", any: 'end of any turn', 'opponent-or-r5': "end of your opponent's turn or end of battle round 5" } as const;
 
 /**
  * Просмотр карты миссии (G3.8): шторка снизу с полным текстом карты и её положением в игре у этого игрока
@@ -26,7 +28,7 @@ export function CardSheet({ game, id, seat, onClose }: { game: GameHook; id: str
   const state = game.state;
   const status = state && seat ? cardStatus(game, state, seat, card) : [];
   const foe = state && seat && card.type === 'primary' ? state.players[seat === 'p1' ? 'p2' : 'p1'] : null;
-  const foeName = foe?.disposition ? game.data!.battlefield.dispositions.find((d) => d.id === foe.disposition)?.nameRu : undefined;
+  const foeName = foe?.disposition ? txName(game.data!.battlefield.dispositions.find((d) => d.id === foe.disposition)) : undefined;
   return (
     <div className="fade-enter fixed inset-0 z-[60] flex flex-col bg-black/70" onClick={onClose}>
       <div
@@ -47,7 +49,7 @@ export function CardSheet({ game, id, seat, onClose }: { game: GameHook; id: str
                 </div>
               )}
             </div>
-            <IconButton icon="close" label="Закрыть" onClick={onClose} className="size-9 shrink-0" />
+            <IconButton icon="close" label={tx('Закрыть', 'Close')} onClick={onClose} className="size-9 shrink-0" />
           </div>
           <MissionCardView card={card} foeName={foeName} className="mt-2" />
         </div>
@@ -62,30 +64,30 @@ function cardStatus(game: GameHook, state: GameState, seat: Seat, card: MissionC
   const catalog = game.data!.catalog;
   if (card.type === 'primary') {
     if (state.primary[seat] !== card.id) return [];
-    const out = ['основная миссия'];
-    if (state.stage !== 'setup') out.push(`засчитано: ${totals(state, seat, catalog).primary.total} ПО`);
+    const out = [tx('основная миссия', 'primary mission')];
+    if (state.stage !== 'setup') out.push(`${tx('засчитано', 'scored')}: ${totals(state, seat, catalog).primary.total} ${tx('ПО', 'VP')}`);
     return out;
   }
   const mode = p.secondaryMode;
-  const timing = [...new Set(card.blocks.filter((b) => !b.mode || !mode || b.mode === mode).map((b) => b.turn ?? 'any'))].map((t) => TURN_RU[t]);
+  const timing = [...new Set(card.blocks.filter((b) => !b.mode || !mode || b.mode === mode).map((b) => b.turn ?? 'any'))].map((t) => tx(TURN_RU[t], TURN_EN[t]));
   if (mode === 'fixed') {
-    if (!p.fixed?.includes(card.id)) return ['не выбрана'];
+    if (!p.fixed?.includes(card.id)) return [tx('не выбрана', 'not chosen')];
     const cap = catalog.caps.fixedSecondaryCard;
     const vp = state.stage === 'setup' ? 0 : (totals(state, seat, catalog).secondary.byFixedCard[card.id] ?? 0);
-    return ['фиксированная · активна всю битву', ...(cap != null ? [`${vp} / ${cap} ПО`] : []), ...timing];
+    return [tx('фиксированная · активна всю битву', 'fixed · active all battle'), ...(cap != null ? [`${vp} / ${cap} ${tx('ПО', 'VP')}`] : []), ...timing];
   }
   if (mode !== 'tactical') return [];
   const a = p.active.find((x) => x.id === card.id);
-  if (a) return [`активна${a.n != null ? ` · №${a.n}` : ''}`, `взята: раунд ${a.round}`, ...timing, ...(a.note ? [`выбор: ${a.note}`] : [])];
+  if (a) return [`${tx('активна', 'active')}${a.n != null ? ` · №${a.n}` : ''}`, `${tx('взята: раунд', 'drawn: round')} ${a.round}`, ...timing, ...(a.note ? [`${tx('выбор', 'choice')}: ${a.note}`] : [])];
   const sc = p.scored.find((x) => x.id === card.id);
-  if (sc) return [`выполнена${sc.n != null ? ` · №${sc.n}` : ''}`, `раунд ${sc.round} · ${sc.vp} ПО`];
+  if (sc) return [`${tx('выполнена', 'achieved')}${sc.n != null ? ` · №${sc.n}` : ''}`, `${tx('раунд', 'round')} ${sc.round} · ${sc.vp} ${tx('ПО', 'VP')}`];
   const d = [...p.discardLog].reverse().find((x) => x.id === card.id);
   if (d)
     return [
-      `${d.why === 'swap' ? 'заменена за 1 CP' : d.why === 'when-drawn' ? 'сброшена при взятии' : 'сброшена'}${d.n != null ? ` · №${d.n}` : ''}`,
-      `раунд ${d.round}${d.cp > 0 ? ' · +1 CP' : ''}`,
+      `${d.why === 'swap' ? tx('заменена за 1 CP', 'swapped for 1CP') : d.why === 'when-drawn' ? tx('сброшена при взятии', 'discarded when drawn') : tx('сброшена', 'discarded')}${d.n != null ? ` · №${d.n}` : ''}`,
+      `${tx('раунд', 'round')} ${d.round}${d.cp > 0 ? ' · +1 CP' : ''}`,
     ];
-  return ['в колоде', ...timing];
+  return [tx('в колоде', 'in deck'), ...timing];
 }
 
 /**
@@ -105,7 +107,8 @@ export function CardLink({ id, seat, name, className, children }: { id: string; 
         open(id, seat);
       }}
       className={cx('inline-flex min-w-0 max-w-full items-center gap-1 text-left underline-offset-2 active:underline', className)}
-      aria-label={`Открыть карту «${name}»`}
+      aria-label={tx(`Открыть карту «${name}»`, `Open card “${name}”`)}
+
     >
       <span className="min-w-0 truncate">{children ?? name}</span>
       <Icon name="info" className="size-3.5 shrink-0 text-accent/80" />

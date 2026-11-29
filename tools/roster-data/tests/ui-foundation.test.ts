@@ -24,7 +24,7 @@ test('GameShell сохраняет wide layout 40K, master и совместим
 
 test('GameErrorBar сохраняет нижнюю панель, safe area и закрытие', () => {
   const text = source('GameErrorBar.tsx');
-  expectTokens(text, ['sheet-enter', 'fixed inset-x-0 bottom-0 z-40', 'border-danger/40', 'bg-app-elevated', 'safe-area-inset-bottom', '{error}', 'label="Закрыть"']);
+  expectTokens(text, ['sheet-enter', 'fixed inset-x-0 bottom-0 z-40', 'border-danger/40', 'bg-app-elevated', 'safe-area-inset-bottom', '{error}', "label={t('Закрыть', 'Close')}"]);
 });
 
 test('SetupStep сохраняет состояния готово и не готово в оформлении AoS', () => {

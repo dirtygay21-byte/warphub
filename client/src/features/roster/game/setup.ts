@@ -5,6 +5,7 @@
  * Экран подготовки и движок берут список шагов отсюда, поэтому «чего не хватает» везде одинаково.
  * Dominatus (DM1): + «Кампания» (фаза, локация, альянсы) после игроков и «Agenda и улучшения» после типов армий.
  */
+import { tr } from '../engine/lang';
 import { SEATS, type GameState } from './types';
 
 export type SetupStepId = 'players' | 'campaign' | 'dispositions' | 'agendas' | 'layout' | 'roles' | 'secondaries' | 'first-turn';
@@ -19,34 +20,34 @@ export interface SetupStep {
 
 export function setupSteps(s: GameState): SetupStep[] {
   const name = (seat: 'p1' | 'p2') => s.players[seat].name;
-  const disp = SEATS.filter((seat) => !s.players[seat].disposition).map((seat) => `${name(seat)}: тип армии`);
-  const sec = SEATS.filter((seat) => !s.players[seat].secondaryMode).map((seat) => `${name(seat)}: режим вторичных миссий`);
+  const disp = SEATS.filter((seat) => !s.players[seat].disposition).map((seat) => `${name(seat)}: ${tr('тип армии', 'Force Disposition')}`);
+  const sec = SEATS.filter((seat) => !s.players[seat].secondaryMode).map((seat) => `${name(seat)}: ${tr('режим вторичных миссий', 'secondary mission mode')}`);
   const step = (id: SetupStepId, title: string, missing: string[]): SetupStep => ({ id, title, done: missing.length === 0, missing });
   const d = s.dominatus;
   // Dominatus (DM1): фаза и локация, альянсы — до типов армий; Agenda (по Briefing) и улучшения — после раскрытия
   const campaign = d
     ? [
-        ...(d.locationId ? [] : ['фаза кампании и локация']),
-        ...SEATS.filter((seat) => !d.players[seat].alliance).map((seat) => `${name(seat)}: альянс`),
-        ...(d.players.p1.alliance && d.players.p1.alliance === d.players.p2.alliance ? ['игроки должны быть из разных альянсов'] : []),
+        ...(d.locationId ? [] : [tr('фаза кампании и локация', 'campaign phase and location')]),
+        ...SEATS.filter((seat) => !d.players[seat].alliance).map((seat) => `${name(seat)}: ${tr('альянс', 'alliance')}`),
+        ...(d.players.p1.alliance && d.players.p1.alliance === d.players.p2.alliance ? [tr('игроки должны быть из разных альянсов', 'players must be from different alliances')] : []),
       ]
     : [];
   const agendas = d
     ? [
-        ...SEATS.filter((seat) => d.players[seat].attempt === null).map((seat) => `${name(seat)}: играть ли Agenda`),
+        ...SEATS.filter((seat) => d.players[seat].attempt === null).map((seat) => `${name(seat)}: ${tr('играть ли Agenda', 'play an Agenda or not')}`),
         ...(d.players.p1.attempt && d.players.p2.attempt ? SEATS.filter((seat) => !d.players[seat].agenda).map((seat) => `${name(seat)}: Agenda`) : []),
       ]
     : [];
   return [
     // G2.12: у каждого игрока должен быть ростер (свой или по коду)
-    step('players', 'Игроки и ростеры', SEATS.filter((seat) => s.players[seat].roster.source === 'none').map((seat) => `${name(seat)}: ростер`)),
-    ...(d ? [step('campaign', 'Кампания: фаза, локация, альянсы', campaign)] : []),
-    step('dispositions', 'Типы армий', s.dispositionsRevealed ? [] : disp.length ? disp : ['раскрытие типов армий']),
-    ...(d ? [step('agendas', 'Agenda и улучшения', s.dispositionsRevealed ? agendas : ['раскрытие типов армий'])] : []),
-    step('layout', 'Раскладка', s.layoutId ? [] : ['раскладка']),
-    step('roles', 'Атакующий и защитник', s.players.p1.role ? [] : ['атакующий и защитник']),
-    step('secondaries', 'Вторичные миссии', s.secondariesRevealed ? [] : sec.length ? sec : ['раскрытие режимов вторичных']),
-    step('first-turn', 'Первый ход', s.firstTurn ? [] : ['кто ходит первым']),
+    step('players', tr('Игроки и ростеры', 'Players and rosters'), SEATS.filter((seat) => s.players[seat].roster.source === 'none').map((seat) => `${name(seat)}: ${tr('ростер', 'roster')}`)),
+    ...(d ? [step('campaign', tr('Кампания: фаза, локация, альянсы', 'Campaign: phase, location, alliances'), campaign)] : []),
+    step('dispositions', tr('Типы армий', 'Force Dispositions'), s.dispositionsRevealed ? [] : disp.length ? disp : [tr('раскрытие типов армий', 'reveal Force Dispositions')]),
+    ...(d ? [step('agendas', tr('Agenda и улучшения', 'Agendas and upgrades'), s.dispositionsRevealed ? agendas : [tr('раскрытие типов армий', 'reveal Force Dispositions')])] : []),
+    step('layout', tr('Раскладка', 'Layout'), s.layoutId ? [] : [tr('раскладка', 'layout')]),
+    step('roles', tr('Атакующий и защитник', 'Attacker and Defender'), s.players.p1.role ? [] : [tr('атакующий и защитник', 'Attacker and Defender')]),
+    step('secondaries', tr('Вторичные миссии', 'Secondary missions'), s.secondariesRevealed ? [] : sec.length ? sec : [tr('раскрытие режимов вторичных', 'reveal secondary modes')]),
+    step('first-turn', tr('Первый ход', 'First turn'), s.firstTurn ? [] : [tr('кто ходит первым', 'who goes first')]),
   ];
 }
 

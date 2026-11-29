@@ -23,6 +23,8 @@ import { StepStart } from './StepStart';
 import { StepPlayers } from './StepPlayers';
 import { Tracker } from './Tracker';
 import { useGame, type GameHook } from './useGame';
+import { isEn, useEn, tx } from '../common/i18n';
+import { withLang } from '../../engine/lang';
 
 /**
  * «Начать игру»: подготовка к битве по шагам правил колоды миссий, затем трекер (G3).
@@ -30,6 +32,7 @@ import { useGame, type GameHook } from './useGame';
  * initialRosterId — ростер из меню «Начать игру с этим ростером»: он сразу выбирается первому игроку.
  */
 export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack: () => void; rosters: Roster[]; index: DataIndex; initialRosterId?: string }) {
+  useEn(); // подписка на язык: при смене всё дерево «Начать игру» перерисовывается (tx)
   const game = useGame();
   const { data, loadError, state } = game;
   // ростер из меню «Начать игру с этим ростером» — первым событием подготовки (если в нём есть детачмент)
@@ -73,14 +76,14 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
 
   if (loadError) {
     return (
-      <GameShell onBack={onBack} kicker="Chapter Approved 2026–27" title="Начать игру" className="pb-24 lg:max-w-4xl lg:pt-8">
+      <GameShell onBack={onBack} kicker="Chapter Approved 2026–27" title={tx('Начать игру', 'Start game')} className="pb-24 lg:max-w-4xl lg:pt-8">
         <p className="mt-10 text-center text-sm text-fg-3">{loadError}</p>
       </GameShell>
     );
   }
   if (!data) {
     return (
-      <GameShell onBack={onBack} kicker="Chapter Approved 2026–27" title="Начать игру" className="pb-24 lg:max-w-4xl lg:pt-8">
+      <GameShell onBack={onBack} kicker="Chapter Approved 2026–27" title={tx('Начать игру', 'Start game')} className="pb-24 lg:max-w-4xl lg:pt-8">
         <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
       </GameShell>
     );
@@ -96,7 +99,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
           master={master}
           onMaster={toggleMaster}
           kicker={state?.mode === 'dominatus' ? dominatusKicker(game) : 'Chapter Approved 2026–27'}
-          title="Начать игру"
+          title={tx('Начать игру', 'Start game')}
           className="pb-24 lg:max-w-4xl lg:pt-8"
           undoClassName="mb-0.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-fg-2 active:bg-white/10"
         >
@@ -118,8 +121,8 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
           >
             <Icon name="map" className="size-5 text-accent" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">Поле боя</span>
-              <span className="block text-[12px] text-fg-3">Просмотр без игры: зоны деплоя и раскладки террейна</span>
+              <span className="block text-sm font-semibold">{tx('Поле боя', 'Battlefield')}</span>
+              <span className="block text-[12px] text-fg-3">{tx('Просмотр без игры: зоны деплоя и раскладки террейна', 'View without a game: deployment zones and terrain layouts')}</span>
             </span>
             <Icon name="chevron" className="size-4 text-fg-3" />
           </button>
@@ -178,8 +181,8 @@ function StartCard({ game, onStart, onStartOnline, starting }: { game: GameHook;
       >
         <Icon name="book" className="size-5 text-accent" />
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-semibold uppercase leading-tight">Сохранённые игры{count ? ` (${count})` : ''}</span>
-          <span className="block text-[12px] text-fg-3">{count ? (unfinished ? `Незаконченных: ${unfinished}` : 'Все законченные') : 'Пока нет — начните новую игру'}</span>
+          <span className="block font-display text-lg font-semibold uppercase leading-tight">{tx('Сохранённые игры', 'Saved games')}{count ? ` (${count})` : ''}</span>
+          <span className="block text-[12px] text-fg-3">{count ? (unfinished ? `${tx('Незаконченных', 'Unfinished')}: ${unfinished}` : tx('Все законченные', 'All finished')) : tx('Пока нет — начните новую игру', 'None yet — start a new game')}</span>
         </span>
         <Icon name="chevron" className="size-4 text-fg-3" />
       </button>
@@ -191,21 +194,23 @@ function StartCard({ game, onStart, onStartOnline, starting }: { game: GameHook;
         >
           <Icon name="map" className="size-5 text-accent" />
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-lg font-semibold uppercase leading-tight">Кампания Dominatus</span>
-            <span className="block text-[12px] text-fg-3">Фазы, альянсы, мои карты, битвы</span>
+            <span className="block font-display text-lg font-semibold uppercase leading-tight">{tx('Кампания Dominatus', 'Dominatus campaign')}</span>
+            <span className="block text-[12px] text-fg-3">{tx('Фазы, альянсы, мои карты, битвы', 'Phases, alliances, my cards, battles')}</span>
           </span>
           <Icon name="chevron" className="size-4 text-fg-3" />
         </button>
       )}
       <div className="relative overflow-hidden rounded-[20px] bg-accent p-4 text-[#111110]">
         <HeroWorm />
-        <p className="relative font-display text-xl font-semibold uppercase">Новая игра</p>
+        <p className="relative font-display text-xl font-semibold uppercase">{tx('Новая игра', 'New game')}</p>
         <p className="relative mt-1 pr-16 text-sm leading-snug text-[#111110]/80">
-          Сначала выберите режим: обычная партия 11-й редакции (Chapter Approved 2026–27) или битва кампании Dominatus. Дальше — подготовка по шагам правил: игроки и ростеры, типы армий, раскладка, атакующий и защитник, вторичные миссии, первый ход.
-          Затем — трекер партии. Игра сохраняется на этом телефоне после каждого действия и появляется в «Сохранённых играх».
+          {tx(
+            'Сначала выберите режим: обычная партия 11-й редакции (Chapter Approved 2026–27) или битва кампании Dominatus. Дальше — подготовка по шагам правил: игроки и ростеры, типы армий, раскладка, атакующий и защитник, вторичные миссии, первый ход. Затем — трекер партии. Игра сохраняется на этом телефоне после каждого действия и появляется в «Сохранённых играх».',
+            'First choose a mode: a standard 11th edition game (Chapter Approved 2026–27) or a Dominatus campaign battle. Then set up step by step as the rules go: players and rosters, Force Dispositions, layout, Attacker and Defender, secondary missions, first turn. After that — the game tracker. The game is saved on this phone after every action and appears in “Saved games”.',
+          )}
         </p>
         <Button variant="ink" className="relative mt-3 w-full" disabled={starting} onClick={() => setPicking('local')}>
-          Начать подготовку
+          {tx('Начать подготовку', 'Start setup')}
         </Button>
       </div>
       <OnlineStart
@@ -245,15 +250,15 @@ function ModeSheet({ open, dominatus, onClose, onPick }: { open: boolean; domina
     </button>
   );
   return (
-    <Sheet open={open} onClose={onClose} title="Режим игры">
+    <Sheet open={open} onClose={onClose} title={tx('Режим игры', 'Game mode')}>
       <div className="space-y-2">
-        {option('standard', 'Warhammer 40,000 · 11-я редакция', 'Обычная партия по колоде миссий Chapter Approved 2026–27.')}
+        {option('standard', tx('Warhammer 40,000 · 11-я редакция', 'Warhammer 40,000 · 11th edition'), tx('Обычная партия по колоде миссий Chapter Approved 2026–27.', 'A standard game with the Chapter Approved 2026–27 mission deck.'))}
         {option(
           'dominatus',
           'Dominatus',
           dominatus
-            ? 'Битва нарративной кампании: фаза и локация, альянсы, Agenda вместо основной миссии, улучшения и награды после битвы.'
-            : 'Данные Dominatus не загрузились — попробуйте позже.',
+            ? tx('Битва нарративной кампании: фаза и локация, альянсы, Agenda вместо основной миссии, улучшения и награды после битвы.', 'A narrative campaign battle: phase and location, alliances, an Agenda instead of the primary mission, upgrades and rewards after the battle.')
+            : tx('Данные Dominatus не загрузились — попробуйте позже.', 'Dominatus data did not load — try again later.'),
           !dominatus,
         )}
       </div>
@@ -265,12 +270,12 @@ function ModeSheet({ open, dominatus, onClose, onPick }: { open: boolean; domina
 function dominatusKicker(game: GameHook): string {
   const d = game.state!.dominatus!;
   const loc = game.data?.dominatus?.locations.find((l) => l.id === d.locationId);
-  return ['Dominatus', d.phase ? `фаза ${d.phase}` : null, loc?.name].filter(Boolean).join(' · ');
+  return ['Dominatus', d.phase ? `${tx('фаза', 'phase')} ${d.phase}` : null, loc?.name].filter(Boolean).join(' · ');
 }
 
 function Setup({ game, rosters, index }: { game: GameHook; rosters: Roster[]; index: DataIndex }) {
   const state = game.state!;
-  const steps = setupSteps(state);
+  const steps = withLang(isEn() ? 'en' : 'ru', () => setupSteps(state));
   const current = currentSetupStep(state);
   // открытый шаг: сначала «Игроки» (он не блокирует движок), дальше — первый несделанный
   const [open, setOpen] = useState<SetupStepId>('players');
@@ -279,9 +284,9 @@ function Setup({ game, rosters, index }: { game: GameHook; rosters: Roster[]; in
   return (
     <section>
       <div className="flex items-baseline justify-between">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Подготовка к битве</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Подготовка к битве', 'Battle setup')}</p>
         <p className="text-[12px] text-fg-3">
-          {doneCount} из {steps.length}
+          {doneCount} {tx('из', 'of')} {steps.length}
         </p>
       </div>
       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">

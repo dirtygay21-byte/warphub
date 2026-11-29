@@ -1,8 +1,10 @@
 import type { Seat } from '../../game';
 import { cx } from '../util';
+import { useT } from '../common/i18n';
 
 /** Бросок «кто выше»: все броски по порядку (ничьи перебрасываются), последний — с победителем. */
 export function Dice({ rolls, winner, names }: { rolls: { p1: number; p2: number }[]; winner: Seat; names: Record<Seat, string> }) {
+  const t = useT();
   return (
     <div className="rounded-xl border border-white/10 bg-black/30 p-3">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 text-center text-[12px] text-fg-3">
@@ -15,13 +17,13 @@ export function Dice({ rolls, winner, names }: { rolls: { p1: number; p2: number
         return (
           <div key={i} className={cx('mt-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3', !last && 'opacity-50')}>
             <Die value={r.p1} win={last && winner === 'p1'} />
-            <span className="text-[12px] font-semibold uppercase text-fg-3">{last ? 'vs' : 'ничья'}</span>
+            <span className="text-[12px] font-semibold uppercase text-fg-3">{last ? 'vs' : t('ничья', 'tie')}</span>
             <Die value={r.p2} win={last && winner === 'p2'} />
           </div>
         );
       })}
       <p className="mt-2 text-center text-sm">
-        Победил <span className="font-semibold text-accent">{names[winner]}</span>
+        {t('Победил', 'Winner:')} <span className="font-semibold text-accent">{names[winner]}</span>
       </p>
     </div>
   );

@@ -7,6 +7,7 @@ import { cx } from '../util';
 import { useMySeat } from './cardViewer';
 import { OnlineSecret } from './OnlineSecret';
 import type { GameHook } from './useGame';
+import { txName, tx } from '../common/i18n';
 
 /**
  * Шаг «Типы армий» (правила: каждый игрок тайно выбирает тип армии из тех, что дают детачменты его ростера, затем оба раскрывают).
@@ -24,9 +25,9 @@ export function StepDispositions({ game, onNext }: { game: GameHook; onNext: () 
         game={game}
         seat={mine}
         chosen={(s) => !!state.players[s].disposition}
-        what="тип армии"
+        what={tx('тип армии', 'Force Disposition')}
         reveal={{ type: 'dispositions-revealed' }}
-        revealLabel="Раскрыть типы армий"
+        revealLabel={tx('Раскрыть типы армий', 'Reveal Force Dispositions')}
         choose={(onDone) => <Choose seat={mine} game={game} onDone={onDone} />}
       />
     );
@@ -37,16 +38,16 @@ export function StepDispositions({ game, onNext }: { game: GameHook; onNext: () 
       <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-4 text-center">
         {phase === 'pass' ? (
           <>
-            <p className="text-sm text-fg-2">Выбор игрока «{state.players.p1.name}» сохранён и скрыт.</p>
-            <p className="font-display mt-2 text-lg font-semibold uppercase">Передайте телефон: {who}</p>
+            <p className="text-sm text-fg-2">{tx(`Выбор игрока «${state.players.p1.name}» сохранён и скрыт.`, `${state.players.p1.name}'s choice is saved and hidden.`)}</p>
+            <p className="font-display mt-2 text-lg font-semibold uppercase">{tx('Передайте телефон', 'Pass the phone to')}: {who}</p>
             <Button variant="primary" className="mt-3 w-full" onClick={() => setPhase('p2')}>
-              Я — {who}, выбрать тип армии
+              {tx(`Я — ${who}, выбрать тип армии`, `I am ${who}, choose Force Disposition`)}
             </Button>
           </>
         ) : (
           <>
-            <p className="font-display text-lg font-semibold uppercase">Оба игрока выбрали</p>
-            <p className="mt-1 text-sm text-fg-2">Положите телефон так, чтобы видели оба, и раскройте выбор.</p>
+            <p className="font-display text-lg font-semibold uppercase">{tx('Оба игрока выбрали', 'Both players have chosen')}</p>
+            <p className="mt-1 text-sm text-fg-2">{tx('Положите телефон так, чтобы видели оба, и раскройте выбор.', 'Put the phone where both can see it and reveal the choices.')}</p>
             <Button
               variant="primary"
               className="mt-3 w-full"
@@ -54,10 +55,10 @@ export function StepDispositions({ game, onNext }: { game: GameHook; onNext: () 
                 if (game.dispatch({ type: 'dispositions-revealed' })) haptic.ok();
               }}
             >
-              Раскрыть типы армий
+              {tx('Раскрыть типы армий', 'Reveal Force Dispositions')}
             </Button>
             <Button className="mt-2 w-full" onClick={() => setPhase('p1')}>
-              Изменить выбор
+              {tx('Изменить выбор', 'Change choice')}
             </Button>
           </>
         )}
@@ -87,13 +88,13 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
   return (
     <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
       <p className="text-sm">
-        Выбирает <span className="font-semibold text-accent">{p.name}</span>
-        <span className="text-fg-3"> — втайне от соперника</span>
+        {tx('Выбирает', 'Choosing:')} <span className="font-semibold text-accent">{p.name}</span>
+        <span className="text-fg-3">{tx(' — втайне от соперника', ' — in secret from the opponent')}</span>
       </p>
       <p className="mt-0.5 text-[12px] text-fg-3">
         {list.length === 1
-          ? `Ростер «${p.roster.name ?? ''}» даёт один тип армии — подтвердите его.`
-          : `Типы армий, которые дают детачменты ростера «${p.roster.name ?? ''}».`}
+          ? tx(`Ростер «${p.roster.name ?? ''}» даёт один тип армии — подтвердите его.`, `Roster “${p.roster.name ?? ''}” gives one Force Disposition — confirm it.`)
+          : tx(`Типы армий, которые дают детачменты ростера «${p.roster.name ?? ''}».`, `Force Dispositions given by the Detachments of roster “${p.roster.name ?? ''}”.`)}
       </p>
       <div className="mt-2 grid grid-cols-1 gap-1.5 min-[380px]:grid-cols-2">
         {list.map((d) => (
@@ -106,16 +107,16 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
               pick === d.id ? 'border-accent bg-accent/15' : 'border-white/10 bg-white/[0.03] active:bg-white/10',
             )}
           >
-            <span className="block text-sm font-semibold">{d.nameRu}</span>
+            <span className="block text-sm font-semibold">{txName(d)}</span>
             <span className="block text-[12px] text-fg-3">
               {d.name}
-              {d.id === fromRoster ? ' · из ростера' : ''}
+              {d.id === fromRoster ? tx(' · из ростера', ' · from roster') : ''}
             </span>
           </button>
         ))}
       </div>
       <Button variant="primary" className="mt-3 w-full" disabled={!pick} onClick={done}>
-        Готово — скрыть выбор
+        {tx('Готово — скрыть выбор', 'Done — hide choice')}
       </Button>
     </div>
   );
@@ -126,7 +127,7 @@ function Revealed({ game, onNext }: { game: GameHook; onNext: () => void }) {
   const state = game.state!;
   const { battlefield, missions } = game.data!;
   const [side, setSide] = useState<Seat>('p1');
-  const dName = (id: string | null) => battlefield.dispositions.find((d) => d.id === id)?.nameRu ?? '—';
+  const dName = (id: string | null) => txName(battlefield.dispositions.find((d) => d.id === id)) ?? '—';
   const card = missions.cards.find((c) => c.id === state.primary[side]);
   const foe: Seat = side === 'p1' ? 'p2' : 'p1';
   return (
@@ -147,7 +148,7 @@ function Revealed({ game, onNext }: { game: GameHook; onNext: () => void }) {
       </div>
       {card && <MissionCardView card={card} foeName={dName(state.players[foe].disposition)} />}
       <Button variant="primary" className="w-full" onClick={onNext}>
-        Далее: раскладка
+        {tx('Далее: раскладка', 'Next: layout')}
       </Button>
     </div>
   );

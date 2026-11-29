@@ -6,6 +6,7 @@ import { cx } from '../util';
 import { CardLink } from './CardSheet';
 import { useOpenCard } from './cardViewer';
 import type { GameHook } from './useGame';
+import { isEn, tx } from '../common/i18n';
 
 /** В конце чьего хода засчитывается блок (поле turn из missions.json, G2.11a). */
 const TURN_RU: Record<NonNullable<MissionBlock['turn']>, [full: string, short: string]> = {
@@ -14,12 +15,20 @@ const TURN_RU: Record<NonNullable<MissionBlock['turn']>, [full: string, short: s
   any: ['Конец любого хода', 'любой ход'],
   'opponent-or-r5': ['Ход противника или конец 5-го раунда', 'ход противника / 5-й раунд'],
 };
+const TURN_EN: Record<NonNullable<MissionBlock['turn']>, [full: string, short: string]> = {
+  own: ['End of your turn', 'your turn'],
+  opponent: ["End of your opponent's turn", "opponent's turn"],
+  any: ['End of either turn', 'either turn'],
+  'opponent-or-r5': ["Opponent's turn or end of battle round 5", "opponent's turn / round 5"],
+};
+const turnLabel = (t: NonNullable<MissionBlock['turn']>, i: 0 | 1) => (isEn() ? TURN_EN : TURN_RU)[t][i];
 const ROUNDS_FROM: Record<string, string> = { '2+': 'с 2-го раунда', '4+': 'с 4-го раунда', '1': 'только 1-й раунд', '5': 'только 5-й раунд' };
+const ROUNDS_FROM_EN: Record<string, string> = { '2+': 'from battle round 2', '4+': 'from battle round 4', '1': 'battle round 1 only', '5': 'battle round 5 only' };
 
 /** Блоки карты для режима игрока (у карт с двумя режимами — свои блоки). */
 const blocksFor = (card: MissionCard, mode: 'fixed' | 'tactical') => card.blocks.filter((b) => !b.mode || b.mode === mode);
 const turnsOf = (card: MissionCard, mode: 'fixed' | 'tactical') => [...new Set(blocksFor(card, mode).map((b) => b.turn ?? 'any'))];
-const roundsOf = (card: MissionCard, mode: 'fixed' | 'tactical') => [...new Set(blocksFor(card, mode).map((b) => ROUNDS_FROM[b.rounds]).filter(Boolean))];
+const roundsOf = (card: MissionCard, mode: 'fixed' | 'tactical') => [...new Set(blocksFor(card, mode).map((b) => (isEn() ? ROUNDS_FROM_EN : ROUNDS_FROM)[b.rounds]).filter(Boolean))];
 
 /**
  * Вторичные миссии игрока (G2.11b): роль (атакующий — красный, защитник — синий), режим, карты.
@@ -49,18 +58,18 @@ export function SecondaryCard({ game, seat, hidden = false }: { game: GameHook; 
               tone === 'atk' ? 'bg-[#f87171]/20 text-[#f87171]' : 'bg-[#60a5fa]/20 text-[#60a5fa]',
             )}
           >
-            {role === 'attacker' ? 'Атакующий' : 'Защитник'}
+            {role === 'attacker' ? tx('Атакующий', 'Attacker') : tx('Защитник', 'Defender')}
           </span>
         )}
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
         <span className={cx('text-xs font-semibold', hidden || !mode ? 'text-fg-3' : 'text-accent')}>
-          {hidden ? (mode ? 'выбрано' : 'не выбрано') : mode === 'fixed' ? 'Фиксированные' : mode === 'tactical' ? 'Тактические' : '—'}
+          {hidden ? (mode ? tx('выбрано', 'chosen') : tx('не выбрано', 'not chosen')) : mode === 'fixed' ? tx('Фиксированные', 'Fixed') : mode === 'tactical' ? tx('Тактические', 'Tactical') : '—'}
         </span>
       </header>
       {hidden ? (
         <p className="flex items-center justify-center gap-2 px-3 py-4 text-sm text-fg-3">
           <Icon name="lock" className="size-4" />
-          Выбор скрыт до раскрытия
+          {tx('Выбор скрыт до раскрытия', 'Hidden until revealed')}
         </p>
       ) : mode === 'fixed' ? (
         <Fixed game={game} seat={seat} />
@@ -85,18 +94,20 @@ function Fixed({ game, seat }: { game: GameHook; seat: Seat }) {
         const vp = t?.secondary.byFixedCard[id] ?? 0;
         return (
           <CardRow key={id} card={card} seat={seat} mode="fixed">
-            <Chip>Активна всю битву</Chip>
+            <Chip>{tx('Активна всю битву', 'Active all battle')}</Chip>
             {cap != null && (
               <Chip>
-                {vp} / {cap} ПО
+                {vp} / {cap} {tx('ПО', 'VP')}
               </Chip>
             )}
           </CardRow>
         );
       })}
       <p className="text-[12px] leading-snug text-fg-3">
-        Сбросить нельзя.{cap != null ? ` С одной карты — не больше ${cap} ПО;` : ''} вторичные — не больше {missions.caps.secondaryRound} ПО за раунд и{' '}
-        {missions.caps.secondaryGame} за битву.
+        {tx(
+          `Сбросить нельзя.${cap != null ? ` С одной карты — не больше ${cap} ПО;` : ''} вторичные — не больше ${missions.caps.secondaryRound} ПО за раунд и ${missions.caps.secondaryGame} за битву.`,
+          `Cannot be discarded.${cap != null ? ` Max ${cap}VP from one card;` : ''} secondaries — max ${missions.caps.secondaryRound}VP per battle round and ${missions.caps.secondaryGame} per battle.`,
+        )}
       </p>
     </div>
   );
@@ -114,28 +125,30 @@ function Tactical({ game, seat }: { game: GameHook; seat: Seat }) {
   const active = [...p.active].sort((a, b) => (a.n ?? 0) - (b.n ?? 0));
   // история по порядку выхода из колоды: выполненные и сброшенные
   const past = [
-    ...p.scored.map((x) => ({ id: x.id, n: x.n, round: x.round, text: `выполнена · р. ${x.round} · ${x.vp} ПО` })),
+    ...p.scored.map((x) => ({ id: x.id, n: x.n, round: x.round, text: tx(`выполнена · р. ${x.round} · ${x.vp} ПО`, `achieved · R${x.round} · ${x.vp}VP`) })),
     ...p.discardLog.map((d) => ({
       id: d.id,
       n: d.n,
       round: d.round,
-      text: `${d.why === 'swap' ? 'заменена' : d.why === 'when-drawn' ? 'сброшена при взятии' : 'сброшена'} · р. ${d.round}${d.cp ? ` · ${d.cp > 0 ? '+' : '−'}${Math.abs(d.cp)} CP` : ''}`,
+      text: `${d.why === 'swap' ? tx('заменена', 'swapped') : d.why === 'when-drawn' ? tx('сброшена при взятии', 'discarded when drawn') : tx('сброшена', 'discarded')} · ${tx('р. ', 'R')}${d.round}${d.cp ? ` · ${d.cp > 0 ? '+' : '−'}${Math.abs(d.cp)} CP` : ''}`,
     })),
   ].sort((a, b) => (a.n ?? 0) - (b.n ?? 0) || a.round - b.round);
   const status = (id: string) =>
-    !battle ? null : p.active.some((a) => a.id === id) ? 'активна' : p.scored.some((x) => x.id === id) ? 'выполнена' : p.discarded.includes(id) ? 'сброшена' : null;
+    !battle ? null : p.active.some((a) => a.id === id) ? tx('активна', 'active') : p.scored.some((x) => x.id === id) ? tx('выполнена', 'achieved') : p.discarded.includes(id) ? tx('сброшена', 'discarded') : null;
 
   return (
     <div className="p-3">
       <div className="grid grid-cols-4 gap-1.5">
-        <Stat value={battle ? p.deck.length : all.length} label="в колоде" />
-        <Stat value={p.active.length} label="активны" />
-        <Stat value={p.scored.length} label="выполнены" />
-        <Stat value={p.discarded.length} label="сброшены" />
+        <Stat value={battle ? p.deck.length : all.length} label={tx('в колоде', 'in deck')} />
+        <Stat value={p.active.length} label={tx('активны', 'active')} />
+        <Stat value={p.scored.length} label={tx('выполнены', 'achieved')} />
+        <Stat value={p.discarded.length} label={tx('сброшены', 'discarded')} />
       </div>
       <p className="mt-2 text-[12px] leading-snug text-fg-3">
-        {all.length} карт, одинаковых у атакующего и защитника. Колода перемешана, порядок скрыт. В начале каждой своей фазы командования — 2 карты
-        сверху колоды. Карта активна до выполнения или сброса, предела руки нет.
+        {tx(
+          `${all.length} карт, одинаковых у атакующего и защитника. Колода перемешана, порядок скрыт. В начале каждой своей фазы командования — 2 карты сверху колоды. Карта активна до выполнения или сброса, предела руки нет.`,
+          `${all.length} cards, the same for the Attacker and the Defender. The deck is shuffled, the order is hidden. At the start of each of your Command phases — 2 cards from the top of the deck. A card stays active until achieved or discarded; there is no hand limit.`,
+        )}
       </p>
 
       {active.length > 0 && (
@@ -145,18 +158,18 @@ function Tactical({ game, seat }: { game: GameHook; seat: Seat }) {
             if (!card) return null;
             return (
               <CardRow key={a.id} card={card} seat={seat} mode="tactical" n={a.n} note={a.note} showDrawn>
-                <Chip>Взята: раунд {a.round}, ваш ход</Chip>
+                <Chip>{tx(`Взята: раунд ${a.round}, ваш ход`, `Drawn: round ${a.round}, your turn`)}</Chip>
               </CardRow>
             );
           })}
-          <p className="text-[12px] text-fg-3">№ — порядок, в котором карты вышли из колоды.</p>
+          <p className="text-[12px] text-fg-3">{tx('№ — порядок, в котором карты вышли из колоды.', '№ — the order in which cards left the deck.')}</p>
         </div>
       )}
 
       {past.length > 0 && (
         <>
           <Toggle open={history} onClick={() => setHistory((v) => !v)}>
-            История: выполнены {p.scored.length} · сброшены {p.discarded.length}
+            {tx('История: выполнены', 'History: achieved')} {p.scored.length} · {tx('сброшены', 'discarded')} {p.discarded.length}
           </Toggle>
           {history && (
             <ul className="mt-1.5 space-y-1.5">
@@ -173,7 +186,7 @@ function Tactical({ game, seat }: { game: GameHook; seat: Seat }) {
       )}
 
       <Toggle open={deck} onClick={() => setDeck((v) => !v)}>
-        Все карты колоды ({all.length})
+        {tx('Все карты колоды', 'All cards in the deck')} ({all.length})
       </Toggle>
       {deck && <DeckList cards={all} status={status} seat={seat} />}
     </div>
@@ -197,7 +210,7 @@ export function DeckList({ cards, status, seat }: { cards: MissionCard[]; status
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{c.name}</span>
-                <span className="block text-[12px] text-fg-3">{turnsOf(c, 'tactical').map((t) => TURN_RU[t][1]).join(' · ')}</span>
+                <span className="block text-[12px] text-fg-3">{turnsOf(c, 'tactical').map((t) => turnLabel(t, 1)).join(' · ')}</span>
               </span>
               {st && <span className="shrink-0 text-[12px] text-accent/90">{st}</span>}
               <Icon name="info" className="size-4 shrink-0 text-accent/80" />
@@ -237,7 +250,7 @@ function CardRow({
         {children}
         {turnsOf(card, mode).map((t) => (
           <Chip key={t} tone="accent">
-            {TURN_RU[t][0]}
+            {turnLabel(t, 0)}
           </Chip>
         ))}
         {roundsOf(card, mode).map((r) => (
@@ -247,14 +260,14 @@ function CardRow({
       {showDrawn && card.drawn && (
         <p className="mt-1.5 text-[12px] leading-snug text-fg-2">
           <span className={cx('font-semibold', card.drawnRequired ? 'text-warn' : 'text-fg-3')}>
-            {card.drawnRequired ? 'Когда взята — обязательно: ' : 'Когда взята: '}
+            {card.drawnRequired ? tx('Когда взята — обязательно: ', 'When drawn — mandatory: ') : tx('Когда взята: ', 'When drawn: ')}
           </span>
           {card.drawn}
         </p>
       )}
       {note && (
         <p className="mt-1 text-[12px] text-fg-2">
-          <span className="font-semibold text-fg-3">Заметка: </span>
+          <span className="font-semibold text-fg-3">{tx('Заметка: ', 'Note: ')}</span>
           {note}
         </p>
       )}
