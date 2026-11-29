@@ -1,6 +1,7 @@
 import type { KtKeyColour, KtMapData, KtMapKey, KtMapKeyFeature, KtMapKeyZone } from '../../skirmish/types';
 import { openExternal } from '../../telegram';
 import { cx } from '../util';
+import { kt } from '../../skirmish/ktTerms';
 
 /**
  * Kill Team map: the official Approved Ops card with WarpHub markup on top (drop zones, depth, objective markers,
@@ -74,7 +75,7 @@ export function KtMapImage({
               return (
                 <div key={`${side}${i}`} className="pointer-events-none absolute" style={{ left: pct(z.x, 30), top: pct(z.y, 22), width: pct(z.w, 30), height: pct(z.h, 22), border: `2px solid ${stroke}`, boxShadow: `inset 0 0 0 1px rgba(255,255,255,.55)` }}>
                   <span className={cx(tag, txt, top ? 'bottom-0.5' : 'top-0.5', 'left-0.5')} style={{ background: stroke }}>
-                    Drop zone · игрок {playerNo(side)}
+                    {kt('Drop zone')} · игрок {playerNo(side)}
                     {guide && guide.toScale !== false ? ` · ${guide.d}″` : ''}
                   </span>
                 </div>
@@ -188,7 +189,7 @@ export function KtMapLegend({ map, mapKey, selected, onSelect, markup, onMarkup 
       </label>
       {map.frame && !map.frame.toScale && (
         <p className="rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-[12px] leading-relaxed">
-          Карта {map.killzone} нарисована не в масштабе (сетка плиток): drop zones и расстояния считайте по плиткам карты, а не по дюймам.
+          Карта {map.killzone} нарисована не в масштабе (сетка плиток): зоны высадки (drop zones) и расстояния считайте по плиткам карты, а не по дюймам.
         </p>
       )}
       <section>

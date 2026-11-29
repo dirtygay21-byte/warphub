@@ -10,6 +10,7 @@ import type { KtIndex, KtOperative, KtTeam, KtWeapon } from '../../kt/types';
 import { confirmAsk, haptic, openExternal, shareText } from '../../telegram';
 import { Button, Empty, Icon, IconButton, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
+import { kt } from '../../skirmish/ktTerms';
 import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, PickRow, RuleCard, RulesPanel, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue } from '../common/BuilderKit';
 import { Md } from './Md';
 import { RuleTrigger } from '../common/RulePopover';
@@ -203,7 +204,7 @@ export function KtEditor({
                   <div key={type} className="space-y-1.5">
                     <SectionTitle>{type === 'strategy' ? 'Стратегические уловки' : 'Боевые уловки'}</SectionTitle>
                     {list.map((p) => (
-                      <RuleCard key={p.id} name={p.name} badge={<CostBadge tone={type === 'strategy' ? 'accent' : 'warn'}>{type === 'strategy' ? 'Strategy' : 'Firefight'}</CostBadge>}>
+                      <RuleCard key={p.id} name={p.name} badge={<CostBadge tone={type === 'strategy' ? 'accent' : 'warn'}>{type === 'strategy' ? kt('Strategy') : kt('Firefight')}</CostBadge>}>
                         <Md text={p.text} className="text-[12.5px] leading-relaxed text-fg-2" />
                       </RuleCard>
                     ))}
@@ -333,9 +334,10 @@ export function KtEditor({
 
 const OP_STATS = (o: KtOperative) => [
   { label: 'APL', value: o.stats.apl },
-  { label: 'Move', value: o.stats.move },
-  { label: 'Save', value: o.stats.save },
-  { label: 'Wounds', value: o.stats.wounds },
+  { label: kt('Move'), value: o.stats.move },
+  { label: kt('Save'), value: o.stats.save },
+  { label: kt('Wounds'), value: o.stats.wounds },
+
 ];
 
 /** Оперативник (как юнит AoS): имя, характеристики строкой, выбранное оружие; раскрытый — оружие и имя, затем датакарта. */

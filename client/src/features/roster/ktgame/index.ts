@@ -1,5 +1,6 @@
 import type { KtGameData } from '../skirmish/types';
 import { makeRng, pickIndex } from '../game/rng';
+import { kt } from '../skirmish/ktTerms';
 
 export const KT_GAME_SCHEMA = 2;
 export type Seat = 'p1' | 'p2';
@@ -132,10 +133,10 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
     case 'setup': {
       if (s.stage !== 'setup') return fail(s, 'Подготовка уже завершена');
       if (!data.critOps.some((m) => m.id === ev.missionId)) return fail(s, 'Неизвестная миссия');
-      if (!data.missionPack.killzones.includes(ev.killzone) || ev.map < 1 || ev.map > data.missionPack.mapsPerKillzone) return fail(s, 'Неверная killzone или карта');
+      if (!data.missionPack.killzones.includes(ev.killzone) || ev.map < 1 || ev.map > data.missionPack.mapsPerKillzone) return fail(s, `Неверная ${kt('Killzone')} или карта`);
       for (const seat of SEATS) {
         const r = ev.rosters[seat];
-        if (!r.id || r.operatives < 1 || !data.tacOps.some((t) => t.id === r.tacOp)) return fail(s, `Игрок ${seat}: ростер или Tac Op не выбран`);
+        if (!r.id || r.operatives < 1 || !data.tacOps.some((t) => t.id === r.tacOp)) return fail(s, `Игрок ${seat}: ростер или ${kt('Tac Op')} не выбран`);
         const p = s.players[seat];
         p.rosterId = r.id; p.startingOperatives = r.operatives; p.tacOp = r.tacOp;
       }
@@ -144,18 +145,18 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       return { ok: true, state: s };
     }
     case 'initiative': {
-      if (s.stage !== 'battle' || ev.round !== s.round || s.initiativeRolls) return fail(s, 'Инициатива в этом turning point уже определена');
+      if (s.stage !== 'battle' || ev.round !== s.round || s.initiativeRolls) return fail(s, `Инициатива в этом ${kt('Turning point')} уже определена`);
       if (ev.manual) {
         if (!SEATS.includes(ev.manual.winner)) return fail(s, 'Выберите, кто выиграл инициативу');
         for (const seat of SEATS) {
           const p = s.players[seat];
           const card = ev.cards?.[seat];
           if (card?.modifier) {
-            if (!p.initiativeCards.includes(Math.abs(card.modifier))) return fail(s, `${p.name}: нет initiative card ${card.modifier}`);
+            if (!p.initiativeCards.includes(Math.abs(card.modifier))) return fail(s, `${p.name}: нет ${kt('Initiative cards')} ${card.modifier}`);
             p.initiativeCards.splice(p.initiativeCards.indexOf(Math.abs(card.modifier)), 1);
           }
           if (card?.reroll) {
-            if (!p.rerollCard) return fail(s, `${p.name}: Re-roll initiative card уже использована`);
+            if (!p.rerollCard) return fail(s, `${p.name}: ${kt('Re-roll initiative')} уже использована`);
             p.rerollCard = false;
           }
           const v = ev.manual.rolls?.[seat];
@@ -174,12 +175,12 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
         const card = ev.cards?.[seat];
         let value = roll(s.seed, ev.round, ev.attempt, seat);
         if (card?.modifier) {
-          if (!p.initiativeCards.includes(Math.abs(card.modifier))) return fail(s, `${p.name}: нет initiative card ${card.modifier}`);
+          if (!p.initiativeCards.includes(Math.abs(card.modifier))) return fail(s, `${p.name}: нет ${kt('Initiative cards')} ${card.modifier}`);
           p.initiativeCards.splice(p.initiativeCards.indexOf(Math.abs(card.modifier)), 1);
           value += card.modifier;
         }
         if (card?.reroll) {
-          if (!p.rerollCard) return fail(s, `${p.name}: Re-roll initiative card уже использована`);
+          if (!p.rerollCard) return fail(s, `${p.name}: ${kt('Re-roll initiative')} уже использована`);
           p.rerollCard = false;
           value = roll(s.seed, ev.round, ev.attempt + 1, seat);
         }
@@ -195,8 +196,8 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
     }
     case 'phase-advanced': {
       if (s.stage !== 'battle' || !s.initiativeRolls) return fail(s, 'Сначала определите инициативу');
-      if (s.phase !== 'strategy') return fail(s, 'Firefight уже начался');
-      if (s.round === 1 && SEATS.some((seat) => !s.players[seat].primaryOp)) return fail(s, 'Сначала каждый игрок выбирает primary op');
+      if (s.phase !== 'strategy') return fail(s, `${kt('Firefight phase')} уже начался`);
+      if (s.round === 1 && SEATS.some((seat) => !s.players[seat].primaryOp)) return fail(s, `Сначала каждый игрок выбирает ${kt('Primary op')}`);
       s.phase = 'firefight';
       return { ok: true, state: s };
     }
@@ -209,19 +210,19 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       return { ok: true, state: s };
     }
     case 'tac-set': {
-      if (s.stage !== 'battle' || s.round !== 1 || s.initiativeRolls) return fail(s, 'Tac Op меняется только до первой инициативы');
-      if (!data.tacOps.some((t) => t.id === ev.tacOp)) return fail(s, 'Неизвестный Tac Op');
+      if (s.stage !== 'battle' || s.round !== 1 || s.initiativeRolls) return fail(s, `${kt('Tac Op')} меняется только до первой инициативы`);
+      if (!data.tacOps.some((t) => t.id === ev.tacOp)) return fail(s, `Неизвестный ${kt('Tac Op')}`);
       s.players[ev.seat].tacOp = ev.tacOp;
       return { ok: true, state: s };
     }
     case 'primary-op': {
-      if (s.stage !== 'battle' || s.round !== 1 || !s.initiativeRolls || s.phase !== 'strategy') return fail(s, 'Primary op выбирается в Strategy phase первого turning point');
+      if (s.stage !== 'battle' || s.round !== 1 || !s.initiativeRolls || s.phase !== 'strategy') return fail(s, `${kt('Primary op')} выбирается в ${kt('Strategy phase')} первого ${kt('Turning point')}`);
       s.players[ev.seat].primaryOp = ev.op;
       return { ok: true, state: s };
     }
     case 'secret-revealed': {
-      if (s.stage !== 'battle' || s.round <= data.game.turningPoints) return fail(s, 'Секреты раскрываются после четвёртого turning point');
-      if (!data.tacOps.some((t) => t.id === ev.tacOp)) return fail(s, 'Неизвестный Tac Op');
+      if (s.stage !== 'battle' || s.round <= data.game.turningPoints) return fail(s, `Секреты раскрываются после четвёртого ${kt('Turning point')}`);
+      if (!data.tacOps.some((t) => t.id === ev.tacOp)) return fail(s, `Неизвестный ${kt('Tac Op')}`);
       const p = s.players[ev.seat];
       p.tacOp = ev.tacOp;
       p.primaryOp = ev.op;
@@ -229,11 +230,11 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
     }
     case 'ploy-used': {
       if (s.stage !== 'battle' || !s.initiativeRolls) return fail(s, 'Сначала определите инициативу');
-      if (ev.ployType !== s.phase) return fail(s, ev.ployType === 'strategy' ? 'Стратегические уловки — в Strategy phase' : 'Боевые уловки — в Firefight phase');
+      if (ev.ployType !== s.phase) return fail(s, ev.ployType === 'strategy' ? `Стратегические уловки — в ${kt('Strategy phase')}` : `Боевые уловки — в ${kt('Firefight phase')}`);
       if (!ev.ployId || !Number.isInteger(ev.cp) || ev.cp < 0 || ev.cp > 3) return fail(s, 'Укажите стоимость уловки: 0–3 CP');
       const p = s.players[ev.seat];
       const used = (p.ploys ??= []);
-      if (used.some((x) => x.round === s.round && x.ployId === ev.ployId)) return fail(s, `${ev.name}: уже использована в этом turning point`);
+      if (used.some((x) => x.round === s.round && x.ployId === ev.ployId)) return fail(s, `${ev.name}: уже использована в этом ${kt('Turning point')}`);
       if (p.cp < ev.cp) return fail(s, `${p.name}: недостаточно CP (есть ${p.cp})`);
       p.cp -= ev.cp;
       used.push({ round: s.round, type: ev.ployType, ployId: ev.ployId, name: ev.name.slice(0, 80), cp: ev.cp });
@@ -248,48 +249,48 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
     }
     case 'crit-action': {
       if (s.stage !== 'battle' || !s.initiativeRolls) return fail(s, 'Сначала определите инициативу');
-      if (ev.action === 'reboot-select' ? s.phase !== 'strategy' : s.phase !== 'firefight') return fail(s, ev.action === 'reboot-select' ? 'Выбор inert выполняется в Strategy phase' : 'Mission actions выполняются в Firefight phase');
+      if (ev.action === 'reboot-select' ? s.phase !== 'strategy' : s.phase !== 'firefight') return fail(s, ev.action === 'reboot-select' ? `Выбор ${kt('Inert')} выполняется в ${kt('Strategy phase')}` : `Действия миссии (mission actions) выполняются в ${kt('Firefight phase')}`);
       const p = s.players[ev.seat];
       const marker = ev.marker ?? 'centre';
-      if (s.round === 1 && ev.action !== 'reboot-select') return fail(s, 'Это mission action нельзя выполнить в первом turning point');
+      if (s.round === 1 && ev.action !== 'reboot-select') return fail(s, `Это действие миссии (mission action) нельзя выполнить в первом ${kt('Turning point')}`);
       switch (ev.action) {
-        case 'secure': if (s.missionId !== 'secure') return fail(s, 'Secure не используется в этой миссии'); s.secured[marker] = ev.seat; break;
+        case 'secure': if (s.missionId !== 'secure') return fail(s, `${kt('Secure')} не используется в этой миссии`); s.secured[marker] = ev.seat; break;
         case 'loot': {
-          if (s.missionId !== 'loot' || s.round === 1) return fail(s, 'Loot сейчас недоступен');
+          if (s.missionId !== 'loot' || s.round === 1) return fail(s, `${kt('Loot')} сейчас недоступен`);
           const key = `${ev.seat}:${s.round}:${marker}`;
-          if (s.looted[key]) return fail(s, 'Этот маркер уже looted в этом turning point');
-          if ((s.looted[`${ev.seat}:${s.round}:count`] ?? 0) >= 2) return fail(s, 'Не больше 2VP от Loot за turning point');
+          if (s.looted[key]) return fail(s, `Этот маркер уже обыскан (looted) в этом ${kt('Turning point')}`);
+          if ((s.looted[`${ev.seat}:${s.round}:count`] ?? 0) >= 2) return fail(s, `Не больше 2VP от ${kt('Loot')} за ${kt('Turning point')}`);
           s.looted[key] = 1; s.looted[`${ev.seat}:${s.round}:count`] = (s.looted[`${ev.seat}:${s.round}:count`] ?? 0) + 1; add(p, 'crit', 1); break;
         }
-        case 'transmit': if (s.missionId !== 'transmission' || s.round === 1) return fail(s, 'Transmission сейчас недоступен'); s.transmitting[marker] = ev.seat; break;
-        case 'orb': if (s.missionId !== 'orb' || s.round === 1 || marker !== s.orbMarker || !ev.target) return fail(s, 'Move Orb сейчас недоступен'); s.orbMarker = ev.target; break;
+        case 'transmit': if (s.missionId !== 'transmission' || s.round === 1) return fail(s, `${kt('Initiate Transmission')} сейчас недоступен`); s.transmitting[marker] = ev.seat; break;
+        case 'orb': if (s.missionId !== 'orb' || s.round === 1 || marker !== s.orbMarker || !ev.target) return fail(s, `${kt('Move Orb')} сейчас недоступен`); s.orbMarker = ev.target; break;
         case 'download': {
-          if (s.missionId !== 'download' || s.round < 3 || s.downloaded.includes(marker)) return fail(s, 'Download сейчас недоступен');
+          if (s.missionId !== 'download' || s.round < 3 || s.downloaded.includes(marker)) return fail(s, `${kt('Download')} сейчас недоступен`);
           s.downloaded.push(marker); add(p, 'crit', s.round === 4 ? 2 : 1); break;
         }
         case 'compile': {
-          if (s.missionId !== 'data' || s.round === 1) return fail(s, 'Compile Data сейчас недоступен');
+          if (s.missionId !== 'data' || s.round === 1) return fail(s, `${kt('Compile Data')} сейчас недоступен`);
           const key = `${s.round}:${marker}`;
-          if (s.data[key]) return fail(s, 'Этот маркер уже получил Data point в этом turning point');
+          if (s.data[key]) return fail(s, `Этот маркер уже получил очко данных (Data point) в этом ${kt('Turning point')}`);
           s.data[key] = 1; s.data[marker] = (s.data[marker] ?? 0) + 1; s.compiled[ev.seat]++; break;
         }
         case 'send': {
-          if (s.missionId !== 'data' || s.round < 4 || !s.data[marker]) return fail(s, 'Send Data сейчас недоступен');
+          if (s.missionId !== 'data' || s.round < 4 || !s.data[marker]) return fail(s, `${kt('Send Data')} сейчас недоступен`);
           add(p, 'crit', s.data[marker]!); s.data[marker] = 0; break;
         }
-        case 'reboot': if (s.missionId !== 'reboot' || s.round === 1 || s.inert !== marker) return fail(s, 'Reboot доступен только для inert маркера'); s.inert = null; break;
+        case 'reboot': if (s.missionId !== 'reboot' || s.round === 1 || s.inert !== marker) return fail(s, `${kt('Reboot')} доступен только для ${kt('Inert')} маркера`); s.inert = null; break;
         case 'reboot-select': {
-          if (s.missionId !== 'reboot' || !ev.target) return fail(s, 'Выбор inert недоступен');
+          if (s.missionId !== 'reboot' || !ev.target) return fail(s, `Выбор ${kt('Inert')} недоступен`);
           const selected = [marker, ev.target];
           s.inert = selected[0] === selected[1] ? marker : (['1', '2', '3'].find((id) => !selected.includes(id)) ?? null);
           break;
         }
-        default: return fail(s, 'Неизвестное mission action');
+        default: return fail(s, 'Неизвестное действие миссии (mission action)');
       }
       return { ok: true, state: s };
     }
     case 'incapacitated': {
-      if (s.stage !== 'battle' || !s.initiativeRolls || s.phase !== 'firefight') return fail(s, 'Incapacitation фиксируется в Firefight phase');
+      if (s.stage !== 'battle' || !s.initiativeRolls || s.phase !== 'firefight') return fail(s, `Incapacitation фиксируется в ${kt('Firefight phase')}`);
       const p = s.players[ev.seat];
       p.incapacitated++;
       const nextGrade = grade(data, s.players[other(ev.seat)].startingOperatives, p.incapacitated);
@@ -305,12 +306,12 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
     }
     case 'tac-score': {
       if (s.stage !== 'battle' || !s.initiativeRolls || ev.points < 1 || ev.points > 2) return fail(s, 'Сначала определите инициативу');
-      if (s.genericTacVp[ev.seat] + ev.points > 2) return fail(s, 'Не больше 2VP от Tac Op за turning point');
+      if (s.genericTacVp[ev.seat] + ev.points > 2) return fail(s, `Не больше 2VP от ${kt('Tac Op')} за ${kt('Turning point')}`);
       s.genericTacVp[ev.seat] += ev.points; add(s.players[ev.seat], 'tac', ev.points);
       return { ok: true, state: s };
     }
     case 'end-round': {
-      if (s.stage !== 'battle' || !s.initiativeRolls || s.phase !== 'firefight') return fail(s, 'Сначала завершите Firefight phase');
+      if (s.stage !== 'battle' || !s.initiativeRolls || s.phase !== 'firefight') return fail(s, `Сначала завершите ${kt('Firefight phase')}`);
       for (const seat of SEATS) {
         const p = s.players[seat], foe = other(seat);
         p.cp += 1;
@@ -326,9 +327,9 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
           else if (s.missionId === 'stake-claim') {
             if (count(ev.controls, seat) > count(ev.controls, foe)) add(p, 'crit', 1);
             const claim = ev.claims?.[seat];
-            if (!claim) return fail(s, `${p.name}: выберите objective marker и claim`);
-            if (claim.control === claim.uncontested) return fail(s, `${p.name}: выберите один из двух claims`);
-            if (s.claimsUsed[seat].includes(claim.marker)) return fail(s, `${p.name}: этот маркер уже выбирался для claim`);
+            if (!claim) return fail(s, `${p.name}: выберите маркер цели (objective marker) и ${kt('Claim')}`);
+            if (claim.control === claim.uncontested) return fail(s, `${p.name}: выберите одну из двух заявок (claims)`);
+            if (s.claimsUsed[seat].includes(claim.marker)) return fail(s, `${p.name}: этот маркер уже выбирался для заявки (claim)`);
             s.claimsUsed[seat].push(claim.marker);
             if (claim.control && ev.controls[claim.marker] === seat) add(p, 'crit', 1);
             if (claim.uncontested && ev.controls[claim.marker] !== foe) add(p, 'crit', 1);
@@ -346,7 +347,7 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       return { ok: true, state: s };
     }
     case 'finish': {
-      if (s.stage !== 'battle' || s.round <= data.game.turningPoints) return fail(s, 'Сначала завершите четвёртый turning point');
+      if (s.stage !== 'battle' || s.round <= data.game.turningPoints) return fail(s, `Сначала завершите четвёртый ${kt('Turning point')}`);
       for (const seat of SEATS) {
         const p = s.players[seat];
         if (s.missionId === 'energy-cells') add(p, 'crit', Object.values(s.carrying).filter((x) => x === seat).length);
