@@ -160,7 +160,8 @@ test('Heroes of The Jade Abbey не изменён: собираемый пол�
 });
 
 test('Grombrindal CoS и KO = варскролл Fyreslayers, кроме своих id, фракции, ссылки и вариантов полка', () => {
-  const src = ws('FY', GROMBRINDAL.FY);
+  // выгрузка 2026-11-22: Fyreslayers нет — источник копии хранится в curated.exportGaps (снимок из прежней выгрузки)
+  const src = curated.exportGaps.items.find((x: { id: string }) => x.id === GROMBRINDAL.FY).warscroll as AosWarscroll;
   for (const fid of ['CoS', 'KO'] as const) {
     const w = ws(fid, GROMBRINDAL[fid]);
     const diff = Object.keys(src).filter((k) => JSON.stringify(src[k as keyof AosWarscroll]) !== JSON.stringify(w[k as keyof AosWarscroll]));

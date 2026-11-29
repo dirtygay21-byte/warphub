@@ -1,11 +1,12 @@
 {
  "about": "Curated data for the AoS importer. seasons: Faction_ability_subtypes.id -> standard | ghyran (Scourge of Ghyran, GH 2025-26, expired) | aqshy (Scourge of Aqshy, GH 2026-27). points: matched-play points of non-unit options (formations, enhancements, lores, faction terrain), keyed by kind:normalised name.",
  "sources": {
-  "seasons": "Wahapedia AoS4 faction pages (Scourge icons in contents), cross-checked against subtype id ranges; overrides: {\"000003125\": \"ghyran\", \"000002325\": \"standard\", \"000002721\": \"ghyran\"}",
+  "seasons": "Wahapedia AoS4 faction pages (Scourge icons in contents), cross-checked against subtype id ranges; overrides: {\"000003125\": \"ghyran\", \"000002325\": \"standard\", \"000002721\": \"ghyran\"}; KH (export 2026-11-22): Marks of Vulcatrix 000004930 (Thickened Scales, Aureate Hide, Intense Fyrestream) = aqshy and 000004928 (MAGMADROTHS: Peerless Lineage, Incandescent Blaze) = ghyran per the KH Battle Profiles 10.2026 (\"Marks of Vulcatrix (Scourge of Aqshy)\" lists the first three). Conflict: the Wahapedia contents icons show the opposite; GW document wins.",
   "points": [
    "https://assets.warhammer-community.com/eng_29-07_warhammer_age_of_sigmar_core_rules_battle_profiles-mhh9urxjwe-tagofadxuo.pdf (Battle Profiles, July 2026) for 14 factions",
    "Wahapedia AoS4 faction pages / warscroll pages for the other 13 and universal manifestation lores; validated against GW PDF on Kharadron Overlords and Seraphon",
-   "Wahapedia AoS4 faction pages (Oct 2026): Grudgebound War Throng, Thrall Warhost (Battletome Supplement: Cities of Sigmar), Sacrosanct Convocation (Battletome Supplement: Stormcast Eternals) — 0"
+   "Wahapedia AoS4 faction pages (Oct 2026): Grudgebound War Throng, Thrall Warhost (Battletome Supplement: Cities of Sigmar), Sacrosanct Convocation (Battletome Supplement: Stormcast Eternals) — 0",
+   "Battle Profiles: Khazalite Holds, October 2026 (https://assets.warhammer-community.com/eng_14-10_aos_battle_profiles_khazalite_holds_profiles-8i6msk2pso-e6wai6sooz.pdf) — Khazalite Holds (export 2026-11-22)"
   ]
  },
  "seasonInfo": {
@@ -375,7 +376,21 @@
   "000004691": "standard",
   "000004692": "standard",
   "000004693": "standard",
-  "000004694": "standard"
+  "000004694": "standard",
+  "000004936": "standard",
+  "000004935": "standard",
+  "000004937": "standard",
+  "000004933": "standard",
+  "000004934": "standard",
+  "000004955": "standard",
+  "000004938": "standard",
+  "000004939": "standard",
+  "000004940": "standard",
+  "000004941": "standard",
+  "000004930": "aqshy",
+  "000004928": "ghyran",
+  "000004929": "ghyran",
+  "000004931": "aqshy"
  },
  "points": {
   "CoS": {
@@ -425,25 +440,6 @@
    "lore:prayers of the khainite cult": 0,
    "lore:manifestations of khaine": 0,
    "terrain:shrine of dark tribute": 20
-  },
-  "FY": {
-   "formation:warrior kinband": 0,
-   "formation:forge brethren": 0,
-   "formation:scales of vulcatrix": 0,
-   "formation:lords of the lodge": 0,
-   "enh:blood of the berzerker": 0,
-   "enh:ash-beard": 0,
-   "enh:fiercely competitive": 0,
-   "enh:ash-cloud rune": 0,
-   "enh:draught of the finest magmalt": 0,
-   "enh:droth-helm": 0,
-   "enh:thickened scales": 20,
-   "enh:intense fyrestream": 10,
-   "enh:aureate hide": 10,
-   "lore:zharrgrim blessings": 0,
-   "lore:vulkyn gifts": 0,
-   "lore:magmic invocations": 0,
-   "terrain:magmic battleforge": 0
   },
   "ID": {
    "formation:namarti corps": 0,
@@ -999,6 +995,27 @@
    "enh:monsta-killa chompa": 0,
    "lore:lore of the savage beast": 0,
    "lore:prayers of the living wilds": 0
+  },
+  "KH": {
+   "formation:war callers": 0,
+   "formation:unyielding anvil": 0,
+   "formation:hearthsworn defenders": 0,
+   "formation:wayfarer nomads": 0,
+   "enh:innate resonance": 10,
+   "enh:long of beard or braid": 0,
+   "enh:sworn to vengeance": 0,
+   "enh:deep-earth runic weapon": 0,
+   "enh:flamescale rune cloak": 0,
+   "enh:hearthflares": 0,
+   "enh:aureate hide": 10,
+   "enh:intense fyrestream": 10,
+   "enh:thickened scales": 20,
+   "lore:reverberations of the runes": 20,
+   "lore:resonance of the runes": 10,
+   "lore:ancestor god recitations": 10,
+   "lore:vulkyn gifts": 0,
+   "lore:magmic invocations": 0,
+   "terrain:magmic battleforge": 0
   }
  },
  "universalLores": {
@@ -1115,24 +1132,6 @@
     "checked": "2026-10-16"
    },
    {
-    "name": "Master of the Runes",
-    "in": [
-     "FY|ws:Auric Runemaster"
-    ],
-    "text": "Effect: Remove 3 of this unit’s magmic power tokens. If you do so, apply the effect below that corresponds to the UR-GOLD RUNE ability that was used:\n\nRune of Fury: For the rest of the battle round, add 1 to wound rolls for combat attacks made by friendly FYRESLAYERS units while they have Strike-first.\n\nRune of Fiery Determination: Add 1 to save rolls for friendly FYRESLAYERS units for the rest of the battle round.\n\nRune of Relentless Zeal: Add 1 to run rolls and charge rolls for friendly FYRESLAYERS units for the rest of the battle round.\n\nRune of Searing Heat: Add 1 to the Rend characteristic of melee weapons used by friendly Fyreslayers units for the rest of the battle round.\n\nRune of Farsight: Increase the range of the ‘Rune of Farsight’ ability to 16\".",
-    "source": "https://wahapedia.ru/aos4/factions/fyreslayers/Auric-Runemaster",
-    "checked": "2026-10-16"
-   },
-   {
-    "name": "Grimwrath Oaths",
-    "in": [
-     "FY|ws:Grimwrath Berzerker"
-    ],
-    "text": "Effect: Pick 1 of the following oaths for this unit to swear:\n\n‘I will guard them with my life!’: While this unit is wholly within 6\" of another friendly FYRESLAYERS HERO:\n\n• Add 1 to hit rolls for this unit’s attacks.\n\n• Add 1 to ward rolls for this unit.\n\nIf a friendly FYRESLAYERS HERO wholly within 6\" of this unit is destroyed, this effect no longer applies.\n\n‘I will not be stopped!’: Add 1 to charge rolls for this unit, and add 1 to save rolls for this unit while it is in combat. If this unit uses the ‘Retreat’ or ‘Rally’ abilities, this effect no longer applies.",
-    "source": "https://wahapedia.ru/aos4/factions/fyreslayers/Grimwrath-Berzerker",
-    "checked": "2026-10-16"
-   },
-   {
     "name": "The Thirteen-headed One",
     "in": [
      "ST|ws:Lord Skreech Verminking"
@@ -1200,9 +1199,9 @@
     "in": [
      "FE|ws:Abhorrant Ghoul King on Royal Zombie Dragon"
     ],
-    "text": "Effect: While you believe this DELUSION, add 1 to charge rolls for friendly KNIGHTS units and friendly FLEASH-EATER COURTS MONSTERS while they are wholly within 12\" of any friendly FLEASH-EATER COURTS HEROES.\n\nAdd 2 to charge rolls for friendly KNIGHTS units and friendly FLEASH-EATER COURTS MONSTER instead while they are wholly within 12\" of any friendly Abhorrant Ghoul Kings on Royal Zombie Dragons.",
+    "text": "Effect: While you believe this DELUSION, add 1 to charge rolls for friendly KNIGHTS units and friendly FLESH-EATER COURTS MONSTERS while they are wholly within 12\" of any friendly FLESH-EATER COURTS HEROES.\n\nAdd 2 to charge rolls for friendly KNIGHTS units and friendly FLESH-EATER COURTS MONSTERS instead while they are wholly within 12\" of any friendly Abhorrant Ghoul Kings on Royal Zombie Dragons.",
     "source": "https://wahapedia.ru/aos4/factions/flesh-eater-courts/Abhorrant-Ghoul-King-on-Royal-Zombie-Dragon",
-    "checked": "2026-10-16"
+    "checked": "2026-11-29"
    },
    {
     "name": "Trampled Underfoot",
@@ -1353,7 +1352,7 @@
     "in": [
      "CoS|ws:Codewright",
      "DoK|ws:Codewright",
-     "FY|ws:Codewright",
+     "KH|ws:Codewright",
      "ID|ws:Codewright",
      "KO|ws:Codewright",
      "LRL|ws:Codewright",
@@ -1533,7 +1532,7 @@
     "in": [
      "CoS|ror:Sigil Convocation",
      "DoK|ror:Sigil Convocation",
-     "FY|ror:Sigil Convocation",
+     "KH|ror:Sigil Convocation",
      "ID|ror:Sigil Convocation",
      "KO|ror:Sigil Convocation",
      "SE|ror:Sigil Convocation",
@@ -1855,22 +1854,13 @@
     "checked": "2026-10-16"
    },
    {
-    "name": "ICHOR OF THE UR‑SALAMANDER",
+    "name": "ICHOR OF THE UR-SALAMANDER",
     "in": [
-     "FY|lore:Vulkyn Gifts"
+     "KH|lore:Vulkyn Gifts"
     ],
-    "text": "Declare: Pick a friendly FYRESLAYERS PRIEST to chant this prayer, pick a visible friendly FYRESLAYERS unit wholly within 12\" of them to be the target, then make a chanting roll of D6.\n\nEffect: If the chanting roll was 6+, you can pick another eligible unit to be a second target. Until the start of your next turn:\n\n• If the target is a MAGMADROTH, each time its ‘Volcanic Blood’ ability would inflict 1 mortal damage on an enemy unit, inflict D3 mortal damage instead.\n• If the target is a non-MAGMADROTH unit, each time you make an unmodified save roll of 1 for a combat attack that targets that unit, inflict 1 mortal damage on the attacking unit after the FIGHT ability has been resolved.",
-    "source": "https://wahapedia.ru/aos4/factions/fyreslayers",
-    "checked": "2026-10-16"
-   },
-   {
-    "name": "PRAYER OF GRIMNIR’S FURY",
-    "in": [
-     "FY|lore:Zharrgrim Blessings"
-    ],
-    "text": "Declare: Pick a friendly FYRESLAYERS PRIEST to chant this prayer, pick a visible friendly FYRESLAYERS INFANTRY HERO wholly within 12\" of them to be the target, then make a chanting roll of D6.\n\nEffect: The target can use 2 FIGHT abilities this turn. After the first is used, however, the target has Strike-last for the rest of the turn.\nIf the chanting roll was 8+, also add 1 to wound rolls for the target’s combat attacks for the rest of the turn.",
-    "source": "https://wahapedia.ru/aos4/factions/fyreslayers",
-    "checked": "2026-10-16"
+    "text": "Declare: Pick a friendly GRIMMDRON PRIEST to chant this prayer, pick a visible friendly GRIMMDRON unit wholly within 12\" of them to be the target, then make a chanting roll of D6.\n\nEffect: If the chanting roll was 6+, you can pick another eligible unit to be a second target. Until the start of your next turn:\n\n• If the target is a MONSTER, each time its ‘Volcanic Blood’ ability would inflict 1 mortal damage on an enemy unit, inflict D3 mortal damage instead.\n• If the target is a non‐MONSTER unit, each time you make an unmodified save roll of 1 for a combat attack that targets that unit, inflict 1 mortal damage on the attacking unit after the FIGHT ability has been resolved.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds",
+    "checked": "2026-11-29"
    },
    {
     "name": "UNDER THE LIGHT OF THE BAD MOON",
@@ -2332,7 +2322,7 @@
     "in": [
      "CoS|ws:Arkanaut Frigate",
      "DoK|ws:Arkanaut Frigate",
-     "FY|ws:Arkanaut Frigate",
+     "KH|ws:Arkanaut Frigate",
      "ID|ws:Arkanaut Frigate",
      "KO|ws:Arkanaut Frigate",
      "LRL|ws:Arkanaut Frigate",
@@ -2372,13 +2362,21 @@
     "checked": "2026-10-30"
    },
    {
-    "name": "Masterflame Rune",
+    "name": "MASTERFLAME RUNE",
     "in": [
-     "FY|ws:Auric Flamekeeper"
+     "KH|ws:Auric Flamekeeper",
+     "CoS|ws:Auric Flamekeeper",
+     "DoK|ws:Auric Flamekeeper",
+     "ID|ws:Auric Flamekeeper",
+     "KO|ws:Auric Flamekeeper",
+     "LRL|ws:Auric Flamekeeper",
+     "SE|ws:Auric Flamekeeper",
+     "SN|ws:Auric Flamekeeper",
+     "SY|ws:Auric Flamekeeper"
     ],
-    "text": "Declare: If any friendly units have been destroyed during the battle, pick a friendly FYRESLAYERS INFANTRY unit wholly within 12\" of this unit to be the target.\n\nEffect: Roll a dice. If the roll is equal to or less than the number of FYRESLAYERS units that have been destroyed during the battle, pick 1 of the following effects to apply until the start of your next turn:\n\nGrimnir’s Grit: The target has WARD (5+).\n\nGrimnir’s Resolve: Add 2 to charge rolls for the target.\n\nGrimnir’s Vengeance: Add 1 to the Damage characteristic of the target’s melee weapons.",
-    "source": "https://wahapedia.ru/aos4/factions/fyreslayers/Auric-Flamekeeper",
-    "checked": "2026-10-30"
+    "text": "Declare: Pick a visible friendly GRIMMDRON INFANTRY unit wholly within 12\" of this unit to be the target. Then, make a Masterflame rune roll by rolling a dice.\n\nEffect: On a 1, or if the roll is equal to or less than the number of friendly KHAZALITE HOLDS units that have been destroyed during the battle, pick 1 of the following effects to apply until the start of your next turn:\n\nGrimnir’s Grit: The target has WARD (5+).\n\nGrimnir’s Resolve: You can re-roll charge rolls for the target.\n\nGrimnir’s Vengeance: Add 1 to the Damage characteristic of the target’s melee weapons.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Auric-Flamekeeper",
+    "checked": "2026-11-29"
    },
    {
     "name": "We're Working Here!",
@@ -2439,9 +2437,9 @@
     "in": [
      "OM|trait"
     ],
-    "text": "Declare: Pick a friendly OGOR unit that used a FIGHT ability that targeted a unit, excluding FACTION TERRAIN, this turn to use this ability. Then, you can pick an enemy unit in combat with it to be the target. The same enemy unit cannot be picked to be the target of this ability more than once per turn.\n\nEffect: Inflict D3 mortal damage on the target (if any). Then, pick 1 of the following effects to apply to that friendly OGOR unit for the rest of the battle. If any of these effects already apply to it, you can pick a different effect to replace the current effect.\n\n• Raw and Bloody Flesh: Subtract 1 from the Rend characteristic of weapons used for attacks that target that unit.\n\n• Exotic Giblets: Subtract 1 from ward rolls for damage points inflicted by that unit’s combat attacks made with non-Companion weapons.\n\n• Steaming Brains: Add 2 to that unit’s Control characteristic.\n\n• Crunchy Bones: That unit’s melee weapons have Crit (2 Hits). If that unit’s melee weapons already have Crit (2 Hits), they have Crit (Mortal) instead.\n\n• Slick Innards: That unit can use CHARGE abilities even if it used a RUN ability in the same turn.\n\n• Mystery Meat: Subtract 1 from the power level of enemy units while they are in combat with that unit, to a minimum of 0.\nDesigner’s Note: Only 1 of these effects can apply to the same unit at the same time unless specified otherwise. Also note that Steaming Brains affects the Control characteristic, not the control score.",
+    "text": "Declare: Pick a friendly OGOR unit that used a FIGHT ability that targeted a unit (excluding FACTION TERRAIN and MANIFESTATIONS) this turn to use this ability. Then, you can pick an enemy unit in combat with it to be the target. The same enemy unit cannot be picked to be the target of this ability more than once per turn.\n\nEffect: Inflict D3 mortal damage on the target (if any). Then, pick 1 of the following effects to apply to that friendly OGOR unit for the rest of the battle. If any of these effects already apply to it, you can pick a different effect to replace the current effect.\n\n• Raw and Bloody Flesh: Subtract 1 from the Rend characteristic of weapons used for attacks that target that unit.\n\n• Exotic Giblets: Subtract 1 from ward rolls for damage points inflicted by that unit’s combat attacks made with non-Companion weapons.\n\n• Steaming Brains: Add 2 to that unit’s Control characteristic.\n\n• Crunchy Bones: That unit’s melee weapons have Crit (2 Hits). If that unit’s melee weapons already have Crit (2 Hits), they have Crit (Mortal) instead.\n\n• Slick Innards: That unit can use CHARGE abilities even if it used a RUN ability in the same turn.\n\n• Mystery Meat: Subtract 1 from the power level of enemy units while they are in combat with that unit, to a minimum of 0.\nDesigner’s Note: Only 1 of these effects can apply to the same unit at the same time unless specified otherwise. Also note that Steaming Brains affects the Control characteristic, not the control score.",
     "source": "https://wahapedia.ru/aos4/factions/ogor-mawtribes",
-    "checked": "2026-10-30"
+    "checked": "2026-11-29"
    },
    {
     "name": "BULL CHARGE",
@@ -2556,7 +2554,7 @@
     "in": [
      "CoS|ror:Bundo Whalebiter",
      "DoK|ror:Bundo Whalebiter",
-     "FY|ror:Bundo Whalebiter",
+     "KH|ror:Bundo Whalebiter",
      "GG|ror:Bundo Whalebiter",
      "ID|ror:Bundo Whalebiter",
      "IJ|ror:Bundo Whalebiter",
@@ -2583,6 +2581,114 @@
     "text": "Declare: Pick the Huskard on Stonehorn in this Regiment of Renown to chant this prayer, pick up to 3 visible friendly units wholly within 12\" of them to be the targets, then make a chanting roll of D6. Add 1 to the roll if the friendly Thundertusk Beastriders unit in this Regiment of Renown is wholly within 12\" of this unit.\n\nEffect: Until the start of your next turn:\n\n• Add 3 to run rolls for each target.\n• Each target can use CHARGE abilities even if it used a RETREAT ability in the same turn.\n• Each time a target uses a RETREAT ability, no mortal damage is inflicted on it.",
     "source": "https://github.com/BSData/age-of-sigmar-4th (Regiments of Renown.cat, 2026-10-23; страница Wahapedia отдаёт 404)",
     "checked": "2026-10-30"
+   },
+   {
+    "name": "DROTHMASTER AT HEART",
+    "in": [
+     "KH|ws:Ormyr and Ashtongue"
+    ],
+    "text": "Declare: Pick a visible friendly Vulkyn Flameseekers or GRIMMDRON MONSTER unit wholly within 12\" of this unit to be the target.\n\nEffect: Pick 1 of the following effects:\n\n• If you picked a friendly Vulkyn Flameseekers unit to be the target, until the start of your next turn, ignore negative modifiers to hit rolls and wound rolls for the target’s combat attacks and ignore negative modifiers to the target’s control score.\n• If you picked a friendly GRIMMDRON MONSTER unit to be the target, add 1 to hit rolls for attacks made with the target’s Companion weapons until the start of your next turn.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Ormyr-and-Ashtongue",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "FIGHT SHOULDER TO SHOULDER",
+    "in": [
+     "KH|ws:Thrynn"
+    ],
+    "text": "Effect: If you declared a FIGHT ability for this unit, pick a friendly non-HERO KROMDRON INFANTRY unit that has not used a FIGHT ability this turn, is within this unit’s combat range and is visible to this unit to be the target. The target can be picked to use a FIGHT ability immediately after the FIGHT ability used by this unit has been resolved. If it is picked to do so, add 1 to hit rolls for the target’s attacks for the rest of the turn.\n\nIf you declared a FIGHT ability for a friendly non-HERO KROMDRON INFANTRY unit, if this unit has not used a FIGHT ability this turn, it can be picked to use a FIGHT ability immediately after the FIGHT ability used by the friendly non-HERO KROMDRON INFANTRY unit has been resolved. If it is picked to do so, add 1 to hit rolls for this unit’s attacks for the rest of the turn.\n\nDesigner’s Note: This ability lets another friendly unit fight immediately after this unit or lets this unit fight immediately after that other friendly unit. Add 1 to hit rolls for whichever of those two units fights after the first.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Thrynn",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "KARAK WAR COUNCIL",
+    "in": [
+     "KH|ws:Thrynn On War Throne"
+    ],
+    "text": "Effect: Pick 1 of the following effects to apply until the start of your next turn:\n\nStonesmith’s Passage: The Stonesmith shifts rock and earth to aid the manoeuvres of nearby duardin.\n\nAdd 2\" to the Move characteristic of visible friendly KHAZALITE HOLDS INFANTRY units while they are wholly within 12\" of this unit. In addition, no mortal damage is inflicted on those friendly units by RETREAT abilities.\n\nGrudgebearer’s Accusation: The grudgebearer singles out an enemy champion to be the target of the duardin’s vengeance.\n\nPick a visible enemy HERO within 18\" of this unit to be the target. Friendly KHAZALITE HOLDS INFANTRY units can ignore the effects of the ‘Guarded Hero’ ability on the target when picking targets for their shooting attacks.\n\nHoldseeker’s Protection: Awakening the runes on their staff, the holdseeker imbues nearby duardin with an aura that repels the attacks of the foe.\n\nPick a visible friendly KHAZALITE HOLDS unit wholly within 12\" of this unit to be the target. Roll a dice. On a 3+, other than the Companion weapon ability, weapon abilities for attacks that target that friendly unit have no effect.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Thrynn-On-War-Throne",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "DAUNTLESS ASSAULT",
+    "in": [
+     "KH|ws:Auric Runeson"
+    ],
+    "text": "Effect: If you declared a FIGHT ability for this unit, pick a friendly non-HERO GRIMMDRON INFANTRY unit that has not used a FIGHT ability this turn, is within this unit’s combat range and is visible to this unit to be the target. The target can be picked to use a FIGHT ability immediately after the FIGHT ability used by this unit has been resolved. If it is picked to do so, add 1 to hit rolls for the target’s attacks for the rest of the turn.\n\nIf you declared a FIGHT ability for a friendly non-HERO GRIMMDRON INFANTRY unit, if this unit has not used a FIGHT ability this turn, it can be picked to use a FIGHT ability immediately after the FIGHT ability used by the friendly non-HERO GRIMMDRON INFANTRY unit has been resolved. If it is picked to do so, add 1 to hit rolls for this unit’s attacks for the rest of the turn.\n\nDesigner’s Note: This ability lets another friendly unit fight immediately after this unit or lets this unit fight immediately after that other friendly unit. Add 1 to hit rolls for whichever of those two units fights after the first.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Auric-Runeson",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "HIGH KYNG’S WAR COUNCIL",
+    "in": [
+     "KH|ws:High Kyng Valankrom"
+    ],
+    "text": "Effect: Pick 1 of the following effects to apply until the start of your next turn:\n\nStonesmith’s Disruption: The stonesmith causes the ground under a group of enemies to tremble violently, disrupting their cohesion.\n\nPick a visible enemy unit within 12\" of this unit to be the target. The target has a maximum control score of 1.\n\nGrudgebearer’s Denunciation: The exhortations of the grudgebearer instil in the duardin a relentless drive to enact vengeance on the foe.\n\nWhile they are wholly within 12\" of this unit, visible friendly KHAZALITE HOLDS units can use CHARGE abilities even if they used a RETREAT ability in the same turn. In addition, no mortal damage is inflicted on those friendly units by RETREAT abilities.\n\nHoldseeker’s Guidance: The holdseeker reveals magically resonant areas of the battlefield to aid the efforts of those working the runes.\n\nAdd 1 to casting rolls, chanting rolls and banishment rolls for friendly KHAZALITE HOLDS units while they are wholly within 12\" of this unit.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/High-Kyng-Valankrom",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "BOOK OF FALLEN HOLDS",
+    "in": [
+     "KH|ws:Hjulda Drakkblud"
+    ],
+    "text": "Declare: You must use this ability. Pick an enemy unit to be grudged. You can pick an enemy unit in reserve.\n\nEffect: For the rest of the battle:\n\n• While the grudged enemy unit is within 12\" of and visible to this unit, you can re-roll charge rolls for friendly KHAZALITE HOLDS units while they are wholly within 12\" of this unit.\n• While there is no grudged enemy unit on the battlefield, add 3 to the control scores of friendly KHAZALITE HOLDS units while they are wholly within 12\" of this unit.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/Hjulda-Drakkblud",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "WE HONOUR VALAYA!",
+    "in": [
+     "KH|trait"
+    ],
+    "text": "Declare: Pick up to 3 friendly DUARDIN KHAZALITE HOLDS units in combat to be blessed by Valaya. Then, for each unit blessed by Valaya this turn, pick an enemy unit in combat with it to be its target.\n\nEffect: Roll a D3 for each unit blessed by Valaya this turn. If that unit is VALAYAN, use a value of 3 instead. Inflict an amount of mortal damage on its target equal to the roll. Then, you can pick 1 of the following:\n\n• Heal (X) the unit blessed by Valaya, where X is equal to the value of the roll.\n• Return a number of slain models to the unit blessed by Valaya with a combined Health characteristic of up to the value of the roll.\n\nYou cannot use any other ANCESTRAL VOW abilities for the rest of the battle round.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "INGHILDE, OUR LIGHT IN THE DARKNESS",
+    "in": [
+     "KH|trait"
+    ],
+    "text": "Declare: Pick up to 1 friendly non-HERO KHAZALITE HOLDS INFANTRY unit and up to 1 friendly KHAZALITE HOLDS INFANTRY HERO that are wholly within 6\" of the same terrain feature and not in combat to be the targets.\n\nEffect: Remove the targets from the battlefield and set them up again wholly within 6\" of a terrain feature and more than 9\" from all enemy units. If there are 2 targets, you must set them up within 3\" of each other.\n\nYou cannot use any other ANCESTRAL VOW abilities for the rest of the battle round.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "GRIMNIR’S WRATH WILL BURN BRIGHT!",
+    "in": [
+     "KH|trait"
+    ],
+    "text": "Declare: Pick up to 3 friendly DUARDIN KHAZALITE HOLDS units to be the targets.\n\nEffect: For the rest of the battle round:\n\n• Add 1 to wound rolls for the targets’ combat attacks.\n• If a target is GRIMMDRON INFANTRY, it has STRIKE-FIRST if it charged in the same turn.\n\nYou cannot use any other ANCESTRAL VOW abilities for the rest of the battle round.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "ENLIGHTEN US WITH YOUR WISDOM, GROMBRINDAL!",
+    "in": [
+     "KH|trait"
+    ],
+    "text": "Effect: For the rest of the battle round:\n\n• Add 1 to casting rolls and chanting rolls for friendly KHAZALITE HOLDS units.\n• While they are wholly within 12\" of a friendly KHAZALITE HOLDS WIZARD or PRIEST, friendly KHAZALITE HOLDS units have WARD (4+) against damage points inflicted by SPELL abilities, PRAYER abilities and abilities used by MANIFESTATIONS.\n\nYou cannot use any other ANCESTRAL VOW abilities for the rest of the battle round.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "THORGRIM’S BEARD! THERE ARE GRUDGES TO BE SETTLED!",
+    "in": [
+     "KH|trait"
+    ],
+    "text": "Effect: If your general was destroyed this turn, you can give up to 3 friendly KHAZALITE HOLDS units 1 grudge mark.\n\nOtherwise, pick up to 3 of the following effects:\n\n• If any friendly KHAZALITE HOLDS units were destroyed this turn, give 1 grudge mark to a friendly KHAZALITE HOLDS unit.\n• If any friendly KROMDRON units are contesting an objective that is being contested by any enemy units, give 1 grudge mark to a friendly KHAZALITE HOLDS unit.\n• If any friendly GRIMMDRON units charged this turn, are in combat, have not been destroyed and did not destroy an enemy unit this turn, give 1 grudge mark to a friendly KHAZALITE HOLDS unit.\n• If any damage points were allocated to your general this turn, give 1 grudge mark to a friendly KHAZALITE HOLDS unit that is not your general.",
+    "source": "https://wahapedia.ru/aos4/factions/khazalite-holds/",
+    "checked": "2026-11-29"
+   },
+   {
+    "name": "Feed the Maw",
+    "in": [
+     "OM|ws:Mawpit"
+    ],
+    "text": "Declare: If this terrain feature does not have a Head Butcher, pick a friendly Butcher within 3\" of it and not in combat to be the target.\n\nEffect: Place the target on this terrain feature. The target is now a Head Butcher (see ’Hungry Sinkhole’).\n\nIf this terrain feature is demolished, before removing it from the battlefield, inflict D3 mortal damage on the Head Butcher. Then, set up the Head Butcher on the battlefield wholly within 3\" of this terrain feature and not in combat. That unit is no longer a Head Butcher. If it is not possible to set up the Head Butcher, it is slain. All attacks that would target the Head Butcher target this terrain feature instead.",
+    "source": "https://wahapedia.ru/aos4/factions/ogor-mawtribes/Mawpit",
+    "checked": "2026-11-29"
    }
   ],
   "missing": []
@@ -2815,72 +2921,6 @@
     "value": 170,
     "source": "BP-2026-09",
     "page": 8,
-    "why": "stored = July 2026 value"
-   },
-   {
-    "ref": "A017",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000228",
-    "name": "Auric Runesmiter",
-    "field": "cost",
-    "previous": 90,
-    "value": 110,
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "stored = July 2026 value"
-   },
-   {
-    "ref": "A018",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000238",
-    "name": "Grimwrath Berzerker",
-    "field": "cost",
-    "previous": 120,
-    "value": 110,
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "Reason: stored value differs from the official value in both July 2026 and September 2026 Battle Profiles (identical in both); stored value originates from the Wahapedia export. Previous stored: 120; new official: 110. stored 120 differs from both July and September official (110); comes from the Wahapedia export",
-    "decision": "Decision 3 (16 Oct): apply latest official value; identity matched unambiguously"
-   },
-   {
-    "ref": "A019",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000236",
-    "name": "Auric Hearthguard",
-    "field": "cost",
-    "previous": 100,
-    "value": 120,
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "stored = July 2026 value"
-   },
-   {
-    "ref": "A020",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000001704",
-    "name": "Vulkyn Flameseekers",
-    "field": "cost",
-    "previous": 150,
-    "value": 160,
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "stored = July 2026 value"
-   },
-   {
-    "ref": "A021",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000003558",
-    "name": "Scourge of Aqshy Vulkyn Flameseekers",
-    "field": "cost",
-    "previous": 160,
-    "value": 190,
-    "source": "BP-2026-09",
-    "page": 10,
     "why": "stored = July 2026 value"
    },
    {
@@ -4745,18 +4785,6 @@
     "why": "stored = July 2026 value"
    },
    {
-    "ref": "A193",
-    "kind": "points",
-    "faction": "FY",
-    "name": "ASH-CLOUD RUNE",
-    "table": "enhancement",
-    "field": "points",
-    "previous": 0,
-    "value": 20,
-    "source": "BP-2026-09",
-    "why": "stored = July 2026 value"
-   },
-   {
     "ref": "A194",
     "kind": "points",
     "faction": "DoT",
@@ -4925,93 +4953,6 @@
     "source": "BP-2026-09",
     "why": "July BP 400; stored value from Wahapedia export; replaced per your decision 2",
     "decision": "Decision 2 of 16 Oct (first set): September values for the 4 conflicts"
-   },
-   {
-    "ref": "A209",
-    "kind": "ror",
-    "id": "000001935",
-    "name": "Bundo Whalebiter",
-    "field": "allowedRemove",
-    "previous": [
-     "BS",
-     "CoS",
-     "DoK",
-     "FY",
-     "GG",
-     "ID",
-     "IJ",
-     "KB",
-     "KO",
-     "LRL",
-     "OM",
-     "SE",
-     "SN",
-     "SY"
-    ],
-    "value": [
-     "CoS",
-     "DoK",
-     "FY",
-     "GG",
-     "ID",
-     "IJ",
-     "KB",
-     "KO",
-     "LRL",
-     "OM",
-     "SE",
-     "SN",
-     "SY"
-    ],
-    "remove": [
-     "BS"
-    ],
-    "source": "BP-2026-09",
-    "page": 59,
-    "why": "Bonesplitterz/Beasts of Chaos no longer listed (both are Warhammer Legends factions)"
-   },
-   {
-    "ref": "A210",
-    "kind": "ror",
-    "id": "000001966",
-    "name": "One-eyed Grunnock",
-    "field": "allowedRemove",
-    "previous": [
-     "BoC",
-     "BoK",
-     "BS",
-     "DoT",
-     "GG",
-     "HoH",
-     "HS",
-     "IJ",
-     "KB",
-     "MoN",
-     "OM",
-     "ST",
-     "StD"
-    ],
-    "value": [
-     "BoK",
-     "DoT",
-     "GG",
-     "HoH",
-     "HS",
-     "IJ",
-     "KB",
-     "LCA",
-     "MoN",
-     "OM",
-     "ST",
-     "StD"
-    ],
-    "remove": [
-     "BS",
-     "BoC"
-    ],
-    "source": "BP-2026-09",
-    "page": 59,
-    "why": "Bonesplitterz/Beasts of Chaos no longer listed (both are Warhammer Legends factions) · Wahapedia export 2026-10-22 adds LCA (faction not in the app) and already removes BoC, BS — value = export"
    },
    {
     "ref": "A211",
@@ -6058,19 +5999,29 @@
     "field": "options",
     "previous": [
      {
-      "q": "any",
+      "q": "max1",
       "required": false,
-      "label": "ALARITH"
+      "label": "Alarith Stonemage"
      },
      {
-      "q": "any",
+      "q": "max1",
       "required": false,
-      "label": "VANARI"
+      "label": "Scourge of Aqshy Alarith Stonemage"
      },
      {
       "q": "max1",
       "required": false,
       "label": "Lumineth Paragon"
+     },
+     {
+      "q": "any",
+      "required": false,
+      "label": "Vanari"
+     },
+     {
+      "q": "any",
+      "required": false,
+      "label": "Alarith"
      }
     ],
     "value": [
@@ -6106,7 +6057,7 @@
     "official": "0-1 Alarith Stonemage, 0-1 Lumineth Paragon, Any Vanari, Any Alarith",
     "source": "BP-2026-09",
     "page": 16,
-    "why": "Regiment options: official value per Battle Profiles, September 2026 (2026-09-23), p16"
+    "why": "Regiment options: official value per Battle Profiles, September 2026 (2026-09-23), p16 Wahapedia AoS export 2026-11-22 (checked 2026-11-29): the export lists the Scourge of Aqshy Alarith Stonemage as a separate 0-1 line; previous updated to it."
    },
    {
     "ref": "A276",
@@ -7112,66 +7063,6 @@
     ],
     "source": "BP-2026-09",
     "page": 8,
-    "why": "\"This Hero can join an eligible regiment as …\""
-   },
-   {
-    "ref": "A317",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000001411",
-    "name": "Auric Flamekeeper",
-    "field": "joinAs",
-    "previous": [],
-    "value": [
-     "grimnir's chosen"
-    ],
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "\"This Hero can join an eligible regiment as …\""
-   },
-   {
-    "ref": "A318",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000227",
-    "name": "Auric Runemaster",
-    "field": "joinAs",
-    "previous": [],
-    "value": [
-     "grimnir's chosen"
-    ],
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "\"This Hero can join an eligible regiment as …\""
-   },
-   {
-    "ref": "A319",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000228",
-    "name": "Auric Runesmiter",
-    "field": "joinAs",
-    "previous": [],
-    "value": [
-     "grimnir's chosen"
-    ],
-    "source": "BP-2026-09",
-    "page": 10,
-    "why": "\"This Hero can join an eligible regiment as …\""
-   },
-   {
-    "ref": "A320",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000234",
-    "name": "Auric Runesmiter on Magmadroth",
-    "field": "joinAs",
-    "previous": [],
-    "value": [
-     "vulcatrix's chosen"
-    ],
-    "source": "BP-2026-09",
-    "page": 10,
     "why": "\"This Hero can join an eligible regiment as …\""
    },
    {
@@ -8396,20 +8287,6 @@
     "why": "RU badge: NEW. one of the 4 restored rules; timing → Any Charge Phase · Wahapedia export 2026-10-22: previous updated to the new export value (official value unchanged)"
    },
    {
-    "ref": "A423",
-    "kind": "rule",
-    "owners": [
-     "FY|lore:Vulkyn Gifts"
-    ],
-    "ruleName": "BLAZING IMPETUS",
-    "field": "text",
-    "previous": "Declare: Pick a friendly FYRESLAYERS PRIEST to chant this prayer, pick a visible friendly Fyreslayers unit wholly within 12\" of them to be the target, then make a chanting roll of D6.\n\nEffect: If the chanting roll was 10+, you can pick another eligible unit to be a second target. Each target can use the ‘Normal Move’ or ‘Retreat’ ability as if it were your movement phase.",
-    "value": "Declare: Pick a friendly FYRESLAYERS PRIEST to chant this prayer, pick a visible friendly FYRESLAYERS unit that was not set up this turn and that is wholly within 12\" of them to be the target, then make a chanting roll of D6.\n\nEffect: If the chanting roll was 10+, you can pick another eligible unit to be a second target. Each target can use the ‘Normal Move’ or ‘Retreat’ ability as if it were your movement phase.",
-    "source": "RU-2026-09",
-    "page": 33,
-    "why": "RU badge: NEW. Scourge of Aqshy lore Vulkyn Gifts: declare step"
-   },
-   {
     "ref": "A427",
     "kind": "rule",
     "owners": [
@@ -8484,7 +8361,7 @@
     "owners": [
      "CoS|ror:Namarti Shore Raid",
      "DoK|ror:Namarti Shore Raid",
-     "FY|ror:Namarti Shore Raid",
+     "KH|ror:Namarti Shore Raid",
      "KO|ror:Namarti Shore Raid",
      "LRL|ror:Namarti Shore Raid",
      "SE|ror:Namarti Shore Raid",
@@ -8574,104 +8451,6 @@
     "why": "not badged (older erratum). remove ORRUK keyword (RU p29 \"All warscrolls\")"
    },
    {
-    "ref": "A440",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000227",
-    "name": "Auric Runemaster",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A441",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000230",
-    "name": "Battlesmith",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A442",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000237",
-    "name": "Doomseeker",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A443",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000238",
-    "name": "Grimwrath Berzerker",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A444",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000001410",
-    "name": "Vulkite Berzerkers with Bladed Slingshields",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A445",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000001982",
-    "name": "Vulkite Berzerkers with Fyresteel Weapons",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": "1-2",
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
-    "ref": "A447",
-    "kind": "warscroll",
-    "faction": "FY",
-    "id": "000000247",
-    "name": "Magmic Battleforge",
-    "field": "legendsDate",
-    "previous": null,
-    "value": "2027-06-01",
-    "source": "KH-BP-2026-10",
-    "page": 2,
-    "why": "Khazalite Holds Battle Profiles (14 Oct 2026) note \"will move to Warhammer Legends on 1 June 2027\"; corroborated by WHC article \"Fyreslayers in Battletome: Khazalite Holds – What you need to know\", 9 Oct 2026, https://www.warhammer-community.com/articles/rv6irmgo/fyreslayers-in-battletome-khazalite-holds-what-you-need-to-know (lists Vulkite Berzerkers, Auric Runemaster, Battlesmith, Doomseeker, Grimwrath Berzerker, Magmic Battleforge, Magmic Invocations as moving to Legends). Applies to the Fyreslayers (legacy) faction; points stay at September values.",
-    "decision": "Decision 1 (16 Oct): add Legends flag only; no points change"
-   },
-   {
     "ref": "A216",
     "kind": "ror",
     "id": "000002030",
@@ -8685,7 +8464,6 @@
      "DoK",
      "DoT",
      "FE",
-     "FY",
      "GG",
      "HoH",
      "HS",
@@ -8714,7 +8492,6 @@
      "DoK",
      "DoT",
      "FE",
-     "FY",
      "GG",
      "HS",
      "HoH",
@@ -8737,7 +8514,7 @@
     "replacedBy": "Krong the Club (140)",
     "source": "BP-2026-09",
     "page": 59,
-    "why": "Battle Profiles, September 2026, p. 59, Regiments of Renown: entry headed \"DELETED Stumblefoot Gargant\" (140, 1 Mancrusher Gargant). Removed from all 26 faction files; each file keeps a withdrawnRors entry so saved rosters show the reason. Replacement Krong the Club (same page, 140, 1 Mancrusher Gargant) is not added: the Wahapedia export (2026-08-25) has no record for it (Stage B, with the Sons of Behemat data)."
+    "why": "Battle Profiles, September 2026, p. 59, Regiments of Renown: entry headed \"DELETED Stumblefoot Gargant\" (140, 1 Mancrusher Gargant). Removed from all 26 faction files; each file keeps a withdrawnRors entry so saved rosters show the reason. Replacement Krong the Club (same page, 140, 1 Mancrusher Gargant) is not added: the Wahapedia export (2026-08-25) has no record for it (Stage B, with the Sons of Behemat data). FY dropped from the lists: the faction is no longer in the export (2026-11-22)."
    },
    {
     "ref": "A219",
@@ -8754,14 +8531,14 @@
    {
     "ref": "A448",
     "kind": "ror",
-    "id": "000001984",
+    "id": "000003876",
     "name": "Fjori’s Flamebearers",
     "field": "legendsDate",
     "previous": null,
     "value": "2027-06-01",
     "source": "KH-BP-2026-10",
     "page": 3,
-    "why": "Battle Profiles: Khazalite Holds, October 2026, p. 3 (Regiments of Renown – Order): \"This Regiment of Renown will move to Warhammer Legends on 1 June 2027.\" Points (420) and factions unchanged (same as September)."
+    "why": "Battle Profiles: Khazalite Holds, October 2026, p. 3 (Regiments of Renown – Order): \"This Regiment of Renown will move to Warhammer Legends on 1 June 2027.\" Points (420) and factions unchanged (same as September). Wahapedia AoS export 2026-11-22 (checked 2026-11-29): the RoR has a new id 000003876 (Fjori’s Flamebearers, 420) with no Legends date — target moved to it."
    },
    {
     "ref": "A228",
@@ -8822,60 +8599,26 @@
    {
     "ref": "A446",
     "kind": "lore",
-    "faction": "FY",
+    "faction": "KH",
     "name": "Magmic Invocations",
     "field": "legendsDate",
     "previous": null,
     "value": "2027-06-01",
     "source": "KH-BP-2026-10",
     "page": 2,
-    "why": "Battle Profiles: Khazalite Holds, October 2026, p. 2: \"Magmic Invocations will move to Warhammer Legends on 1 June 2027.\" Stored as the lore's legendsDate (new field); points unchanged (0)."
+    "why": "Battle Profiles: Khazalite Holds, October 2026, p. 2: \"Magmic Invocations will move to Warhammer Legends on 1 June 2027.\" Stored as the lore's legendsDate (new field); points unchanged (0). Faction moved to KH with the 2026-11-22 export (Fyreslayers → Khazalite Holds)."
    },
    {
     "ref": "A449",
     "kind": "ror",
-    "id": "000002216",
+    "id": "000003877",
     "name": "Gotrek Gurnisson",
     "field": "cost",
-    "previous": 320,
+    "previous": 270,
     "value": 220,
     "source": "KH-BP-2026-10",
     "page": 3,
-    "why": "September BP p. 60: 320 for CoS, DoK, FY, ID, KO, LRL, SN, SE, SY. Battle Profiles: Khazalite Holds, October 2026, p. 3, section \"Regiments of Renown\" (Order): 220 for the same list without Fyreslayers. The October entry is a general Regiment of Renown profile (published in the RoR section, lists eight non-Khazalite factions); per the September BP p. 1 precedence rule (\"the new version takes precedence over versions with an earlier publication date\") it replaces the September profile."
-   },
-   {
-    "ref": "A449b",
-    "kind": "ror",
-    "id": "000002216",
-    "name": "Gotrek Gurnisson",
-    "field": "allowedRemove",
-    "previous": [
-     "CoS",
-     "DoK",
-     "FY",
-     "ID",
-     "KO",
-     "LRL",
-     "SE",
-     "SN",
-     "SY"
-    ],
-    "value": [
-     "CoS",
-     "DoK",
-     "ID",
-     "KO",
-     "LRL",
-     "SE",
-     "SN",
-     "SY"
-    ],
-    "remove": [
-     "FY"
-    ],
-    "source": "KH-BP-2026-10",
-    "page": 3,
-    "why": "Same October profile omits Fyreslayers; Gotrek is now a Khazalite Holds hero (KH BP p. 1: 220, regiment options None). No current document keeps Fyreslayers access at 220 or 320, so Fyreslayers access is removed (FY.json keeps a withdrawnRors entry for saved rosters). Khazalite Holds itself has no data in the app (no export) — not added there."
+    "why": "September BP p. 60: 320 for CoS, DoK, FY, ID, KO, LRL, SN, SE, SY. Battle Profiles: Khazalite Holds, October 2026, p. 3, section \"Regiments of Renown\" (Order): 220 for the same list without Fyreslayers. The October entry is a general Regiment of Renown profile (published in the RoR section, lists eight non-Khazalite factions); per the September BP p. 1 precedence rule (\"the new version takes precedence over versions with an earlier publication date\") it replaces the September profile. Wahapedia AoS export 2026-11-22 (checked 2026-11-29): new RoR id 000003877, 270 points for the same eight factions — conflicts with the KH Battle Profiles (220); GW document wins."
    },
    {
     "ref": "A206",
@@ -9048,13 +8791,272 @@
     "item": "Krong the Club (Regiment of Renown, 140)",
     "decision": "resolved by the Wahapedia export 2026-10-22: record present, 140 points",
     "evidence": "Wahapedia export 2026-10-22 (Warscrolls.csv, Regiment of Renown «Krong The Club», 140) = Battle Profiles, September 2026, p. 59; BSData lists «Regiment of Renown: Krong the Club»."
+   },
+   {
+    "ref": "A017",
+    "item": "Auric Runesmiter (FY) cost: 90 → 110",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A018",
+    "item": "Grimwrath Berzerker (FY) cost: 120 → 110",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A019",
+    "item": "Auric Hearthguard (FY) cost: 100 → 120",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A020",
+    "item": "Vulkyn Flameseekers (FY) cost: 150 → 160",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A021",
+    "item": "Scourge of Aqshy Vulkyn Flameseekers (FY) cost: 160 → 190",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A193",
+    "item": "ASH-CLOUD RUNE (FY) points: 0 → 20",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A317",
+    "item": "Auric Flamekeeper (FY) joinAs: [] → [\"grimnir's chosen\"]",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A318",
+    "item": "Auric Runemaster (FY) joinAs: [] → [\"grimnir's chosen\"]",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A319",
+    "item": "Auric Runesmiter (FY) joinAs: [] → [\"grimnir's chosen\"]",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A320",
+    "item": "Auric Runesmiter on Magmadroth (FY) joinAs: [] → [\"vulcatrix's chosen\"]",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A440",
+    "item": "Auric Runemaster (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A441",
+    "item": "Battlesmith (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A442",
+    "item": "Doomseeker (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A443",
+    "item": "Grimwrath Berzerker (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A444",
+    "item": "Vulkite Berzerkers with Bladed Slingshields (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A445",
+    "item": "Vulkite Berzerkers with Fyresteel Weapons (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A447",
+    "item": "Magmic Battleforge (FY) legendsDate: null → \"2027-06-01\"",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A449b",
+    "item": "Gotrek Gurnisson (RoR) allowedRemove: [\"CoS\", \"DoK\", \"FY\", \"ID\", \"KO\", \"LRL\", \"SE\", \"SN\", \"SY\"] → [\"CoS\", \"DoK\", \"ID\", \"KO\", \"LRL\", \"SE\", \"SN\", \"SY\"]",
+    "decision": "superseded 2026-11-29: Fyreslayers left the Wahapedia export (Battletome: Khazalite Holds); the update now lives in the Khazalite Holds data of the export",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A449",
+    "item": "Gotrek Gurnisson as a Khazalite Holds hero (220)",
+    "decision": "resolved by the Wahapedia export 2026-11-22: KH warscroll 000003847 Gotrek Gurnisson, 220 points (KH Battle Profiles 10.2026, p. 1)",
+    "evidence": "Wahapedia AoS export 2026-11-22: Factions.csv has Khazalite Holds (KH) and no Fyreslayers (FY); all former Fyreslayers warscrolls are KH warscrolls with new ids. Checked 2026-11-29: KH costs in the export equal Battle Profiles: Khazalite Holds, October 2026 (Auric Runesmiter 110, Grimwrath Berzerker 110, Auric Hearthguard 110, Vulkyn Flameseekers 160, Scourge of Aqshy Vulkyn Flameseekers 190); Legends dates come from the export notes."
+   },
+   {
+    "ref": "A209",
+    "item": "Bundo Whalebiter allowedRemove",
+    "decision": "export already applies it: Bonesplitterz removed; Fyreslayers → Khazalite Holds (KH listed). Conflict: the export no longer lists Sylvaneth (SY), which the September BP p. 59 lists — recorded in unresolved",
+    "evidence": "Wahapedia AoS export 2026-11-22 (checked 2026-11-29)"
+   },
+   {
+    "ref": "A210",
+    "item": "One-eyed Grunnock allowedRemove",
+    "decision": "export already applies it: Bonesplitterz and Beasts of Chaos removed (LCA also gone; faction not in the app)",
+    "evidence": "Wahapedia AoS export 2026-11-22 (checked 2026-11-29)"
+   },
+   {
+    "ref": "A423",
+    "item": "BLAZING IMPETUS text",
+    "decision": "superseded: the FYRESLAYERS version of Vulkyn Gifts is the expired Scourge of Ghyran lore of Khazalite Holds; the Scourge of Aqshy version (000004931, GRIMMDRON) already has the official wording (\"not set up this turn\")",
+    "evidence": "Wahapedia AoS export 2026-11-22 (checked 2026-11-29)"
    }
   ],
   "unresolved": [
    {
-    "ref": "A449",
-    "item": "Gotrek Gurnisson as a Khazalite Holds hero (220)",
-    "reason": "Khazalite Holds has no data in the app (no Wahapedia export yet); Khazalite Holds stays separate from Fyreslayers."
+    "ref": "A209-SY",
+    "item": "Bundo Whalebiter for Sylvaneth",
+    "reason": "Battle Profiles, September 2026 p. 59 lists Sylvaneth; the Wahapedia export 2026-11-22 does not. No later GW document found; not added by hand (the app has no allowedAdd source for it)."
+   }
+  ]
+ },
+ "exportGaps": {
+  "about": "Варскроллы, которых нет в текущей выгрузке Wahapedia, хотя страница на сайте есть (дефект выгрузки). Подставляются в импорте, только если строки в выгрузке нет; снимок — проверенные данные прошлой выгрузки. Применяется в import-wahapedia-aos.mjs (до правок copyFrom).",
+  "items": [
+   {
+    "id": "000002684",
+    "faction": "FY",
+    "why": "Grombrindal, The White Dwarf (Fyreslayers): в выгрузке 2026-11-22 строки нет, а страница Wahapedia есть и совпадает со снимком (Move 4\", Save 4+, Control 2, Health 8, 360 очков, Legends, White Dwarf 11/24 «The Duardin Ascendant»). Снимок — из выгрузки 2026-10-22; нужен и как источник copyFrom для CoS/KO.",
+    "source": [
+     "https://wahapedia.ru/aos4/factions/fyreslayers/Grombrindal-The-White-Dwarf"
+    ],
+    "checked": "2026-11-29",
+    "warscroll": {
+     "id": "000002684",
+     "faction": "FY",
+     "name": "Grombrindal, The White Dwarf",
+     "baseName": "Grombrindal, The White Dwarf",
+     "role": "Infantry Hero",
+     "kind": "unit",
+     "hero": true,
+     "unitSize": 1,
+     "cost": 360,
+     "reinforceable": false,
+     "unique": true,
+     "warmaster": false,
+     "keywords": [
+      "HERO",
+      "INFANTRY",
+      "UNIQUE",
+      "WARD"
+     ],
+     "factionKeywords": [
+      "DUARDIN",
+      "ORDER"
+     ],
+     "regimentKeywords": [],
+     "wizard": null,
+     "priest": null,
+     "params": {
+      "WARD": "3+"
+     },
+     "stats": {
+      "move": "4\"",
+      "save": "4+",
+      "control": "2",
+      "health": "8",
+      "ward": "3+"
+     },
+     "weapons": [
+      {
+       "name": "Rune Axe of Grimnir",
+       "type": "melee",
+       "range": "",
+       "attacks": "5",
+       "hit": "3+",
+       "wound": "3+",
+       "rend": "2",
+       "damage": "3",
+       "abilities": "Crit (2 Hits)"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Armour of Glimril Scales",
+       "text": "Effect: If this unit would be automatically destroyed, it is not automatically destroyed. Instead, allocate D3 damage points to it (ward rolls cannot be made for those damage points).",
+       "timing": "Passive",
+       "type": "Defensive"
+      },
+      {
+       "name": "Rune Axe of Grimnir",
+       "text": "Effect: The Attacks characteristic of this unit’s Rune Axe of Grimnir is 7 if this unit charged this turn.",
+       "timing": "Passive",
+       "type": "Offensive"
+      },
+      {
+       "name": "As Stern as Stone",
+       "text": "Effect: Friendly DUARDIN INFANTRY units have WARD (5+) while they are wholly within 12\" of this unit.",
+       "timing": "Passive",
+       "type": "Defensive"
+      },
+      {
+       "name": "Living Legend",
+       "text": "Effect: Add 2 to the control scores of friendly DUARDIN INFANTRY units while they are wholly within 12\" of this unit.",
+       "timing": "Passive",
+       "type": "Control"
+      }
+     ],
+     "bases": "40mm",
+     "composition": [],
+     "legends": true,
+     "legendsDate": null,
+     "season": null,
+     "notes": "Legends Warscroll",
+     "link": "https://wahapedia.ru/aos4/factions/fyreslayers/Grombrindal-The-White-Dwarf",
+     "source": "The Duardin Ascendant",
+     "options": [
+      {
+       "q": "any",
+       "required": false,
+       "label": "ORDER DUARDIN",
+       "kind": "keyword",
+       "ids": [
+        "000000232",
+        "000000236",
+        "000001410",
+        "000001704",
+        "000001981",
+        "000001982",
+        "000001983",
+        "000003558"
+       ]
+      }
+     ],
+     "joinAs": [],
+     "joinLeaderIds": [],
+     "onlyInIds": [],
+     "perUnitOf": null,
+     "regimentCap": null,
+     "requiresInRegiment": null,
+     "exclusiveWithIds": [],
+     "aorOnly": null,
+     "freeSlot": false,
+     "noOtherUnique": false,
+     "exclusiveWithRorIds": []
+    }
    }
   ]
  }

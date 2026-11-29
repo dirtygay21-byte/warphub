@@ -2,16 +2,16 @@
  "note": "Размеры баз бойцов Warcry из варскроллов AoS 4 (сопоставление по названию, тот же альянс). Генерирует scripts/warcry-bases.mjs; правки — точечно с пояснением.",
  "source": {
   "name": "Wahapedia AoS 4 (данные приложения backend/roster-data/aos)",
-  "lastUpdate": "2026-10-22 18:12:05",
+  "lastUpdate": "2026-11-22 21:15:57",
   "decision": "решение владельца 27.11.2026"
  },
  "stats": {
   "fighters": 1345,
   "exact": 230,
   "base": 27,
-  "plural": 242,
+  "plural": 244,
   "problem": 0,
-  "none": 846
+  "none": 844
  },
  "fighters": {
   "20090195": {
@@ -640,7 +640,7 @@
   },
   "5a7fe109": {
    "name": "Singri Brand",
-   "base": "63 × 33mm sculpted",
+   "base": "60 × 35mm",
    "from": "Singri Brand",
    "fromId": "000001751",
    "fromFaction": "Slaves to Darkness",
@@ -2750,92 +2750,108 @@
    "fromFaction": "Daughters of Khaine",
    "match": "exact"
   },
+  "fb2ba54f": {
+   "name": "Hearthguard Berzerker with Flamestrike Poleaxe",
+   "base": "32mm",
+   "from": "Hearthguard Berzerkers",
+   "fromId": "000003861",
+   "fromFaction": "Khazalite Holds",
+   "match": "plural"
+  },
+  "aa9b9ddb": {
+   "name": "Hearthguard Berzerker with Berzerker Broadaxe",
+   "base": "32mm",
+   "from": "Hearthguard Berzerkers",
+   "fromId": "000003861",
+   "fromFaction": "Khazalite Holds",
+   "match": "plural"
+  },
   "d56f9da0": {
    "name": "Auric Flamekeeper",
    "base": "32mm",
    "from": "Auric Flamekeeper",
-   "fromId": "000001411",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003872",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "bff8e66d": {
    "name": "Auric Runesmiter",
    "base": "32mm",
    "from": "Auric Runesmiter",
-   "fromId": "000000228",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003854",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "a599a3f6": {
    "name": "Auric Hearthguard",
    "base": "32mm",
    "from": "Auric Hearthguard",
-   "fromId": "000000236",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003850",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "2bf4bd02": {
    "name": "Auric Runemaster",
    "base": "32mm",
    "from": "Auric Runemaster",
-   "fromId": "000000227",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003882",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "6ad97821": {
    "name": "Battlesmith",
    "base": "32mm",
    "from": "Battlesmith",
-   "fromId": "000000230",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003883",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "556ec979": {
    "name": "Auric Runeson with Wyrmslayer Javelin",
    "base": "32mm",
    "from": "Auric Runeson",
-   "fromId": "000000229",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003865",
+   "fromFaction": "Khazalite Holds",
    "match": "base"
   },
   "18cf031a": {
    "name": "Auric Runeson with Ancestral War-Axe",
    "base": "32mm",
    "from": "Auric Runeson",
-   "fromId": "000000229",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003865",
+   "fromFaction": "Khazalite Holds",
    "match": "base"
   },
   "cd1ea539": {
    "name": "Doomseeker",
    "base": "32mm",
    "from": "Doomseeker",
-   "fromId": "000000237",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003887",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "8b2cb606": {
    "name": "Grimwrath Berzerker",
    "base": "32mm",
    "from": "Grimwrath Berzerker",
-   "fromId": "000000238",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003885",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "0c480fe0": {
    "name": "Auric Runefather",
    "base": "32mm",
    "from": "Auric Runefather",
-   "fromId": "000000226",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003871",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "4e68aa26": {
    "name": "Grimhold Exile",
    "base": "32mm",
    "from": "Grimhold Exile",
-   "fromId": "000001649",
-   "fromFaction": "Fyreslayers",
+   "fromId": "000003859",
+   "fromFaction": "Khazalite Holds",
    "match": "exact"
   },
   "1f36c1e8": {

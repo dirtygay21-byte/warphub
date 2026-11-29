@@ -117,15 +117,16 @@ test('fullTexts в curated: обход проверки редакции (revise
     assert.ok(it.in.length > 0, it.name);
   }
   // выгрузка 2026-10-22: 155 текстов (239 записей) — обрезанные лимитом 1024 символа и с восстановленными таблицами;
-  // 24 текста добавлены 30.10.2026 (новые батлтомы OM и SoB, изменённые правила), 2 текста полков славы — из BSData
-  assert.equal(ft.items.length, 155);
-  assert.equal(ft.items.reduce((n: number, it: { in: string[] }) => n + it.in.length, 0), 239);
+  // 24 текста добавлены 30.10.2026 (новые батлтомы OM и SoB, изменённые правила), 2 текста полков славы — из BSData;
+  // выгрузка 2026-11-22 (Fyreslayers → Khazalite Holds): 3 текста больше не нужны (правило полное или его нет), 4 обновлены
+  assert.equal(ft.items.length, 164);
+  assert.equal(ft.items.reduce((n: number, it: { in: string[] }) => n + it.in.length, 0), 256);
 });
 
 const officialText = (ref: string, name: string) =>
   curated.officialUpdates?.items.find((i: { kind: string; field: string; ruleName?: string; owners?: string[] }) => i.kind === 'rule' && i.field === 'text' && i.ruleName === name && i.owners!.includes(ref));
 
-test('данные AoS: все 239 записей из fullTexts получили полный текст из curated', () => {
+test('данные AoS: все 256 записей из fullTexts получили полный текст из curated', () => {
   let n = 0;
   for (const it of ft.items)
     for (const ref of it.in) {
@@ -141,7 +142,7 @@ test('данные AoS: все 239 записей из fullTexts получил�
       assert.equal(r.textSource, ou ? 'gw-rules-updates' : 'wahapedia-site', `${ref} «${it.name}»`);
       n++;
     }
-  assert.equal(n, 239);
+  assert.equal(n, 256);
 });
 
 // OUTPUT TO MAXIMUM! (удерживался 16.10.2026): восстановлен 17.10.2026 — текст сайта Wahapedia дословно, без знака дюйма,
@@ -191,7 +192,7 @@ test('данные AoS: удержанных правил нет (OUTPUT TO MAXI
 
 test('данные AoS: отчёт подстановки без неподошедших текстов', () => {
   const lines = fullTextReport(Object.fromEntries(Object.entries(data).map(([id, d]) => [`${id}.json`, d])), curated);
-  assert.ok(lines.some((l) => /подставлено 239\b/.test(l)), lines.join('\n'));
+  assert.ok(lines.some((l) => /подставлено 256\b/.test(l)), lines.join('\n'));
   assert.ok(!lines.some((l) => l.startsWith('полный текст из curated не подставлен')), lines.join('\n'));
   // восстановленный текст затем заменён официальной правкой GW — отдельной строкой, а не как «не подставлен»
   assert.ok(lines.includes('полный текст затем заменён официальной правкой GW (officialUpdates): KB|trait «DIRTY TRICKS»; SY|lore:Lore of the Spirit-Song «SONG OF THE LOST»'), lines.join('\n'));
@@ -312,9 +313,9 @@ test('отчёт импорта соответствует данным: пол�
   const report = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'aos', 'import-report.json'), 'utf8'));
   const files = Object.fromEntries(fs.readdirSync(path.join(AOS, 'f')).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(fs.readFileSync(path.join(AOS, 'f', f), 'utf8'))]));
   assert.deepEqual(refreshAosReport(report, files, curated), report, 'отчёт устарел — запустите scripts/repair-aos-data.mjs');
-  assert.deepEqual(report.exportIncomplete, { truncated: 221, table: 21 }); // выгрузка 2026-10-22
+  assert.deepEqual(report.exportIncomplete, { truncated: 238, table: 21 }); // выгрузка 2026-11-22 (было 221 в выгрузке 2026-10-22)
   // все обрезанные и без таблицы восстановлены (сайт Wahapedia, 2 полка славы — BSData) или заменены официальным текстом GW (Stage A)
-  assert.ok(report.info.includes('полные тексты восстановлены: обрезанных — 221 из 221, без таблицы — 21 из 21'));
+  assert.ok(report.info.includes('полные тексты восстановлены: обрезанных — 238 из 238, без таблицы — 21 из 21'));
   assert.ok(!report.warnings.some((l: string) => l.startsWith('неполные тексты в выгрузке:')), 'неполных текстов больше нет');
   assert.equal(report.info.filter((l: string) => l.startsWith('полного текста нет: ')).length, curated.fullTexts.missing.length);
   // юнит с ценой или Legends не числится «без очков»; Auto-Endrin — «очков нет по правилам»

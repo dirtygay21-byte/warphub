@@ -503,7 +503,7 @@ export function importAos(src, { curated, eligibility }) {
       if (!season) {
         // Army of Renown, Spearhead, Path to Glory — в конструктор не входят (у них type_name = имя армии/режима).
         // Таблица основного типа без сезона — новая, ещё не размеченная в curated.json: об этом нужно знать.
-        if (CORE_TABLES.has(typeName)) report.warnings.push(`${fid}: таблица «${subName}» (${typeName}) не размечена в curated.json — пропущена`);
+        if (CORE_TABLES.has(typeName)) report.warnings.push(`${fid}: таблица «${subName}» (${typeName}, ${sid}) не размечена в curated.json — пропущена`);
         continue;
       }
       if (!seasonActive(curated, season)) continue; // сезон закончился (curated.json → seasonInfo)
@@ -525,7 +525,8 @@ export function importAos(src, { curated, eligibility }) {
         const key = typeName === 'Heroic Traits' ? 'heroic' : typeName === 'Artefacts of Power' ? 'artefact' : typeName === 'Monstrous Traits' ? 'monstrous' : 'x:' + norm(typeName);
         const label = typeName === 'Heroic Traits' ? 'Героические черты' : typeName === 'Artefacts of Power' ? 'Артефакты силы' : typeName === 'Monstrous Traits' ? 'Черты чудовищ' : typeName;
         const desc = [subDesc.get(`${fid}|${sid}`), typeDesc.get(`${fid}|${items[0].type_id}`)].filter(Boolean).join(' ');
-        let elig = eligibility.rules[`${fid}|${subName}`];
+        // по id подтипа — когда у фракции две таблицы с одним названием (KH: две «Marks of Vulcatrix», выгрузка 2026-11-22)
+        let elig = eligibility.rules[`${fid}|${sid}`] ?? eligibility.rules[`${fid}|${subName}`];
         if (!elig) {
           if (/hero only/i.test(desc) || /instead of from other/i.test(desc) || key === 'heroic' || key === 'artefact') elig = { hero: true, text: 'HERO only' };
           else if (key === 'monstrous') elig = { all: ['MONSTER'], text: 'MONSTER only' };
@@ -630,7 +631,21 @@ export function importAos(src, { curated, eligibility }) {
     pointsSource: curated.sources,
     factions: factions.sort((a, b) => ALLIANCES.indexOf(a.grandAlliance) - ALLIANCES.indexOf(b.grandAlliance) || a.name.localeCompare(b.name)),
   };
-  const refs = warscrollRefs(files);
+  // дефекты выгрузки: варскролла нет в CSV, а страница на сайте есть — подставляем проверенный снимок (curated.exportGaps)
+  for (const gap of curated.exportGaps?.items ?? []) {
+    const data = files[gap.faction];
+    if (!data) {
+      report.info.push(`${gap.faction}: фракции нет в выгрузке — снимок «${gap.warscroll.name}» (${gap.id}) только источник copyFrom`);
+      continue;
+    }
+    if (data.warscrolls.some((w) => w.id === gap.id)) {
+      report.info.push(`${gap.faction}: «${gap.warscroll.name}» снова есть в выгрузке — запись curated.exportGaps можно убрать`);
+      continue;
+    }
+    data.warscrolls.push(structuredClone(gap.warscroll));
+    report.warnings.push(`${gap.faction}: «${gap.warscroll.name}» (${gap.id}) нет в выгрузке — подставлен снимок curated.exportGaps (проверено ${gap.checked})`);
+  }
+  const refs = addExportGapRefs(warscrollRefs(files), curated);
   // сколько неполных текстов в самой выгрузке (до подстановки полных текстов из curated.fullTexts)
   report.exportIncomplete = incompleteCounts(files);
   for (const [fid, data] of Object.entries(files)) {
@@ -1020,6 +1035,12 @@ export function warscrollOverrides(curated) {
   return map;
 }
 
+/** Снимки curated.exportGaps — тоже источники copyFrom (нужны, когда фракции снимка в выгрузке больше нет). */
+export function addExportGapRefs(refs, curated) {
+  for (const gap of curated.exportGaps?.items ?? []) if (!refs.has(gap.id)) refs.set(gap.id, gap.warscroll);
+  return refs;
+}
+
 /** Варскроллы всех фракций по id — источник для copyFrom; в refs.rors — полки славы по id с копиями их юнитов
  *  (источник для insertOfficialRors). */
 export function warscrollRefs(files) {
@@ -1172,6 +1193,12 @@ function main() {
   fs.mkdirSync(path.join(OUT, 'f'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
   for (const [id, data] of Object.entries(files)) fs.writeFileSync(path.join(OUT, 'f', id + '.json'), JSON.stringify(data));
+  // фракции, которых больше нет в выгрузке (например, Fyreslayers → Khazalite Holds, выгрузка 2026-11-22), — файлы убираются
+  for (const file of fs.readdirSync(path.join(OUT, 'f')).filter((x) => x.endsWith('.json'))) {
+    if (files[file.slice(0, -5)]) continue;
+    fs.unlinkSync(path.join(OUT, 'f', file));
+    report.warnings.push(`${file.slice(0, -5)}: фракции нет в выгрузке — файл данных удалён`);
+  }
   fs.writeFileSync(path.join(HERE, '..', 'aos', 'import-report.json'), JSON.stringify(report, null, 1));
   console.log(`AoS: ${index.factions.length} фракций, данные Wahapedia от ${index.lastUpdate}`);
   console.log(`отчёт: ${report.errors.length} ошибок, ${report.warnings.length} предупреждений, ${report.info.length} заметок → tools/roster-data/aos/import-report.json`);
