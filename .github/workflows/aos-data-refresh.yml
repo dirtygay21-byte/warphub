@@ -45,7 +45,7 @@ jobs:
       - name: Faction diff (Fyreslayers → Khazalite Holds)
         working-directory: tools/roster-data
         continue-on-error: true
-        run: node scripts/aos-faction-diff.mjs --old FY --new KH | tail -80
+        run: node scripts/aos-faction-diff.mjs --old FY --new KH | sed -n '/== подтипы/,$p'
       - name: Import and repair
         id: import
         working-directory: tools/roster-data

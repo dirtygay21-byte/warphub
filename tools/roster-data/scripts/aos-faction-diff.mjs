@@ -7,6 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { parseCsv } from './import-wahapedia.mjs';
 
 const args = process.argv.slice(2);
@@ -17,7 +18,9 @@ const NEW = opt('--new', 'KH');
 const csv = (n) => parseCsv(fs.readFileSync(path.join(SRC, n + '.csv'), 'utf8'));
 const ws = csv('Warscrolls');
 const byId = new Map(ws.map((w) => [w.id, w]));
-const old = JSON.parse(fs.readFileSync(path.resolve('../../backend/roster-data/aos/f', OLD + '.json'), 'utf8'));
+const oldFile = path.resolve('../../backend/roster-data/aos/f', OLD + '.json');
+// файл старой фракции может быть уже удалён — тогда из origin/main
+const old = JSON.parse(fs.existsSync(oldFile) ? fs.readFileSync(oldFile, 'utf8') : execSync(`git show origin/main:backend/roster-data/aos/f/${OLD}.json`, { maxBuffer: 1 << 26 }).toString());
 const short = (w) => `${w.id} ${w.name} | ${w.faction_id} | legend=${w.legend || '-'} | cost=${w.Cost || '-'} | ${w.role}`;
 
 console.log(`== ${OLD} (данные приложения): варскроллов ${old.warscrolls.length}; в выгрузке:`);
