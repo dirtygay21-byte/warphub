@@ -71,7 +71,8 @@ test('Gotrek Gurnisson: 220 для 8 фракций (Khazalite Holds BP 10.2026;
   assert.ok(!byId.KH!.rors.some((r) => r.id === GOTREK));
   assert.equal(byId.KH!.warscrolls.find((w) => w.name === 'Gotrek Gurnisson')!.cost, 220);
   // правила убранных полков Stage A (Bonesplitterz, Beasts of Chaos) тоже дают причину
-  assert.match(errorsOf(byId.BS!, '000001935')[0]!, /«Bundo Whalebiter» больше не разрешён этой фракции/);
+  // (Bundo Whalebiter 000001935 в выгрузке 2026-11-22 — новый id 000003941 у Sons of Behemat, записи withdrawnRors у BS больше нет)
+  assert.match(errorsOf(byId.BS!, '000001950')[0]!, /«Odo Godswallow» больше не разрешён этой фракции/);
 });
 
 test('Norgrimm’s Rune Throng и Fjori’s Flamebearers: дата перехода в Legends 1 июня 2027 — в данных и в подписи, пока доступны', () => {
