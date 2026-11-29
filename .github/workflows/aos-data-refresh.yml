@@ -1,0 +1,62 @@
+# AoS data refresh (29.11.2026): downloads the current Wahapedia AoS 4 export (13 CSV tables), re-imports it,
+# compares with BSData age-of-sigmar-4th and commits the regenerated data back to this branch for review.
+# The CSV export itself is never committed (it stays gitignored). Runs only on pushes to data/aos-refresh* branches
+# that change this file, and by hand. No secrets.
+name: AoS data refresh
+
+on:
+  push:
+    branches: ["data/aos-refresh*"]
+    paths: [".github/workflows/aos-data-refresh.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the Wahapedia AoS export
+        working-directory: tools/roster-data
+        run: |
+          mkdir -p wahapedia-aos-csv
+          for t in Factions Faction_abilities Faction_ability_subtypes Faction_ability_types Last_update Source Warscrolls \
+                   Warscrolls_abilities Warscrolls_bases Warscrolls_keywords Warscrolls_organisation Warscrolls_RoRfactions Warscrolls_weapons; do
+            curl -fsSL --retry 3 -A "Mozilla/5.0 (WarpHub data refresh)" -o "wahapedia-aos-csv/$t.csv" "https://wahapedia.ru/aos4/$t.csv"
+            echo "$t: $(wc -c < wahapedia-aos-csv/$t.csv) bytes, sha256 $(sha256sum wahapedia-aos-csv/$t.csv | cut -c1-16)"
+          done
+          echo "Last_update:"; cat wahapedia-aos-csv/Last_update.csv
+      - name: Import and repair
+        working-directory: tools/roster-data
+        run: |
+          node scripts/import-wahapedia-aos.mjs
+          node scripts/repair-aos-data.mjs
+      - name: Compare with BSData
+        working-directory: tools/roster-data
+        run: |
+          git clone -q --depth 1 https://github.com/BSData/age-of-sigmar-4th /tmp/aos4
+          git -C /tmp/aos4 log -1 --format="BSData %h %cs %s"
+          python3 scripts/bsdata-aos-compare.py /tmp/aos4
+      - name: Tests (with the CSV export present)
+        working-directory: tools/roster-data
+        continue-on-error: true
+        run: bun test tests/ 2>&1 | tail -40
+      - name: Commit regenerated data to this branch
+        run: |
+          git config user.name "warphub-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A backend/roster-data/aos tools/roster-data/aos client/src/features/roster/aos
+          git status --short
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "AoS: Wahapedia export $(tail -n1 tools/roster-data/wahapedia-aos-csv/Last_update.csv | tr -d '|\r'), BSData compare (automated refresh)"
+          git push origin HEAD:${GITHUB_REF_NAME}
