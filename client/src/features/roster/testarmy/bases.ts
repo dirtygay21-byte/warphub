@@ -1,3 +1,4 @@
+import { tl } from './lang';
 /**
  * Test Army (24.10.2026): размеры баз из профилей инфолистов (ModelStats.base, источник — данные ростера).
  * Круглые базы («32mm»), овальные («75 x 42mm», «120x92mm Oval Base»), «flying base», несколько вариантов
@@ -46,9 +47,9 @@ export function parseBase(text: string | null | undefined): BaseInfo {
 
 /** Подпись базы: «32 мм», «овал 75×42 мм», «+ подставка» для летающих. */
 export function baseLabel(b: BaseShape): string {
-  if (b.kind === 'rect') return b.w === b.h ? `квадрат ${fmt(b.w)} мм` : `прямоугольник ${fmt(b.w)}×${fmt(b.h)} мм`;
-  const fly = b.flying ? ', подставка' : '';
-  return b.kind === 'circle' ? `${fmt(b.d)} мм${fly}` : `овал ${fmt(b.w)}×${fmt(b.h)} мм${fly}`;
+  if (b.kind === 'rect') return b.w === b.h ? tl(`квадрат ${fmt(b.w)} мм`, `${fmt(b.w)} mm square`) : tl(`прямоугольник ${fmt(b.w)}×${fmt(b.h)} мм`, `${fmt(b.w)}×${fmt(b.h)} mm rectangle`);
+  const fly = b.flying ? tl(', подставка', ', flying stand') : '';
+  return b.kind === 'circle' ? `${fmt(b.d)} ${tl('мм', 'mm')}${fly}` : tl(`овал ${fmt(b.w)}×${fmt(b.h)} мм${fly}`, `${fmt(b.w)}×${fmt(b.h)} mm oval${fly}`);
 }
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -62,9 +63,9 @@ export function baseRadii(b: BaseShape): { rx: number; ry: number; rect?: boolea
 /** Форма для модели без размера базы в данных: круг, квадрат, овал (примерно, 29.10.2026). */
 export type ApproxShape = 'circle' | 'square' | 'oval';
 export const APPROX_SHAPES: { id: ApproxShape; label: string }[] = [
-  { id: 'circle', label: 'Круг' },
-  { id: 'square', label: 'Квадрат' },
-  { id: 'oval', label: 'Овал' },
+  { id: 'circle', get label() { return tl('Круг', 'Round'); } },
+  { id: 'square', get label() { return tl('Квадрат', 'Square'); } },
+  { id: 'oval', get label() { return tl('Овал', 'Oval'); } },
 ];
 /** Примерные размеры, мм (длинная сторона); по умолчанию 120 */
 export const APPROX_SIZES = [60, 80, 100, 120, 170];

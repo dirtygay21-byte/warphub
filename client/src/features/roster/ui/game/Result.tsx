@@ -9,6 +9,7 @@ import { useMySeat } from './cardViewer';
 import { RosterButton } from './RosterViewer';
 import { ScoreRows } from './ScoreRows';
 import type { GameHook } from './useGame';
+import { tx } from '../common/i18n';
 
 const SEATS: Seat[] = ['p1', 'p2'];
 
@@ -22,18 +23,18 @@ export function Result({ game }: { game: GameHook }) {
   const r = battleResult(state, catalog)!;
   const name = (s: Seat) => state.players[s].name;
   const how =
-    state.endReason === 'rounds' ? 'после 5 раундов' : state.endReason === 'concede' && state.concededBy ? `${name(state.concededBy)} сдался` : 'по договорённости';
+    state.endReason === 'rounds' ? tx('после 5 раундов', 'after 5 battle rounds') : state.endReason === 'concede' && state.concededBy ? tx(`${name(state.concededBy)} сдался`, `${name(state.concededBy)} conceded`) : tx('по договорённости', 'by agreement');
   return (
     <div className="space-y-2.5">
       <div className="rounded-2xl border border-accent/50 bg-accent/15 p-4 text-center">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">Итог · {how}</p>
-        <p className="font-display mt-1 text-3xl font-semibold uppercase leading-none">{r.winner ? `Победа: ${name(r.winner)}` : 'Ничья'}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">{tx('Итог', 'Result')} · {how}</p>
+        <p className="font-display mt-1 text-3xl font-semibold uppercase leading-none">{r.winner ? `${tx('Победа', 'Victory')}: ${name(r.winner)}` : tx('Ничья', 'Draw')}</p>
         <p className="font-display mt-2 text-2xl font-semibold tabular-nums">
           {r.totals.p1} : {r.totals.p2}
         </p>
         <p className="text-[12px] text-fg-3">
           {name('p1')} — {name('p2')}
-          {r.by === 'concede' ? ' · сдавшийся проигрывает независимо от ПО' : ''}
+          {r.by === 'concede' ? tx(' · сдавшийся проигрывает независимо от ПО', ' · the conceding player loses regardless of VP') : ''}
         </p>
       </div>
 
@@ -55,18 +56,18 @@ export function Result({ game }: { game: GameHook }) {
                 <RosterButton seat={s} />
               </p>
               <p>
-                Основная: <b>{t.primary.total}</b>
-                {t.primary.end ? <span className="text-fg-3"> (конец битвы {t.primary.end})</span> : null}
+                {tx('Основная', 'Primary')}: <b>{t.primary.total}</b>
+                {t.primary.end ? <span className="text-fg-3"> ({tx('конец битвы', 'end of battle')} {t.primary.end})</span> : null}
               </p>
               <p>
-                Вторичные: <b>{t.secondary.total}</b>
+                {tx('Вторичные', 'Secondary')}: <b>{t.secondary.total}</b>
               </p>
               <p>
-                Покраска: <b>{t.battleReady}</b>
+                {tx('Покраска', 'Painted')}: <b>{t.battleReady}</b>
               </p>
-              {t.primary.cut + t.secondary.cut > 0 && <p className="text-warn">Сверх лимитов: {t.primary.cut + t.secondary.cut}</p>}
-              <p className="mt-1 border-t border-white/10 pt-1 font-semibold">Всего: {t.total} ПО</p>
-              <p className="text-fg-3">CP осталось: {state.players[s].cp}</p>
+              {t.primary.cut + t.secondary.cut > 0 && <p className="text-warn">{tx('Сверх лимитов', 'Over caps')}: {t.primary.cut + t.secondary.cut}</p>}
+              <p className="mt-1 border-t border-white/10 pt-1 font-semibold">{tx('Всего', 'Total')}: {t.total} {tx('ПО', 'VP')}</p>
+              <p className="text-fg-3">{tx('CP осталось', 'CP left')}: {state.players[s].cp}</p>
             </div>
           );
         })}
@@ -88,14 +89,14 @@ function EndScoring({ game, seat }: { game: GameHook; seat: Seat }) {
   return (
     <section className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left">
-        <span className="min-w-0 flex-1 text-sm font-semibold">{p.name}: конец битвы</span>
+        <span className="min-w-0 flex-1 text-sm font-semibold">{p.name}: {tx('конец битвы', 'end of battle')}</span>
         <Icon name="down" className={cx('size-4 text-fg-3 transition', open && 'rotate-180')} />
       </button>
       {open && (
         <div className="mt-2 space-y-2">
           {scored.map((x, i) => (
             <p key={i} className="text-xs text-accent">
-              ✓ Основная, конец битвы: {x.vp} ПО
+              ✓ {tx('Основная, конец битвы', 'Primary, end of battle')}: {x.vp} {tx('ПО', 'VP')}
             </p>
           ))}
           {card && blocks.length > 0 && (
@@ -104,7 +105,7 @@ function EndScoring({ game, seat }: { game: GameHook; seat: Seat }) {
               blocks={blocks}
               round={5}
               endOfBattle
-              label="Засчитать конец битвы"
+              label={tx('Засчитать конец битвы', 'Score end of battle')}
               onScore={(picks) => {
                 const ok = game.dispatch({ type: 'primary-scored', target: seat, picks });
                 if (ok) haptic.ok();
@@ -112,7 +113,7 @@ function EndScoring({ game, seat }: { game: GameHook; seat: Seat }) {
               }}
             />
           )}
-          {card && !blocks.length && !scored.length && <p className="text-xs text-fg-3">У «{card.name}» нет блоков конца битвы.</p>}
+          {card && !blocks.length && !scored.length && <p className="text-xs text-fg-3">{tx(`У «${card.name}» нет блоков конца битвы.`, `“${card.name}” has no end-of-battle scoring.`)}</p>}
           <label className="flex items-center gap-2.5 rounded-lg border border-white/10 px-2.5 py-2">
             <input
               type="checkbox"
@@ -123,8 +124,8 @@ function EndScoring({ game, seat }: { game: GameHook; seat: Seat }) {
               className="size-5 accent-[rgb(var(--color-accent))]"
             />
             <span className="min-w-0 flex-1 text-sm">
-              Армия полностью покрашена (Battle Ready)
-              <span className="block text-[12px] text-fg-3">+{BATTLE_READY_VP} ПО</span>
+              {tx('Армия полностью покрашена (Battle Ready)', 'Army fully painted (Battle Ready)')}
+              <span className="block text-[12px] text-fg-3">+{BATTLE_READY_VP} {tx('ПО', 'VP')}</span>
             </span>
           </label>
         </div>
@@ -149,25 +150,25 @@ export function EndEarly({ game }: { game: GameHook }) {
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="w-full py-1 text-center text-xs font-semibold text-fg-3 active:text-fg-2">
-        Завершить битву досрочно
+        {tx('Завершить битву досрочно', 'End the battle early')}
       </button>
     );
   return (
     <div className="space-y-2 rounded-xl border border-danger/40 bg-danger/[0.06] p-3">
-      <p className="text-sm font-semibold">Завершить битву досрочно?</p>
-      <p className="text-[12px] text-fg-3">Если игрок сдаётся — победа сопернику независимо от ПО. «Отменить» вернёт битву.</p>
+      <p className="text-sm font-semibold">{tx('Завершить битву досрочно?', 'End the battle early?')}</p>
+      <p className="text-[12px] text-fg-3">{tx('Если игрок сдаётся — победа сопернику независимо от ПО. «Отменить» вернёт битву.', 'If a player concedes, their opponent wins regardless of VP. “Undo” brings the battle back.')}</p>
       <div className="grid grid-cols-2 gap-1.5">
         {SEATS.filter((s) => !mine || s === mine).map((s) => (
           <Button key={s} variant="danger" onClick={() => end(s)}>
-            {mine ? 'Я сдаюсь' : `Сдаётся ${state.players[s].name}`}
+            {mine ? tx('Я сдаюсь', 'I concede') : tx(`Сдаётся ${state.players[s].name}`, `${state.players[s].name} concedes`)}
           </Button>
         ))}
       </div>
       <Button className="w-full" onClick={() => end(null)}>
-        По договорённости — итог по ПО
+        {tx('По договорённости — итог по ПО', 'By agreement — result by VP')}
       </Button>
       <Button className="w-full" onClick={() => setOpen(false)}>
-        Не завершать
+        {tx('Не завершать', 'Keep playing')}
       </Button>
     </div>
   );

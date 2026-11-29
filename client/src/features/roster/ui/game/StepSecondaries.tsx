@@ -7,6 +7,7 @@ import { useMySeat, useOpenCard } from './cardViewer';
 import { OnlineSecret } from './OnlineSecret';
 import { DeckList, SecondaryCard } from './SecondaryCard';
 import type { GameHook } from './useGame';
+import { tx } from '../common/i18n';
 
 /**
  * Шаг «Вторичные миссии» (правила: игроки тайно отмечают режим — тактические или две фиксированные, затем раскрывают).
@@ -24,9 +25,9 @@ export function StepSecondaries({ game, onNext }: { game: GameHook; onNext: () =
         game={game}
         seat={mine}
         chosen={(s) => !!state.players[s].secondaryMode}
-        what="вторичные миссии"
+        what={tx('вторичные миссии', 'secondary missions')}
         reveal={{ type: 'secondaries-revealed' }}
-        revealLabel="Раскрыть вторичные миссии"
+        revealLabel={tx('Раскрыть вторичные миссии', 'Reveal secondary missions')}
         extra={
           <>
             <SecondaryCard game={game} seat="p1" hidden />
@@ -43,16 +44,16 @@ export function StepSecondaries({ game, onNext }: { game: GameHook; onNext: () =
       <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-4 text-center">
         {phase === 'pass' ? (
           <>
-            <p className="text-sm text-fg-2">Выбор игрока «{state.players.p1.name}» сохранён и скрыт.</p>
-            <p className="font-display mt-2 text-lg font-semibold uppercase">Передайте телефон: {who}</p>
+            <p className="text-sm text-fg-2">{tx(`Выбор игрока «${state.players.p1.name}» сохранён и скрыт.`, `${state.players.p1.name}'s choice is saved and hidden.`)}</p>
+            <p className="font-display mt-2 text-lg font-semibold uppercase">{tx('Передайте телефон', 'Pass the phone to')}: {who}</p>
             <Button variant="primary" className="mt-3 w-full" onClick={() => setPhase('p2')}>
-              Я — {who}, выбрать вторичные
+              {tx(`Я — ${who}, выбрать вторичные`, `I am ${who}, choose secondaries`)}
             </Button>
           </>
         ) : (
           <>
-            <p className="font-display text-lg font-semibold uppercase">Оба игрока выбрали</p>
-            <p className="mt-1 text-sm text-fg-2">Положите телефон так, чтобы видели оба, и раскройте выбор.</p>
+            <p className="font-display text-lg font-semibold uppercase">{tx('Оба игрока выбрали', 'Both players have chosen')}</p>
+            <p className="mt-1 text-sm text-fg-2">{tx('Положите телефон так, чтобы видели оба, и раскройте выбор.', 'Put the phone where both can see it and reveal the choices.')}</p>
             <div className="mt-3 space-y-2 text-left">
               <SecondaryCard game={game} seat="p1" hidden />
               <SecondaryCard game={game} seat="p2" hidden />
@@ -64,10 +65,10 @@ export function StepSecondaries({ game, onNext }: { game: GameHook; onNext: () =
                 if (game.dispatch({ type: 'secondaries-revealed' })) haptic.ok();
               }}
             >
-              Раскрыть вторичные миссии
+              {tx('Раскрыть вторичные миссии', 'Reveal secondary missions')}
             </Button>
             <Button className="mt-2 w-full" onClick={() => setPhase('p1')}>
-              Изменить выбор
+              {tx('Изменить выбор', 'Change choice')}
             </Button>
           </>
         )}
@@ -105,32 +106,33 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
   return (
     <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
       <p className="text-sm">
-        Выбирает <span className="font-semibold text-accent">{p.name}</span>
-        <span className="text-fg-3"> — втайне от соперника</span>
+        {tx('Выбирает', 'Choosing:')} <span className="font-semibold text-accent">{p.name}</span>
+        <span className="text-fg-3">{tx(' — втайне от соперника', ' — in secret from the opponent')}</span>
       </p>
-      <p className="mt-0.5 text-[12px] text-fg-3">Колода {p.role === 'attacker' ? 'атакующего' : 'защитника'} — те же 18 карт, что у соперника.</p>
+      <p className="mt-0.5 text-[12px] text-fg-3">{p.role === 'attacker' ? tx('Колода атакующего — те же 18 карт, что у соперника.', "Attacker's deck — the same 18 cards as the opponent's.") : tx('Колода защитника — те же 18 карт, что у соперника.', "Defender's deck — the same 18 cards as the opponent's.")}</p>
       <Segmented<SecondaryMode>
         className="mt-2"
         value={mode}
         onChange={setMode}
         options={[
-          { value: 'tactical', label: 'Тактические', hint: 'по 2 карты в каждой фазе командования' },
-          { value: 'fixed', label: 'Фиксированные', hint: 'две карты на всю битву' },
+          { value: 'tactical', label: tx('Тактические', 'Tactical'), hint: tx('по 2 карты в каждой фазе командования', '2 cards in each Command phase') },
+          { value: 'fixed', label: tx('Фиксированные', 'Fixed'), hint: tx('две карты на всю битву', 'two cards for the whole battle') },
         ]}
       />
       {mode === 'tactical' ? (
         <>
           <p className="mt-2 text-xs leading-snug text-fg-3">
-            Колода перемешивается; в начале каждой своей фазы командования вы тянете две карты. Карта активна до выполнения или сброса.
-            Выполненные засчитываются в конце хода, указанного на карте; ненужные можно сбросить в конце своего хода (1 CP за ход), одну
-            карту за битву — заменить за 1 CP.
+            {tx(
+              'Колода перемешивается; в начале каждой своей фазы командования вы тянете две карты. Карта активна до выполнения или сброса. Выполненные засчитываются в конце хода, указанного на карте; ненужные можно сбросить в конце своего хода (1 CP за ход), одну карту за битву — заменить за 1 CP.',
+              'The deck is shuffled; at the start of each of your Command phases you draw two cards. A card stays active until achieved or discarded. Achieved cards are scored at the end of the turn shown on the card; unwanted ones can be discarded at the end of your turn (1CP per turn), and once per battle a card can be swapped for 1CP.',
+            )}
           </p>
           <button
             type="button"
             onClick={() => setDeck((v) => !v)}
             className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-[13px] font-semibold active:bg-white/10"
           >
-            Все карты колоды ({game.data!.missions.cards.filter((c) => c.type === 'secondary').length})
+            {tx('Все карты колоды', 'All cards in the deck')} ({game.data!.missions.cards.filter((c) => c.type === 'secondary').length})
             <Icon name="down" className={cx('size-4 text-fg-3 transition', deck && 'rotate-180')} />
           </button>
           {deck && <DeckList cards={game.data!.missions.cards.filter((c) => c.type === 'secondary')} />}
@@ -138,8 +140,10 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
       ) : (
         <>
           <p className="mt-2 text-xs leading-snug text-fg-3">
-            Выберите две — они активны всю битву, их нельзя сбросить{cap ? `; с одной карты — не больше ${cap} ПО` : ''}. Фиксированными можно взять только эти
-            карты:
+            {tx(
+              `Выберите две — они активны всю битву, их нельзя сбросить${cap ? `; с одной карты — не больше ${cap} ПО` : ''}. Фиксированными можно взять только эти карты:`,
+              `Choose two — they are active all battle and cannot be discarded${cap ? `; max ${cap}VP from one card` : ''}. Only these cards can be taken as Fixed:`,
+            )}
           </p>
           <ul className="mt-2 space-y-1.5">
             {fixedCards.map((c) => {
@@ -154,7 +158,7 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
                       <span className="truncate text-sm font-semibold">{c.name}</span>
                     </button>
                     <button type="button" onClick={() => openCard?.(c.id)} className="flex shrink-0 items-center gap-1 text-xs font-semibold text-accent/90">
-                      Карта
+                      {tx('Карта', 'Card')}
                       <Icon name="info" className="size-3.5" />
                     </button>
                   </div>
@@ -162,11 +166,11 @@ function Choose({ seat, game, onDone }: { seat: Seat; game: GameHook; onDone: ()
               );
             })}
           </ul>
-          <p className="mt-1.5 text-[12px] text-fg-3">Выбрано: {picked.length} из 2</p>
+          <p className="mt-1.5 text-[12px] text-fg-3">{tx('Выбрано', 'Chosen')}: {picked.length} {tx('из', 'of')} 2</p>
         </>
       )}
       <Button variant="primary" className="mt-3 w-full" disabled={!ready} onClick={done}>
-        Готово — скрыть выбор
+        {tx('Готово — скрыть выбор', 'Done — hide choice')}
       </Button>
     </div>
   );
@@ -180,7 +184,7 @@ function Revealed({ game, onNext }: { game: GameHook; onNext: () => void }) {
         <SecondaryCard key={s} game={game} seat={s} />
       ))}
       <Button variant="primary" className="w-full" onClick={onNext}>
-        Далее: первый ход
+        {tx('Далее: первый ход', 'Next: first turn')}
       </Button>
     </div>
   );

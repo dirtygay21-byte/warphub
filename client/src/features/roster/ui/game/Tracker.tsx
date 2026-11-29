@@ -17,8 +17,10 @@ import { Summary } from './StepStart';
 import type { GameHook } from './useGame';
 import { RoundDots } from '../common/RoundDots';
 import { ScoreboardGrid } from '../common/ScoreboardGrid';
+import { tx } from '../common/i18n';
 
 const STEP_RU = { start: 'Начало хода', command: 'Фаза командования', main: 'Ход идёт' } as const;
+const STEP_EN = { start: 'Start of turn', command: 'Command phase', main: 'Turn in progress' } as const;
 
 /**
  * Трекер битвы (G3.2): раунд и чей ход, шаг хода, кнопка следующего шага, счёт и CP обоих игроков, ПО по раундам,
@@ -42,19 +44,19 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
     if (game.dispatch(body)) haptic.select();
   };
   const nextLabel =
-    state.step === 'start' ? 'Начать фазу командования' : state.step === 'command' ? 'Завершить фазу командования' : lastTurn ? 'Завершить ход и битву' : 'Завершить ход';
+    state.step === 'start' ? tx('Начать фазу командования', 'Start Command phase') : state.step === 'command' ? tx('Завершить фазу командования', 'End Command phase') : lastTurn ? tx('Завершить ход и битву', 'End turn and battle') : tx('Завершить ход', 'End turn');
 
   return (
     <section className="space-y-3">
       <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <p key={finished ? 'end' : state.round} className="fx-strong fx-phase font-display text-2xl font-semibold uppercase leading-none">{finished ? 'Битва окончена' : `Раунд ${state.round} из ${ROUNDS}`}</p>
-          {!finished && <p key={state.step} className="fx-strong fx-phase text-[12px] font-semibold uppercase tracking-wider text-accent">{STEP_RU[state.step]}</p>}
+          <p key={finished ? 'end' : state.round} className="fx-strong fx-phase font-display text-2xl font-semibold uppercase leading-none">{finished ? tx('Битва окончена', 'Battle over') : tx(`Раунд ${state.round} из ${ROUNDS}`, `Battle round ${state.round} of ${ROUNDS}`)}</p>
+          {!finished && <p key={state.step} className="fx-strong fx-phase text-[12px] font-semibold uppercase tracking-wider text-accent">{tx(STEP_RU[state.step], STEP_EN[state.step])}</p>}
         </div>
         {!finished && active && (
           <p className="mt-1.5 text-sm">
-            Ход: <span className={cx('font-semibold', roleText(state.players[active].role))}>{state.players[active].name}</span>
-            <span className="text-fg-3"> · {state.players[active].role === 'attacker' ? 'атакующий' : 'защитник'}</span>
+            {tx('Ход', 'Turn')}: <span className={cx('font-semibold', roleText(state.players[active].role))}>{state.players[active].name}</span>
+            <span className="text-fg-3"> · {state.players[active].role === 'attacker' ? tx('атакующий', 'Attacker') : tx('защитник', 'Defender')}</span>
           </p>
         )}
         <RoundDots round={state.round} rounds={ROUNDS} finished={finished} />
@@ -74,9 +76,9 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
           )}
           {state.step === 'main' && <EndOfTurn game={game} />}
           <Button variant="primary" className="h-12 w-full" disabled={!!pending || !myTurn} onClick={next}>
-            {myTurn ? nextLabel : `Ход соперника: ${active ? state.players[active].name : ''}`}
+            {myTurn ? nextLabel : `${tx('Ход соперника', "Opponent's turn")}: ${active ? state.players[active].name : ''}`}
           </Button>
-          {state.step === 'start' && <p className="text-center text-[12px] text-fg-3">В начале фазы командования оба игрока получают 1 CP.</p>}
+          {state.step === 'start' && <p className="text-center text-[12px] text-fg-3">{tx('В начале фазы командования оба игрока получают 1 CP.', 'At the start of the Command phase both players gain 1CP.')}</p>}
           <EndEarly game={game} />
         </>
       )}
@@ -84,7 +86,7 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
       <RoundTable game={game} />
 
       <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Основные миссии</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Основные миссии', 'Primary missions')}</p>
         {(['p1', 'p2'] as Seat[]).map((s) => {
           const id = state.primary[s];
           const c = id ? game.data!.missions.cards.find((x) => x.id === id) : undefined;
@@ -97,7 +99,7 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
         })}
       </div>
 
-      <p className="pt-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Вторичные миссии</p>
+      <p className="pt-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Вторичные миссии', 'Secondary missions')}</p>
       {(['p1', 'p2'] as const).map((s) => (
         <SecondaryCard key={s} game={game} seat={s} />
       ))}
@@ -107,7 +109,7 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
         onClick={() => setSummary((v) => !v)}
         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-[13px] font-semibold active:bg-white/10"
       >
-        Подготовка к битве
+        {tx('Подготовка к битве', 'Battle setup')}
         <Icon name="down" className={cx('size-4 text-fg-3 transition', summary && 'rotate-180')} />
       </button>
       {summary && <Summary game={game} index={index} />}
@@ -142,16 +144,16 @@ function Scoreboard({ game }: { game: GameHook }) {
             <span className={cx('block truncate text-[12px] font-semibold', roleText(p.role))}>{p.name}</span>
             <span className="block font-display mt-0.5 text-3xl font-semibold leading-none">
               <span key={t.total} className="fx-strong fx-bump">{t.total}</span>
-              <span className="ml-1 text-sm text-fg-3">ПО</span>
+              <span className="ml-1 text-sm text-fg-3">{tx('ПО', 'VP')}</span>
             </span>
             <span className="block mt-1 text-[12px] leading-snug text-fg-3">
-              основная {t.primary.total} · вторичные {t.secondary.total}
-              {t.battleReady ? ` · покраска ${t.battleReady}` : ''}
+              {tx('основная', 'primary')} {t.primary.total} · {tx('вторичные', 'secondary')} {t.secondary.total}
+              {t.battleReady ? ` · ${tx('покраска', 'painted')} ${t.battleReady}` : ''}
             </span>
-            {cut > 0 && <span className="block text-[12px] text-warn">сверх лимитов: {cut}</span>}
+            {cut > 0 && <span className="block text-[12px] text-warn">{tx('сверх лимитов', 'over caps')}: {cut}</span>}
             <span className="mt-1.5 flex items-center justify-between gap-1">
               <span className="rounded-full border border-white/15 px-2 py-0.5 text-[12px] font-semibold">CP: {p.cp}</span>
-              {(!mine || mine === s) && <span className="text-[12px] font-semibold text-accent/90">Изменить</span>}
+              {(!mine || mine === s) && <span className="text-[12px] font-semibold text-accent/90">{tx('Изменить', 'Edit')}</span>}
             </span>
           </button>
         );
@@ -167,7 +169,7 @@ function MasterRosters({ game }: { game: GameHook }) {
   const state = game.state!;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/[0.05] px-3 py-2 text-xs">
-      <span className="font-semibold text-accent">Режим мастера</span>
+      <span className="font-semibold text-accent">{tx('Режим мастера', 'Game master mode')}</span>
       {(['p1', 'p2'] as Seat[]).map((s) => (
         <span key={s} className="flex items-center gap-1.5">
           <span className="text-fg-2">{state.players[s].name}:</span>
@@ -189,13 +191,13 @@ function RoundTable({ game }: { game: GameHook }) {
       <table className="w-full text-center text-[12px]">
         <thead>
           <tr className="text-fg-3">
-            <th className="pb-1 text-left font-semibold">ПО</th>
+            <th className="pb-1 text-left font-semibold">{tx('ПО', 'VP')}</th>
             {Array.from({ length: ROUNDS }, (_, i) => (
               <th key={i} className={cx('pb-1 font-semibold', i + 1 === state.round && state.stage === 'battle' && 'text-accent')}>
                 {i + 1}
               </th>
             ))}
-            <th className="pb-1 font-semibold">Конец</th>
+            <th className="pb-1 font-semibold">{tx('Конец', 'End')}</th>
           </tr>
         </thead>
         <tbody>
@@ -214,7 +216,10 @@ function RoundTable({ game }: { game: GameHook }) {
         </tbody>
       </table>
       <p className="mt-1.5 text-[12px] leading-snug text-fg-3">
-        основная / вторичные. Лимит за раунд: {caps.primaryRound} и {caps.secondaryRound}; за битву: {caps.primaryGame} и {caps.secondaryGame}.
+        {tx(
+          `основная / вторичные. Лимит за раунд: ${caps.primaryRound} и ${caps.secondaryRound}; за битву: ${caps.primaryGame} и ${caps.secondaryGame}.`,
+          `primary / secondary. Cap per battle round: ${caps.primaryRound} and ${caps.secondaryRound}; per battle: ${caps.primaryGame} and ${caps.secondaryGame}.`,
+        )}
       </p>
     </div>
   );

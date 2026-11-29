@@ -473,13 +473,25 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
     );
   }
   if (route.screen === 'battlefield') {
-    return <Battlefield onBack={goBack} initialDisposition={route.disposition} />;
+    return (
+      <Lang40k.Provider value>
+        <Battlefield onBack={goBack} initialDisposition={route.disposition} />
+      </Lang40k.Provider>
+    );
   }
   if (route.screen === 'game') {
-    return <GameScreen onBack={goBack} rosters={rosters} index={index} initialRosterId={route.rosterId} />;
+    return (
+      <Lang40k.Provider value>
+        <GameScreen onBack={goBack} rosters={rosters} index={index} initialRosterId={route.rosterId} />
+      </Lang40k.Provider>
+    );
   }
   if (route.screen === 'test-army') {
-    return <TestArmyScreen onBack={goBack} rosters={rosters} index={index} initialRosterId={route.rosterId} />;
+    return (
+      <Lang40k.Provider value>
+        <TestArmyScreen onBack={goBack} rosters={rosters} index={index} initialRosterId={route.rosterId} />
+      </Lang40k.Provider>
+    );
   }
 
   if (route.screen === 'editor') {

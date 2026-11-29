@@ -75,6 +75,6 @@ test('стол и лист атаки: террейн карты передаё�
   const ui = (p: string) => readFileSync(join(import.meta.dirname, '../../../client/src/features/roster/ui/testarmy', p), 'utf8');
   assert.ok(ui('TestArmyScreen.tsx').includes('terrain: terrainOf(layout.pieces)'));
   const board = ui('Board.tsx');
-  for (const x of ['targetSight(unitsOf(from.uid)', "title: 'Цель не видна'", 'shotPrev', 'turn.shotPrev?.includes(unit.uid)']) assert.ok(board.includes(x), x);
+  for (const x of ['targetSight(unitsOf(from.uid)', "title: t('Цель не видна', 'Target not visible')", 'shotPrev', 'turn.shotPrev?.includes(unit.uid)']) assert.ok(board.includes(x), x);
   assert.ok(ui('CombatSheet.tsx').includes('shot?.cover'));
 });

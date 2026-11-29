@@ -6,11 +6,12 @@ import { haptic, pushOverlay } from '../../telegram';
 import { Button, IconButton, Tag } from '../kit';
 import { useMySeat } from './cardViewer';
 import type { GameHook } from './useGame';
+import { tx } from '../common/i18n';
 
 const SEATS: Seat[] = ['p1', 'p2'];
 const ALLIANCES: AllianceId[] = ['liberators', 'oppressors', 'raiders'];
 const SELECT = 'h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-white outline-none focus:border-accent';
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(tx('ru-RU', 'en-GB'), { day: 'numeric', month: 'short' });
 
 /**
  * Кампания Dominatus (DM2): фазы и локации, счёт альянсов, мои карты (награды ждут выбора: «тяните N, оставьте одну» —
@@ -22,12 +23,12 @@ export function DominatusCampaign({ onClose }: { onClose: () => void }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2">
-        <IconButton icon="back" label="Назад" onClick={onClose} className="size-8" />
-        <p className="font-display min-w-0 flex-1 text-xl font-semibold uppercase">Кампания Dominatus</p>
+        <IconButton icon="back" label={tx('Назад', 'Back')} onClick={onClose} className="size-8" />
+        <p className="font-display min-w-0 flex-1 text-xl font-semibold uppercase">{tx('Кампания Dominatus', 'Dominatus campaign')}</p>
       </div>
       {loading && <div className="mx-auto mt-10 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />}
       {error && <p className="py-6 text-center text-sm text-fg-3">{error}</p>}
-      {view && !hasCampaign(view) && <p className="py-6 text-center text-sm text-fg-3">Активной кампании нет. Кампанию создаёт Warmaster (администратор клуба).</p>}
+      {view && !hasCampaign(view) && <p className="py-6 text-center text-sm text-fg-3">{tx('Активной кампании нет. Кампанию создаёт Warmaster (администратор клуба).', 'No active campaign. The Warmaster (club admin) creates the campaign.')}</p>}
       {hasCampaign(view) && <CampaignBody view={view} reload={reload} />}
     </section>
   );
@@ -40,12 +41,12 @@ function CampaignBody({ view, reload }: { view: CampaignView; reload: () => Prom
       <div className="rounded-2xl border border-accent/30 bg-accent/[0.06] p-3">
         <p className="font-display text-lg font-semibold uppercase leading-tight">{view.campaign.name}</p>
         <p className="mt-0.5 text-sm text-fg-2">
-          {open ? `Фаза ${open.phase} · ${open.location?.name ?? '—'}${open.location ? ` (бонус ${open.location.bonus})` : ''}` : 'Фаза не начата — ждём Warmaster'}
+          {open ? `${tx('Фаза', 'Phase')} ${open.phase} · ${open.location?.name ?? '—'}${open.location ? ` (${tx('бонус', 'bonus')} ${open.location.bonus})` : ''}` : tx('Фаза не начата — ждём Warmaster', 'Phase not started — waiting for the Warmaster')}
         </p>
         {view.me ? (
-          <p className="mt-1 text-[12px] text-fg-3">Ваш альянс: {ALLIANCE_RU[view.me.alliance]}</p>
+          <p className="mt-1 text-[12px] text-fg-3">{tx('Ваш альянс', 'Your alliance')}: {ALLIANCE_RU[view.me.alliance]}</p>
         ) : (
-          <p className="mt-1 text-[12px] text-warn">Вы не в кампании — попросите Warmaster добавить вас.</p>
+          <p className="mt-1 text-[12px] text-warn">{tx('Вы не в кампании — попросите Warmaster добавить вас.', 'You are not in the campaign — ask the Warmaster to add you.')}</p>
         )}
       </div>
 
@@ -61,14 +62,14 @@ function Standings({ view }: { view: CampaignView }) {
   const rows = ALLIANCES.filter((a) => view.players.some((p) => p.alliance === a));
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Альянсы</p>
+      <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Альянсы', 'Alliances')}</p>
       <table className="w-full text-sm">
         <thead className="text-[11px] text-fg-3">
           <tr>
             <th className="text-left font-normal" />
             <th className="font-normal">NP</th>
-            <th className="font-normal">Битвы</th>
-            <th className="font-normal">Победы</th>
+            <th className="font-normal">{tx('Битвы', 'Battles')}</th>
+            <th className="font-normal">{tx('Победы', 'Wins')}</th>
             <th className="font-normal">Honour</th>
             <th className="font-normal">Agenda</th>
           </tr>
@@ -93,8 +94,10 @@ function Standings({ view }: { view: CampaignView }) {
         </tbody>
       </table>
       <p className="mt-2 text-[11px] leading-snug text-fg-3">
-        NP — Narrative Points. Honour — Battle Honour за кампанию (в скобках — за текущую фазу: по ним контроль локации). Agenda — карты Agenda Achieved на
-        руках (по ним Ascendancy; сбрасываются в конце фазы).
+        {tx(
+          'NP — Narrative Points. Honour — Battle Honour за кампанию (в скобках — за текущую фазу: по ним контроль локации). Agenda — карты Agenda Achieved на руках (по ним Ascendancy; сбрасываются в конце фазы).',
+          'NP — Narrative Points. Honour — Battle Honours for the campaign (in brackets — for the current phase: they decide location control). Agenda — Agenda Achieved cards held (they decide Ascendancy; discarded at the end of the phase).',
+        )}
       </p>
     </div>
   );
@@ -107,7 +110,7 @@ function MyCards({ view, reload }: { view: CampaignView; reload: () => Promise<u
   const agendas = me.cards.filter((c) => c.kind === 'agenda').length;
   return (
     <div className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Мои карты</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Мои карты', 'My cards')}</p>
       {pending.map((c) => (
         <ClaimRow key={c.id} view={view} card={c} reload={reload} />
       ))}
@@ -118,15 +121,15 @@ function MyCards({ view, reload }: { view: CampaignView; reload: () => Promise<u
               <span className="font-semibold">{c.name}</span>
               <span className="text-[12px] text-fg-3">
                 {KIND_RU[c.kind]}
-                {c.kind === 'honour' ? ` · фаза ${c.phase}` : ''}
+                {c.kind === 'honour' ? ` · ${tx('фаза', 'phase')} ${c.phase}` : ''}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        !pending.length && <p className="text-sm text-fg-3">Карт пока нет.</p>
+        !pending.length && <p className="text-sm text-fg-3">{tx('Карт пока нет.', 'No cards yet.')}</p>
       )}
-      <p className="text-[12px] text-fg-3">Agenda Achieved на руках: {agendas} из 3</p>
+      <p className="text-[12px] text-fg-3">{tx('Agenda Achieved на руках', 'Agenda Achieved held')}: {agendas} {tx('из', 'of')} 3</p>
     </div>
   );
 }
@@ -143,7 +146,7 @@ function ClaimRow({ view, card, reload }: { view: CampaignView; card: CampaignCa
   if (!deck.length)
     return (
       <p className="rounded-xl border border-white/10 p-2.5 text-sm text-fg-3">
-        {KIND_RU[card.kind]}: все карты колоды уже у вас — выбрать нечего. Скажите Warmaster.
+        {KIND_RU[card.kind]}: {tx('все карты колоды уже у вас — выбрать нечего. Скажите Warmaster.', 'you already have every card in the deck — nothing to choose. Tell the Warmaster.')}
       </p>
     );
   const save = async () => {
@@ -157,13 +160,13 @@ function ClaimRow({ view, card, reload }: { view: CampaignView; card: CampaignCa
   return (
     <div className="space-y-1.5 rounded-xl border border-accent/30 bg-accent/[0.05] p-2.5">
       <p className="text-sm">
-        <Tag tone="accent">ждёт выбора</Tag> <b>{KIND_RU[card.kind]}</b>
-        {card.kind === 'honour' ? ` (фаза ${card.phase})` : ''} —{' '}
-        {card.draw > 1 ? `тяните ${card.draw} карты, оставьте одну` : 'тяните 1 карту'}
-        {card.source === 'relic' ? ' (конец фазы, по Agenda Achieved)' : ''}
+        <Tag tone="accent">{tx('ждёт выбора', 'awaiting choice')}</Tag> <b>{KIND_RU[card.kind]}</b>
+        {card.kind === 'honour' ? ` (${tx('фаза', 'phase')} ${card.phase})` : ''} —{' '}
+        {card.draw > 1 ? tx(`тяните ${card.draw} карты, оставьте одну`, `draw ${card.draw} cards, keep one`) : tx('тяните 1 карту', 'draw 1 card')}
+        {card.source === 'relic' ? tx(' (конец фазы, по Agenda Achieved)', ' (end of phase, by Agenda Achieved)') : ''}
       </p>
-      <select value={name} onChange={(e) => setName(e.target.value)} className={SELECT} aria-label="Какую карту оставили">
-        <option value="">Какую карту оставили…</option>
+      <select value={name} onChange={(e) => setName(e.target.value)} className={SELECT} aria-label={tx('Какую карту оставили', 'Which card was kept')}>
+        <option value="">{tx('Какую карту оставили…', 'Which card was kept…')}</option>
         {deck.map((n) => (
           <option key={n} value={n}>
             {n}
@@ -172,7 +175,7 @@ function ClaimRow({ view, card, reload }: { view: CampaignView; card: CampaignCa
       </select>
       {error && <p className="text-xs text-warn">{error}</p>}
       <Button className="w-full" disabled={!name || busy} onClick={() => void save()}>
-        Оставить карту
+        {tx('Оставить карту', 'Keep card')}
       </Button>
     </div>
   );
@@ -182,22 +185,22 @@ function Phases({ view }: { view: CampaignView }) {
   if (!view.phases.length) return null;
   return (
     <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Фазы</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Фазы', 'Phases')}</p>
       {view.phases.map((p) => (
         <div key={p.phase} className="text-sm">
           <p>
-            <b>Фаза {p.phase}</b> · {p.location?.name ?? '—'}
+            <b>{tx('Фаза', 'Phase')} {p.phase}</b> · {p.location?.name ?? '—'}
             {p.locationRoll ? <span className="text-fg-3"> · D6 {p.locationRoll}</span> : null}
             {p.status === 'open' && (
               <>
                 {' '}
-                <Tag tone="accent">идёт</Tag>
+                <Tag tone="accent">{tx('идёт', 'in progress')}</Tag>
               </>
             )}
           </p>
           {p.status === 'resolved' && (
             <p className="text-[12px] text-fg-3">
-              Контроль: {p.controller ? ALLIANCE_RU[p.controller] : 'никто'} · Ascendancy: {p.ascendant.length ? p.ascendant.map((a) => ALLIANCE_RU[a]).join(', ') : 'никто'}
+              {tx('Контроль', 'Control')}: {p.controller ? ALLIANCE_RU[p.controller] : tx('никто', 'none')} · Ascendancy: {p.ascendant.length ? p.ascendant.map((a) => ALLIANCE_RU[a]).join(', ') : tx('никто', 'none')}
             </p>
           )}
         </div>
@@ -210,7 +213,7 @@ function Battles({ view }: { view: CampaignView }) {
   if (!view.battles.length) return null;
   return (
     <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Битвы</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Битвы', 'Battles')}</p>
       {view.battles.map((b) => (
         <div key={b.id} className="flex items-baseline justify-between gap-2 text-sm">
           <span className="min-w-0">
@@ -218,7 +221,7 @@ function Battles({ view }: { view: CampaignView }) {
             <span className={b.result === 'p2' ? 'font-semibold' : ''}>{b.player2}</span>
           </span>
           <span className="shrink-0 text-[12px] text-fg-3">
-            ф.{b.phase} · {fmtDate(b.playedAt)}
+            {tx('ф.', 'Ph.')}{b.phase} · {fmtDate(b.playedAt)}
           </span>
         </div>
       ))}
@@ -249,23 +252,23 @@ function ExportBattle({ battle, reload }: { battle: CampaignView['battles'][numb
     <div className="space-y-2 rounded-xl border border-accent/25 bg-accent/[0.04] p-3 text-sm">
       {applied ? (
         <p className="text-accent">
-          Загружено на Dominatus{battle.exportBattleId ? (
+          {tx('Загружено на Dominatus', 'Uploaded to Dominatus')}{battle.exportBattleId ? (
             <>
               {' '}
-              · <a className="underline underline-offset-2" href={`https://warp-dominatus.ru/battles/${battle.exportBattleId}`} target="_blank" rel="noreferrer">открыть битву</a>
+              · <a className="underline underline-offset-2" href={`https://warp-dominatus.ru/battles/${battle.exportBattleId}`} target="_blank" rel="noreferrer">{tx('открыть битву', 'open battle')}</a>
             </>
           ) : null}
         </p>
       ) : pending ? (
-        <p className="text-fg-3">Загружаем битву на Dominatus…</p>
+        <p className="text-fg-3">{tx('Загружаем битву на Dominatus…', 'Uploading the battle to Dominatus…')}</p>
       ) : failed ? (
-        <p className="text-warn">Не удалось загрузить на Dominatus{battle.exportError ? `: ${battle.exportError}` : '.'}</p>
+        <p className="text-warn">{tx('Не удалось загрузить на Dominatus', 'Could not upload to Dominatus')}{battle.exportError ? `: ${battle.exportError}` : '.'}</p>
       ) : (
-        <p className="text-fg-3">Битва записана в кампанию. Можно отправить её на публичный сайт.</p>
+        <p className="text-fg-3">{tx('Битва записана в кампанию. Можно отправить её на публичный сайт.', 'The battle is recorded in the campaign. You can send it to the public site.')}</p>
       )}
       {error && <p className="text-xs text-warn">{error}</p>}
       <Button variant="primary" className="w-full" disabled={busy || pending} onClick={() => void submit()}>
-        {applied ? 'Обновить на Dominatus' : failed ? 'Повторить загрузку' : 'Загрузить на Dominatus'}
+        {applied ? tx('Обновить на Dominatus', 'Update on Dominatus') : failed ? tx('Повторить загрузку', 'Retry upload') : tx('Загрузить на Dominatus', 'Upload to Dominatus')}
       </Button>
     </div>
   );
@@ -302,14 +305,14 @@ function GitExportBattle({ battle, reload }: { battle: CampaignView['battles'][n
     <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm">
       {file?.path ? (
         <p className="text-accent">
-          Сохранено в GitHub · <a className="underline underline-offset-2" href={file.htmlUrl} target="_blank" rel="noreferrer">открыть JSON</a>
+          {tx('Сохранено в GitHub', 'Saved to GitHub')} · <a className="underline underline-offset-2" href={file.htmlUrl} target="_blank" rel="noreferrer">{tx('открыть JSON', 'open JSON')}</a>
         </p>
       ) : (
-        <p className="text-fg-3">Можно сохранить полный JSON битвы в отдельную ветку GitHub.</p>
+        <p className="text-fg-3">{tx('Можно сохранить полный JSON битвы в отдельную ветку GitHub.', 'You can save the full battle JSON to a separate GitHub branch.')}</p>
       )}
       {error && <p className="text-xs text-warn">{error}</p>}
       <Button className="w-full" disabled={busy} onClick={() => void submit()}>
-        {file?.path ? 'Обновить в GitHub' : 'Сохранить в GitHub'}
+        {file?.path ? tx('Обновить в GitHub', 'Update on GitHub') : tx('Сохранить в GitHub', 'Save to GitHub')}
       </Button>
     </div>
   );
@@ -328,8 +331,8 @@ export function CampaignFill({ game, onPhase }: { game: GameHook; onPhase: (p: C
   return (
     <div className="rounded-xl border border-accent/30 bg-accent/[0.06] p-3 text-sm">
       <p>
-        Кампания «{view.campaign.name}»: фаза {open.phase}, <b>{open.location.name}</b>
-        {view.me ? ` · ваш альянс ${ALLIANCE_RU[view.me.alliance]}` : ''}
+        {tx('Кампания', 'Campaign')} «{view.campaign.name}»: {tx('фаза', 'phase')} {open.phase}, <b>{open.location.name}</b>
+        {view.me ? ` · ${tx('ваш альянс', 'your alliance')} ${ALLIANCE_RU[view.me.alliance]}` : ''}
       </p>
       {!same && (
         <Button
@@ -339,7 +342,7 @@ export function CampaignFill({ game, onPhase }: { game: GameHook; onPhase: (p: C
             if (game.dispatch({ type: 'dom-location-set', phase: open.phase as CampaignPhase, locationId: open.location!.id, source: 'manual' })) haptic.ok();
           }}
         >
-          Взять из кампании
+          {tx('Взять из кампании', 'Take from campaign')}
         </Button>
       )}
     </div>
@@ -382,11 +385,14 @@ export function RecordBattle({ game }: { game: GameHook }) {
   const seats: Record<Seat, number | null> = { p1: 'p1' in picked ? (picked.p1 ?? null) : defaults.p1, p2: 'p2' in picked ? (picked.p2 ?? null) : defaults.p2 };
 
   if (!campaign || !result || !d.phase) return null;
-  if (!campaign.me) return <p className="text-[12px] text-fg-3">Кампания «{campaign.campaign.name}»: вы не в кампании — записать битву может только участник.</p>;
+  if (!campaign.me) return <p className="text-[12px] text-fg-3">{tx(`Кампания «${campaign.campaign.name}»: вы не в кампании — записать битву может только участник.`, `Campaign “${campaign.campaign.name}”: you are not in the campaign — only a participant can record the battle.`)}</p>;
   if (campaign.currentPhase !== d.phase)
     return (
       <p className="text-[12px] text-fg-3">
-        Кампания «{campaign.campaign.name}»: {campaign.currentPhase ? `идёт фаза ${campaign.currentPhase}` : 'фаза не начата'} — битву фазы {d.phase} не записать.
+        {tx(
+          `Кампания «${campaign.campaign.name}»: ${campaign.currentPhase ? `идёт фаза ${campaign.currentPhase}` : 'фаза не начата'} — битву фазы ${d.phase} не записать.`,
+          `Campaign “${campaign.campaign.name}”: ${campaign.currentPhase ? `phase ${campaign.currentPhase} is in progress` : 'phase not started'} — a phase ${d.phase} battle cannot be recorded.`,
+        )}
       </p>
     );
 
@@ -401,15 +407,15 @@ export function RecordBattle({ game }: { game: GameHook }) {
   const p2 = player(seats.p2);
   const achievedMissing = active && SEATS.some((s) => d.players[s].achieved === null);
   const problem = !p1 || !p2
-    ? 'Выберите игроков кампании'
+    ? tx('Выберите игроков кампании', 'Choose campaign players')
     : p1.id === p2.id
-      ? 'Игроки должны быть разными'
+      ? tx('Игроки должны быть разными', 'Players must be different')
       : p1.alliance === p2.alliance
-        ? 'Игроки должны быть из разных альянсов'
+        ? tx('Игроки должны быть из разных альянсов', 'Players must be from different alliances')
         : ![p1.id, p2.id].includes(campaign.me.playerId)
-          ? 'Записать битву может только её участник'
+          ? tx('Записать битву может только её участник', 'Only a participant can record the battle')
           : achievedMissing
-            ? 'Отметьте Agenda Achieved у обоих игроков'
+            ? tx('Отметьте Agenda Achieved у обоих игроков', 'Mark Agenda Achieved for both players')
             : null;
 
   const submit = async () => {
@@ -439,19 +445,21 @@ export function RecordBattle({ game }: { game: GameHook }) {
     setBusy(false);
     if (!r.ok) return setError(r.error);
     haptic.ok();
-    const lost = r.data.agendaLimitReached.length ? ` Предел Agenda Achieved (3): лишние карты не добавлены — ${r.data.agendaLimitReached.join(', ')}.` : '';
-    setDone(`${r.data.updated ? 'Запись обновлена' : 'Битва записана'}. Выбор карт — в «Кампания Dominatus».${lost}`);
+    const lost = r.data.agendaLimitReached.length
+      ? tx(` Предел Agenda Achieved (3): лишние карты не добавлены — ${r.data.agendaLimitReached.join(', ')}.`, ` Agenda Achieved limit (3): extra cards not added — ${r.data.agendaLimitReached.join(', ')}.`)
+      : '';
+    setDone(`${r.data.updated ? tx('Запись обновлена', 'Record updated') : tx('Битва записана', 'Battle recorded')}. ${tx('Выбор карт — в «Кампания Dominatus».', 'Choose cards in “Dominatus campaign”.')}${lost}`);
     await reload();
   };
 
   return (
     <div className="space-y-2 rounded-xl border border-white/10 bg-black/20 p-3">
-      <p className="text-sm font-semibold">Кампания «{campaign.campaign.name}»</p>
+      <p className="text-sm font-semibold">{tx('Кампания', 'Campaign')} «{campaign.campaign.name}»</p>
       {SEATS.map((s) => (
         <label key={s} className="block space-y-1">
           <span className="text-[12px] text-fg-3">
             {state.players[s].name}
-            {d.players[s].alliance ? ` · ${ALLIANCE_RU[d.players[s].alliance as AllianceId]}` : ''} — игрок кампании
+            {d.players[s].alliance ? ` · ${ALLIANCE_RU[d.players[s].alliance as AllianceId]}` : ''} — {tx('игрок кампании', 'campaign player')}
           </span>
           <select value={seats[s] ?? ''} onChange={(e) => setPicked({ ...picked, [s]: e.target.value ? Number(e.target.value) : null })} className={SELECT}>
             <option value="">—</option>
@@ -466,15 +474,17 @@ export function RecordBattle({ game }: { game: GameHook }) {
       ))}
       {recorded && !done && (
         <p className="text-xs text-accent">
-          Битва уже записана: {recorded.player1} {recorded.vp1} : {recorded.vp2} {recorded.player2}. Записать ещё раз — обновить запись (пока никто не выбрал карту).
+          {tx('Битва уже записана', 'Battle already recorded')}: {recorded.player1} {recorded.vp1} : {recorded.vp2} {recorded.player2}.{' '}
+          {tx('Записать ещё раз — обновить запись (пока никто не выбрал карту).', 'Record again to update it (while nobody has chosen a card).')}
         </p>
       )}
-      {overLimit > 0 && <p className="text-xs text-warn">У вас {held} Agenda Achieved из 3 — {overLimit === 1 ? 'одна новая карта пропадёт' : `${overLimit} новые карты пропадут`}.</p>}
+      {overLimit > 0 && <p className="text-xs text-warn">{tx(`У вас ${held} Agenda Achieved из 3 — ${overLimit === 1 ? 'одна новая карта пропадёт' : `${overLimit} новые карты пропадут`}.`, `You hold ${held} Agenda Achieved of 3 — ${overLimit === 1 ? 'one new card will be lost' : `${overLimit} new cards will be lost`}.`)}</p>}
       {problem && <p className="text-xs text-warn">{problem}</p>}
       {error && <p className="text-xs text-warn">{error}</p>}
       {done && <p className="text-xs text-accent">{done}</p>}
       <Button variant="primary" className="w-full" disabled={!!problem || busy} onClick={() => void submit()}>
-        {done || recorded ? 'Обновить запись' : 'Записать битву в кампанию'}
+        {done || recorded ? tx('Обновить запись', 'Update record') : tx('Записать битву в кампанию', 'Record battle in campaign')}
+
       </Button>
       {recorded && <ExportBattle battle={recorded} reload={reload} />}
       {recorded && <GitExportBattle battle={recorded} reload={reload} />}

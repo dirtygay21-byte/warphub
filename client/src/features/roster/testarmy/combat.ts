@@ -1,3 +1,4 @@
+import { tl } from './lang';
 /**
  * Симулятор боя 40K, этап S1 (08.11.2026): точный расчёт атаки (не выборка случайных бросков) — распределение убитых
  * моделей, шанс уничтожить отряд, средние значения по шагам и разбор «как считали».
@@ -313,12 +314,17 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
   // [PSYCHIC]: можно игнорировать модификаторы BS/WS и броска на попадание — игнорируются ухудшающие
   const psychic = /(^|,)\s*psychic\s*(,|$)/i.test(w.keywords);
   // [HAZARDOUS]: после атак — бросок на опасность за каждое выбранное оружие (06.03): на 1–2 отряд получает смертельную рану
-  if (/(^|,)\s*hazardous\s*(,|$)/i.test(w.keywords)) notes.push(`HAZARDOUS: бросков на опасность ${Math.max(0, w.count)} — в среднем ${(Math.max(0, w.count) / 3).toFixed(1).replace('.', ',')} смертельных ран своему отряду (MONSTER/VEHICLE — по 3)`);
+  if (/(^|,)\s*hazardous\s*(,|$)/i.test(w.keywords)) notes.push(
+      tl(
+        `HAZARDOUS: бросков на опасность ${Math.max(0, w.count)} — в среднем ${(Math.max(0, w.count) / 3).toFixed(1).replace('.', ',')} смертельных ран своему отряду (MONSTER/VEHICLE — по 3)`,
+        `HAZARDOUS: ${Math.max(0, w.count)} Hazardous tests — on average ${(Math.max(0, w.count) / 3).toFixed(1)} mortal wounds to your own unit (MONSTER/VEHICLE — 3 each)`,
+      ),
+    );
   const A = diceDist(w.A);
   const D0 = diceDist(w.D);
   const S = num(w.S) + (sit.sMod ?? 0);
   const AP = Math.min(0, num(w.AP) + (sit.apMod ?? 0));
-  if (!A || !D0 || !Number.isFinite(S) || !Number.isFinite(AP)) return { error: 'нет данных о характеристиках оружия (A, S, AP или D)' };
+  if (!A || !D0 || !Number.isFinite(S) || !Number.isFinite(AP)) return { error: tl('нет данных о характеристиках оружия (A, S, AP или D)', 'no weapon characteristics in the data (A, S, AP or D)') };
 
   // кубики атаки одной модели: A + RAPID FIRE (половина дальности) + BLAST / CLEAVE (каждые 5 моделей цели)
   let perModel = A;
@@ -326,7 +332,7 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
   const per5 = Math.floor(target.models / 5);
   if (kw.blast) perModel = shift(perModel, kw.blast * per5);
   if (kw.cleave) perModel = shift(perModel, kw.cleave * per5);
-  if (kw.rapid && !half) notes.push('RAPID FIRE: цель не в пределах половины дальности');
+  if (kw.rapid && !half) notes.push(tl('RAPID FIRE: цель не в пределах половины дальности', 'RAPID FIRE: target not within half range'));
 
   // попадание
   const indirect = !!(sit.indirect && kw.indirect && !w.melee);
@@ -339,8 +345,8 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
   // 02.02.01: броски на попадание и ранение не изменяются больше чем на ±1 (после сложения всех модификаторов)
   const hitMod1 = psychic ? Math.max(0, hitMod0) : hitMod0;
   const hitMod = Math.max(-1, Math.min(1, hitMod1));
-  if (hitMod !== hitMod1) notes.push(`модификаторы попадания ${hitMod1 > 0 ? '+' : ''}${hitMod1} → ${hitMod > 0 ? '+' : ''}${hitMod} (не больше ±1, 02.02.01)`);
-  if (w.hitMod && !w.melee) notes.push(`−${-w.hitMod} к попаданию: стрельба по/из ближнего боя (10.06, 17.03)`);
+  if (hitMod !== hitMod1) notes.push(tl(`модификаторы попадания ${hitMod1 > 0 ? '+' : ''}${hitMod1} → ${hitMod > 0 ? '+' : ''}${hitMod} (не больше ±1, 02.02.01)`, `hit modifiers ${hitMod1 > 0 ? '+' : ''}${hitMod1} → ${hitMod > 0 ? '+' : ''}${hitMod} (max ±1, 02.02.01)`));
+  if (w.hitMod && !w.melee) notes.push(tl(`−${-w.hitMod} к попаданию: стрельба по/из ближнего боя (10.06, 17.03)`, `−${-w.hitMod} to hit: shooting at/from engagement (10.06, 17.03)`));
   const snap = !!sit.snap && !w.melee;
   const critOn = Math.min(6, Math.max(2, sit.critHit ?? 6));
   const failBelow = indirect ? (sit.indirectStationaryVisible ? 4 : 6) : 2; // 10.07: немодифицированные 1-5 (или 1-3) — промах
@@ -348,25 +354,25 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
   // навскидку: попадает только немодифицированная 6 (она же критическая), BS и модификаторы не важны
   const hitOutcome = (f: number): H => (snap ? (f === 6 ? 'crit' : 'miss') : f < failBelow ? 'miss' : f >= critOn ? 'crit' : f + hitMod >= skill! ? 'hit' : 'miss');
   const rrHit = indirect || snap ? 'none' : (sit.rerollHit ?? 'none');
-  if (snap) notes.push('навскидку (Fire Overwatch): попадание только на немодифицированную 6, без переброса');
-  if (psychic) notes.push('PSYCHIC: ухудшающие модификаторы попадания и укрытие не действуют');
+  if (snap) notes.push(tl('навскидку (Fire Overwatch): попадание только на немодифицированную 6, без переброса', 'snap shooting (Fire Overwatch): hits only on an unmodified 6, no re-rolls'));
+  if (psychic) notes.push(tl('PSYCHIC: ухудшающие модификаторы попадания и укрытие не действуют', 'PSYCHIC: negative hit modifiers and cover do not apply'));
   const hp = torrent ? { miss: 0, hit: 1, crit: 0 } : { miss: 0, hit: 0, crit: 0, ...rollProbs<H>(hitOutcome, (f, o) => (rrHit === 'ones' ? f === 1 : rrHit === 'fails' ? o === 'miss' : false)) };
-  if (indirect) notes.push(`непрямая стрельба: промах на немодифицированные 1–${failBelow - 1}, цель в укрытии, без переброса попаданий`);
-  if (cover) notes.push('укрытие: BS хуже на 1');
-  if (kw.heavy && sit.heavy && !w.melee) notes.push('HEAVY: +1 к броску на попадание');
+  if (indirect) notes.push(tl(`непрямая стрельба: промах на немодифицированные 1–${failBelow - 1}, цель в укрытии, без переброса попаданий`, `indirect fire: unmodified 1–${failBelow - 1} miss, target has cover, no hit re-rolls`));
+  if (cover) notes.push(tl('укрытие: BS хуже на 1', 'cover: BS worsened by 1'));
+  if (kw.heavy && sit.heavy && !w.melee) notes.push(tl('HEAVY: +1 к броску на попадание', 'HEAVY: +1 to the Hit roll'));
 
   // ранение
   const woundOn = woundTarget(S, num(String(target.T)));
   const woundMod0 = (sit.woundMod ?? 0) + (kw.lance && sit.charged ? 1 : 0);
   const woundMod = Math.max(-1, Math.min(1, woundMod0));
-  if (woundMod !== woundMod0) notes.push(`модификаторы ранения ${woundMod0 > 0 ? '+' : ''}${woundMod0} → ${woundMod > 0 ? '+' : ''}${woundMod} (не больше ±1, 02.02.01)`);
+  if (woundMod !== woundMod0) notes.push(tl(`модификаторы ранения ${woundMod0 > 0 ? '+' : ''}${woundMod0} → ${woundMod > 0 ? '+' : ''}${woundMod} (не больше ±1, 02.02.01)`, `wound modifiers ${woundMod0 > 0 ? '+' : ''}${woundMod0} → ${woundMod > 0 ? '+' : ''}${woundMod} (max ±1, 02.02.01)`));
   const critW = Math.min(kw.anti ?? 6, Math.min(6, Math.max(2, sit.critWound ?? 6)));
   type Wd = 'fail' | 'wound' | 'crit';
   const woundOutcome = (f: number): Wd => (f === 1 ? 'fail' : f >= critW ? 'crit' : f + woundMod >= woundOn ? 'wound' : 'fail');
   const rrW = kw.twin ? 'fails' : (sit.rerollWound ?? 'none');
   const wp = { fail: 0, wound: 0, crit: 0, ...rollProbs<Wd>(woundOutcome, (f, o) => (rrW === 'ones' ? f === 1 : rrW === 'fails' ? o === 'fail' : false)) };
-  if (kw.lance && sit.charged) notes.push('LANCE: +1 к броску на ранение');
-  if (kw.anti) notes.push(`ANTI: критическое ранение на ${kw.anti}+`);
+  if (kw.lance && sit.charged) notes.push(tl('LANCE: +1 к броску на ранение', 'LANCE: +1 to the Wound roll'));
+  if (kw.anti) notes.push(tl(`ANTI: критическое ранение на ${kw.anti}+`, `ANTI: Critical Wound on ${kw.anti}+`));
 
   // спасбросок (05.04): 1 — урон; ≥ InSv — спасён; с AP ≥ Sv — спасён (игрок выбирает лучший — это одно и то же условие «или»)
   let saved = 0;
@@ -409,10 +415,10 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
     D.forEach((pd, d) => pd > EPS && (h[Math.ceil(d / 2)] = (h[Math.ceil(d / 2)] ?? 0) + pd));
     for (let i = 0; i < h.length; i++) h[i] ??= 0;
     D = h;
-    notes.push('урон делится пополам (округление вверх)');
+    notes.push(tl('урон делится пополам (округление вверх)', 'Damage halved (rounding up)'));
   }
   if (sit.dMod) D = sit.dMod > 0 ? shift(D, sit.dMod) : clampMin1(D, sit.dMod);
-  if (kw.melta && half) notes.push('MELTA: + к D на половине дальности');
+  if (kw.melta && half) notes.push(tl('MELTA: + к D на половине дальности', 'MELTA: + to D at half range'));
   const keep = target.fnp != null ? (target.fnp - 1) / 6 : 1; // вероятность потерять каждую рану
   const lost: Dist = [0];
   D.forEach((pd, d) => pd > EPS && binom(d, keep).forEach((q, l) => (lost[l] = (lost[l] ?? 0) + pd * q)));

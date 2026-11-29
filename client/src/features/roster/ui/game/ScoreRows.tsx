@@ -3,6 +3,8 @@ import type { MissionCard } from '../../data';
 import { cardVp, type CatalogCard, type Round, type RowPick, type SecondaryMode } from '../../game';
 import { Button, Icon } from '../kit';
 import { cx } from '../util';
+import { isEn, tx } from '../common/i18n';
+import { withLang } from '../../engine/lang';
 
 /** Строка «за каждую …» — со счётчиком; остальные — один раз. */
 const perEach = (text: string) => /за кажд/i.test(text);
@@ -19,7 +21,7 @@ export function ScoreRows({
   mode,
   endOfBattle = false,
   onScore,
-  label = 'Засчитать',
+  label = tx('Засчитать', 'Score'),
 }: {
   card: MissionCard;
   blocks: number[];
@@ -35,7 +37,7 @@ export function ScoreRows({
     const [b, r] = k.split(':').map(Number);
     return { block: b!, row: r!, count };
   });
-  const preview = picks.length ? cardVp({ card: card as CatalogCard, picks, round, mode: mode ?? undefined, endOfBattle }) : null;
+  const preview = picks.length ? withLang(isEn() ? 'en' : 'ru', () => cardVp({ card: card as CatalogCard, picks, round, mode: mode ?? undefined, endOfBattle })) : null;
 
   const toggle = (b: number, r: number) =>
     setCounts((c) => {
@@ -60,13 +62,13 @@ export function ScoreRows({
         const block = card.blocks[bi]!;
         return (
           <div key={bi} className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-            <p className="text-[12px] font-semibold text-fg-3">Когда: {block.when}</p>
+            <p className="text-[12px] font-semibold text-fg-3">{tx('Когда', 'When')}: {block.when}</p>
             <ul className="mt-1 space-y-1.5">
               {block.rows.map((row, ri) => {
                 const on = counts[key(bi, ri)] != null;
                 return (
                   <li key={ri}>
-                    {ri > 0 && <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{row.or ? 'или' : row.plus ? 'и сверх того' : 'а также'}</p>}
+                    {ri > 0 && <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{row.or ? tx('или', 'or') : row.plus ? tx('и сверх того', 'plus') : tx('а также', 'and also')}</p>}
                     <div className={cx('flex items-start gap-2 rounded-lg border px-2 py-1.5', on ? 'border-accent bg-accent/10' : 'border-white/10')}>
                       <button type="button" onClick={() => toggle(bi, ri)} className="flex min-w-0 flex-1 items-start gap-2 text-left">
                         <span className={cx('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border', on ? 'border-accent bg-accent text-black' : 'border-white/30')}>
@@ -78,19 +80,19 @@ export function ScoreRows({
                         <span className="font-display block text-base font-semibold leading-none">
                           {row.plus ? '+' : ''}
                           {row.vp}
-                          <span className="ml-0.5 text-[12px]">ПО</span>
+                          <span className="ml-0.5 text-[12px]">{tx('ПО', 'VP')}</span>
                         </span>
-                        {row.max != null && <span className="block text-[12px] text-fg-3">макс. {row.max}</span>}
+                        {row.max != null && <span className="block text-[12px] text-fg-3">{tx('макс.', 'max')} {row.max}</span>}
                       </span>
                     </div>
                     {on && perEach(row.text) && (
                       <div className="mt-1 flex items-center justify-end gap-2 text-sm">
-                        <span className="text-[12px] text-fg-3">сколько:</span>
-                        <button type="button" onClick={() => step(bi, ri, -1)} className="ds-hit size-8 rounded-lg border border-white/15 active:bg-white/10" aria-label="Меньше">
+                        <span className="text-[12px] text-fg-3">{tx('сколько', 'how many')}:</span>
+                        <button type="button" onClick={() => step(bi, ri, -1)} className="ds-hit size-8 rounded-lg border border-white/15 active:bg-white/10" aria-label={tx('Меньше', 'Less')}>
                           −
                         </button>
                         <span className="w-6 text-center font-semibold tabular-nums">{counts[key(bi, ri)]}</span>
-                        <button type="button" onClick={() => step(bi, ri, 1)} className="ds-hit size-8 rounded-lg border border-white/15 active:bg-white/10" aria-label="Больше">
+                        <button type="button" onClick={() => step(bi, ri, 1)} className="ds-hit size-8 rounded-lg border border-white/15 active:bg-white/10" aria-label={tx('Больше', 'More')}>
                           +
                         </button>
                       </div>
@@ -112,7 +114,8 @@ export function ScoreRows({
         }}
       >
         {label}
-        {preview && 'vp' in preview ? ` · ${preview.vp} ПО` : ''}
+        {preview && 'vp' in preview ? ` · ${preview.vp} ${tx('ПО', 'VP')}`
+ : ''}
       </Button>
     </div>
   );

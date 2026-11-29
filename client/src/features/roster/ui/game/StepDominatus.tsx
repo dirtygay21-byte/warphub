@@ -9,6 +9,7 @@ import { useOpenCard } from './cardViewer';
 import { DiceModeSwitch } from '../common/DiceMode';
 import { useDiceMode } from '../common/useDiceMode';
 import type { GameHook } from './useGame';
+import { isEn, tx } from '../common/i18n';
 
 const SEATS: Seat[] = ['p1', 'p2'];
 
@@ -24,6 +25,7 @@ export function StepCampaign({ game, onNext }: { game: GameHook; onNext: () => v
   const state = game.state!;
   const d = state.dominatus!;
   const [phase, setPhase] = useState<CampaignPhase>(d.phase ?? 1);
+  const en = isEn();
   const location = data.locations.find((l) => l.id === d.locationId) ?? null;
   const attempt = d.phase === phase ? d.locationDraws : 0;
   const dice = useDiceMode((s) => s.mode);
@@ -41,7 +43,7 @@ export function StepCampaign({ game, onNext }: { game: GameHook; onNext: () => v
   return (
     <div className="mt-3 space-y-4">
       <CampaignFill game={game} onPhase={setPhase} />
-      <Field label="Фаза кампании">
+      <Field label={tx('Фаза кампании', 'Campaign phase')}>
         <Segmented
           value={String(phase) as '1' | '2' | '3'}
           options={data.phases.map((p) => ({ value: String(p.phase) as '1' | '2' | '3', label: `${p.phase}`, hint: p.name }))}
@@ -49,7 +51,7 @@ export function StepCampaign({ game, onNext }: { game: GameHook; onNext: () => v
         />
       </Field>
 
-      <Field label="Локация" hint="D6: 1–2 / 3–4 / 5–6">
+      <Field label={tx('Локация', 'Location')} hint="D6: 1–2 / 3–4 / 5–6">
         <div className="space-y-1.5">
           <div className="flex justify-end">
             <DiceModeSwitch />
@@ -71,16 +73,16 @@ export function StepCampaign({ game, onNext }: { game: GameHook; onNext: () => v
                       {l.rolls[0]}–{l.rolls[1]}
                     </span>
                   </span>
-                  <span className="block text-[12px] text-fg-3">{l.nameRu}</span>
+                  {!en && <span className="block text-[12px] text-fg-3">{l.nameRu}</span>}
                 </button>
               );
             })}
           {dice === 'app' ? (
             <Button className="w-full" onClick={roll}>
-              {d.locationSource === 'random' && d.phase === phase ? 'Бросить D6 ещё раз' : 'Бросить D6'}
+              {d.locationSource === 'random' && d.phase === phase ? tx('Бросить D6 ещё раз', 'Roll D6 again') : tx('Бросить D6', 'Roll D6')}
             </Button>
           ) : (
-            <p className="text-[12px] text-fg-3">Бросьте D6 сами и выберите локацию по выпавшему значению.</p>
+            <p className="text-[12px] text-fg-3">{tx('Бросьте D6 сами и выберите локацию по выпавшему значению.', 'Roll a D6 yourself and pick the location by the result.')}</p>
           )}
         </div>
       </Field>
@@ -89,30 +91,30 @@ export function StepCampaign({ game, onNext }: { game: GameHook; onNext: () => v
         <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
           <p className="font-semibold">
             {location.name}
-            {d.locationSource === 'random' && d.locationRoll ? <span className="text-fg-3"> · выпало {d.locationRoll}</span> : null}
+            {d.locationSource === 'random' && d.locationRoll ? <span className="text-fg-3"> · {tx('выпало', 'rolled')} {d.locationRoll}</span> : null}
           </p>
           <p className="mt-1 text-fg-2">
-            Бонус владельцу: <span className="font-semibold text-fg">{location.bonus}</span> — {location.bonusText}
+            {tx('Бонус владельцу', "Controller's bonus")}: <span className="font-semibold text-fg">{location.bonus}</span> — {location.bonusText}
           </p>
-          <p className="mt-1 text-fg-2">Правила зоны боевых действий (текст — на карте локации): {location.warZone.join(', ')}.</p>
+          <p className="mt-1 text-fg-2">{tx('Правила зоны боевых действий (текст — на карте локации)', 'War Zone rules (text — on the location card)')}: {location.warZone.join(', ')}.</p>
         </div>
       )}
 
       {SEATS.map((s) => (
         <ActAs key={s} game={game} seat={s}>
-          <Field label={`${state.players[s].name}: альянс`}>
+          <Field label={`${state.players[s].name}: ${tx('альянс', 'alliance')}`}>
             <Segmented
               value={d.players[s].alliance as AllianceId | null}
-              options={data.alliances.map((a) => ({ value: a.id, label: a.name, hint: a.optional ? 'по желанию' : undefined }))}
+              options={data.alliances.map((a) => ({ value: a.id, label: a.name, hint: a.optional ? tx('по желанию', 'optional') : undefined }))}
               onChange={(alliance) => game.dispatch({ type: 'dom-player-set', target: s, patch: { alliance } }) && haptic.select()}
             />
           </Field>
         </ActAs>
       ))}
-      {d.players.p1.alliance && d.players.p1.alliance === d.players.p2.alliance && <p className="text-xs text-warn">Игроки должны быть из разных альянсов.</p>}
+      {d.players.p1.alliance && d.players.p1.alliance === d.players.p2.alliance && <p className="text-xs text-warn">{tx('Игроки должны быть из разных альянсов.', 'Players must be from different alliances.')}</p>}
 
       <Button variant="primary" className="w-full" disabled={!ready} onClick={onNext}>
-        Дальше
+        {tx('Дальше', 'Next')}
       </Button>
     </div>
   );
@@ -129,14 +131,18 @@ export function StepAgendas({ game, onNext }: { game: GameHook; onNext: () => vo
   const state = game.state!;
   const d = state.dominatus!;
   const openCard = useOpenCard();
+  const en = isEn();
   const both = d.players.p1.attempt === true && d.players.p2.attempt === true;
   const ready = SEATS.every((s) => d.players[s].attempt !== null) && (!both || SEATS.every((s) => d.players[s].agenda));
 
   return (
     <div className="mt-3 space-y-4">
       <p className="text-sm leading-snug text-fg-2">
-        Agenda заменяет основную миссию колоды, только если её играют <b>оба</b> игрока. Какая Agenda — по карте Briefing вашего альянса
-        (ваш тип армии + тип армии противника).
+        {tx('Agenda заменяет основную миссию колоды, только если её играют', "Agenda replaces the deck's primary mission only if")} <b>{tx('оба', 'both')}</b>{' '}
+        {tx(
+          'игрока. Какая Agenda — по карте Briefing вашего альянса (ваш тип армии + тип армии противника).',
+          "players play it. Which Agenda — by your alliance's Briefing card (your Force Disposition + the opponent's).",
+        )}
       </p>
       {SEATS.map((s) => {
         const p = d.players[s];
@@ -148,8 +154,8 @@ export function StepAgendas({ game, onNext }: { game: GameHook; onNext: () => vo
               <Segmented
                 value={p.attempt === null ? null : p.attempt ? 'yes' : 'no'}
                 options={[
-                  { value: 'yes', label: 'Играю Agenda' },
-                  { value: 'no', label: 'Обычная основная' },
+                  { value: 'yes', label: tx('Играю Agenda', 'Playing Agenda') },
+                  { value: 'no', label: tx('Обычная основная', 'Standard primary') },
                 ]}
                 onChange={(v) => game.dispatch({ type: 'dom-player-set', target: s, patch: { attempt: v === 'yes' } }) && haptic.select()}
               />
@@ -163,10 +169,10 @@ export function StepAgendas({ game, onNext }: { game: GameHook; onNext: () => vo
                         className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-left ${p.agenda === c.id ? 'border-accent bg-accent/10' : 'border-white/10 active:bg-white/10'}`}
                       >
                         <span className="block text-sm font-semibold">{c.name}</span>
-                        <span className="block text-[12px] text-fg-3">{c.nameRu}</span>
+                        {!en && <span className="block text-[12px] text-fg-3">{c.nameRu}</span>}
                       </button>
                       <Button className="shrink-0" onClick={() => openCard?.(c.id, s)}>
-                        Карта
+                        {tx('Карта', 'Card')}
                       </Button>
                     </div>
                   ))}
@@ -178,11 +184,11 @@ export function StepAgendas({ game, onNext }: { game: GameHook; onNext: () => vo
         );
       })}
       {!both && SEATS.every((s) => d.players[s].attempt !== null) && (
-        <p className="text-xs text-fg-3">Agenda не играют: у обоих основные миссии из колоды миссий.</p>
+        <p className="text-xs text-fg-3">{tx('Agenda не играют: у обоих основные миссии из колоды миссий.', 'No Agendas: both use primary missions from the mission deck.')}</p>
       )}
-      {agendasActive(state) && <p className="text-xs text-fg-3">Agenda — основные миссии обоих игроков.</p>}
+      {agendasActive(state) && <p className="text-xs text-fg-3">{tx('Agenda — основные миссии обоих игроков.', "Agendas are both players' primary missions.")}</p>}
       <Button variant="primary" className="w-full" disabled={!ready} onClick={onNext}>
-        Дальше
+        {tx('Дальше', 'Next')}
       </Button>
     </div>
   );
@@ -213,7 +219,7 @@ function Upgrades({ game, seat, data }: { game: GameHook; seat: Seat; data: Domi
   return (
     <div className="space-y-1.5 border-t border-white/10 pt-2">
       <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">
-        Улучшения · {list.length} из {limit}
+        {tx('Улучшения', 'Upgrades')} · {list.length} {tx('из', 'of')} {limit}
       </p>
       {list.map((x) => (
         <div key={x.card} className="flex items-center gap-2 text-sm">
@@ -221,14 +227,14 @@ function Upgrades({ game, seat, data }: { game: GameHook; seat: Seat; data: Domi
             <span className="font-semibold">{x.card}</span> <span className="text-fg-3">→ {x.unit}</span>
           </span>
           <Button className="shrink-0" onClick={() => save(list.filter((y) => y.card !== x.card))}>
-            Убрать
+            {tx('Убрать', 'Remove')}
           </Button>
         </div>
       ))}
       {list.length < limit && (
         <div className="grid grid-cols-1 gap-1.5">
-          <select value={card} onChange={(e) => setCard(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-white outline-none focus:border-accent" aria-label="Карта улучшения">
-            <option value="">Карта улучшения…</option>
+          <select value={card} onChange={(e) => setCard(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-white outline-none focus:border-accent" aria-label={tx('Карта улучшения', 'Upgrade card')}>
+            <option value="">{tx('Карта улучшения…', 'Upgrade card…')}</option>
             {groups.map((g) => (
               <optgroup key={g.label} label={g.label}>
                 {g.cards
@@ -245,11 +251,11 @@ function Upgrades({ game, seat, data }: { game: GameHook; seat: Seat; data: Domi
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
             maxLength={80}
-            placeholder="Отряд (персонаж), например: Captain"
+            placeholder={tx('Отряд (персонаж), например: Captain', 'Unit (Character), e.g. Captain')}
             className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white outline-none focus:border-accent"
           />
           <Button disabled={!card || !unit.trim()} onClick={add}>
-            Добавить улучшение
+            {tx('Добавить улучшение', 'Add upgrade')}
           </Button>
         </div>
       )}

@@ -9,6 +9,7 @@
  */
 import { deckOrder } from './rng';
 import type { GameCatalog, GameState, PlayerState, Seat } from './types';
+import { tr } from '../engine/lang';
 
 /** Сколько карт тянуть в начале фазы командования. */
 export const DRAW_PER_COMMAND = 2;
@@ -55,16 +56,16 @@ export function nextDraw(s: GameState, seat: Seat): string[] {
 /** Убрать карты из колоды и сделать активными. Ошибка — строкой. */
 export function drawCards(s: GameState, seat: Seat, cards: string[], source: 'random' | 'manual'): string | null {
   const p = s.players[seat];
-  if (p.secondaryMode !== 'tactical') return 'Карты тянут только в тактическом режиме';
-  if (s.stage !== 'battle' || s.activeSeat !== seat || s.step !== 'command') return 'Карты тянут в начале своей фазы командования';
+  if (p.secondaryMode !== 'tactical') return tr('Карты тянут только в тактическом режиме', 'Cards are drawn only in Tactical mode');
+  if (s.stage !== 'battle' || s.activeSeat !== seat || s.step !== 'command') return tr('Карты тянут в начале своей фазы командования', 'Cards are drawn at the start of your Command phase');
   const left = drawsLeft(s, seat);
-  if (!cards.length) return 'Не выбраны карты';
-  if (new Set(cards).size !== cards.length) return 'Одна и та же карта дважды';
-  if (cards.length > left) return left ? `Можно вытянуть ещё ${left}` : 'В этой фазе карты уже вытянуты';
+  if (!cards.length) return tr('Не выбраны карты', 'No cards selected');
+  if (new Set(cards).size !== cards.length) return tr('Одна и та же карта дважды', 'The same card twice');
+  if (cards.length > left) return left ? tr(`Можно вытянуть ещё ${left}`, `You can draw ${left} more`) : tr('В этой фазе карты уже вытянуты', 'Cards are already drawn this phase');
   if (source === 'random') {
     const top = p.deck.slice(0, cards.length);
-    if (top.join('|') !== cards.join('|')) return 'Случайная выдача должна совпадать с верхом колоды';
-  } else if (cards.some((c) => !p.deck.includes(c))) return 'Этой карты нет в колоде';
+    if (top.join('|') !== cards.join('|')) return tr('Случайная выдача должна совпадать с верхом колоды', 'A random draw must match the top of the deck');
+  } else if (cards.some((c) => !p.deck.includes(c))) return tr('Этой карты нет в колоде', 'This card is not in the deck');
   p.deck = p.deck.filter((c) => !cards.includes(c));
   for (const id of cards) p.active.push({ id, round: s.round, source, n: ++p.drawn });
   s.drawsThisPhase += cards.length;
@@ -86,20 +87,20 @@ export function redrawWhenDrawn(
 ): string | null {
   const p = s.players[seat];
   const i = p.active.findIndex((a) => a.id === card);
-  if (i < 0) return 'Этой карты нет среди активных';
+  if (i < 0) return tr('Этой карты нет среди активных', 'This card is not among the active ones');
   if (s.stage !== 'battle' || s.activeSeat !== seat || s.step !== 'command' || p.active[i]!.round !== s.round)
-    return 'Правило «при взятии» действует сразу после взятия — в эту фазу командования';
-  if (p.secondaryMode !== 'tactical') return 'Правило «при взятии» — только в тактическом режиме';
+    return tr('Правило «при взятии» действует сразу после взятия — в эту фазу командования', 'The “when drawn” rule applies right after drawing — in this Command phase');
+  if (p.secondaryMode !== 'tactical') return tr('Правило «при взятии» — только в тактическом режиме', 'The “when drawn” rule — Tactical mode only');
   const od = catalog.cards.find((c) => c.id === card)?.onDraw;
-  if (!od) return 'У этой карты нет правила «при взятии»';
-  if (od.action === 'note') return 'Правило этой карты — выбор при взятии, без замены';
-  if (od.action === 'reshuffle' && !shuffleBack) return 'По карте эта карта возвращается в колоду и перемешивается';
-  if (od.action === 'discard' && shuffleBack) return 'По карте эта карта сбрасывается';
-  if (od.round1 && s.round !== 1) return 'Это правило «при взятии» действует только в первом раунде';
-  if (od.ifActive && !p.active.some((a) => a.id === od.ifActive)) return 'Это правило «при взятии» действует, только если активна связанная карта';
-  if (!p.deck.length) return 'В колоде не осталось карт для замены';
-  if (source === 'random' && p.deck[0] !== replacement) return 'Случайная замена должна совпадать с верхом колоды';
-  if (!p.deck.includes(replacement)) return 'Этой карты нет в колоде';
+  if (!od) return tr('У этой карты нет правила «при взятии»', 'This card has no “when drawn” rule');
+  if (od.action === 'note') return tr('Правило этой карты — выбор при взятии, без замены', 'This card’s rule is a choice when drawn, no replacement');
+  if (od.action === 'reshuffle' && !shuffleBack) return tr('По карте эта карта возвращается в колоду и перемешивается', 'Per the card, it is shuffled back into the deck');
+  if (od.action === 'discard' && shuffleBack) return tr('По карте эта карта сбрасывается', 'Per the card, it is discarded');
+  if (od.round1 && s.round !== 1) return tr('Это правило «при взятии» действует только в первом раунде', 'This “when drawn” rule applies only in battle round 1');
+  if (od.ifActive && !p.active.some((a) => a.id === od.ifActive)) return tr('Это правило «при взятии» действует, только если активна связанная карта', 'This “when drawn” rule applies only if the linked card is active');
+  if (!p.deck.length) return tr('В колоде не осталось карт для замены', 'No cards left in the deck for a replacement');
+  if (source === 'random' && p.deck[0] !== replacement) return tr('Случайная замена должна совпадать с верхом колоды', 'A random replacement must match the top of the deck');
+  if (!p.deck.includes(replacement)) return tr('Этой карты нет в колоде', 'This card is not in the deck');
   const old = p.active[i]!;
   p.deck = p.deck.filter((c) => c !== replacement);
   p.active[i] = { id: replacement, round: s.round, source, n: ++p.drawn };
@@ -117,16 +118,16 @@ export function redrawWhenDrawn(
  */
 export function swapCard(s: GameState, seat: Seat, card: string, replacement: string, shuffleBack: boolean, source: 'random' | 'manual'): string | null {
   const p = s.players[seat];
-  if (p.secondaryMode !== 'tactical') return 'Замена — только в тактическом режиме';
-  if (s.stage !== 'battle' || s.activeSeat !== seat || s.step !== 'command') return 'Замена — в конце своей фазы командования';
-  if (p.swapUsed) return 'Замена за 1 CP уже использована в этой битве';
-  if (p.cp < 1) return 'Для замены нужен 1 CP';
-  if (shuffleBack) return 'При замене карта сбрасывается, а не возвращается в колоду';
+  if (p.secondaryMode !== 'tactical') return tr('Замена — только в тактическом режиме', 'Swap — Tactical mode only');
+  if (s.stage !== 'battle' || s.activeSeat !== seat || s.step !== 'command') return tr('Замена — в конце своей фазы командования', 'Swap — at the end of your Command phase');
+  if (p.swapUsed) return tr('Замена за 1 CP уже использована в этой битве', 'The 1CP swap has already been used this battle');
+  if (p.cp < 1) return tr('Для замены нужен 1 CP', 'A swap needs 1CP');
+  if (shuffleBack) return tr('При замене карта сбрасывается, а не возвращается в колоду', 'When swapped, the card is discarded, not shuffled back');
   const i = p.active.findIndex((a) => a.id === card);
-  if (i < 0) return 'Этой карты нет среди активных';
-  if (!p.deck.length) return 'В колоде не осталось карт для замены';
-  if (source === 'random' && p.deck[0] !== replacement) return 'Случайная замена должна совпадать с верхом колоды';
-  if (!p.deck.includes(replacement)) return 'Этой карты нет в колоде';
+  if (i < 0) return tr('Этой карты нет среди активных', 'This card is not among the active ones');
+  if (!p.deck.length) return tr('В колоде не осталось карт для замены', 'No cards left in the deck for a replacement');
+  if (source === 'random' && p.deck[0] !== replacement) return tr('Случайная замена должна совпадать с верхом колоды', 'A random replacement must match the top of the deck');
+  if (!p.deck.includes(replacement)) return tr('Этой карты нет в колоде', 'This card is not in the deck');
   p.deck = p.deck.filter((c) => c !== replacement);
   const old = p.active[i]!;
   p.active[i] = { id: replacement, round: s.round, source, n: ++p.drawn };
@@ -145,13 +146,13 @@ export function commandPhasePending(s: GameState, seat: Seat, catalog: GameCatal
   const p = s.players[seat];
   if (p.secondaryMode !== 'tactical') return null;
   const left = drawsLeft(s, seat);
-  if (left > 0) return `Сначала возьмите карты вторичных миссий (ещё ${left})`;
+  if (left > 0) return tr(`Сначала возьмите карты вторичных миссий (ещё ${left})`, `Draw secondary mission cards first (${left} more)`);
   if (!p.deck.length) return null;
   for (const a of p.active) {
     const od = catalog.cards.find((c) => c.id === a.id)?.onDraw;
     if (od?.required && a.round === s.round && (!od.round1 || s.round === 1)) {
       const name = catalog.cards.find((c) => c.id === a.id)?.name ?? a.id;
-      return `«${name}»: обязательное правило «при взятии» — возьмите новую карту`;
+      return tr(`«${name}»: обязательное правило «при взятии» — возьмите новую карту`, `“${name}”: mandatory “when drawn” rule — draw a new card`);
     }
   }
   return null;
@@ -166,9 +167,9 @@ function reshuffle(p: PlayerState, seed: string, cards: string[]): void {
 /** Заметка к активной карте («маяк» — такой-то отряд, заманчивая цель — такая-то). */
 export function noteCard(s: GameState, seat: Seat, card: string, note: string): string | null {
   const a = s.players[seat].active.find((x) => x.id === card);
-  if (!a) return 'Этой карты нет среди активных';
+  if (!a) return tr('Этой карты нет среди активных', 'This card is not among the active ones');
   const t = note.trim();
-  if (t.length > 200) return 'Заметка длиннее 200 символов';
+  if (t.length > 200) return tr('Заметка длиннее 200 символов', 'The note is longer than 200 characters');
   a.note = t || undefined;
   return null;
 }

@@ -61,7 +61,9 @@ describe('экраны редактора 40K подключены к языку
   const read = (f: string) => fs.readFileSync(path.join(UI, f), 'utf8');
   test('список, редактор и «Правила» — внутри Lang40k; переключатель в шапке', () => {
     const app = read('App.tsx');
-    expect(app.match(/<Lang40k\.Provider value>/g)?.length).toBe(3);
+    // список, редактор, «Правила» + «Поле боя», «Начать игру», Test Army 40K
+    expect(app.match(/<Lang40k\.Provider value>/g)?.length).toBe(6);
+    for (const screen of ['Battlefield', 'GameScreen', 'TestArmyScreen']) expect(app).toMatch(new RegExp(`<Lang40k\\.Provider value>\\s*<${screen} `));
     for (const f of ['RosterList.tsx', 'RosterEditor.tsx', 'Rules.tsx']) expect(read(f)).toContain('<LangSwitch />');
   });
   test('подсказка правила (глоссарий) — на языке экрана', () => {
@@ -76,5 +78,27 @@ describe('экраны редактора 40K подключены к языку
         .filter((l) => />[^<{}]*[А-Яа-яЁё][^<{}]*</.test(l) || /\b(label|title|placeholder|aria-label)="[^"]*[А-Яа-яЁё]/.test(l));
       expect({ f, bare }).toEqual({ f, bare: [] });
     }
+  });
+  test('экраны игры 40K («Начать игру», карты миссий, «Поле боя», Test Army) без голого русского текста', () => {
+    const files = [
+      'Battlefield.tsx',
+      'MissionCard.tsx',
+      ...fs.readdirSync(path.join(UI, 'game')).filter((f) => f.endsWith('.tsx')).map((f) => `game/${f}`),
+      ...['GameShell.tsx', 'GameErrorBar.tsx', 'DiceMode.tsx', 'SavedGamesFrame.tsx'].map((f) => `common/${f}`),
+      ...['TestArmyScreen.tsx', 'CombatSheet.tsx', 'UnitInfo.tsx', 'Board.tsx', 'BoardSheets.tsx', 'BoardHud.tsx', 'GamePanel.tsx'].map((f) => `testarmy/${f}`),
+    ];
+    for (const f of files) {
+      const bare = read(f)
+        .split('\n')
+        .filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l))
+        .filter((l) => />[^<{}]*[А-Яа-яЁё][^<{}]*</.test(l) || /\b(label|title|placeholder|aria-label|hint|what|revealLabel|note)="[^"]*[А-Яа-яЁё]/.test(l));
+      expect({ f, bare }).toEqual({ f, bare: [] });
+    }
+    // корневые экраны подписаны на язык, иначе tx() не перерисуется при смене RU/EN
+    expect(read('game/GameScreen.tsx')).toContain('useEn();');
+    expect(read('Battlefield.tsx')).toContain('useEn();');
+    expect(read('testarmy/TestArmyScreen.tsx')).toContain('useEn();');
+    // стол общий с AoS / Kill Team / Warcry: язык модулей стола — из Lang40k (вне 40K всегда ru)
+    expect(read('testarmy/Board.tsx')).toContain("setTestArmyLang(useEn() ? 'en' : 'ru')");
   });
 });

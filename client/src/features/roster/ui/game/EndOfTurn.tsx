@@ -7,6 +7,7 @@ import { CardLink } from './CardSheet';
 import { ActAs } from './ActAs';
 import { ScoreRows } from './ScoreRows';
 import type { GameHook } from './useGame';
+import { tx } from '../common/i18n';
 
 /**
  * Конец хода (G3.4), по правилам колоды миссий: в конце каждого хода засчитывают оба игрока, начиная с того, чей ход;
@@ -20,8 +21,8 @@ export function EndOfTurn({ game }: { game: GameHook }) {
   const order: Seat[] = [active, active === 'p1' ? 'p2' : 'p1'];
   return (
     <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">Конец хода · {state.players[active].name}</p>
-      <p className="text-xs text-fg-3">Засчитывают оба игрока — сначала тот, чей ход. Невыполненные карты остаются активными.</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Конец хода', 'End of turn')} · {state.players[active].name}</p>
+      <p className="text-xs text-fg-3">{tx('Засчитывают оба игрока — сначала тот, чей ход. Невыполненные карты остаются активными.', 'Both players score — the active player first. Cards not achieved stay active.')}</p>
       {order.map((s, i) => (
         <ActAs key={s} game={game} seat={s}>
           <PlayerScoring game={game} seat={s} first={i === 0} />
@@ -60,21 +61,21 @@ function PlayerScoring({ game, seat, first }: { game: GameHook; seat: Seat; firs
       <p className="text-sm font-semibold">
         {first ? '1. ' : '2. '}
         {p.name}
-        <span className="font-normal text-fg-3"> · {seat === turn ? 'его ход' : 'ход противника'}</span>
+        <span className="font-normal text-fg-3"> · {seat === turn ? tx('его ход', 'their turn') : tx('ход противника', "opponent's turn")}</span>
       </p>
-      {nothing && <p className="mt-1 text-xs text-fg-3">Сейчас засчитывать нечего.</p>}
+      {nothing && <p className="mt-1 text-xs text-fg-3">{tx('Сейчас засчитывать нечего.', 'Nothing to score now.')}</p>}
 
       {(scoredNow.length > 0 || primaryDone.length > 0) && (
         <ul className="mt-1.5 space-y-1">
           {primaryDone.map((x, i) => (
             <li key={`p${i}`} className="text-xs text-accent">
-              ✓ Основная{primary ? ` «${primary.name}»` : ''}: {x.vp} ПО
+              ✓ {tx('Основная', 'Primary')}{primary ? ` «${primary.name}»` : ''}: {x.vp} {tx('ПО', 'VP')}
             </li>
           ))}
           {scoredNow.map((x) => (
             <li key={x.id} className="text-xs text-accent">
               <CardLink id={x.id} seat={seat} name={card(x.id)?.name ?? x.id}>
-                ✓ {card(x.id)?.name ?? x.id}: {x.vp} ПО
+                ✓ {card(x.id)?.name ?? x.id}: {x.vp} {tx('ПО', 'VP')}
               </CardLink>
             </li>
           ))}
@@ -85,14 +86,14 @@ function PlayerScoring({ game, seat, first }: { game: GameHook; seat: Seat; firs
         <div className="mt-2">
           <p className="mb-1 text-[12px] font-semibold text-fg-2">
             <CardLink id={primary.id} seat={seat} name={primary.name}>
-              Основная: {primary.name}
+              {tx('Основная', 'Primary')}: {primary.name}
             </CardLink>
           </p>
           <ScoreRows
             card={primary}
             blocks={pBlocks}
             round={state.round}
-            label="Засчитать основную"
+            label={tx('Засчитать основную', 'Score primary')}
             onScore={(picks) => {
               const ok = game.dispatch({ type: 'primary-scored', target: seat, picks });
               if (ok) haptic.ok();
@@ -108,7 +109,7 @@ function PlayerScoring({ game, seat, first }: { game: GameHook; seat: Seat; firs
             {a.n != null && <span className="mr-1 text-[12px] text-fg-3">№{a.n}</span>}
             <CardLink id={a.id} seat={seat} name={c.name} />
             {a.note && <span className="font-normal text-fg-3"> · {a.note}</span>}
-            <span className="ml-1.5 text-[12px] font-normal text-accent/80">— засчитать</span>
+            <span className="ml-1.5 text-[12px] font-normal text-accent/80">— {tx('засчитать', 'score')}</span>
           </summary>
           <div className="mt-2">
             <ScoreRows
@@ -116,7 +117,7 @@ function PlayerScoring({ game, seat, first }: { game: GameHook; seat: Seat; firs
               blocks={blocks}
               round={state.round}
               mode={p.secondaryMode}
-              label={p.secondaryMode === 'tactical' ? 'Выполнена — засчитать' : 'Засчитать'}
+              label={p.secondaryMode === 'tactical' ? tx('Выполнена — засчитать', 'Achieved — score') : tx('Засчитать', 'Score')}
               onScore={(picks) => {
                 const ok = game.dispatch({ type: 'card-scored', target: seat, card: a.id, picks });
                 if (ok) haptic.ok();
@@ -159,9 +160,9 @@ function Discard({ game, seat }: { game: GameHook; seat: Seat }) {
   const cp = !state.discardCpTaken;
   return (
     <section className="rounded-xl border border-white/10 px-3 py-2.5">
-      <p className="text-sm font-semibold">Сбросить карты · {p.name}</p>
+      <p className="text-sm font-semibold">{tx('Сбросить карты', 'Discard cards')} · {p.name}</p>
       <p className="text-[12px] text-fg-3">
-        По желанию, после подсчёта. {cp ? 'За первый сброс в этот ход — 1 CP.' : '1 CP за сброс в этот ход уже получен.'}
+        {tx('По желанию, после подсчёта.', 'Optional, after scoring.')} {cp ? tx('За первый сброс в этот ход — 1 CP.', 'The first discard this turn gives 1CP.') : tx('1 CP за сброс в этот ход уже получен.', '1CP for a discard this turn already gained.')}
       </p>
       <div className="mt-2 space-y-1.5">
         {[...p.active]
@@ -175,7 +176,7 @@ function Discard({ game, seat }: { game: GameHook; seat: Seat }) {
                   if (game.dispatch({ type: 'card-discarded', target: seat, card: a.id, forCp: cp })) haptic.select();
                 }}
               >
-                {cp ? 'Сбросить · +1 CP' : 'Сбросить'}
+                {cp ? tx('Сбросить · +1 CP', 'Discard · +1CP') : tx('Сбросить', 'Discard')}
               </Button>
             </div>
           ))}

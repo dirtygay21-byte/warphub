@@ -7,6 +7,7 @@ import { Button, Icon } from '../kit';
 import { RosterEditor } from '../RosterEditor';
 import { cx } from '../util';
 import { useOpenRoster } from './cardViewer';
+import { tx } from '../common/i18n';
 
 /**
  * Просмотр ростера игрока в игре (режим мастера, G2.12): тот же экран Roster Builder, только чтение.
@@ -31,10 +32,10 @@ export function RosterViewer({ rosterRef: r, rosters, index, onClose }: { roster
   if (!roster)
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-        <p className="font-display text-xl uppercase">Ростер не открыть</p>
-        <p className="mt-2 text-sm text-fg-3">В игре нет копии этого ростера.</p>
+        <p className="font-display text-xl uppercase">{tx('Ростер не открыть', 'Cannot open roster')}</p>
+        <p className="mt-2 text-sm text-fg-3">{tx('В игре нет копии этого ростера.', 'The game has no copy of this roster.')}</p>
         <Button className="mt-5" onClick={onClose}>
-          К игре
+          {tx('К игре', 'Back to game')}
         </Button>
       </div>
     );
@@ -68,7 +69,8 @@ export function RosterButton({ seat, className }: { seat: Seat; className?: stri
       className={cx('inline-flex items-center gap-1 rounded-full border border-accent/40 px-2 py-0.5 text-[12px] font-semibold text-accent active:bg-accent/10', className)}
     >
       <Icon name="eye" className="size-3.5" />
-      Ростер
+      {tx('Ростер', 'Roster')}
+
     </button>
   );
 }

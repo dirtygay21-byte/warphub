@@ -6,6 +6,7 @@
  * «строка + её или» засчитывается одна; «+» (plus) — сверх строки выше, не чаще её.
  */
 import { ROUNDS, type BlockTurn, type PrimaryAt, type TurnStep, type CatalogBlock, type CatalogCard, type GameCatalog, type GameState, type PlayerTotals, type Round, type RowPick, type SecondaryMode, type Seat } from './types';
+import { tr } from '../engine/lang';
 
 /** Подходит ли блок карты к раунду. 'end' — только конец битвы. */
 export function blockInRound(rounds: string, round: Round, endOfBattle = false): boolean {
@@ -93,7 +94,7 @@ export interface CardVpInput {
 
 /** Очки за отмеченные строки карты (без лимитов раунда, битвы и карты — они в G1.6). Ошибка — строкой. */
 export function cardVp({ card, picks, round, mode, endOfBattle = false }: CardVpInput): { vp: number } | { error: string } {
-  if (!picks.length) return { error: 'Не отмечено ни одной строки' };
+  if (!picks.length) return { error: tr('Не отмечено ни одной строки', 'No lines selected') };
   const seen = new Set<string>();
   const groups = new Map<string, number>();
   const counts = new Map<string, number>();
@@ -101,22 +102,22 @@ export function cardVp({ card, picks, round, mode, endOfBattle = false }: CardVp
   for (const p of picks) {
     const block = card.blocks[p.block];
     const row = block?.rows[p.row];
-    if (!block || !row) return { error: 'Такой строки на карте нет' };
-    if (!Number.isInteger(p.count) || p.count < 1 || p.count > 99) return { error: 'Количество — целое число от 1' };
+    if (!block || !row) return { error: tr('Такой строки на карте нет', 'The card has no such line') };
+    if (!Number.isInteger(p.count) || p.count < 1 || p.count > 99) return { error: tr('Количество — целое число от 1', 'The count is a whole number from 1') };
     const key = `${p.block}:${p.row}`;
-    if (seen.has(key)) return { error: 'Строка отмечена дважды' };
+    if (seen.has(key)) return { error: tr('Строка отмечена дважды', 'A line is selected twice') };
     seen.add(key);
-    if (block.mode && mode && block.mode !== mode) return { error: `Этот блок — для ${block.mode === 'fixed' ? 'фиксированного' : 'тактического'} режима` };
+    if (block.mode && mode && block.mode !== mode) return { error: tr(`Этот блок — для ${block.mode === 'fixed' ? 'фиксированного' : 'тактического'} режима`, `This block is for ${block.mode === 'fixed' ? 'Fixed' : 'Tactical'} mode`) };
     if (!blockInRound(block.rounds, round, endOfBattle))
       return {
         error: endOfBattle
-          ? 'В конце битвы засчитываются только блоки «Конец битвы»'
+          ? tr('В конце битвы засчитываются только блоки «Конец битвы»', 'At the end of the battle only “End of battle” blocks are scored')
           : block.rounds === 'end'
-            ? 'Этот блок засчитывается в конце битвы'
-            : 'Этот блок не действует в этом раунде',
+            ? tr('Этот блок засчитывается в конце битвы', 'This block is scored at the end of the battle')
+            : tr('Этот блок не действует в этом раунде', 'This block does not apply this battle round'),
       };
     const g = `${p.block}:${orGroup(block, p.row)}`;
-    if (groups.has(g)) return { error: 'Из строк, связанных «или», засчитывается одна' };
+    if (groups.has(g)) return { error: tr('Из строк, связанных «или», засчитывается одна', 'Only one of the lines linked by “or” is scored') };
     groups.set(g, p.row);
     counts.set(key, p.count);
     vp += row.max != null ? Math.min(row.vp * p.count, row.max) : row.vp * p.count;
@@ -125,8 +126,8 @@ export function cardVp({ card, picks, round, mode, endOfBattle = false }: CardVp
     const block = card.blocks[p.block]!;
     if (!block.rows[p.row]!.plus) continue;
     const base = counts.get(`${p.block}:${plusBase(block, p.row)}`);
-    if (base == null) return { error: '«Сверх того» засчитывается только вместе со строкой выше' };
-    if (p.count > base) return { error: '«Сверх того» — не чаще строки выше' };
+    if (base == null) return { error: tr('«Сверх того» засчитывается только вместе со строкой выше', '“Plus” is scored only together with the line above') };
+    if (p.count > base) return { error: tr('«Сверх того» — не чаще строки выше', '“Plus” — no more often than the line above') };
   }
   return { vp };
 }

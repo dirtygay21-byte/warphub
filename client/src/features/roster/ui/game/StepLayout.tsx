@@ -4,6 +4,7 @@ import { MapCredit, MapPanel } from '../Battlefield';
 import { Button } from '../kit';
 import { cx } from '../util';
 import type { GameHook } from './useGame';
+import { txName, tx } from '../common/i18n';
 
 const LETTERS = ['A', 'B', 'C'];
 
@@ -19,7 +20,7 @@ export function StepLayout({ game, onNext }: { game: GameHook; onNext: () => voi
   const locked = !!state.players.p1.role;
   const chosen = battlefield.layouts.find((l) => l.id === state.layoutId);
   const dep = chosen && battlefield.deployments.find((d) => d.id === chosen.deployment);
-  const depName = (id: string) => battlefield.deployments.find((d) => d.id === id)?.nameRu ?? id;
+  const depName = (id: string) => txName(battlefield.deployments.find((d) => d.id === id)) ?? id;
 
   const setLayout = (layoutId: string, random: boolean) => {
     const ok = game.dispatch(
@@ -43,7 +44,7 @@ export function StepLayout({ game, onNext }: { game: GameHook; onNext: () => voi
               state.layoutId === l.id ? 'border-accent bg-accent/15' : 'border-white/10 bg-white/[0.03] active:bg-white/10',
             )}
           >
-            <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">Раскладка</span>
+            <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Раскладка', 'Layout')}</span>
             <span className="font-display block text-2xl font-semibold leading-none">{LETTERS[i]}</span>
             <span className="mt-1 block break-words text-[12px] leading-tight text-fg-3">{depName(l.deployment)}</span>
           </button>
@@ -51,15 +52,15 @@ export function StepLayout({ game, onNext }: { game: GameHook; onNext: () => voi
       </div>
       {!locked && (
         <Button className="w-full" onClick={draw}>
-          {state.layoutId ? 'Тянуть раскладку заново' : 'Случайная раскладка'}
+          {state.layoutId ? tx('Тянуть раскладку заново', 'Draw layout again') : tx('Случайная раскладка', 'Random layout')}
         </Button>
       )}
-      {locked && <p className="text-xs text-fg-3">Атакующий и защитник уже определены — раскладка закреплена.</p>}
+      {locked && <p className="text-xs text-fg-3">{tx('Атакующий и защитник уже определены — раскладка закреплена.', 'Attacker and Defender are already set — the layout is locked.')}</p>}
 
       {chosen && dep && <MapPanel key={chosen.id} layout={chosen} dep={dep} letter={LETTERS[opts.findIndex((l) => l.id === chosen.id)] ?? ''} />}
 
       <Button variant="primary" className="w-full" disabled={!state.layoutId} onClick={onNext}>
-        Далее: атакующий и защитник
+        {tx('Далее: атакующий и защитник', 'Next: Attacker and Defender')}
       </Button>
       <MapCredit data={battlefield} />
     </div>

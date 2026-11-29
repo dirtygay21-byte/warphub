@@ -7,6 +7,7 @@
  */
 import { loadGame, serializeGame } from './serialize';
 import type { GameCatalog, GameEvent, GameState } from './types';
+import { tr } from '../engine/lang';
 
 /** Хранилище с интерфейсом localStorage (getItem/setItem/removeItem). */
 export interface KeyValueStore {
@@ -33,7 +34,7 @@ export function readSavedGame(store: KeyValueStore, key: string, catalog: GameCa
   }
   if (text == null) return { kind: 'none' };
   const r = loadGame(text, catalog);
-  if (!r.ok || !r.events) return { kind: 'bad', error: r.ok ? 'В сохранении нет журнала игры' : `${r.error}${r.seq ? ` (событие №${r.seq})` : ''}` };
+  if (!r.ok || !r.events) return { kind: 'bad', error: r.ok ? tr('В сохранении нет журнала игры', 'The save has no game log') : `${r.error}${r.seq ? ` (событие №${r.seq})` : ''}` };
   return { kind: 'ok', events: r.events, state: r.state, warnings: r.warnings };
 }
 
@@ -44,7 +45,7 @@ export function writeSavedGame(store: KeyValueStore, key: string, events: readon
     store.setItem(key, serializeGame(events, catalog));
     return null;
   } catch (e) {
-    return `Игру не удалось сохранить на устройстве: ${e instanceof Error ? e.message : String(e)}`;
+    return tr(`Игру не удалось сохранить на устройстве: ${e instanceof Error ? e.message : String(e)}`, `Could not save the game on this device: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
