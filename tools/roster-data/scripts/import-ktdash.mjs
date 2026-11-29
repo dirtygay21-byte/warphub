@@ -181,6 +181,16 @@ function applyOfficialUpdates(teamFiles, official, rep) {
   for (const it of official.items) {
     const t = teamFiles[it.team];
     if (!t) { rep.errors.push(`официальная правка ${it.id}: нет команды ${it.team}`); continue; }
+    if (it.set) { // характеристики оперативника или профиль оружия (правка GW «stat changed to …»)
+      const ops = t.operatives.filter((o) => o.name.includes(it.target.operative));
+      const objs = it.target.weapon
+        ? ops.flatMap((o) => o.weapons.filter((w) => w.name === it.target.weapon).flatMap((w) => w.profiles.filter((pr) => pr.name === (it.target.profile ?? ''))))
+        : ops.map((o) => o.stats);
+      if (!objs.length) { rep.errors.push(`официальная правка ${it.id}: не найдено (${JSON.stringify(it.target)})`); continue; }
+      for (const o of objs) Object.assign(o, it.set);
+      applied++;
+      continue;
+    }
     const hits = [];
     if (it.target.ploy) for (const p of t.ploys) if (p.name === it.target.ploy) hits.push(p);
     if (it.target.equipment) for (const e of t.equipment ?? []) if (e.name === it.target.equipment) hits.push(e);

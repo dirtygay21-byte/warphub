@@ -571,6 +571,279 @@
    "replace": "It’s also ignored for victory conditions and scoring VPs if either require operatives to ‘escape’, ‘survive’ or be incapacitated by enemy operatives, determining",
    "doc": "Kill Team Team Rules: inquisitorial_agents (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
    "id": "INQ-E2"
+  },
+  {
+   "team": "CHAOS-LEG",
+   "target": {
+    "ability": "Soul Gorge"
+   },
+   "find": "After this operative fights or retaliates, if it is not incapacitated, but it incapacitated an enemy operative during that sequence, it regains D3+1 lost wounds",
+   "replace": "After this operative fights or retaliates, if it isn’t incapacitated, but it incapacitated an enemy operative or inflicted Critical Dmg during that sequence, it regains up to D3+1 lost wounds",
+   "doc": "Kill Team Team Rules: legionaries (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "LEG-E1"
+  },
+  {
+   "team": "TAU-PF",
+   "target": {
+    "ploy": "Saviour Protocols"
+   },
+   "find": "That friendly DRONE operative is only in cover if the original target was",
+   "replace": "That friendly DRONE operative is only in cover or obscured if the original target was",
+   "doc": "Kill Team Team Rules: pathfinders (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "PF-E1"
+  },
+  {
+   "team": "IMP-PHO",
+   "target": {
+    "ability": "*Detonate"
+   },
+   "find": "In a killzone that uses the close quarters rule, this weapon has the Lethal 5+ weapon rule",
+   "replace": "In a killzone that uses the close quarters rules (e.g. Killzone: Tomb World), this weapon has the Lethal 5+ weapon rule",
+   "doc": "Kill Team Team Rules: phobos_strike_team (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "PHO-E1"
+  },
+  {
+   "team": "CHAOS-PM",
+   "target": {
+    "ability": "*Toxic"
+   },
+   "find": "against an enemy operative that has one of your Poison tokens, add 1 to both Dmg stats of this weapon",
+   "replace": "against an enemy operative that had one of your Poison tokens at the start of that action, add 1 to both Dmg stats of this weapon",
+   "doc": "Kill Team Team Rules: plague_marines (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "PM-E1"
+  },
+  {
+   "team": "CHAOS-LEG",
+   "target": {
+    "ploy": "Fickle Fates"
+   },
+   "find": "that friendly operative's ranged weapons have the Balanced weapon rule.   \nWhenever an operative is shooting a ready friendly LEGIONARY TZEENTCH operative",
+   "replace": "that friendly operative’s ranged weapons have the Balanced weapon rule.; if the weapon already has that weapon rule (e.g. reaper chaincannon), it has the Relentless weapon rule.   \nWhenever an operative is shooting a ready friendly LEGIONARY TZEENTCH operative",
+   "doc": "Kill Team Team Rules: legionaries (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "LEG-E2"
+  },
+  {
+   "team": "CHAOS-LEG",
+   "target": {
+    "ability": "Unleash Daemon"
+   },
+   "find": "inflicts 1 less damage on this operative.  \nIf this operative has the NURGLE keyword, you cannot reduce the damage of an attack dice by more than 1. In other words, you cannot use both rules to reduce Normal Dmg of 4 or more by 2.",
+   "replace": "inflicts 1 less damage on this operative. This isn’t cumulative with the Disgusting Vigour rule (see Marks of Chaos faction rule).",
+   "doc": "Kill Team Team Rules: legionaries (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "LEG-E3"
+  },
+  {
+   "team": "CHAOS-MW",
+   "target": {
+    "ability": "Jump Pack"
+   },
+   "find": "If it would BOOST during the Charge action, don't add the additional 2\" to its move allowance.",
+   "replace": "If it would BOOST during the Charge action, its move allowance cannot be higher than 6\".",
+   "doc": "Kill Team Team Rules: murderwing (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "MW-E1"
+  },
+  {
+   "team": "CHAOS-NC",
+   "target": {
+    "ploy": "Vox Scream"
+   },
+   "find": "If there are no other enemy operatives eligible to be activated, this ploy has no effect.",
+   "replace": "If there are no other enemy operatives eligible to be activated, this ploy has no effect. This ploy costs you 1 additional CP for each previous time you’ve used it during the battle (e.g. 1CP the first time you would use it, 2CP the second time, etc.).",
+   "doc": "Kill Team Team Rules: nemesis_claw (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "NC-E1"
+  },
+  {
+   "team": "IMP-NOV",
+   "target": {
+    "ploy": "Defenders Of The Faith"
+   },
+   "find": "on that friendly operative from one success",
+   "replace": "on that friendly operative from one normal success",
+   "doc": "Kill Team Team Rules: novitiates (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "NOV-E1"
+  },
+  {
+   "team": "IMP-NOV",
+   "target": {
+    "ability": "Whip Into Frenzy"
+   },
+   "find": "add 1\" to its Move stat, it can perform two Fight actions",
+   "replace": "add 1 to its APL stat, add 1” to its Move stat, and it can perform two Fight actions",
+   "doc": "Kill Team Team Rules: novitiates (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "NOV-E2"
+  },
+  {
+   "team": "TAU-PF",
+   "target": {
+    "ability": "Art Of War"
+   },
+   "find": "STRATEGIC GAMBIT. Select one of the following",
+   "replace": "STRATEGIC GAMBIT if this operative is in the killzone. Select one of the following",
+   "doc": "Kill Team Team Rules: pathfinders (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "PF-E2"
+  },
+  {
+   "team": "CHAOS-PM",
+   "target": {
+    "ploy": "Virulent Poison"
+   },
+   "find": "before or after it performs an action.\r One enemy operative within 3\" of, or visible to and within 7\" of, that operative gains one of your Poison tokens (if it does not already have one).",
+   "replace": "before or after it performs an action. Select one of the following:\n- One enemy operative within 3” of, or visible to and within 7\" of, that operative gains one of your Poison tokens (if it doesn’t already have one).\n- Roll 2D6: if the result is 7+, one enemy operative within 7\" of that operative gains one of your Poison tokens (if it doesn’t already have one).",
+   "doc": "Kill Team Team Rules: plague_marines (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "PM-E2"
+  },
+  {
+   "team": "IMP-RAT",
+   "target": {
+    "ploy": "Sniper Positions"
+   },
+   "find": "Whenever a friendly RATLING operative is more than 6\" from enemy operatives and has Heavy Terrain within its Control Range, the Stationary profile of its rifle (if any) has the Silent weapon rule",
+   "replace": "Whenever a friendly RATLING operative is more than 6\" from enemy operatives and within 1\" of Heavy terrain, the stationary profile of its rifle (if any) has the Silent weapon rule",
+   "doc": "Kill Team Team Rules: ratlings (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "RAT-E1"
+  },
+  {
+   "team": "IMP-SANC",
+   "target": {
+    "ability": "Cherub"
+   },
+   "find": "Whenever this operative has a Conceal order and is in cover, it cannot be selected as a valid target, taking precedence over all other rules (e.g. Vantage terrain",
+   "replace": "Whenever this operative has a Conceal order and is in cover, it cannot be selected as a valid target, taking precedence over all other rules (e.g. Seek, Vantage terrain) except being within 2\".",
+   "doc": "Kill Team Team Rules: sanctifiers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "SANC-E1"
+  },
+  {
+   "team": "IMP-SANC",
+   "target": {
+    "ability": "Conversion Field"
+   },
+   "find": "Whenever an operative more than 6\" from this operative is shooting a friendly SANCTIFIER operative within 6\" of this operative, improve that friendly operative's Save stat by 1",
+   "replace": "Whenever an operative more than 6\" from this operative is shooting a friendly SANCTIFIER operative within 6\" of this operative, improve that friendly operative’s Save stat by 1 and worsen the x of the Piercing weapon rule by 1 (if any). Note that Piercing 1 would therefore be ignored",
+   "doc": "Kill Team Team Rules: sanctifiers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "SANC-E2"
+  },
+  {
+   "team": "TAU-VESP",
+   "target": {
+    "ploy": "Aerial Agility"
+   },
+   "find": "Whenever an operative is shooting a friendly VESPID STINGWING operative while counteracting, or",
+   "replace": "Whenever an operative is shooting a friendly VESPID STINGWING operative while counteracting or interrupting,",
+   "doc": "Kill Team Team Rules: vespid_stingwings (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "VESP-E1"
+  },
+  {
+   "team": "TAU-VESP",
+   "target": {
+    "ploy": "Airborne Predators"
+   },
+   "find": "Whenever a friendly VESPID STINGWING operative moves or uses FLY, its weapons have the Balanced weapon rule until the end of that activation",
+   "replace": "Whenever a friendly VESPID STINGWING operative moves or uses FLY during its activation, its weapons have the Balanced weapon rule until the end of that activation",
+   "doc": "Kill Team Team Rules: vespid_stingwings (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "VESP-E2"
+  },
+  {
+   "id": "RAV-E1",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Prime"
+   },
+   "set": {
+    "wounds": 19
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘19’"
+  },
+  {
+   "id": "RAV-E2",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Felltalon"
+   },
+   "set": {
+    "wounds": 18
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
+  },
+  {
+   "id": "RAV-E3",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Tremorscythe"
+   },
+   "set": {
+    "wounds": 18
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
+  },
+  {
+   "id": "RAV-E4",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Venomspitter"
+   },
+   "set": {
+    "wounds": 18
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
+  },
+  {
+   "id": "FELL-E3",
+   "team": "CHAOS-FELL",
+   "target": {
+    "operative": "Fellgor Mangler",
+    "weapon": "Vicious Claws"
+   },
+   "set": {
+    "hit": "4+"
+   },
+   "doc": "Kill Team Team Rules: fellgor_ravagers (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Mangler, Vicious claws weapon profile (карточка: 4 4+ 4/6)"
+  },
+  {
+   "id": "HKY-E3",
+   "team": "VOT-HKY",
+   "target": {
+    "operative": "Yaegir",
+    "weapon": "Bolt Shotgun",
+    "profile": "Long Range"
+   },
+   "set": {
+    "dmg": "2/3"
+   },
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Theyn & Warrior, Bolt shotgun (long range): Dmg stat changed to ‘2/3’"
+  },
+  {
+   "id": "SCT-E1",
+   "team": "IMP-SCT",
+   "target": {
+    "operative": "Scout Sergeant",
+    "weapon": "Fists"
+   },
+   "set": {
+    "atk": "4"
+   },
+   "doc": "Kill Team Team Rules: scout_squad (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: карточка Scout Sergeant, Fists 4 3+ 3/4"
+  },
+  {
+   "id": "RAV-E5",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Warrior"
+   },
+   "set": {
+    "wounds": 18
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
+  },
+  {
+   "id": "RAV-E6",
+   "team": "TYR-RAV",
+   "target": {
+    "operative": "Ravener Wrecker"
+   },
+   "set": {
+    "wounds": 18
+   },
+   "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
   }
  ],
  "notApplied": [
