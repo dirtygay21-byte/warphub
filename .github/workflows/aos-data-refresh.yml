@@ -36,6 +36,12 @@ jobs:
             echo "$t: $(wc -c < wahapedia-aos-csv/$t.csv) bytes, sha256 $(sha256sum wahapedia-aos-csv/$t.csv | cut -c1-16)"
           done
           echo "Last_update:"; cat wahapedia-aos-csv/Last_update.csv
+      - name: Keep the export for review (private artifact, 3 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: wahapedia-aos-csv
+          path: tools/roster-data/wahapedia-aos-csv/
+          retention-days: 3
       - name: Import and repair
         working-directory: tools/roster-data
         run: |
