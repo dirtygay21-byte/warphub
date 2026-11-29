@@ -623,6 +623,8 @@ tools/roster-data/tests/kt-data.test.ts                              струк�
   оружия этапов 1–2 (`scripts/kt-pdf/compare.py <team.json> <pdf -layout> <pdf raw> <weaponRules.json>`): правки `set` (Wounds Raveners,
   Mangler vicious claws, Yaegir bolt shotgun, Scout Sergeant fists). Принимается только текст, который есть и в теле PDF (не только в
   Update Log): старые записи лога, позже изменённые снова, отбрасываются. Карточки, которые скрипт не разобрал (две колонки), не сверены.
+  Этап 3 (30.11.2026, 17 команд: AOD, BC, BOK, COR, DKK, ESS, FSKB, HKS, HIER, KAS, KOM, VDT, WC, WS, WK, WB, XV26) — сверены все 47 команд
+  с PDF. Не сверены характеристики карточек, которые скрипт не разобрал (INQ, DW, MW, SPECT, CI, WS, XV26 и отдельные оперативники).
 - Русский интерфейс (вариант А, 28.11.2026): термины — «English (Русский)», словарь `client/src/features/roster/skirmish/ktTerms.ts`
   (перевод WarpHub; официального русского Kill Team нет). Тексты правил остаются английскими (источник один).
 
