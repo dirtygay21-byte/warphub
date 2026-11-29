@@ -1,4 +1,5 @@
 import type { AosPointsLimit, LoreKind, Season } from './types';
+import { aos } from './aosTerms';
 
 /**
  * Правила формирования армии Age of Sigmar 4, General’s Handbook 2026-27 (matched play).
@@ -42,7 +43,7 @@ export function nextAuxiliarySurcharge(count: number): number {
   return AOS_RULES.auxiliarySurcharge * count;
 }
 
-export const LORE_LABEL: Record<LoreKind, string> = { spell: 'Заклинания', prayer: 'Молитвы', manifestation: 'Манифестации' };
+export const LORE_LABEL: Record<LoreKind, string> = { spell: aos('Spells'), prayer: aos('Prayers'), manifestation: aos('Manifestations') };
 
 /**
  * Сезоны General’s Handbook. Единственное место в клиенте, где перечислены сезоны:

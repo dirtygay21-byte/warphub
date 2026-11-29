@@ -12,6 +12,7 @@ import { DiceHead } from '../common/DiceMode';
 import { useDiceMode } from '../common/useDiceMode';
 import { ChoiceField } from '../common/GameControls';
 import type { AosGameHook } from './useAosGame';
+import { aos } from '../../aos/aosTerms';
 
 /** Подготовка: шаги по порядку General's Handbook; каждый шаг — отдельная карточка, готовые отмечены. */
 export function AosSetup({ game, rosters, index }: { game: AosGameHook; rosters: AosRoster[]; index: AosIndex }) {
@@ -27,7 +28,7 @@ export function AosSetup({ game, rosters, index }: { game: AosGameHook; rosters:
         ))}
         <p className="text-[12px] text-fg-3">Число вспомогательных отрядов берётся из ростера: у кого их меньше, получает +{bp.cp.fewerAuxiliaries} CP в каждом раунде.</p>
       </Step>
-      <Step n={2} title="Батлплан" done={!!s.battleplan}>
+      <Step n={2} title={aos('Battleplan')} done={!!s.battleplan}>
         <StepBattleplan game={game} />
       </Step>
       <Step n={3} title="Атакующий и защитник" done={!!atk}>
@@ -212,7 +213,7 @@ function StepBattleplan({ game }: { game: AosGameHook }) {
       )}
       {(manual || dice === 'manual') && (
         <ChoiceField
-          label="Батлплан"
+          label={aos('Battleplan')}
           placeholder="Батлплан по броску или договорённости…"
           value={s.battleplan ?? ''}
           inlineMax={0}

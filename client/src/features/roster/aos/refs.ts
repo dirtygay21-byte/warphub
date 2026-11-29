@@ -2,6 +2,7 @@ import { isSeasonal, seasonActive } from './rules';
 import { placedUnits, type AosLookup } from './engine';
 import type { AosEnhancementTable, AosEnhancementType, AosLore, AosRoster, AosRule, AosWarscroll, LoreKind } from './types';
 import { cleanRuleText } from '../text';
+import { aos } from './aosTerms';
 
 /*
  * Связи между правилами, которые в данных есть только в тексте:
@@ -111,7 +112,7 @@ export function grantsOf(r: AosRoster, L: AosLookup): Grant[] {
   };
   const f = r.formationId ? L.formation.get(r.formationId) : null;
   if (f) add(`Построение «${f.name}»`, f.rules);
-  add('Боевые черты', L.faction.battleTraits);
+  add(aos('Battle Traits'), L.faction.battleTraits);
   const units = new Map<string, AosWarscroll>();
   for (const p of placedUnits(r, L)) if (p.ws) units.set(p.ws.id, p.ws);
   for (const ws of units.values()) add(ws.name, ws.abilities);
@@ -257,9 +258,9 @@ export function terrainPlacementOf(ws: AosWarscroll, L: AosLookup): TerrainPlace
     const text = cleanRuleText(rule.text);
     if (re.test(text) && SETS_UP.test(text)) rules.push({ rule, from });
   };
-  for (const r of L.faction.battleTraits) take(r, 'Боевая черта фракции');
+  for (const r of L.faction.battleTraits) take(r, aos('Faction Battle Trait'));
   for (const f of L.faction.formations) for (const r of f.rules) take(r, `Построение: ${f.name}`);
-  for (const r of ws.abilities) if (/deployment phase/i.test(r.timing ?? '')) rules.push({ rule: r, from: 'Варскролл террейна' });
+  for (const r of ws.abilities) if (/deployment phase/i.test(r.timing ?? '')) rules.push({ rule: r, from: aos('Terrain warscroll') });
   const measures = [...new Set(rules.flatMap((r) => measuresOf(r.rule.text)))];
   return { ws, rules, measures };
 }
