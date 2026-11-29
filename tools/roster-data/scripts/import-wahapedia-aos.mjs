@@ -503,7 +503,7 @@ export function importAos(src, { curated, eligibility }) {
       if (!season) {
         // Army of Renown, Spearhead, Path to Glory — в конструктор не входят (у них type_name = имя армии/режима).
         // Таблица основного типа без сезона — новая, ещё не размеченная в curated.json: об этом нужно знать.
-        if (CORE_TABLES.has(typeName)) report.warnings.push(`${fid}: таблица «${subName}» (${typeName}) не размечена в curated.json — пропущена`);
+        if (CORE_TABLES.has(typeName)) report.warnings.push(`${fid}: таблица «${subName}» (${typeName}, ${sid}) не размечена в curated.json — пропущена`);
         continue;
       }
       if (!seasonActive(curated, season)) continue; // сезон закончился (curated.json → seasonInfo)

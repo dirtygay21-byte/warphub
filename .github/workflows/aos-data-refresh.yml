@@ -45,7 +45,7 @@ jobs:
       - name: Faction diff (Fyreslayers → Khazalite Holds)
         working-directory: tools/roster-data
         continue-on-error: true
-        run: node scripts/aos-faction-diff.mjs --old FY --new KH
+        run: node scripts/aos-faction-diff.mjs --old FY --new KH | tail -80
       - name: Import and repair
         id: import
         working-directory: tools/roster-data
@@ -59,8 +59,13 @@ jobs:
         if: always() && steps.import.outcome == 'success'
         working-directory: tools/roster-data
         run: |
-          git clone -q --depth 1 https://github.com/BSData/age-of-sigmar-4th /tmp/aos4
-          git -C /tmp/aos4 log -1 --format="BSData %h %cs %s"
+          if ! GIT_TERMINAL_PROMPT=0 git -c http.extraheader= clone -q --depth 1 https://github.com/BSData/age-of-sigmar-4th.git /tmp/aos4; then
+            echo "git clone failed; trying the codeload tarball"
+            mkdir -p /tmp/aos4 && curl -fsSL https://codeload.github.com/BSData/age-of-sigmar-4th/tar.gz/HEAD | tar -xz -C /tmp/aos4 --strip-components=1
+            curl -fsSL https://api.github.com/repos/BSData/age-of-sigmar-4th/commits?per_page=1 | python3 -c "import json,sys; c=json.load(sys.stdin)[0]; print('BSData', c['sha'][:7], c['commit']['committer']['date'])" || true
+          else
+            git -C /tmp/aos4 log -1 --format="BSData %h %cs %s"
+          fi
           python3 scripts/bsdata-aos-compare.py /tmp/aos4
       - name: Tests (with the CSV export present)
         if: always() && steps.import.outcome == 'success'

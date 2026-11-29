@@ -49,3 +49,8 @@ console.log(`== правила ${NEW}: ${fa.length}`);
 for (const [k, v] of Object.entries(groups)) console.log(`  ${k}: ${v.length} — ${v.slice(0, 12).join('; ')}${v.length > 12 ? '…' : ''}`);
 const oldNames = new Set([...(old.battleTraits ?? []), ...(old.formations ?? []), ...(old.enhancementTypes ?? []).flatMap((t) => t.items ?? t.enhancements ?? []), ...(old.lores ?? [])].map((x) => x?.name).filter(Boolean));
 console.log(`== названия правил ${OLD} (данные приложения), которых нет у ${NEW}: ${[...oldNames].filter((n) => !fa.some((a) => a.name === n)).join('; ') || '—'}`);
+console.log(`== подтипы правил ${NEW} (id | тип | название | legend | описание)`);
+for (const t of csv('Faction_ability_subtypes').filter((x) => x.faction_id === NEW))
+  console.log(`  ${t.id} | ${types.get(t.type_id) ?? t.type_id} | ${t.name} | ${(t.legend ?? '').slice(0, 80)} | ${(t.description ?? '').replace(/<[^>]+>/g, '').slice(0, 160)}`);
+console.log(`== правила ${NEW} с очками (points_type/points)`);
+for (const a of fa.filter((x) => x.points || x.points_type)) console.log(`  ${a.subtype_name} / ${a.name}: ${a.points_type} ${a.points}`);
