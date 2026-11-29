@@ -606,9 +606,14 @@ tools/roster-data/tests/kt-data.test.ts                              струк�
 - Состав команды — текст источника (`composition`); универсального снаряжения в источнике нет.
 - Сервер: `GET /roster/data/kt/:name` (`index` или id команды), только с доступом к WarpBuilder.
 - Сверка 29.11.2026: ktdash `3d6e5c0` (2026-11-28) — `seed-data.json` не менялся с `ac51dca` (2026-09-21), данные команд те же
-  (обновлён только коммит источника). **Пробел:** официальное обновление GW «Kill Team: October Update» (28.10.2026: Breach для
-  10 команд, правки 16 команд, Tomb World без особых правил террейна) в ktdash не внесено — в WarpHub его тоже нет; правки
-  вручную не вносятся без официального документа (решение — за владельцем).
+  (обновлён только коммит источника). Импорт ktdash `f86e116` (2026-11-29): у Pathfinders Assault Grenadier добавлены frag и krak grenade.
+  **Официальные правки GW поверх ktdash (решение владельца 29.11.2026):** «Kill Team: October Update» (28.10.2026) в ktdash не внесено —
+  правки Errata October ’26 из PDF правил команд (warhammer-community.com, скачаны 29.11.2026, в git не кладутся) записаны дословно в
+  `tools/roster-data/kt/official-updates.json` и применяются `import-ktdash.mjs` после импорта (find → replace; ошибка — в `import-report.json`).
+  Применено 26 правок (Breach для миссионных действий, «completed the activation», «wounded at the start of the action» и др.).
+  Не применено (список `notApplied`): правила, где в ktdash более старая редакция, чем у GW до октября (Blooded Ogryn Slow-Witted,
+  Pathfinders Markerlights до 5 токенов, Vespid Communion Helm) — ktdash отстаёт и по прежним эррата; Exodite Dragon Masters (нет команды);
+  основные правила, Approved Ops и Rules Commentary (в WarpHub не хранятся). Сверка всей команды с PDF — отдельная задача.
 - Русский интерфейс (вариант А, 28.11.2026): термины — «English (Русский)», словарь `client/src/features/roster/skirmish/ktTerms.ts`
   (перевод WarpHub; официального русского Kill Team нет). Тексты правил остаются английскими (источник один).
 
