@@ -7,6 +7,7 @@ import type { ComputedRoster, ComputedUnit } from '../engine/compute';
 import type { Datasheet, WeaponProfile } from '../engine/types';
 import type { Target, WeaponInput } from './combat';
 import { shootProfile, type ShootProfile } from './shooting40k';
+import { tl } from './lang';
 
 export type AttackRow = {
   id: string;
@@ -99,10 +100,10 @@ export function targetFrom(cr: ComputedRoster, uid: string): { target: Target; n
   const W = num(st.W);
   if (T == null || Sv == null || W == null) return null;
   const notes: string[] = [];
-  if (leaders.length) notes.push(`персонажи ${leaders.map((l) => l.ds!.name).join(', ')} не учитываются — считается отряд ${ds.name}`);
-  if (ds.stats.length > 1) notes.push(`у отряда несколько профилей — взят «${st.name}»`);
+  if (leaders.length) notes.push(tl(`персонажи ${leaders.map((l) => l.ds!.name).join(', ')} не учитываются — считается отряд ${ds.name}`, `Characters ${leaders.map((l) => l.ds!.name).join(', ')} are ignored — the ${ds.name} unit is used`));
+  if (ds.stats.length > 1) notes.push(tl(`у отряда несколько профилей — взят «${st.name}»`, `the unit has several profiles — “${st.name}” is used`));
   // Stealth (24): если способность есть у каждой модели отряда, отряд получает преимущество укрытия против дальнобойных атак
   const stealth = [main, ...leaders].every((c) => c.ds!.abilities.some((a) => a.type === 'core' && a.name.toLowerCase() === 'stealth'));
-  if (stealth) notes.push('Stealth: цель считается в укрытии против стрельбы');
+  if (stealth) notes.push(tl('Stealth: цель считается в укрытии против стрельбы', 'Stealth: the target counts as having cover against shooting'));
   return { target: { models: Math.max(1, main.models), T, Sv, inv: st.inv ? num(st.inv) : null, W, fnp: fnpOf(ds), keywords: [...ds.keywords, ...ds.factionKeywords] }, notes, stealth };
 }

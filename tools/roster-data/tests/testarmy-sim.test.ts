@@ -166,3 +166,30 @@ test('Нажатие к далёкой точке: сдвиг урезан до 
   const k = clampShift(am, from, Object.keys(from), 0, 30);
   assert.ok(Math.abs(30 * k - 6) < 1e-3);
 });
+
+test('Test Army 40K в режиме EN: фазы, действия, подсказки и причины — по-английски; по умолчанию — по-русски', async () => {
+  const { setTestArmyLang } = await import('../../../client/src/features/roster/testarmy/lang');
+  const { FORMATIONS, ARMY_COLORS, COHERENCY_40K } = await import('../../../client/src/features/roster/testarmy');
+  const CYR = /[А-Яа-яЁё]/;
+  const texts = () =>
+    [
+      ...rules40k.phases.map((p) => p.label),
+      rules40k.source,
+      COHERENCY_40K.source,
+      ...FORMATIONS.map((f) => f.label),
+      ...ARMY_COLORS.map((c) => c.name),
+      ...['command', 'movement', 'shooting', 'charge', 'fight'].flatMap((phase) =>
+        [ctx({ phase }), ctx({ phase, placed: false, active: false, engaged: true, flags: { moved: 'advance', shocked: true } })].flatMap((c) =>
+          rules40k.actions(c).flatMap((a) => [a.label, a.hint ?? '', a.blocked ?? '']),
+        ),
+      ),
+    ].filter(Boolean);
+  try {
+    setTestArmyLang('en');
+    const en = texts();
+    assert.deepEqual(en.filter((x) => CYR.test(x)), []);
+  } finally {
+    setTestArmyLang('ru');
+  }
+  assert.equal(rules40k.phases[0]!.label, 'Командование');
+});

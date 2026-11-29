@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ARMY_COLORS } from '../../testarmy';
 import { cx } from '../util';
 import { Dice } from './GamePanel';
+import { useT } from '../common/i18n';
 
 /**
  * Оформление стола Test Army в стиле battle report (27.11.2026): верхняя полоса армий и крупные баннеры событий поверх поля.
@@ -12,6 +13,7 @@ export type HudArmy = { key: string; name: string; color: string; placed: number
 
 /** Полоса армий: название в цвете армии, сколько отрядов на столе; нажатие на цвет — выбрать другой. */
 export function ArmyBar({ armies, onColor }: { armies: HudArmy[]; onColor?: (key: string, hex: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="relative flex items-stretch gap-1.5 border-b border-white/10 bg-[#0b0d12] px-2 py-1.5">
@@ -22,20 +24,20 @@ export function ArmyBar({ armies, onColor }: { armies: HudArmy[]; onColor?: (key
           onClick={() => onColor && setOpen((v) => (v === a.key ? null : a.key))}
           className={cx('flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1 text-left', i === 1 && 'flex-row-reverse text-right')}
           style={{ background: `${a.color}26`, boxShadow: `inset 0 0 0 1.5px ${a.color}` }}
-          aria-label={`${a.name}: цвет армии`}
+          aria-label={`${a.name}: ${t('цвет армии', 'army colour')}`}
         >
           <span className="size-3.5 shrink-0 rounded-full border-2 border-white/80" style={{ background: a.color }} />
           <span className="min-w-0 flex-1">
             <span className="font-display block truncate text-[13px] font-bold uppercase leading-tight tracking-wide text-white">{a.name}</span>
             <span className="block text-[10.5px] leading-tight text-white/60">
-              на столе {a.placed}/{a.total}
+              {t('на столе', 'on table')} {a.placed}/{a.total}
             </span>
           </span>
         </button>
       ))}
       {open && onColor && (
         <div className="ds-pop absolute left-2 right-2 top-full z-20 mt-1 rounded-xl border border-white/10 bg-app-elevated p-2 shadow-[0_12px_32px_rgba(0,0,0,0.6)]">
-          <p className="mb-1.5 text-[12px] text-fg-3">Цвет армии «{armies.find((a) => a.key === open)?.name}»</p>
+          <p className="mb-1.5 text-[12px] text-fg-3">{t('Цвет армии', 'Army colour')} «{armies.find((a) => a.key === open)?.name}»</p>
           <div className="grid grid-cols-8 gap-1.5">
             {ARMY_COLORS.map((c) => (
               <button

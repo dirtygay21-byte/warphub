@@ -4,13 +4,14 @@
  * gap — зазор между базами (по умолчанию 0,5″; 0 — вплотную).
  */
 import type { Pt } from './geometry';
+import { tl } from './lang';
 
 export type Formation = 'line' | 'tight' | 'arc';
 
 export const FORMATIONS: { id: Formation; label: string }[] = [
-  { id: 'line', label: 'Линия' },
-  { id: 'tight', label: 'Плотно' },
-  { id: 'arc', label: 'Полукруг' },
+  { id: 'line', get label() { return tl('Линия', 'Line'); } },
+  { id: 'tight', get label() { return tl('Плотно', 'Tight'); } },
+  { id: 'arc', get label() { return tl('Полукруг', 'Arc'); } },
 ];
 
 /** Радиус базы для построения: овалы — по длинной полуоси (их длинная ось ставится поперёк линии). */

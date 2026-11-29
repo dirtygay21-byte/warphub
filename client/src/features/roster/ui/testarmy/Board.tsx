@@ -56,7 +56,9 @@ import {
   autoDeploy,
   coherency,
   DEFAULT_ANGLE,
+  setTestArmyLang,
 } from '../../testarmy';
+import { useEn, useT } from '../common/i18n';
 import { ActionPanel, ChargePanel, MovePanel, PhaseBar } from './GamePanel';
 import { ArmyBar, Banner, type BannerSpec } from './BoardHud';
 import { BottomBar, FormTab, MoreMenu, PlaceTab, ProfileTab, QuickBar, UnitCard, UnitsSheet, type CardTab, type UnitsFilter, type UnitsRow } from './BoardSheets';
@@ -188,6 +190,9 @@ function BoardInner({
 }) {
   const { width, height, orientation } = useContext(BoardDimensions);
   const disp = useDisp();
+  const t = useT();
+  // язык сообщений модулей стола (testarmy/lang.ts): en — только 40K в режиме EN, AoS / Kill Team / Warcry — всегда ru
+  setTestArmyLang(useEn() ? 'en' : 'ru');
   const undisp = ([dx, dy]: Pt): Pt => (orientation === 'landscape' ? [dx, dy] : [dy, height - dx]);
   const clamp = (p: Pt) => clampToBoard(p, width, height);
   const mapAspect = (height + 3) / (width + 3);
@@ -200,7 +205,7 @@ function BoardInner({
   const label = (u: TAUnit) => {
     const a = armyOf(u.uid);
     const i = a.units.findIndex((x) => x.uid === u.uid) + 1;
-    return a.key === 'foe' ? `С${i}` : String(i);
+    return a.key === 'foe' ? t(`С${i}`, `E${i}`) : String(i);
   };
   // цвет армии: свой выбор или цвет стороны; у двух армий одного цвета — разные (look.ts)
   const colorOfArmy = (a: BoardArmy) => armyColor(a, armies.find((x) => x.key !== a.key) ?? null);
@@ -433,7 +438,7 @@ function BoardInner({
     if (!inActivation) return list;
     const left = budgetOf(u) - (flagsOf(u.uid).spent ?? 0);
     const other = activating && activating !== u.uid ? units.find((x) => x.uid === activating) : null;
-    return list.map((a) => (a.blocked ? a : other ? { ...a, blocked: `сейчас активация: ${other.name}` } : (a.ap ?? 1) > left ? { ...a, blocked: `не хватает ${rules.activation!.unit} (осталось ${left})` } : a));
+    return list.map((a) => (a.blocked ? a : other ? { ...a, blocked: t(`сейчас активация: ${other.name}`, `now activating: ${other.name}`) } : (a.ap ?? 1) > left ? { ...a, blocked: t(`не хватает ${rules.activation!.unit} (осталось ${left})`, `not enough ${rules.activation!.unit} (${left} left)`) } : a));
   };
   /** Конец активации: оперативник/боец израсходован, активирует другой игрок. wait — Warcry Wait первым действием. */
   const endActivation = (uid: string, wait = false) => {
@@ -497,10 +502,10 @@ function BoardInner({
       if ((f.spent ?? 0) === 0 && !f.waiting) {
         setFlags(u.uid, { did: [] });
         endActivation(u.uid, true);
-        showBanner({ kicker: army.name, title: 'Wait', sub: `${u.name} · активировать ещё раз позже (1 действие)`, color, tone: 'event' });
+        showBanner({ kicker: army.name, title: 'Wait', sub: `${u.name} · ${t('активировать ещё раз позже (1 действие)', 'activate again later (1 action)')}`, color, tone: 'event' });
       } else {
         endActivation(u.uid);
-        showBanner({ kicker: army.name, title: 'Активация окончена', sub: u.name, color, tone: 'event' });
+        showBanner({ kicker: army.name, title: t('Активация окончена', 'Activation over'), sub: u.name, color, tone: 'event' });
       }
       return;
     }
@@ -512,7 +517,7 @@ function BoardInner({
     if (a.kind === 'stationary') {
       snapshot();
       complete(u.uid, a);
-      showBanner({ kicker: army.name, title: 'На месте', sub: `${u.name} · Remain stationary`, color, tone: 'event' });
+      showBanner({ kicker: army.name, title: t('На месте', 'Stationary'), sub: `${u.name} · Remain stationary`, color, tone: 'event' });
       return;
     }
     if (a.kind === 'test') {
@@ -522,7 +527,7 @@ function BoardInner({
       const ok = diceSum(r) >= ld;
       snapshot();
       setFlags(u.uid, { shocked: !ok });
-      showBanner({ kicker: u.name, title: ok ? 'Выдержал!' : 'Боевой шок!', sub: `2D6 = ${diceSum(r)} · нужно ${ld}+`, color, tone: ok ? 'good' : 'bad', dice: r });
+      showBanner({ kicker: u.name, title: ok ? t('Выдержал!', 'Passed!') : t('Боевой шок!', 'Battle-shocked!'), sub: `2D6 = ${diceSum(r)} · ${t('нужно', 'needs')} ${ld}+`, color, tone: ok ? 'good' : 'bad', dice: r });
       return;
     }
     if (a.kind === 'move') {
@@ -531,8 +536,8 @@ function BoardInner({
       if (!am) return;
       if (a.mortalD3) {
         const d3 = Math.ceil(rollDice(1)[0]! / 2);
-        showBanner({ kicker: u.name, title: `${a.label}: ${d3} ран`, sub: `D3 смертельных ран (mortal damage) — снимите вручную`, color, tone: 'bad' });
-      } else if (roll) showBanner({ kicker: u.name, title: `${a.label}: +${diceSum(roll)}″`, sub: `до ${Math.max(...Object.values(am.max)).toString().replace('.', ',')}″`, color, tone: 'event', dice: roll });
+        showBanner({ kicker: u.name, title: t(`${a.label}: ${d3} ран`, `${a.label}: ${d3} mortal wounds`), sub: t('D3 смертельных ран (mortal damage) — снимите вручную', 'D3 mortal wounds — remove them by hand'), color, tone: 'bad' });
+      } else if (roll) showBanner({ kicker: u.name, title: `${a.label}: +${diceSum(roll)}″`, sub: `${t('до', 'up to')} ${Math.max(...Object.values(am.max)).toString().replace('.', ',')}″`, color, tone: 'event', dice: roll });
       return;
     }
     if (a.kind === 'charge') {
@@ -582,13 +587,13 @@ function BoardInner({
     setFlags(u.uid, { charged: true });
     setCharging(null);
     if (d < need) {
-      showBanner({ kicker: u.name, title: 'Не долетел!', sub: `2D6 = ${d}″ · нужно ${Math.max(0, Math.ceil(need * 10) / 10).toString().replace('.', ',')}″ — нападение не удалось`, color, tone: 'bad', dice: r });
+      showBanner({ kicker: u.name, title: t('Не долетел!', 'Fell short!'), sub: `2D6 = ${d}″ · ${t('нужно', 'needs')} ${Math.max(0, Math.ceil(need * 10) / 10).toString().replace('.', ',')}″ — ${t('нападение не удалось', 'charge failed')}`, color, tone: 'bad', dice: r });
       return;
     }
     const am = startMove(u, def, army.sim?.moves(u) ?? [], r);
     if (!am) return;
     setActive({ ...am, targets: charging.targets });
-    showBanner({ kicker: u.name, title: `Нападение: ${d}″`, sub: 'двигайте отряд к целям', color, tone: 'event', dice: r });
+    showBanner({ kicker: u.name, title: `${t('Нападение', 'Charge')}: ${d}″`, sub: t('двигайте отряд к целям', 'move the unit to its targets'), color, tone: 'event', dice: r });
   };
   const activeUnit = active ? units.find((u) => u.uid === active.uid) ?? null : null;
   const activeProblems = active && rules && activeUnit
@@ -607,13 +612,13 @@ function BoardInner({
       update(active.before);
       setActive(null);
       complete(activeUnit.uid, a);
-      showBanner({ kicker: activeUnit.name, title: 'Нападение не удалось', sub: activeProblems[0], color, tone: 'bad' });
+      showBanner({ kicker: activeUnit.name, title: t('Нападение не удалось', 'Charge failed'), sub: activeProblems[0], color, tone: 'bad' });
       return;
     }
     complete(activeUnit.uid, a, { dist: Math.max(flagsOf(activeUnit.uid).dist ?? 0, movedDist()) });
     setActive(null);
     haptic.ok();
-    if (a.chargeTargets || a.failable) showBanner({ kicker: army.name, title: 'Нападение удалось!', sub: `${activeUnit.name} · Fights First до конца хода`, color, tone: 'good' });
+    if (a.chargeTargets || a.failable) showBanner({ kicker: army.name, title: t('Нападение удалось!', 'Charge successful!'), sub: `${activeUnit.name} · ${t('Fights First до конца хода', 'Fights First until end of turn')}`, color, tone: 'good' });
   };
   const moveProgress = (() => {
     if (!active || !activeUnit) return '';
@@ -628,7 +633,10 @@ function BoardInner({
         limit = mx;
       }
     }
-    return `пройдено ${fmtInches(worst)} из ${fmtInches(limit)} · тяните отряд или (удержанием) модель`;
+    return t(
+      `пройдено ${fmtInches(worst)} из ${fmtInches(limit)} · тяните отряд или (удержанием) модель`,
+      `moved ${fmtInches(worst)} of ${fmtInches(limit)} · drag the unit or (press and hold) a model`,
+    );
   })();
 
   // короткое нажатие на поле: линейка — точка; иначе выбранный отряд встаёт центром сюда
@@ -669,7 +677,7 @@ function BoardInner({
     }
     if (!sel.placed) {
       const a = armyOf(sel.uid);
-      showBanner({ kicker: a.name, title: sel.name, sub: `на столе · моделей: ${sel.models.length}`, color: colorOfArmy(a), tone: 'event' });
+      showBanner({ kicker: a.name, title: sel.name, sub: t(`на столе · моделей: ${sel.models.length}`, `on the table · models: ${sel.models.length}`), color: colorOfArmy(a), tone: 'event' });
     }
     update(placeUnit(sel, clamp(p)));
     haptic.select();
@@ -687,7 +695,7 @@ function BoardInner({
         if (d != null && d <= 12) {
           haptic.select();
           setCharging((c) => c && { ...c, targets: c.targets.includes(unit.uid) ? c.targets.filter((x) => x !== unit.uid) : [...c.targets, unit.uid] });
-        } else showBanner({ title: 'Дальше 12″', sub: `${unit.name}: ${d != null ? fmtInches(d) : 'не на столе'} — не цель нападения`, tone: 'bad' });
+        } else showBanner({ title: t('Дальше 12″', 'Beyond 12″'), sub: `${unit.name}: ${d != null ? fmtInches(d) : t('не на столе', 'not on the table')} — ${t('не цель нападения', 'not a charge target')}`, tone: 'bad' });
       }
       return;
     }
@@ -707,7 +715,7 @@ function BoardInner({
           const targetEngagedWithMine = armyOf(from.uid).units.some((x) => x.uid !== from.uid && x.placed && eng(x.uid, unit.uid));
           const why = melee ? null : targetRule({ attackerEngaged, attackerMV: !!prof?.monsterVehicle, engagedWithAttacker, targetEngagedWithMine, targetMV: !!tProf?.monsterVehicle });
           if (why) {
-            showBanner({ kicker: `${from.name} → ${unit.name}`, title: 'Нельзя выбрать цель', sub: why, color: colorOf(from.uid), tone: 'bad' });
+            showBanner({ kicker: `${from.name} → ${unit.name}`, title: t('Нельзя выбрать цель', 'Cannot select target'), sub: why, color: colorOf(from.uid), tone: 'bad' });
             return;
           }
           // видимость и укрытие по террейну карты (13.08–13.10, 24.24); скрытность — если цель не стреляла в этом и прошлом ходу
@@ -716,7 +724,7 @@ function BoardInner({
             const tf = flagsOf(unit.uid);
             sight = targetSight(unitsOf(from.uid), unitsOf(unit.uid), field.terrain, { ibs: !!tProf?.ibs, hiddenOk: !tf.shot && !turn.shotPrev?.includes(unit.uid), loneOperative: tProf?.loneOperative ?? null });
             if (!sight.visible && (sight.lone || !prof?.indirect)) {
-              showBanner({ kicker: `${from.name} → ${unit.name}`, title: 'Цель не видна', sub: sight.notes.join(' · ') || 'нет линии обзора', color: colorOf(from.uid), tone: 'bad' });
+              showBanner({ kicker: `${from.name} → ${unit.name}`, title: t('Цель не видна', 'Target not visible'), sub: sight.notes.join(' · ') || t('нет линии обзора', 'no line of sight'), color: colorOf(from.uid), tone: 'bad' });
               return;
             }
           }
@@ -728,7 +736,7 @@ function BoardInner({
             engagedWithAttacker,
             engagedMV: !engagedWithAttacker && targetEngagedWithMine && !!tProf?.monsterVehicle,
             ...(game ? { heavy: !attackerEngaged && (f.dist ?? 0) <= 3 + 1e-6, charged: !!f.charged } : {}),
-            ...(f.moved === 'advance' && !advanced ? { ruleNote: prof?.afterAdvance.shoot ?? 'правило армии' } : {}),
+            ...(f.moved === 'advance' && !advanced ? { ruleNote: prof?.afterAdvance.shoot ?? t('правило армии', 'army rule') } : {}),
             ...(sight ? { notVisible: !sight.visible, cover: sight.cover, sightNotes: sight.notes } : {}),
           };
         }
@@ -752,12 +760,12 @@ function BoardInner({
               })
             : null;
           if (why) {
-            showBanner({ kicker: `${from.name} → ${unit.name}`, title: 'Нельзя выбрать цель', sub: why, color: colorOf(from.uid), tone: 'bad' });
+            showBanner({ kicker: `${from.name} → ${unit.name}`, title: t('Нельзя выбрать цель', 'Cannot select target'), sub: why, color: colorOf(from.uid), tone: 'bad' });
             return;
           }
           skirmish = { ranges };
         }
-        if (from) showBanner({ kicker: melee ? 'Бой' : game ? 'Стрельба' : 'Атака', title: from.name, sub: `→ ${unit.name}`, color: colorOf(from.uid), tone: 'event' });
+        if (from) showBanner({ kicker: melee ? t('Бой', 'Fight') : game ? t('Стрельба', 'Shooting') : t('Атака', 'Attack'), title: from.name, sub: `→ ${unit.name}`, color: colorOf(from.uid), tone: 'event' });
         if (game && from && rules) {
           snapshot();
           const def = actionsFor(from).find((x) => x.kind === (melee ? 'fight' : 'shoot'));
@@ -773,8 +781,11 @@ function BoardInner({
           const ok = d != null && (melee ? d <= er + 1e-6 : ranges.length ? inRange.length > 0 : true);
           showBanner({
             kicker: `${from.name} → ${unit.name}`,
-            title: d == null ? 'Нет на столе' : ok ? (melee ? 'В бою' : 'Цель в дальности') : melee ? 'Не в бою' : 'Вне дальности',
-            sub: d == null ? '' : `${fmtInches(d)}${melee ? ` · нужно не дальше ${er}″` : inRange.length ? ` · ${inRange.map((r) => r.name).join(', ')}` : ranges.length ? ` · дальность до ${Math.max(...ranges.map((r) => r.max))}″` : ''} · атаку бросайте вручную`,
+            title: d == null ? t('Нет на столе', 'Not on the table') : ok ? (melee ? t('В бою', 'Engaged') : t('Цель в дальности', 'Target in range')) : melee ? t('Не в бою', 'Not engaged') : t('Вне дальности', 'Out of range'),
+            sub:
+              d == null
+                ? ''
+                : `${fmtInches(d)}${melee ? ` · ${t('нужно не дальше', 'needs within')} ${er}″` : inRange.length ? ` · ${inRange.map((r) => r.name).join(', ')}` : ranges.length ? ` · ${t('дальность до', 'range up to')} ${Math.max(...ranges.map((r) => r.max))}″` : ''} · ${t('атаку бросайте вручную', 'roll the attack by hand')}`,
             color: colorOf(from.uid),
             tone: ok ? 'good' : 'bad',
           });
@@ -971,55 +982,61 @@ function BoardInner({
     </>
   ) : charging ? (
     <>
-      <b className="text-white">Нападение</b> · нажмите на вражеские отряды в пределах 12″ (выбрано {charging.targets.length}), затем «Бросить 2D6»
+      <b className="text-white">{t('Нападение', 'Charge')}</b> ·{' '}
+      {t(
+        `нажмите на вражеские отряды в пределах 12″ (выбрано ${charging.targets.length}), затем «Бросить 2D6»`,
+        `tap enemy units within 12″ (${charging.targets.length} selected), then “Roll 2D6”`,
+      )}
     </>
   ) : attacker ? null : (
     <>
-      <b className="text-white">{phase.label}</b> · ход: {(armies.find((a) => a.key === turn.army) ?? me).name} · нажмите на отряд — его действия в этой фазе
+      <b className="text-white">{phase.label}</b> · {t('ход', 'turn')}: {(armies.find((a) => a.key === turn.army) ?? me).name} ·{' '}
+      {t('нажмите на отряд — его действия в этой фазе', 'tap a unit — its actions in this phase')}
     </>
   );
   const status: ReactNode = gameStatus ?? (attacker ? (
     <>
-      <b className="text-white">⚔ {label(attacker)}. {attacker.name}</b> · нажмите на отряд соперника ·{' '}
+      <b className="text-white">⚔ {label(attacker)}. {attacker.name}</b> · {t('нажмите на отряд соперника', 'tap an enemy unit')} ·{' '}
       <button type="button" className="pointer-events-auto font-semibold text-accent underline" onClick={() => setAttackFrom(null)}>
-        отмена
+        {t('отмена', 'cancel')}
       </button>
     </>
   ) :
     tool === 'ruler' ? (
       rulerLine ? (
         <>
-          Линейка: <b className="text-white">{fmtInches(rulerLine.d)}</b> · концы можно тянуть · новое нажатие — новая линейка
+          {t('Линейка', 'Ruler')}: <b className="text-white">{fmtInches(rulerLine.d)}</b> ·{' '}
+          {t('концы можно тянуть · новое нажатие — новая линейка', 'drag the ends · a new tap starts a new ruler')}
         </>
       ) : ruler.a ? (
-        'Нажмите вторую точку'
+        t('Нажмите вторую точку', 'Tap the second point')
       ) : (
-        'Нажмите первую точку — на поле или на базу (меряет от края)'
+        t('Нажмите первую точку — на поле или на базу (меряет от края)', 'Tap the first point — on the table or on a base (measures from its edge)')
       )
     ) : tool === 'units' ? (
       pairLine ? (
         <>
-          Отряды {label(units.find((u) => u.uid === pair[0])!)} ↔ {label(units.find((u) => u.uid === pair[1])!)}: <b className="text-white">{fmtInches(pairLine.d)}</b> · от края до края
+          {t('Отряды', 'Units')} {label(units.find((u) => u.uid === pair[0])!)} ↔ {label(units.find((u) => u.uid === pair[1])!)}: <b className="text-white">{fmtInches(pairLine.d)}</b> · {t('от края до края', 'edge to edge')}
         </>
       ) : pair.length === 1 ? (
-        'Нажмите второй отряд'
+        t('Нажмите второй отряд', 'Tap the second unit')
       ) : (
-        'Нажмите на базу первого отряда, затем второго'
+        t('Нажмите на базу первого отряда, затем второго', 'Tap the base of the first unit, then the second')
       )
     ) : sel ? (
       <>
         <b className="text-white">
           {label(sel)}. {sel.name}
         </b>
-        {info?.objective ? <> · до цели {fmtInches(info.objective.d)}{info.objective.inRange ? ' ✓' : ''}</> : null}
-        {info?.foe ? <> · до врага {fmtInches(info.foe.d)}</> : null}
-        {sel.placed ? ' · тяните базу' : ' · нажмите на поле, чтобы поставить'}
+        {info?.objective ? <> · {t('до цели', 'to objective')} {fmtInches(info.objective.d)}{info.objective.inRange ? ' ✓' : ''}</> : null}
+        {info?.foe ? <> · {t('до врага', 'to enemy')} {fmtInches(info.foe.d)}</> : null}
+        {sel.placed ? t(' · тяните базу', ' · drag the base') : t(' · нажмите на поле, чтобы поставить', ' · tap the table to place')}
       </>
     ) : (
       <>
-        На столе {placedCount} из {me.units.length}
-        {foe && ` · соперник ${foePlaced} из ${foe.units.length}`}
-        {outside.size > 0 && <span className="text-[#ff6b6b]"> · вне зоны: {outside.size}</span>} · «Отряды» внизу
+        {t('На столе', 'On the table')} {placedCount} {t('из', 'of')} {me.units.length}
+        {foe && t(` · соперник ${foePlaced} из ${foe.units.length}`, ` · opponent ${foePlaced} of ${foe.units.length}`)}
+        {outside.size > 0 && <span className="text-[#ff6b6b]"> · {t('вне зоны', 'outside zone')}: {outside.size}</span>} · {t('«Отряды» внизу', '“Units” below')}
       </>
     ));
 
@@ -1031,8 +1048,12 @@ function BoardInner({
   // красная обводка: вне зоны деплоя и (у выбранного отряда) вне строя
   const flagged = !selCoh || selCoh.ok || !sel ? outside : new Set([...outside, ...selCoh.bad.map((i) => sel.models[i]!.id)]);
   const cohText = (c: ReturnType<typeof coherency> | null) =>
-    !c || !cohRule ? null : c.ok ? `✓ строй цел (${fmtInches(cohRule.range)})` : `✗ вне строя: ${c.bad.length === 1 ? 'модель' : 'модели'} ${c.bad.map((i) => i + 1).join(', ')} — нужно ${fmtInches(cohRule.range)}${cohRule.all ? `, до каждой ${fmtInches(cohRule.all)}` : ''}${cohRule.twoFrom && sel && sel.models.length >= cohRule.twoFrom ? ', от 2 моделей' : ''}`;
-  const selZoneText = sel?.placed && !game && ownZone ? (selOutside ? '✗ вне зоны деплоя' : '✓ в зоне деплоя') : null;
+    !c || !cohRule
+      ? null
+      : c.ok
+        ? t(`✓ строй цел (${fmtInches(cohRule.range)})`, `✓ coherent (${fmtInches(cohRule.range)})`)
+        : `✗ ${t('вне строя', 'out of coherency')}: ${c.bad.length === 1 ? t('модель', 'model') : t('модели', 'models')} ${c.bad.map((i) => i + 1).join(', ')} — ${t('нужно', 'needs')} ${fmtInches(cohRule.range)}${cohRule.all ? `, ${t('до каждой', 'to each')} ${fmtInches(cohRule.all)}` : ''}${cohRule.twoFrom && sel && sel.models.length >= cohRule.twoFrom ? t(', от 2 моделей', ', from 2 models') : ''}`;
+  const selZoneText = sel?.placed && !game && ownZone ? (selOutside ? t('✗ вне зоны деплоя', '✗ outside deployment zone') : t('✓ в зоне деплоя', '✓ in deployment zone')) : null;
   const statusLine = [selZoneText, cohText(selCoh)].filter(Boolean) as string[];
   const statusBad = selOutside || (selCoh ? !selCoh.ok : false);
   const angleDeg = sel ? Math.round(((((sel.angle - DEFAULT_ANGLE) * 180) / Math.PI) % 360 + 360) % 360) : 0;
@@ -1060,8 +1081,8 @@ function BoardInner({
     setSheet(null);
     showBanner({
       kicker: a.name,
-      title: r.failed.length ? `Поставлено: ${r.placed.length}` : 'Все в зоне',
-      sub: r.failed.length ? `не поместились: ${r.failed.length} — поставьте вручную` : `отрядов: ${r.placed.length}`,
+      title: r.failed.length ? `${t('Поставлено', 'Placed')}: ${r.placed.length}` : t('Все в зоне', 'All in zone'),
+      sub: r.failed.length ? t(`не поместились: ${r.failed.length} — поставьте вручную`, `did not fit: ${r.failed.length} — place them by hand`) : `${t('отрядов', 'units')}: ${r.placed.length}`,
       color: colorOfArmy(a),
       tone: r.failed.length ? 'bad' : 'good',
     });
@@ -1072,13 +1093,13 @@ function BoardInner({
       const b = m0 ? modelBase(m0) : null;
       const out = u.placed && u.models.some((m) => outside.has(m.id));
       const c = cohOf(u);
-      const where = !u.placed ? 'вне стола' : out ? 'вне зоны деплоя' : field.zones[a.side] ? 'в зоне ✓' : 'на столе';
+      const where = !u.placed ? t('вне стола', 'off the table') : out ? t('вне зоны деплоя', 'outside deployment zone') : field.zones[a.side] ? t('в зоне ✓', 'in zone ✓') : t('на столе', 'on the table');
       return {
         uid: u.uid,
         n: label(u),
         name: u.name,
         placed: u.placed,
-        sub: `${u.models.length} мод. · ${b?.known ? `база ${baseLabel(b.shape)}` : 'база не указана'} · ${where}${c && !c.ok ? ' · строй разорван' : ''}`,
+        sub: `${u.models.length} ${t('мод.', 'models')} · ${b?.known ? `${t('база', 'base')} ${baseLabel(b.shape)}` : t('база не указана', 'base not given')} · ${where}${c && !c.ok ? t(' · строй разорван', ' · coherency broken') : ''}`,
         warn: out || (c ? !c.ok : false),
       };
     });
@@ -1106,7 +1127,7 @@ function BoardInner({
       unit={sel}
       angle={angleDeg}
       perModel={perModel}
-      coherencyNote={cohRule && sel.models.length > 1 ? `Строй: ${cohRule.source}` : null}
+      coherencyNote={cohRule && sel.models.length > 1 ? `${t('Строй', 'Coherency')}: ${cohRule.source}` : null}
       onFormation={setFormation}
       onRotate={rotate}
       onBase={(profile, change) => update(setProfileBase(sel, profile, change))}
@@ -1162,7 +1183,7 @@ function BoardInner({
       })()}
 
       <div className="flex items-stretch bg-[#0b0d12]">
-        <button type="button" aria-label="Назад" onClick={onBack} className="my-1.5 ml-2 grid w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-xl text-white">
+        <button type="button" aria-label={t('Назад', 'Back')} onClick={onBack} className="my-1.5 ml-2 grid w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-xl text-white">
           ‹
         </button>
         <div className="min-w-0 flex-1">
@@ -1292,7 +1313,7 @@ function BoardInner({
             targets={active.targets?.map((t) => units.find((u) => u.uid === t)?.name ?? t).join(', ')}
             onDone={finishMove}
             onCancel={cancelSim}
-            failLabel={active.action.failable ? 'Нападение не удалось' : undefined}
+            failLabel={active.action.failable ? t('Нападение не удалось', 'Charge failed') : undefined}
           />
         ) : game && rules && charging ? (
           <ChargePanel
@@ -1315,10 +1336,10 @@ function BoardInner({
             name={sel.name}
             sub={
               game
-                ? `${selArmy.name}${flagsOf(sel.uid).shocked ? ' · под боевым шоком' : ''}${selArmy.stats(sel) ? ` · ${selArmy.stats(sel)}` : ''}`
+                ? `${selArmy.name}${flagsOf(sel.uid).shocked ? t(' · под боевым шоком', ' · Battle-shocked') : ''}${selArmy.stats(sel) ? ` · ${selArmy.stats(sel)}` : ''}`
                 : statusLine.length
                   ? statusLine.join(' · ')
-                  : `${selArmy.name} · ${sel.placed ? (perModel ? 'тяните модель' : 'тяните отряд или нажмите, куда поставить') : 'нажмите на поле, чтобы поставить'}`
+                  : `${selArmy.name} · ${sel.placed ? (perModel ? t('тяните модель', 'drag a model') : t('тяните отряд или нажмите, куда поставить', 'drag the unit or tap where to place it')) : t('нажмите на поле, чтобы поставить', 'tap the table to place')}`
             }
             subTone={!game && statusLine.length ? (statusBad ? 'bad' : 'good') : undefined}
             color={colorOf(sel.uid)}
@@ -1330,7 +1351,7 @@ function BoardInner({
             tools={
               !game && sel.placed ? (
                 <QuickBar
-                  formation={FORMATIONS.find((f) => f.id === sel.formation)?.label ?? 'Строй'}
+                  formation={FORMATIONS.find((f) => f.id === sel.formation)?.label ?? t('Строй', 'Formation')}
                   perModel={perModel}
                   onFormation={() => (setCardTab('form'), setCardOpen(true))}
                   onPerModel={() => (haptic.select(), setPerModel((v) => !v))}
@@ -1345,7 +1366,7 @@ function BoardInner({
       )}
       {!cardVisible && !sheet && offAll > 0 && tool === 'move' && !active && !charging && (
         <button type="button" onClick={() => openUnits('off')} className="absolute bottom-2 right-2 z-10 h-10 rounded-xl bg-[#0b0d12]/90 px-3 text-[13px] font-bold text-[#f5c542] shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
-          Вне стола: {offAll} ›
+          {t('Вне стола', 'Off table')}: {offAll} ›
         </button>
       )}
       {sheet === 'units' && (
@@ -1377,8 +1398,9 @@ function BoardInner({
       {sheet === 'more' && (
         <MoreMenu
           ranges={ranges}
-          rangesLabel={field.objectives.length ? `Цели ${field.objectiveRange ?? OBJECTIVE_RANGE}″` : 'Зоны 3″'}
-          note={`Круги целей: ${field.objectiveNote}`}
+          rangesLabel={field.objectives.length ? `${t('Цели', 'Objectives')} ${field.objectiveRange ?? OBJECTIVE_RANGE}″` : t('Зоны 3″', 'Zones 3″')}
+          note={`${t('Круги целей', 'Objective circles')}: ${field.objectiveNote}`}
+
           distance={tool === 'units'}
           onRanges={() => setRanges((v) => !v)}
           onDistance={() => chooseTool(tool === 'units' ? 'move' : 'units')}

@@ -14,6 +14,7 @@
  * Карта плоская: высоты, окна и этажи не учитываются; линии обзора — между 9 точками каждой базы (центр и 8 по краю).
  */
 import { baseToBase, insidePoly, type Placed, type Pt } from './geometry';
+import { tl } from './lang';
 
 export type TerrainMap = {
   /** области укрытий (многоугольники); у карт 40K — участки и отдельные элементы */
@@ -150,9 +151,9 @@ export function targetSight(attacker: readonly Placed[], target: readonly Placed
     if (!((o.ibs && inArea) || !fully)) cover = false;
   }
   if (!anyVisible) {
-    if (loneBlocked) notes.push(`Lone Operative: виден только в пределах ${o.loneOperative}″ (24.24)`);
-    if (hiddenSomewhere) notes.push(`скрытность: видна только в пределах ${detection}″ (13.09)`);
-    if (!loneBlocked && !hiddenSomewhere) notes.push('линии обзора перекрыты укрытиями (13.10, 13.11)');
-  } else if (cover) notes.push(o.ibs && target.every((b) => t.areas.some((poly) => baseInArea(b, poly))) ? 'укрытие: все модели в области укрытия (13.08)' : 'укрытие: цель видна не полностью (13.08)');
+    if (loneBlocked) notes.push(tl(`Lone Operative: виден только в пределах ${o.loneOperative}″ (24.24)`, `Lone Operative: visible only within ${o.loneOperative}″ (24.24)`));
+    if (hiddenSomewhere) notes.push(tl(`скрытность: видна только в пределах ${detection}″ (13.09)`, `hidden: visible only within ${detection}″ (13.09)`));
+    if (!loneBlocked && !hiddenSomewhere) notes.push(tl('линии обзора перекрыты укрытиями (13.10, 13.11)', 'lines of sight blocked by terrain (13.10, 13.11)'));
+  } else if (cover) notes.push(o.ibs && target.every((b) => t.areas.some((poly) => baseInArea(b, poly))) ? tl('укрытие: все модели в области укрытия (13.08)', 'cover: all models within a cover area (13.08)') : tl('укрытие: цель видна не полностью (13.08)', 'cover: target not fully visible (13.08)'));
   return { visible: anyVisible, cover: anyVisible && cover, notes, lone: !anyVisible && loneBlocked };
 }

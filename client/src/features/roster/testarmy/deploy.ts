@@ -9,6 +9,7 @@
  */
 import { baseToBase, baseToZone, insidePoly, type Placed, type Pt } from './geometry';
 import { placeUnit, placedBases, type TAUnit } from './state';
+import { tl } from './lang';
 
 export type CoherencyRule = {
   /** ″ — до ближайшей другой модели */
@@ -25,7 +26,9 @@ export type CoherencyRule = {
 export const COHERENCY_40K: CoherencyRule = {
   range: 2,
   all: 9,
-  source: 'wh-rules.ru (11-я ред.), Unit Coherency: 2″ до хотя бы одной модели, 9″ до каждой',
+  get source() {
+    return tl('wh-rules.ru (11-я ред.), Unit Coherency: 2″ до хотя бы одной модели, 9″ до каждой', 'Core Rules, 11th ed., Unit Coherency: 2″ to at least one model, 9″ to every model');
+  },
 };
 export const COHERENCY_AOS: CoherencyRule = {
   range: 0.5,

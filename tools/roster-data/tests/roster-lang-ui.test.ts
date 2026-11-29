@@ -79,12 +79,13 @@ describe('экраны редактора 40K подключены к языку
       expect({ f, bare }).toEqual({ f, bare: [] });
     }
   });
-  test('экраны игры 40K («Начать игру», карты миссий, «Поле боя») без голого русского текста', () => {
+  test('экраны игры 40K («Начать игру», карты миссий, «Поле боя», Test Army) без голого русского текста', () => {
     const files = [
       'Battlefield.tsx',
       'MissionCard.tsx',
       ...fs.readdirSync(path.join(UI, 'game')).filter((f) => f.endsWith('.tsx')).map((f) => `game/${f}`),
       ...['GameShell.tsx', 'GameErrorBar.tsx', 'DiceMode.tsx', 'SavedGamesFrame.tsx'].map((f) => `common/${f}`),
+      ...['TestArmyScreen.tsx', 'CombatSheet.tsx', 'UnitInfo.tsx', 'Board.tsx', 'BoardSheets.tsx', 'BoardHud.tsx', 'GamePanel.tsx'].map((f) => `testarmy/${f}`),
     ];
     for (const f of files) {
       const bare = read(f)
@@ -96,5 +97,8 @@ describe('экраны редактора 40K подключены к языку
     // корневые экраны подписаны на язык, иначе tx() не перерисуется при смене RU/EN
     expect(read('game/GameScreen.tsx')).toContain('useEn();');
     expect(read('Battlefield.tsx')).toContain('useEn();');
+    expect(read('testarmy/TestArmyScreen.tsx')).toContain('useEn();');
+    // стол общий с AoS / Kill Team / Warcry: язык модулей стола — из Lang40k (вне 40K всегда ru)
+    expect(read('testarmy/Board.tsx')).toContain("setTestArmyLang(useEn() ? 'en' : 'ru')");
   });
 });

@@ -12,7 +12,7 @@ import { Board, type BoardArmy as BoardArmyView, type BoardField } from './Board
 import { UnitInfo } from './UnitInfo';
 import { CombatSheet } from './CombatSheet';
 import { shootProfileOf } from '../../testarmy/combatInput';
-import { txName } from '../common/i18n';
+import { tx, txName, useEn } from '../common/i18n';
 
 const LETTERS = ['A', 'B', 'C'];
 
@@ -81,6 +81,7 @@ const dropSave = (rosterId: string) => {
  * базы в настоящем размере. Только 40K. Армия соперника (30.10.2026) — свой ростер или код, за другую сторону.
  */
 export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { onBack: () => void; rosters: Roster[]; index: DataIndex; initialRosterId?: string }) {
+  useEn(); // подписка на язык: tx() ниже перерисовывается при смене RU/EN
   const [bf, setBf] = useState<BattlefieldData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rosterId, setRosterId] = useState<string | null>(initialRosterId ?? null);
@@ -192,7 +193,10 @@ export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { on
       objectives: layout.objectives,
       snapPoints: [...layout.objectives.map((o) => [o.x, o.y] as Pt), ...layout.pieces.filter((pc) => pc.kind === 'area').flatMap((pc) => pc.poly as Pt[])],
       zones: Object.fromEntries(dep.zones.map((z) => [z.player, [z.poly as Pt[]]])),
-      objectiveNote: `${OBJECTIVE_RULE_SOURCE}. Для целей в участке террейна правило другое; высота на карте не учитывается.`,
+      objectiveNote: tx(
+        `${OBJECTIVE_RULE_SOURCE}. Для целей в участке террейна правило другое; высота на карте не учитывается.`,
+        'Rules Appendix, 11th ed., 14.01.01: within 3″ horizontally of a 40mm marker. Objectives in a terrain area use a different rule; height is not shown on the map.',
+      ),
       terrain: terrainOf(layout.pieces),
     };
     // симулятор боя (S2): отряды ростеров по ключу армии; uid соперника — с префиксом FOE_PREFIX
@@ -220,10 +224,10 @@ export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { on
             onRoll={(killed, models) =>
               c.onBanner(
                 killed === 0
-                  ? { kicker: c.attacker.name, title: 'Промах!', sub: `${c.target.name}: никто не убит`, tone: 'bad' }
+                  ? { kicker: c.attacker.name, title: tx('Промах!', 'Miss!'), sub: `${c.target.name}: ${tx('никто не убит', 'none slain')}`, tone: 'bad' }
                   : killed >= models
-                    ? { kicker: c.attacker.name, title: 'Отряд уничтожен!', sub: `${c.target.name}: убито ${killed} из ${models}`, tone: 'good' }
-                    : { kicker: c.attacker.name, title: `Убито ${killed}`, sub: `${c.target.name}: из ${models} моделей`, tone: 'good' },
+                    ? { kicker: c.attacker.name, title: tx('Отряд уничтожен!', 'Unit destroyed!'), sub: `${c.target.name}: ${tx(`убито ${killed} из ${models}`, `${killed} of ${models} slain`)}`, tone: 'good' }
+                    : { kicker: c.attacker.name, title: tx(`Убито ${killed}`, `${killed} slain`), sub: `${c.target.name}: ${tx(`из ${models} моделей`, `of ${models} models`)}`, tone: 'good' },
               )
             }
           />
@@ -252,8 +256,8 @@ export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { on
 
   return (
     <Shell onBack={onBack}>
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Ростер</p>
-      {!rosters.length && <p className="text-sm text-fg-3">Сначала соберите ростер Warhammer 40,000.</p>}
+      <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Ростер', 'Roster')}</p>
+      {!rosters.length && <p className="text-sm text-fg-3">{tx('Сначала соберите ростер Warhammer 40,000.', 'Build a Warhammer 40,000 roster first.')}</p>}
       <ul className="space-y-1.5">
         {rosters.map((r) => (
           <li key={r.id}>
@@ -265,7 +269,7 @@ export function TestArmyScreen({ onBack, rosters, index, initialRosterId }: { on
               <span className="block truncate text-sm font-semibold">{r.name}</span>
               <span className="block text-[12px] text-fg-3">
                 {index.factions.find((f) => f.id === r.factionId)?.name ?? r.factionId}
-                {r.summary ? ` · ${fmtPts(r.summary.points)} очк.` : ''} · юнитов: {r.units.length}
+                {r.summary ? ` · ${fmtPts(r.summary.points)} ${tx('очк.', 'pts')}` : ''} · {tx('юнитов', 'units')}: {r.units.length}
               </span>
             </button>
           </li>
@@ -285,19 +289,19 @@ function SavedCard({ bf, rosterId, rosters, onContinue }: { bf: BattlefieldData;
   const mineUnits = saved.armies.find((a) => a.key === 'me')?.units ?? [];
   const placed = mineUnits.filter((u) => u.placed).length;
   const foe = saved.armies.find((a) => a.key === 'foe');
-  const foeName = foe ? (foe.rosterId ? (rosters.find((r) => r.id === foe.rosterId)?.name ?? 'ростер удалён') : 'ростер по коду') : null;
-  const when = new Date(saved.savedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const foeName = foe ? (foe.rosterId ? (rosters.find((r) => r.id === foe.rosterId)?.name ?? tx('ростер удалён', 'roster deleted')) : tx('ростер по коду', 'roster from code')) : null;
+  const when = new Date(saved.savedAt).toLocaleString(tx('ru-RU', 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return (
     <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/10 p-3">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">Сохранённая расстановка · {when}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-accent">{tx('Сохранённая расстановка', 'Saved deployment')} · {when}</p>
       <p className="mt-1 text-sm">
-        {txName(dep) ?? '—'} · раскладка {LETTERS[layout.variant - 1] ?? layout.variant} · {saved.side === 'attacker' ? 'атакующий' : 'защитник'} · на столе {placed} из {mineUnits.length}
-        {foeName && ` · соперник: ${foeName}`}
+        {txName(dep) ?? '—'} · {tx('раскладка', 'layout')} {LETTERS[layout.variant - 1] ?? layout.variant} · {saved.side === 'attacker' ? tx('атакующий', 'Attacker') : tx('защитник', 'Defender')} · {tx('на столе', 'on table')} {placed} {tx('из', 'of')} {mineUnits.length}
+        {foeName && ` · ${tx('соперник', 'opponent')}: ${foeName}`}
       </p>
       <Button variant="primary" className="mt-2 w-full" onClick={() => onContinue(saved)}>
-        Продолжить расстановку
+        {tx('Продолжить расстановку', 'Continue deployment')}
       </Button>
-      <p className="mt-1.5 text-[12px] text-fg-3">Новая расстановка ниже заменит сохранённую.</p>
+      <p className="mt-1.5 text-[12px] text-fg-3">{tx('Новая расстановка ниже заменит сохранённую.', 'A new deployment below replaces the saved one.')}</p>
     </div>
   );
 }
@@ -331,12 +335,12 @@ function FieldPicker({
   const codeError = useMemo(() => {
     const c = code.trim();
     if (!c) return null;
-    if (c.startsWith('AOS1.')) return 'Это ростер Age of Sigmar — в Test Army только Warhammer 40,000.';
+    if (c.startsWith('AOS1.')) return tx('Это ростер Age of Sigmar — в Test Army только Warhammer 40,000.', 'This is an Age of Sigmar roster — Test Army is Warhammer 40,000 only.');
     try {
       decodeRoster(c, factionIds);
       return null;
     } catch (e) {
-      return e instanceof Error && e.message.startsWith('Ростер для') ? e.message : 'Не получилось прочитать код. Скопируйте его целиком (начинается с WH1.).';
+      return e instanceof Error && e.message.startsWith('Ростер для') ? e.message : tx('Не получилось прочитать код. Скопируйте его целиком (начинается с WH1.).', 'Could not read the code. Copy all of it (it starts with WH1.).');
     }
   }, [code, factionIds]);
   const foeSpec: FoeSpec | null =
@@ -370,14 +374,14 @@ function FieldPicker({
   return (
     <section className="space-y-3">
       <p className="truncate text-sm">
-        Ростер: <b>{roster.name}</b>
+        {tx('Ростер', 'Roster')}: <b>{roster.name}</b>
       </p>
       <div>
-        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Ваш тип армии</p>
+        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Ваш тип армии', 'Your Force Disposition')}</p>
         {chips(you, setYou)}
       </div>
       <div>
-        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Противник</p>
+        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Противник', 'Opponent')}</p>
         {chips(foe, setFoe)}
       </div>
       <div className="grid grid-cols-3 gap-1.5">
@@ -388,32 +392,32 @@ function FieldPicker({
             onClick={() => onLayout(l.id)}
             className={cx('min-w-0 rounded-xl border px-2.5 py-2 text-left', layout?.id === l.id ? 'border-accent bg-accent/15' : 'border-white/10 bg-white/[0.03] active:bg-white/10')}
           >
-            <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">Раскладка</span>
+            <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Раскладка', 'Layout')}</span>
             <span className="font-display block text-2xl font-semibold leading-none">{LETTERS[i]}</span>
             <span className="mt-1 block break-words text-[12px] leading-tight text-fg-3">{txName(bf.deployments.find((d) => d.id === l.deployment))}</span>
           </button>
         ))}
       </div>
       <div>
-        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Ваша сторона</p>
+        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Ваша сторона', 'Your side')}</p>
         <Segmented<Side>
           value={side}
           onChange={onSide}
           options={[
-            { value: 'attacker', label: 'Атакующий' },
-            { value: 'defender', label: 'Защитник' },
+            { value: 'attacker', label: tx('Атакующий', 'Attacker') },
+            { value: 'defender', label: tx('Защитник', 'Defender') },
           ]}
         />
       </div>
       <div>
-        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">Армия соперника</p>
+        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Армия соперника', "Opponent's army")}</p>
         <Segmented<FoeSpec['kind']>
           value={foeKind}
           onChange={setFoeKind}
           options={[
-            { value: 'none', label: 'Без соперника' },
-            { value: 'own', label: 'Мой ростер' },
-            { value: 'code', label: 'Код ростера' },
+            { value: 'none', label: tx('Без соперника', 'No opponent') },
+            { value: 'own', label: tx('Мой ростер', 'My roster') },
+            { value: 'code', label: tx('Код ростера', 'Roster code') },
           ]}
         />
         {foeKind === 'own' && (
@@ -426,7 +430,7 @@ function FieldPicker({
                   className={cx('w-full rounded-lg border px-3 py-2 text-left', foeId === r.id ? 'border-accent bg-accent/10' : 'border-white/10 bg-white/[0.03] active:bg-white/10')}
                 >
                   <span className="block truncate text-sm font-semibold">{r.name}</span>
-                  <span className="block text-[12px] text-fg-3">{r.summary ? `${fmtPts(r.summary.points)} очк.` : ''}</span>
+                  <span className="block text-[12px] text-fg-3">{r.summary ? `${fmtPts(r.summary.points)} ${tx('очк.', 'pts')}` : ''}</span>
                 </button>
               </li>
             ))}
@@ -441,15 +445,15 @@ function FieldPicker({
               placeholder="WH1.eyJ2Ijox…"
               className="w-full rounded-lg border border-white/10 bg-white/[0.04] p-2.5 font-mono text-xs text-white outline-none focus:border-accent"
             />
-            <p className="mt-1 text-[12px] text-fg-3">Код ростера: WarpBuilder → ростер → «Экспорт» → код.</p>
+            <p className="mt-1 text-[12px] text-fg-3">{tx('Код ростера: WarpBuilder → ростер → «Экспорт» → код.', 'Roster code: WarpBuilder → roster → “Export” → code.')}</p>
             {codeError && <p className="mt-1 text-xs text-danger">{codeError}</p>}
           </div>
         )}
-        {foeKind !== 'none' && <p className="mt-1 text-[12px] text-fg-3">Соперник встаёт за другую сторону — {side === 'attacker' ? 'защитник' : 'атакующий'}.</p>}
+        {foeKind !== 'none' && <p className="mt-1 text-[12px] text-fg-3">{side === 'attacker' ? tx('Соперник встаёт за другую сторону — защитник.', 'The opponent takes the other side — Defender.') : tx('Соперник встаёт за другую сторону — атакующий.', 'The opponent takes the other side — Attacker.')}</p>}
       </div>
       {layout && dep && <BattleMap layout={layout} dep={dep} guides="none" className="mx-auto block w-full max-w-[360px] rounded-xl" />}
       <Button variant="primary" className="h-12 w-full" disabled={!layout || !foeSpec} onClick={() => layout && foeSpec && onDeploy(layout.id, foeSpec)}>
-        {foeKind === 'none' ? 'Расставить армию' : 'Расставить армии'}
+        {foeKind === 'none' ? tx('Расставить армию', 'Deploy army') : tx('Расставить армии', 'Deploy armies')}
       </Button>
     </section>
   );
@@ -459,7 +463,8 @@ function Shell({ onBack, children }: { onBack: () => void; children: ReactNode }
   return (
     <div className="tg-safe-top mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-5">
       <header className="mb-4 flex items-end gap-3">
-        <IconButton icon="back" label="Назад" onClick={onBack} className="mb-0.5 size-9" />
+        <IconButton icon="back" label={tx('Назад', 'Back')} onClick={onBack}
+ className="mb-0.5 size-9" />
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">WarpBuilder · 40K</p>
           <h1 className="font-display mt-1 text-3xl font-semibold uppercase leading-none">Test Army</h1>

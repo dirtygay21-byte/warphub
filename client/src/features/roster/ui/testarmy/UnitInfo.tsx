@@ -5,6 +5,7 @@ import type { TAUnit } from '../../testarmy';
 import { Sheet } from '../kit';
 import { UnitCard } from '../UnitCard';
 import { fmtPts } from '../util';
+import { tx } from '../common/i18n';
 
 const STATS = ['M', 'T', 'Sv', 'inv', 'W', 'Ld', 'OC'] as const;
 
@@ -20,8 +21,8 @@ export function UnitInfo({ unit, cr, roster, L, onClose }: { unit: TAUnit; cr: C
     <Sheet open onClose={onClose} title={unit.name} tall>
       <div className="space-y-3 pb-3">
         <p className="text-xs text-fg-3">
-          {fmtPts(unit.points)} очк. · моделей: {unit.models.length}
-          {unit.leaders.length > 0 && ` · с персонажами: ${unit.leaders.join(', ')}`}
+          {fmtPts(unit.points)} {tx('очк.', 'pts')} · {tx('моделей', 'models')}: {unit.models.length}
+          {unit.leaders.length > 0 && ` · ${tx('с персонажами', 'with Characters')}: ${unit.leaders.join(', ')}`}
         </p>
         {parts.map((p) =>
           p.ds ? (
@@ -30,13 +31,13 @@ export function UnitInfo({ unit, cr, roster, L, onClose }: { unit: TAUnit; cr: C
               <table className="w-full text-center text-[12px] tabular-nums">
                 <thead>
                   <tr className="text-fg-3">
-                    <th className="text-left font-semibold">Профиль</th>
+                    <th className="text-left font-semibold">{tx('Профиль', 'Profile')}</th>
                     {STATS.map((k) => (
                       <th key={k} className="px-1 font-semibold">
-                        {k === 'inv' ? 'Инв.' : k}
+                        {k === 'inv' ? tx('Инв.', 'Inv.') : k}
                       </th>
                     ))}
-                    <th className="px-1 font-semibold">База</th>
+                    <th className="px-1 font-semibold">{tx('База', 'Base')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -48,7 +49,7 @@ export function UnitInfo({ unit, cr, roster, L, onClose }: { unit: TAUnit; cr: C
                           {st[k] ? (k === 'inv' ? `${st[k].replace(/\+/g, '')}++` : st[k]) : '—'}
                         </td>
                       ))}
-                      <td className="px-1 py-1 text-[12px] text-fg-2">{st.base || 'нет данных'}</td>
+                      <td className="px-1 py-1 text-[12px] text-fg-2">{st.base || tx('нет данных', 'no data')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -74,7 +75,8 @@ export function UnitInfo({ unit, cr, roster, L, onClose }: { unit: TAUnit; cr: C
             readOnly
           />
         ))}
-        {!parts.length && <p className="text-sm text-fg-3">Отряда нет в текущих данных ростера.</p>}
+        {!parts.length && <p className="text-sm text-fg-3">{tx('Отряда нет в текущих данных ростера.', 'The unit is not in the current roster data.')}</p>}
+
       </div>
     </Sheet>
   );

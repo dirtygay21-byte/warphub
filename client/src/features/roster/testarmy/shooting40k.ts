@@ -16,6 +16,7 @@
  * способностей инфолиста; правила с условием (стратагемы, ауры, «If your Army Faction…») — переключатель игрока.
  */
 import type { Datasheet } from '../engine/types';
+import { tl } from './lang';
 
 export const isCloseQuarters = (keywords: string) => /(^|,)\s*(close-quarters|pistol)\s*(,|$)/i.test(keywords);
 export const hasKeyword = (keywords: string, k: string) => new RegExp(`(^|,)\\s*${k}\\b`, 'i').test(keywords);
@@ -108,18 +109,18 @@ export type ShotContext = {
 /** Можно ли выбрать оружие для этой стрельбы и модификатор попадания (до ограничения ±1). */
 export function weaponRule(w: { keywords: string; melee: boolean }, s: ShotContext): { allowed: boolean; why?: string; hitMod: number } {
   if (w.melee) return { allowed: true, hitMod: 0 };
-  if (s.notVisible && !hasKeyword(w.keywords, 'indirect fire')) return { allowed: false, why: 'цель не видна — только [INDIRECT FIRE] (10.07)', hitMod: 0 };
+  if (s.notVisible && !hasKeyword(w.keywords, 'indirect fire')) return { allowed: false, why: tl('цель не видна — только [INDIRECT FIRE] (10.07)', 'target not visible — [INDIRECT FIRE] only (10.07)'), hitMod: 0 };
   const cq = isCloseQuarters(w.keywords);
   const blast = hasKeyword(w.keywords, 'blast');
   let hitMod = 0;
-  if (s.mode === 'assault' && !hasKeyword(w.keywords, 'assault')) return { allowed: false, why: 'после продвижения — только [ASSAULT] (10.05)', hitMod };
+  if (s.mode === 'assault' && !hasKeyword(w.keywords, 'assault')) return { allowed: false, why: tl('после продвижения — только [ASSAULT] (10.05)', 'after Advancing — [ASSAULT] only (10.05)'), hitMod };
   if (s.mode === 'close') {
-    if (!s.attackerMV && !cq) return { allowed: false, why: 'связан боем — только [CLOSE-QUARTERS] / [PISTOL] (10.06)', hitMod };
-    if (s.attackerMV && blast && s.engagedWithAttacker) return { allowed: false, why: '[BLAST] не стреляет по юниту в бою с ним (10.06)', hitMod };
+    if (!s.attackerMV && !cq) return { allowed: false, why: tl('связан боем — только [CLOSE-QUARTERS] / [PISTOL] (10.06)', 'engaged — [CLOSE-QUARTERS] / [PISTOL] only (10.06)'), hitMod };
+    if (s.attackerMV && blast && s.engagedWithAttacker) return { allowed: false, why: tl('[BLAST] не стреляет по юниту в бою с ним (10.06)', '[BLAST] cannot target a unit engaged with it (10.06)'), hitMod };
     if (s.attackerMV && !cq && !s.engagedWithAttacker) hitMod -= 1;
   }
   if (s.engagedMV) {
-    if (blast) return { allowed: false, why: '[BLAST] не стреляет по MONSTER/VEHICLE в бою (17.03)', hitMod };
+    if (blast) return { allowed: false, why: tl('[BLAST] не стреляет по MONSTER/VEHICLE в бою (17.03)', '[BLAST] cannot target an engaged MONSTER/VEHICLE (17.03)'), hitMod };
     if (!(cq && s.engagedWithAttacker)) hitMod -= 1;
   }
   return { allowed: true, hitMod };
@@ -130,7 +131,7 @@ export function weaponRule(w: { keywords: string; melee: boolean }, s: ShotConte
  * targetEngagedWithMine — цель связана боем с другими юнитами атакующего игрока.
  */
 export function targetRule(a: { attackerEngaged: boolean; attackerMV: boolean; engagedWithAttacker: boolean; targetEngagedWithMine: boolean; targetMV: boolean }): string | null {
-  if (a.attackerEngaged && !a.attackerMV && !a.engagedWithAttacker) return 'отряд связан боем — цель только из тех, с кем он в бою (10.06)';
-  if (!a.engagedWithAttacker && a.targetEngagedWithMine && !a.targetMV) return 'цель связана боем — по ней нельзя стрелять (04.02; исключение — MONSTER/VEHICLE, 17.03)';
+  if (a.attackerEngaged && !a.attackerMV && !a.engagedWithAttacker) return tl('отряд связан боем — цель только из тех, с кем он в бою (10.06)', 'unit is engaged — it can only target units it is engaged with (10.06)');
+  if (!a.engagedWithAttacker && a.targetEngagedWithMine && !a.targetMV) return tl('цель связана боем — по ней нельзя стрелять (04.02; исключение — MONSTER/VEHICLE, 17.03)', 'target is engaged — it cannot be shot (04.02; exception — MONSTER/VEHICLE, 17.03)');
   return null;
 }

@@ -18,6 +18,7 @@ import {
 } from '../../testarmy';
 import { Icon } from '../kit';
 import { cx } from '../util';
+import { useT } from '../common/i18n';
 
 /**
  * Test Army, вариант A (27.11.2026): нижняя панель, «Ещё», лист «Отряды», карточка отряда (Действия / Строй / Профиль)
@@ -31,6 +32,7 @@ const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
 /** Нижняя панель: Отряды · Линейка · Игра · Ещё. */
 export function BottomBar({ off, ruler, game, hasGame, more, onUnits, onRuler, onGame, onMore }: { off: number; ruler: boolean; game: boolean; hasGame: boolean; more: boolean; onUnits: () => void; onRuler: () => void; onGame: () => void; onMore: () => void }) {
+  const t = useT();
   const item = (icon: string, label: string, active: boolean, onClick: () => void, badge?: number) => (
     <button
       type="button"
@@ -45,16 +47,17 @@ export function BottomBar({ off, ruler, game, hasGame, more, onUnits, onRuler, o
   );
   return (
     <nav className="flex shrink-0 gap-1 border-t border-white/10 bg-app-elevated px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
-      {item('list', 'Отряды', false, onUnits, off)}
-      {item('ruler', 'Линейка', ruler, onRuler)}
-      {hasGame && item('play', game ? 'Игра ✓' : 'Игра', game, onGame)}
-      {item('more', 'Ещё', more, onMore)}
+      {item('list', t('Отряды', 'Units'), false, onUnits, off)}
+      {item('ruler', t('Линейка', 'Ruler'), ruler, onRuler)}
+      {hasGame && item('play', game ? t('Игра ✓', 'Game ✓') : t('Игра', 'Game'), game, onGame)}
+      {item('more', t('Ещё', 'More'), more, onMore)}
     </nav>
   );
 }
 
 /** «Ещё»: зоны целей, расстояние между отрядами, масштаб. */
 export function MoreMenu({ ranges, rangesLabel, note, distance, onRanges, onDistance, onZoomIn, onZoomOut, onFit }: { ranges: boolean; rangesLabel: string; note: string; distance: boolean; onRanges: () => void; onDistance: () => void; onZoomIn: () => void; onZoomOut: () => void; onFit: () => void }) {
+  const t = useT();
   const row = (label: ReactNode, onClick: () => void, on?: boolean) => (
     <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center justify-between rounded-xl bg-white/[0.05] px-3 text-left text-[14px] active:bg-white/10">
       <span>{label}</span>
@@ -63,14 +66,14 @@ export function MoreMenu({ ranges, rangesLabel, note, distance, onRanges, onDist
   );
   return (
     <div className="sheet-enter absolute bottom-2 right-2 z-20 w-[min(88vw,300px)] space-y-1.5 rounded-2xl bg-app-elevated p-2 shadow-[0_12px_32px_rgba(0,0,0,0.6)]" onPointerDown={stop}>
-      <p className="px-1 text-[12px] uppercase tracking-wider text-fg-3">Ещё</p>
+      <p className="px-1 text-[12px] uppercase tracking-wider text-fg-3">{t('Ещё', 'More')}</p>
       {row(rangesLabel, onRanges, ranges)}
       {ranges && <p className="px-1 text-[12px] text-fg-3">{note}</p>}
-      {row('Расстояние между отрядами ↔', onDistance, distance)}
+      {row(t('Расстояние между отрядами ↔', 'Distance between units ↔'), onDistance, distance)}
       <div className="grid grid-cols-3 gap-1.5">
-        {row('Крупнее', onZoomIn)}
-        {row('Мельче', onZoomOut)}
-        {row('Всё поле', onFit)}
+        {row(t('Крупнее', 'Zoom in'), onZoomIn)}
+        {row(t('Мельче', 'Zoom out'), onZoomOut)}
+        {row(t('Всё поле', 'Whole table'), onFit)}
       </div>
     </div>
   );
@@ -108,6 +111,7 @@ export function UnitsSheet({
   onDistance: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const off = rows.filter((r) => !r.placed).length;
   const shown = rows.filter((r) => (filter === 'off' ? !r.placed : filter === 'on' ? r.placed : true));
   const chip = (f: UnitsFilter, label: string, cls?: string) => (
@@ -119,8 +123,8 @@ export function UnitsSheet({
     <aside className="sheet-enter absolute inset-x-0 bottom-0 z-20 flex max-h-[78%] flex-col rounded-t-[20px] bg-app-elevated px-3.5 pb-3 pt-2 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]" onPointerDown={stop}>
       <span className="mb-1.5 h-1 w-10 self-center rounded-full bg-white/20" />
       <div className="flex items-center gap-2">
-        <p className="font-display flex-1 text-xl font-semibold uppercase">Отряды</p>
-        <button type="button" aria-label="Закрыть" onClick={onClose} className="grid size-11 place-items-center rounded-xl bg-white/10 text-fg-2">
+        <p className="font-display flex-1 text-xl font-semibold uppercase">{t('Отряды', 'Units')}</p>
+        <button type="button" aria-label={t('Закрыть', 'Close')} onClick={onClose} className="grid size-11 place-items-center rounded-xl bg-white/10 text-fg-2">
           ✕
         </button>
       </div>
@@ -135,9 +139,9 @@ export function UnitsSheet({
         </div>
       )}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {chip('all', `Все ${rows.length}`)}
-        {chip('off', `Вне стола ${off}`, 'text-[#f5c542]')}
-        {chip('on', `На столе ${rows.length - off}`)}
+        {chip('all', `${t('Все', 'All')} ${rows.length}`)}
+        {chip('off', `${t('Вне стола', 'Off table')} ${off}`, 'text-[#f5c542]')}
+        {chip('on', `${t('На столе', 'On table')} ${rows.length - off}`)}
       </div>
       <ul className="mt-2 min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain">
         {shown.map((r) => (
@@ -151,28 +155,28 @@ export function UnitsSheet({
             </button>
             {r.placed ? (
               <>
-                <button type="button" aria-label="Показать на поле" onClick={() => onShow(r.uid)} className="grid h-10 w-11 place-items-center rounded-xl bg-white/10">
+                <button type="button" aria-label={t('Показать на поле', 'Show on the table')} onClick={() => onShow(r.uid)} className="grid h-10 w-11 place-items-center rounded-xl bg-white/10">
                   <Icon name="target" className="size-[18px]" />
                 </button>
-                <button type="button" aria-label="Карточка отряда" onClick={() => onCard(r.uid)} className="grid h-10 w-11 place-items-center rounded-xl bg-white/10 text-base">
+                <button type="button" aria-label={t('Карточка отряда', 'Unit card')} onClick={() => onCard(r.uid)} className="grid h-10 w-11 place-items-center rounded-xl bg-white/10 text-base">
                   ›
                 </button>
               </>
             ) : (
               <button type="button" onClick={() => onPlace(r.uid)} className="h-10 rounded-xl bg-[#f5c542] px-3 text-[13px] font-bold text-[#0b0d12]">
-                Поставить
+                {t('Поставить', 'Place')}
               </button>
             )}
           </li>
         ))}
-        {!shown.length && <li className="py-4 text-center text-[13px] text-fg-3">Нет отрядов</li>}
+        {!shown.length && <li className="py-4 text-center text-[13px] text-fg-3">{t('Нет отрядов', 'No units')}</li>}
       </ul>
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         <button type="button" disabled={!onPlaceAll} onClick={onPlaceAll} className="h-11 rounded-xl bg-white/10 text-[13.5px] disabled:opacity-40">
-          Поставить всех в зону
+          {t('Поставить всех в зону', 'Place all in zone')}
         </button>
         <button type="button" onClick={onDistance} className="h-11 rounded-xl bg-white/10 text-[13.5px]">
-          Расстояние ↔
+          {t('Расстояние', 'Distance')} ↔
         </button>
       </div>
     </aside>
@@ -181,6 +185,7 @@ export function UnitsSheet({
 
 /** Быстрые кнопки выбранного отряда (U2) — строка в свёрнутой карточке: строй, «По одной», поворот. */
 export function QuickBar({ formation, perModel, onFormation, onPerModel, onRotate }: { formation: string; perModel: boolean; onFormation: () => void; onPerModel: () => void; onRotate: (deg: number) => void }) {
+  const t = useT();
   const btn = 'h-10 rounded-[10px] bg-white/10 px-2.5 text-[13px] text-white';
   return (
     <div className="mt-2 flex items-center gap-1.5">
@@ -188,12 +193,12 @@ export function QuickBar({ formation, perModel, onFormation, onPerModel, onRotat
         {formation} ▾
       </button>
       <button type="button" aria-pressed={perModel} onClick={onPerModel} className={cx(btn, 'min-w-0 flex-1 truncate', perModel && '!bg-accent font-bold !text-[#0b0d12]')}>
-        По одной
+        {t('По одной', 'One by one')}
       </button>
-      <button type="button" aria-label="Повернуть влево" onClick={() => onRotate(-15)} className={cx(btn, 'w-12 shrink-0 px-0 text-lg')}>
+      <button type="button" aria-label={t('Повернуть влево', 'Rotate left')} onClick={() => onRotate(-15)} className={cx(btn, 'w-12 shrink-0 px-0 text-lg')}>
         ↺
       </button>
-      <button type="button" aria-label="Повернуть вправо" onClick={() => onRotate(15)} className={cx(btn, 'w-12 shrink-0 px-0 text-lg')}>
+      <button type="button" aria-label={t('Повернуть вправо', 'Rotate right')} onClick={() => onRotate(15)} className={cx(btn, 'w-12 shrink-0 px-0 text-lg')}>
         ↻
       </button>
     </div>
@@ -230,9 +235,10 @@ export function UnitCard({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className={cx('sheet-enter flex flex-col bg-app-elevated', open ? 'max-h-[62vh] rounded-t-[20px] px-3.5 pb-3 pt-2' : 'm-2 rounded-2xl px-3 py-2.5')} style={{ boxShadow: open ? `0 -2px 0 ${color}, 0 -10px 30px rgba(0,0,0,0.5)` : `0 0 0 2px ${color}` }} onPointerDown={stop}>
-      {open && <button type="button" aria-label="Свернуть карточку" onClick={onToggle} className="mb-1.5 h-1.5 w-10 self-center rounded-full bg-white/20" />}
+      {open && <button type="button" aria-label={t('Свернуть карточку', 'Collapse card')} onClick={onToggle} className="mb-1.5 h-1.5 w-10 self-center rounded-full bg-white/20" />}
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: color }}>
           {n}
@@ -243,10 +249,10 @@ export function UnitCard({
         </div>
         {!open && (
           <button type="button" onClick={onToggle} className="h-10 shrink-0 rounded-[10px] bg-white/10 px-3 text-[13px]">
-            Карточка ▴
+            {t('Карточка', 'Card')} ▴
           </button>
         )}
-        <button type="button" aria-label="Закрыть" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-fg-2">
+        <button type="button" aria-label={t('Закрыть', 'Close')} onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-fg-2">
           ✕
         </button>
       </div>
@@ -256,9 +262,9 @@ export function UnitCard({
           <div className="mt-2 flex gap-1 rounded-xl bg-[#0b0d12] p-[3px]">
             {(
               [
-                ['act', 'Действия'],
-                ['form', 'Строй'],
-                ['prof', 'Профиль'],
+                ['act', t('Действия', 'Actions')],
+                ['form', t('Строй', 'Formation')],
+                ['prof', t('Профиль', 'Profile')],
               ] as const
             ).map(([t, label]) => (
               <button key={t} type="button" onClick={() => onTab(t)} className={cx('h-9 flex-1 rounded-[9px] text-[13.5px]', tab === t ? 'bg-white font-bold text-[#0b0d12]' : 'font-semibold text-fg-2')}>
@@ -308,11 +314,12 @@ export function FormTab({
   onPerModel: () => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const profiles = useMemo(() => unitProfiles(unit), [unit]);
   return (
     <div className="space-y-3.5">
       <div>
-        <p className={label}>Формация</p>
+        <p className={label}>{t('Формация', 'Formation')}</p>
         <div className="grid grid-cols-3 gap-1.5">
           {FORMATIONS.map((f) => (
             <button
@@ -331,13 +338,13 @@ export function FormTab({
       </div>
       {unit.placed && (
         <div>
-          <p className={label}>Поворот</p>
+          <p className={label}>{t('Поворот', 'Rotation')}</p>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Повернуть влево" onClick={() => onRotate(-15)} className="h-12 flex-1 rounded-xl bg-white/10 text-[22px]">
+            <button type="button" aria-label={t('Повернуть влево', 'Rotate left')} onClick={() => onRotate(-15)} className="h-12 flex-1 rounded-xl bg-white/10 text-[22px]">
               ↺
             </button>
             <b className="font-display min-w-16 text-center text-[22px] tabular-nums">{angle}°</b>
-            <button type="button" aria-label="Повернуть вправо" onClick={() => onRotate(15)} className="h-12 flex-1 rounded-xl bg-white/10 text-[22px]">
+            <button type="button" aria-label={t('Повернуть вправо', 'Rotate right')} onClick={() => onRotate(15)} className="h-12 flex-1 rounded-xl bg-white/10 text-[22px]">
               ↻
             </button>
           </div>
@@ -347,8 +354,8 @@ export function FormTab({
         {profiles.map((p) => (
           <div key={p.profile}>
             <p className={cx(label, 'flex justify-between gap-2 normal-case tracking-normal')}>
-              <span className="uppercase tracking-wider">База{profiles.length > 1 ? ` · ${p.profile}` : ''}</span>
-              <span className={p.options.length ? 'text-accent' : 'text-warn'}>{p.options.length ? `из ростера: ${baseLabel(p.options[p.pick] ?? p.options[0]!)} ✓` : 'нет в данных'}</span>
+              <span className="uppercase tracking-wider">{t('База', 'Base')}{profiles.length > 1 ? ` · ${p.profile}` : ''}</span>
+              <span className={p.options.length ? 'text-accent' : 'text-warn'}>{p.options.length ? `${t('из ростера', 'from roster')}: ${baseLabel(p.options[p.pick] ?? p.options[0]!)} ✓` : t('нет в данных', 'not in the data')}</span>
             </p>
             {p.options.length > 1 && (
               <div className="flex flex-wrap gap-1.5">
@@ -365,28 +372,32 @@ export function FormTab({
       </div>
       <div className="grid grid-cols-2 gap-1.5">
         <button type="button" aria-pressed={perModel} onClick={onPerModel} className={cx('h-11 rounded-xl text-[13.5px]', perModel ? 'bg-accent font-bold text-[#0b0d12]' : 'bg-white/10')}>
-          Модели по одной
+          {t('Модели по одной', 'Models one by one')}
         </button>
         {unit.placed ? (
           <button type="button" onClick={onRemove} className="h-11 rounded-xl text-[13.5px] font-bold text-[#F87171] shadow-[inset_0_0_0_1.5px_#F87171]">
-            Убрать со стола
+            {t('Убрать со стола', 'Remove from table')}
           </button>
         ) : (
           <span />
         )}
       </div>
-      <p className="text-[12px] text-fg-3">Тяните базу — едет весь отряд; «Модели по одной» или удержание базы — одна модель.</p>
+      <p className="text-[12px] text-fg-3">{t('Тяните базу — едет весь отряд; «Модели по одной» или удержание базы — одна модель.', 'Drag a base — the whole unit moves; “Models one by one” or press and hold a base — one model.')}</p>
     </div>
   );
 }
 
 /** Модель без размера базы в данных: форма (круг, квадрат, овал) и примерный размер — расстановка ориентировочная. */
 function ApproxPicker({ source, value, onChange }: { source: string; value: BaseShape | null; onChange: (b: BaseShape) => void }) {
+  const t = useT();
   const cur = value ? approxOf(value) : { shape: 'circle' as ApproxShape, mm: APPROX_DEFAULT_MM };
   return (
     <div className="space-y-1.5 text-xs">
       <p className="text-warn">
-        В данных: «{source || 'нет данных'}» — выберите форму и примерный размер{value ? '' : ` (сейчас круг ${APPROX_DEFAULT_MM} мм)`}.
+        {t(
+          `В данных: «${source || 'нет данных'}» — выберите форму и примерный размер${value ? '' : ` (сейчас круг ${APPROX_DEFAULT_MM} мм)`}.`,
+          `In the data: “${source || 'no data'}” — choose a shape and approximate size${value ? '' : ` (now a ${APPROX_DEFAULT_MM} mm round)`}.`,
+        )}
       </p>
       <div className="flex flex-wrap gap-1.5">
         {APPROX_SHAPES.map((s) => (
@@ -398,11 +409,11 @@ function ApproxPicker({ source, value, onChange }: { source: string; value: Base
       <div className="flex flex-wrap gap-1.5">
         {APPROX_SIZES.map((mm) => (
           <button key={mm} type="button" onClick={() => onChange(approxBase(cur.shape, mm))} className={cx('h-9 rounded-[10px] px-2 font-semibold', value && cur.mm === mm ? 'bg-accent text-[#0b0d12]' : 'bg-white/10')}>
-            ~{mm} мм
+            ~{mm} {t('мм', 'mm')}
           </button>
         ))}
       </div>
-      {value && <p className="text-fg-3">Примерно: {baseLabel(value)}</p>}
+      {value && <p className="text-fg-3">{t('Примерно', 'Approx.')}: {baseLabel(value)}</p>}
     </div>
   );
 }
@@ -421,53 +432,56 @@ export function PlaceTab({
   onPlace: () => void;
   onAttack?: () => void;
 }) {
+  const t = useT();
   return (
     <div className="space-y-2.5">
       <div className="grid grid-cols-2 gap-1.5">
         <button type="button" onClick={onPlace} className={cx('h-11 rounded-xl text-[13.5px] font-bold', placed ? 'bg-white/10' : 'bg-[#f5c542] text-[#0b0d12]', !onAttack && 'col-span-2')}>
-          {placed ? 'Переставить' : 'Поставить'}
+          {placed ? t('Переставить', 'Re-place') : t('Поставить', 'Place')}
         </button>
         {onAttack && (
           <button type="button" onClick={onAttack} className="h-11 rounded-xl bg-accent text-[13.5px] font-bold text-[#0b0d12]">
-            ⚔ Атаковать
+            ⚔ {t('Атаковать', 'Attack')}
           </button>
         )}
       </div>
       {info && (
         <div className="grid grid-cols-3 gap-1.5 text-center text-[12px]">
           <div className={cx('rounded-xl px-1.5 py-1.5', info.objective?.inRange ? 'bg-[#4ade80]/10 text-[#4ade80]' : 'bg-white/[0.05]')}>
-            <span className="block text-fg-3">до цели</span>
+            <span className="block text-fg-3">{t('до цели', 'to objective')}</span>
             <b className="text-sm">{info.objective ? fmtInches(info.objective.d) : '—'}</b>
           </div>
           <div className="rounded-xl bg-white/[0.05] px-1.5 py-1.5">
-            <span className="block text-fg-3">до своей зоны</span>
-            <b className="text-sm">{info.own ? (info.own.d ? fmtInches(info.own.d) : 'в зоне') : '—'}</b>
+            <span className="block text-fg-3">{t('до своей зоны', 'to own zone')}</span>
+            <b className="text-sm">{info.own ? (info.own.d ? fmtInches(info.own.d) : t('в зоне', 'in zone')) : '—'}</b>
           </div>
           <div className="rounded-xl bg-white/[0.05] px-1.5 py-1.5">
-            <span className="block text-fg-3">до зоны {side === 'attacker' ? 'защитника' : 'атакующего'}</span>
-            <b className="text-sm">{info.enemy ? (info.enemy.d ? fmtInches(info.enemy.d) : 'в зоне') : '—'}</b>
+            <span className="block text-fg-3">{side === 'attacker' ? t('до зоны защитника', "to Defender's zone") : t('до зоны атакующего', "to Attacker's zone")}</span>
+            <b className="text-sm">{info.enemy ? (info.enemy.d ? fmtInches(info.enemy.d) : t('в зоне', 'in zone')) : '—'}</b>
           </div>
           {info.foe && (
             <div className="col-span-3 rounded-xl bg-white/[0.05] px-1.5 py-1.5">
-              <span className="text-fg-3">до ближайшего врага (от края до края): </span>
+              <span className="text-fg-3">{t('до ближайшего врага (от края до края): ', 'to nearest enemy (edge to edge): ')}</span>
               <b className="text-sm">{fmtInches(info.foe.d)}</b>
             </div>
           )}
         </div>
       )}
-      <p className="text-[12px] text-fg-3">{placed ? 'Нажмите на поле — отряд встанет туда.' : 'Нажмите на поле, чтобы поставить отряд.'} Действия по фазам — «Игра» внизу.</p>
+      <p className="text-[12px] text-fg-3">{placed ? t('Нажмите на поле — отряд встанет туда.', 'Tap the table — the unit moves there.') : t('Нажмите на поле, чтобы поставить отряд.', 'Tap the table to place the unit.')}{' '}
+        {t('Действия по фазам — «Игра» внизу.', 'Phase actions — “Game” below.')}</p>
     </div>
   );
 }
 
 /** Вкладка «Профиль» (U4): характеристики, пометки, полная карточка. */
 export function ProfileTab({ unit, stats, onInfo }: { unit: TAUnit; stats: string | null; onInfo: () => void }) {
+  const t = useT();
   const parts = (stats ?? '').split(' · ').filter(Boolean);
   const bases = useMemo(() => {
     const m = new Map<string, number>();
     for (const x of unit.models) {
       const b = modelBase(x);
-      const k = b.known ? baseLabel(b.shape) : 'база не указана';
+      const k = b.known ? baseLabel(b.shape) : t('база не указана', 'base not given');
       m.set(k, (m.get(k) ?? 0) + 1);
     }
     return [...m].map(([k, c]) => `${c} × ${k}`).join(' · ');
@@ -488,12 +502,13 @@ export function ProfileTab({ unit, stats, onInfo }: { unit: TAUnit; stats: strin
         </div>
       )}
       <div className="space-y-0.5 text-[12.5px] text-fg-2">
-        <p>Моделей: {unit.models.length} · {bases}</p>
-        {unit.leaders.length > 0 && <p>С персонажами: {unit.leaders.join(', ')}</p>}
+        <p>{t('Моделей', 'Models')}: {unit.models.length} · {bases}</p>
+        {unit.leaders.length > 0 && <p>{t('С персонажами', 'With Characters')}: {unit.leaders.join(', ')}</p>}
         {unit.tags?.length ? <p>{unit.tags.join(' · ')}</p> : null}
       </div>
       <button type="button" onClick={onInfo} className="h-11 w-full rounded-xl bg-white/10 text-[13.5px]">
-        Полная карточка: оружие и способности
+        {t('Полная карточка: оружие и способности', 'Full card: weapons and abilities')}
+
       </button>
     </div>
   );

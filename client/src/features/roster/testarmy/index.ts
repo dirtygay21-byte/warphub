@@ -13,3 +13,4 @@ export * from './simSystems';
 export * from './deploy';
 export * from './shooting40k';
 export * from './visibility';
+export * from './lang';

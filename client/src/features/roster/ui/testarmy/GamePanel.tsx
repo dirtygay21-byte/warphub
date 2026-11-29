@@ -1,5 +1,6 @@
 import type { SimActionDef, SimPhase } from '../../testarmy';
 import { cx } from '../util';
+import { useT } from '../common/i18n';
 
 /**
  * Симулятор игровых моментов (этап 2, 27.11.2026): полоса фаз и панель действий отряда.
@@ -29,16 +30,17 @@ export function PhaseBar({
   onUndo: () => void;
   canUndo: boolean;
 }) {
+  const t = useT();
   return (
     <div className="border-b border-white/10 bg-[#0b0d12] px-2 pb-1.5 pt-1">
       <div className="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-wide">
-        <span className="text-[#f5c542]">Раунд {round}</span>
-        <button type="button" onClick={onSwitchArmy} className="min-w-0 truncate rounded px-1.5 py-0.5 text-white" style={{ background: `${color}55`, boxShadow: `inset 0 0 0 1px ${color}` }} aria-label="Сменить армию, чей ход">
-          ход: {army}
+        <span className="text-[#f5c542]">{t('Раунд', 'Round')} {round}</span>
+        <button type="button" onClick={onSwitchArmy} className="min-w-0 truncate rounded px-1.5 py-0.5 text-white" style={{ background: `${color}55`, boxShadow: `inset 0 0 0 1px ${color}` }} aria-label={t('Сменить армию, чей ход', 'Switch the army whose turn it is')}>
+          {t('ход', 'turn')}: {army}
         </button>
         <span className="flex-1" />
         <button type="button" disabled={!canUndo} onClick={onUndo} className="rounded px-1.5 py-0.5 text-white/80 disabled:opacity-30">
-          ↶ Отменить
+          ↶ {t('Отменить', 'Undo')}
         </button>
       </div>
       <div className="mt-1 flex items-center gap-1">
@@ -56,7 +58,7 @@ export function PhaseBar({
           ))}
         </div>
         <button type="button" onClick={onNext} className="shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-[12px] font-bold text-white active:bg-white/20">
-          Дальше →
+          {t('Дальше', 'Next')} →
         </button>
       </div>
     </div>
@@ -93,6 +95,7 @@ export function ActionPanel({
   /** внутри карточки отряда (вариант A, 27.11.2026): без своей рамки и заголовка */
   embedded?: boolean;
 }) {
+  const t = useT();
   return (
     <div
       className={embedded ? '' : 'sheet-enter absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-2xl bg-[#0b0d12]/95 p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)]'}
@@ -104,7 +107,7 @@ export function ActionPanel({
           <p className="font-display truncate text-[15px] font-bold uppercase leading-tight text-white">{title}</p>
           <p className="truncate text-[11.5px] text-white/60">{sub}</p>
         </div>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-[12px] text-white/60" aria-label="Закрыть">
+        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-[12px] text-white/60" aria-label={t('Закрыть', 'Close')}>
           ✕
         </button>
       </div>}
@@ -112,7 +115,7 @@ export function ActionPanel({
         <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
           {budget && (
             <span className="rounded-md bg-[#f5c542]/15 px-2 py-1 text-[12px] font-bold text-[#f5c542]">
-              {budget.unit}: {budget.left} из {budget.of}
+              {budget.unit}: {budget.left} {t('из', 'of')} {budget.of}
             </span>
           )}
           {order && onOrder && (
@@ -126,13 +129,13 @@ export function ActionPanel({
           )}
           {onEnd && (
             <button type="button" onClick={onEnd} className="ml-auto rounded-md bg-white/10 px-2 py-1 text-[12px] font-semibold text-white">
-              Завершить активацию
+              {t('Завершить активацию', 'End activation')}
             </button>
           )}
         </div>
       )}
       {actions.length === 0 ? (
-        <p className="text-[12px] text-white/60">В этой фазе у отряда нет действий.</p>
+        <p className="text-[12px] text-white/60">{t('В этой фазе у отряда нет действий.', 'The unit has no actions in this phase.')}</p>
       ) : (
         <div className="grid grid-cols-2 gap-1.5">
           {actions.map((a) => (
@@ -180,6 +183,7 @@ export function MovePanel({
   /** вместо «Готово», когда манёвр не по правилам (нападение — «не удалось») */
   failLabel?: string;
 }) {
+  const t = useT();
   return (
     <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-2xl bg-[#0b0d12]/95 p-2.5" style={{ boxShadow: `0 0 0 2px ${color}, 0 12px 32px rgba(0,0,0,0.6)` }} onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
@@ -187,7 +191,7 @@ export function MovePanel({
         {roll && <Dice values={roll} small />}
       </div>
       <p className="mt-0.5 text-[12px] text-white/75">{progress}</p>
-      {targets && <p className="text-[11.5px] text-white/55">Цели: {targets}</p>}
+      {targets && <p className="text-[11.5px] text-white/55">{t('Цели', 'Targets')}: {targets}</p>}
       {problems.map((p) => (
         <p key={p} className="mt-0.5 text-[12px] font-semibold text-[#ff6b6b]">
           ✕ {p}
@@ -195,7 +199,7 @@ export function MovePanel({
       ))}
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         <button type="button" onClick={onCancel} className="rounded-xl bg-white/10 py-2 text-[13px] font-semibold text-white active:bg-white/20">
-          Отменить
+          {t('Отменить', 'Cancel')}
         </button>
         <button
           type="button"
@@ -204,7 +208,7 @@ export function MovePanel({
           className="rounded-xl py-2 text-[13px] font-bold text-[#0b0d12] disabled:opacity-40"
           style={{ background: problems.length ? '#ff6b6b' : '#f5c542' }}
         >
-          {problems.length && failLabel ? failLabel : 'Готово'}
+          {problems.length && failLabel ? failLabel : t('Готово', 'Done')}
         </button>
       </div>
     </div>
@@ -237,17 +241,24 @@ export function Dice({ values, small, color = '#2f7cf6' }: { values: number[]; s
 
 /** Нападение: выбор целей (нажатием на столе) и бросок 2D6. */
 export function ChargePanel({ color, targets, onRoll, onCancel }: { color: string; targets: string[]; onRoll: () => void; onCancel: () => void }) {
+  const t = useT();
   return (
     <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-2xl bg-[#0b0d12]/95 p-2.5" style={{ boxShadow: `0 0 0 2px ${color}, 0 12px 32px rgba(0,0,0,0.6)` }} onPointerDown={(e) => e.stopPropagation()}>
-      <p className="font-display text-[14px] font-bold uppercase text-white">Нападение</p>
-      <p className="mt-0.5 text-[12px] text-white/70">{targets.length ? `Цели: ${targets.join(', ')}` : 'Нажмите на вражеские отряды в пределах 12″ — это цели нападения.'}</p>
-      <p className="text-[11px] text-white/45">Красный пунктир — радиус связывания врагов (2″). Отряд должен закончить в нём со всеми целями и ни с кем больше.</p>
+      <p className="font-display text-[14px] font-bold uppercase text-white">{t('Нападение', 'Charge')}</p>
+      <p className="mt-0.5 text-[12px] text-white/70">{targets.length ? `${t('Цели', 'Targets')}: ${targets.join(', ')}` : t('Нажмите на вражеские отряды в пределах 12″ — это цели нападения.', 'Tap enemy units within 12″ — they are the charge targets.')}</p>
+      <p className="text-[11px] text-white/45">
+        {t(
+          'Красный пунктир — радиус связывания врагов (2″). Отряд должен закончить в нём со всеми целями и ни с кем больше.',
+          'Red dashes — enemy Engagement Range (2″). The unit must end within it of every target and no other unit.',
+        )}
+      </p>
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         <button type="button" onClick={onCancel} className="rounded-xl bg-white/10 py-2 text-[13px] font-semibold text-white active:bg-white/20">
-          Отменить
+          {t('Отменить', 'Cancel')}
         </button>
         <button type="button" onClick={onRoll} disabled={!targets.length} className="rounded-xl py-2 text-[13px] font-bold text-[#0b0d12] disabled:opacity-40" style={{ background: '#f5c542' }}>
-          Бросить 2D6
+          {t('Бросить 2D6', 'Roll 2D6')}
+
         </button>
       </div>
     </div>

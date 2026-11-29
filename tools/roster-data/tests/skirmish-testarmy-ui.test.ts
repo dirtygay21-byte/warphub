@@ -15,7 +15,7 @@ test('objective range учитывает правила системы: 3″ п�
   assert.equal(nearestObjective([base], objectives, 2)?.inRange, true);
   const board = source('testarmy/Board.tsx');
   assert.ok(board.includes('field.objectiveRange ?? OBJECTIVE_RANGE'));
-  assert.ok(board.includes('field.objectives.length ? `Цели ${field.objectiveRange ?? OBJECTIVE_RANGE}″`'));
+  assert.ok(board.includes("field.objectives.length ? `${t('Цели', 'Objectives')} ${field.objectiveRange ?? OBJECTIVE_RANGE}″`"));
   assert.ok(board.includes("orientation === 'landscape'"));
 });
 
