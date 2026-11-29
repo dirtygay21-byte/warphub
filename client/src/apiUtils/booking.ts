@@ -165,7 +165,9 @@ export const summarizeDetails = (
     const paints =
       options.paintSources.find((s) => s.value === details.paintSource)?.label ??
       details.paintSource;
-    return `${details.faction} · ${details.model} · ${paints}${details.needsHelp ? " · нужна помощь" : ""}`;
+    return [details.faction, details.model, details.comment, paints, details.needsHelp ? "нужна помощь" : ""]
+      .filter(Boolean)
+      .join(" · ");
   }
   return "—";
 };

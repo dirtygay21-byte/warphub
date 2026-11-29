@@ -7,7 +7,6 @@ import {
   ChoiceChips,
   Field,
   inputClassName,
-  YesNoChips,
 } from "./FormControls";
 
 const OTHER_FACTION = "__other__";
@@ -268,25 +267,6 @@ export function PaintingForm({
 
   return (
     <div className="space-y-5">
-      <Field label="Фракция">
-        <FactionInput
-          factions={options.factions}
-          value={value.faction}
-          onChange={(faction) => set({ faction })}
-        />
-      </Field>
-
-      <Field label="Модель / миниатюра">
-        <input
-          type="text"
-          value={value.model}
-          maxLength={120}
-          placeholder="Например: Intercessors"
-          onChange={(event) => set({ model: event.target.value })}
-          className={inputClassName}
-        />
-      </Field>
-
       <Field label="Краски">
         <ChoiceChips
           columns={2}
@@ -296,21 +276,12 @@ export function PaintingForm({
         />
       </Field>
 
-      <Field label="Нужна помощь с покраской?">
-        <YesNoChips
-          value={value.needsHelp}
-          onChange={(needsHelp) => set({ needsHelp })}
-          yesLabel="Да, помогите"
-          noLabel="Нет, справлюсь"
-        />
-      </Field>
-
       <Field label="Комментарий (необязательно)">
         <textarea
           value={value.comment}
           maxLength={500}
-          rows={2}
-          placeholder="Что ещё подготовить: кисти, грунт, инструменты…"
+          rows={3}
+          placeholder="Какую миниатюру будете красить и что ещё подготовить"
           onChange={(event) => set({ comment: event.target.value })}
           className={clsx(inputClassName, "resize-none")}
         />

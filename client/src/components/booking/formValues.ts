@@ -91,11 +91,10 @@ export const paintingFormFromDetails = (
       }
     : emptyPaintingForm();
 
+// Решение владельца 30.11.2026: в форме покраски только «Краски» и комментарий (миниатюру пишет сам).
+// Фракция, модель и «нужна помощь» в форме не спрашиваются; у старых записей сохраняются как есть.
 export const validatePaintingForm = (value: PaintingFormValue): string | null => {
-  if (!value.faction.trim()) return "Укажите фракцию";
-  if (!value.model.trim()) return "Укажите модель или миниатюру";
   if (!value.paintSource) return "Выберите, чьими красками будете красить";
-  if (value.needsHelp === null) return "Ответьте, нужна ли помощь";
   return null;
 };
 

@@ -78,12 +78,19 @@ describe('bookingNoticeText', () => {
     expect(t).toContain('Фракция: Necrons');
     expect(t).toContain('Модель: Warriors');
     expect(t).toMatch(/Краски: \S/);
-    expect(t).toContain('Нужна помощь: нет');
+    expect(t).not.toContain('Нужна помощь');
     expect(t).toContain('Комментарий: Первый раз &lt;3');
     expect(t).toContain('Покупка армии: 1 из 2 мест');
     const help = bookingNoticeText({ ...painting, reason: 'help-requested', details: { ...painting.details!, needsHelp: true } as BookingNotice['details'] });
     expect(help.split('\n')[0]).toBe('🎨 <b>Покраска: нужна помощь</b>');
     expect(help).toContain('Нужна помощь: да');
+  });
+
+  test('покраска без фракции и модели (форма 30.11.2026): только краски и комментарий', () => {
+    const t = bookingNoticeText({ ...base, serviceTitle: 'Покраска', table: null, tableName: null, details: { kind: 'painting', faction: '', model: '', paintSource: 'own', needsHelp: false, comment: 'Капитан Ультрамаринов' } } as BookingNotice);
+    expect(t).not.toContain('Фракция');
+    expect(t).not.toContain('Модель');
+    expect(t).toContain('Комментарий: Капитан Ультрамаринов');
   });
 
   test('HTML экранируется в названиях и именах', () => {

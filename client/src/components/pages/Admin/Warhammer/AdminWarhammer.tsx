@@ -227,10 +227,18 @@ export default function AdminWarhammer() {
                       </div>
                       {details ? (
                         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                          <dt className="text-fg-3">Фракция</dt>
-                          <dd>{details.faction}</dd>
-                          <dt className="text-fg-3">Модель</dt>
-                          <dd>{details.model}</dd>
+                          {details.faction && (
+                            <>
+                              <dt className="text-fg-3">Фракция</dt>
+                              <dd>{details.faction}</dd>
+                            </>
+                          )}
+                          {details.model && (
+                            <>
+                              <dt className="text-fg-3">Модель</dt>
+                              <dd>{details.model}</dd>
+                            </>
+                          )}
                           <dt className="text-fg-3">Краски</dt>
                           <dd>
                             {options.paintSources.find((s) => s.value === details.paintSource)

@@ -377,6 +377,16 @@ describe('details validation', () => {
     ).toThrow(DetailsValidationError);
   });
 
+  test('painting details: only paints and comment (form 30.11.2026)', () => {
+    expect(validateDetails('painting', { paintSource: 'own', comment: 'Капитан' })).toEqual({
+      kind: 'painting', faction: '', model: '', paintSource: 'own', needsHelp: false, comment: 'Капитан',
+    });
+    expect(validateDetails('painting', { faction: '', model: '', paintSource: 'club', needsHelp: false, comment: '' })).toEqual({
+      kind: 'painting', faction: '', model: '', paintSource: 'club', needsHelp: false, comment: null,
+    });
+    expect(() => validateDetails('painting', { comment: 'x' })).toThrow(DetailsValidationError);
+  });
+
   test('services without details reject extra data', () => {
     expect(validateDetails(null, undefined)).toBeNull();
     expect(() => validateDetails(null, { army: 'x' })).toThrow(

@@ -191,7 +191,7 @@ export const apiModels = {
     details: t.Optional(
       t.Any({
         description:
-          'WH: { army, points, experienceLevel }. Покраска: { faction, model, paintSource, needsHelp, comment? }',
+          'WH: { army, points, experienceLevel }. Покраска: { paintSource, comment? } (faction, model, needsHelp — необязательны, с 30.11.2026)',
       }),
     ),
   }),
