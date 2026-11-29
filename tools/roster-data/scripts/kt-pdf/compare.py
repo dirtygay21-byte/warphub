@@ -79,6 +79,9 @@ for p in team.get('ploys') or []: rule(p.get('type', 'ploy'), '', p['name'], p.g
 for e in team.get('equipment') or []: rule('equipment', '', e['name'], e.get('text', ''))
 
 # ---- характеристики и оружие из layout-текста
+import unicodedata
+def strip(x): return ''.join(c for c in unicodedata.normalize('NFKD', x) if not unicodedata.combining(c))
+ALIAS = {'Yeagir Theyn': 'Yaegir Theyn', 'Yeaegir Riflekyn': 'Yaegir Riflekyn', 'MV76 Marker Drone': 'MV75 Marker Drone'}
 cards = {}
 lines = lay.split('\n')
 for i, l in enumerate(lines):
@@ -99,7 +102,9 @@ for i, l in enumerate(lines):
             if wm: weps.append([x.strip() for x in wm.groups()])
             elif weps and re.match(r'^\s{20,}\S', lines[m]): weps[-1][4] += ' ' + lines[m].strip()
             m += 1
-        cards[nm.lower()] = {'name': nm, 'stats': st, 'weapons': weps}
+        key = strip(nm.lower().replace('’', "'").replace('\u2011', '-'))
+        if key in cards: cards[key]['weapons'] += weps
+        else: cards[key] = {'name': nm, 'stats': st, 'weapons': weps}
 
 def wnorm(x):
     x = x.lower().replace('’', "'").replace('”', '"').replace('″', '"')
@@ -117,7 +122,8 @@ def expand(rules):
     return sorted(out)
 
 for o in team['operatives']:
-    c = cards.get(o['name'].lower())
+    on = strip(ALIAS.get(o['name'], o['name']).lower().replace('’', "'"))
+    c = cards.get(on) or next((v for k, v in cards.items() if k.endswith(' ' + on) or on.endswith(' ' + k)), None) or next((v for k, v in cards.items() if set(on.replace('-', ' ').split()) <= set(k.replace('-', ' ').split())), None)
     if not c:
         report['missingOps'].append(o['name']); continue
     s = o['stats']
