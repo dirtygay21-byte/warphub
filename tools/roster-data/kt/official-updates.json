@@ -1,7 +1,7 @@
 {
  "_doc": "Официальное обновление GW «Kill Team: October Update» (28.10.2026), которого нет в ktdash. Применяется import-ktdash.mjs после импорта: find → replace в тексте правила (find обязан встретиться ровно 1 раз в каждом найденном правиле; find: null — текст правила заменяется целиком). Тексты замен — дословно из раздела Update Log (Errata October ’26 и прежние эррата, id …-E<n>, сверка 29.11.2026) PDF правил команд с warhammer-community.com (скачаны 29.11.2026, в репозиторий не кладутся). Решение владельца 29.11.2026.",
  "source": {
-  "name": "Kill Team: October Update (Games Workshop)",
+  "name": "GW Kill Team: October Update (28.10.2026) и эррата Update Log из PDF правил команд",
   "url": "https://www.warhammer-community.com/en-gb/articles/k04goqrk/kill-team-october-update/",
   "downloads": "https://www.warhammer-community.com/en-gb/downloads/kill-team/",
   "date": "2026-10-28",
@@ -844,6 +844,130 @@
     "wounds": 18
    },
    "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Wounds stat changed to ‘18’"
+  },
+  {
+   "team": "IMP-BC",
+   "target": {
+    "ability": "Network Override"
+   },
+   "find": "This operative can perform this action twice during its activation, but cannot perform this action while within control range of an enemy operative",
+   "replace": "This operative can perform this action twice during its activation, but it must select a different friendly operative each time and it cannot perform this action while within control range of an enemy operative",
+   "doc": "Kill Team Team Rules: battleclade (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "BC-E1"
+  },
+  {
+   "team": "AEL-BOK",
+   "target": {
+    "ability": "Aspect Techniques",
+    "operative": "Howling Banshee"
+   },
+   "find": "after you strike with a critical success, if the enemy is not incapacitated. End that sequence (any remaining attack dice are discarded) and immediately perform a free Fall Back action up to 3\" with that operative (then the Fight action ends). That operative can do so even if it has performed an action that prevents it from performing the Fall Back action",
+   "replace": "after you strike with a critical success, if the enemy operative isn’t incapacitated. End that sequence (any remaining attack dice are discarded) and immediately perform a free Dash or Fall Back action up to 3\" with that operative (then the Fight action ends). That operative can do so even if it’s performed an action that prevents it from performing the Dash or Fall Back action",
+   "doc": "Kill Team Team Rules: blades_of_khaine (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "BOK-E1"
+  },
+  {
+   "team": "AEL-BOK",
+   "target": {
+    "ability": "Aspect Techniques",
+    "operative": "Striking Scorpion"
+   },
+   "find": "Use this ASPECT TECHNIQUE when a friendly STRIKING SCORPION operative incapacitates an enemy operative during the Fight action, and is no longer within 3\" of enemy operatives",
+   "replace": "Use this ASPECT TECHNIQUE when a friendly STRIKING SCORPION operative incapacitates an enemy operative while fighting or retaliating, and is no longer within 3\" of enemy operatives",
+   "doc": "Kill Team Team Rules: blades_of_khaine (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "BOK-E2"
+  },
+  {
+   "team": "NEC-HIER",
+   "target": {
+    "ability": "Countertemporal Nanomine"
+   },
+   "find": "Place your Countertemporal Nanomine marker visible to this operative, or on Vantage terrain of a terrain feature that is visible to this operative",
+   "replace": "Place your Countertemporal Nanomine marker visible to and within 8\" of this operative, or within 8\" of this operative and on Vantage terrain of a terrain feature that’s visible to this operative",
+   "doc": "Kill Team Team Rules: hierotek_circle (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HIER-E1"
+  },
+  {
+   "team": "NEC-HIER",
+   "target": {
+    "equipment": "Magnification Conduits"
+   },
+   "find": "select one other friendly HIEROTEK CIRCLE operative (excluding PLASMACYTE) that has an Engage order and is visible to that friendly operative",
+   "replace": "select one other friendly HIEROTEK CIRCLE operative (excluding PLASMACYTE) that has an Engage order, isn’t within control range of enemy operatives and is visible to that friendly operative",
+   "doc": "Kill Team Team Rules: hierotek_circle (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "HIER-E2"
+  },
+  {
+   "team": "AEL-VDT",
+   "target": {
+    "ploy": "The Curtain Falls"
+   },
+   "find": "after you strike with a critical success, if the enemy operative is not incapacitated.\r End that sequence (any remaining attack dice are discarded) and immediately perform a free Fall Back action up to 3\" with that operative (then the Fight action ends).\r That operative can do so even if it's performed an action that prevents it from performing the Fall Back action",
+   "replace": "after you strike with a critical success, if the enemy operative isn’t incapacitated. End that sequence (any remaining attack dice are discarded) and immediately perform a free Dash or Fall Back action up to 3\" with that operative (then the Fight action ends). That operative can do so even if it’s performed an action that prevents it from performing the Dash or Fall Back action",
+   "doc": "Kill Team Team Rules: void-dancer_troupe (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "VDT-E1"
+  },
+  {
+   "team": "IMP-WS",
+   "target": {
+    "ability": "Healing Balms"
+   },
+   "find": "This operative cannot perform this action while within control range of an enemy operative",
+   "replace": "This operative cannot perform this action while within control range of an enemy operative, or more than once per turning point",
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "WS-E1"
+  },
+  {
+   "team": "IMP-WS",
+   "target": {
+    "ability": "Elemental Storm"
+   },
+   "find": "Whenever an operative is within 6\" horizontally of your Storm marker, it's within your STORM",
+   "replace": "Whenever an operative is wholly within 6\" horizontally of your Storm marker, it’s wholly within your STORM",
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "WS-E2"
+  },
+  {
+   "team": "IMP-WS",
+   "target": {
+    "ploy": "Savage Fighters"
+   },
+   "find": "Whenever a friendly WOLF SCOUT operative finishes retaliating, if it wasn't incapacitated, you can inflict D3+1 damage on the enemy operative",
+   "replace": "Whenever a friendly WOLF SCOUT operative finishes retaliating, if it wasn’t incapacitated and is still within control range of the enemy operative in that sequence, you can inflict D3+1 damage on that enemy operative.",
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "WS-E3"
+  },
+  {
+   "team": "IMP-WS",
+   "target": {
+    "ability": "Cast the Runes"
+   },
+   "find": "one side.\nFor each result of 1-4, you can use the Command Re-roll firefight ploy for OCP once during the turning point that matches the result.\nFor each result of 5-6, you gain 1CP",
+   "replace": "If one or more results are 5-6, you gain 1CP",
+   "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "WS-E4"
+  },
+  {
+   "team": "TAU-XV26",
+   "target": {
+    "ploy": "Vectored Retro-Thrusters"
+   },
+   "find": "If you do, that friendly operative can immediately perform a free Fall Back action, but it cannot move more than 3\" during that action.\nThen",
+   "replace": "If you do, that friendly operative can immediately perform a free Fall Back action, but it cannot move more than 3\" during that action. This action cannot be prevented by your opponent’s rules (taking precedence over all such rules). Then",
+   "doc": "Kill Team Team Rules: xv26_stealth_battlesuits (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata",
+   "id": "XV26-E1"
+  },
+  {
+   "id": "BC-E4",
+   "team": "IMP-BC",
+   "target": {
+    "operative": "Technoarcheologist",
+    "weapon": "Servo-Arc Claw"
+   },
+   "set": {
+    "hit": "3+"
+   },
+   "doc": "Kill Team Team Rules: battleclade (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Technoarchaeologist operative, servo-arc claw; карточка: 4 3+ 3/4"
   }
  ],
  "notApplied": [
