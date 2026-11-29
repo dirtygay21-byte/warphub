@@ -613,7 +613,12 @@ tools/roster-data/tests/kt-data.test.ts                              струк�
   Применено 26 правок (Breach для миссионных действий, «completed the activation», «wounded at the start of the action» и др.).
   Не применено (список `notApplied`): правила, где в ktdash более старая редакция, чем у GW до октября (Blooded Ogryn Slow-Witted,
   Pathfinders Markerlights до 5 токенов, Vespid Communion Helm) — ktdash отстаёт и по прежним эррата; Exodite Dragon Masters (нет команды);
-  основные правила, Approved Ops и Rules Commentary (в WarpHub не хранятся). Сверка всей команды с PDF — отдельная задача.
+  основные правила, Approved Ops и Rules Commentary (в WarpHub не хранятся).
+  Сверка с прежними эррата Update Log (29.11.2026, этап 1 из 3 — 15 команд: BLD, BBRO, CAN, CI, CULT, DW, AES, FELL, GPI, GORE,
+  HOTA, HKY, HC, INB, INQ): `scripts/kt-pdf/errata.py <team.json> <pdf-text>` находит цитаты ‘…’ Update Log, которых нет в данных
+  (цитаты удалённого текста — ложные срабатывания, проверяются вручную), `scripts/kt-pdf/propose.py` предлагает место замены;
+  принятые правки — `official-updates.json`, id `<команда>-E<n>`, текст замены проверен по телу PDF. Соответствие команд и PDF —
+  `kt/pdf-map.json` (у Strike Force Variel PDF на warhammer-community.com нет). Тексты PDF: `pdftotext` (без `-layout`).
 - Русский интерфейс (вариант А, 28.11.2026): термины — «English (Русский)», словарь `client/src/features/roster/skirmish/ktTerms.ts`
   (перевод WarpHub; официального русского Kill Team нет). Тексты правил остаются английскими (источник один).
 

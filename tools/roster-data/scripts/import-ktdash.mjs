@@ -183,6 +183,7 @@ function applyOfficialUpdates(teamFiles, official, rep) {
     if (!t) { rep.errors.push(`официальная правка ${it.id}: нет команды ${it.team}`); continue; }
     const hits = [];
     if (it.target.ploy) for (const p of t.ploys) if (p.name === it.target.ploy) hits.push(p);
+    if (it.target.equipment) for (const e of t.equipment ?? []) if (e.name === it.target.equipment) hits.push(e);
     if (it.target.ability) for (const o of t.operatives) if (!it.target.operative || o.name.includes(it.target.operative)) for (const a of o.abilities ?? []) if (a.name === it.target.ability) hits.push(a);
     if (!hits.length) { rep.errors.push(`официальная правка ${it.id}: правило не найдено (${JSON.stringify(it.target)})`); continue; }
     let ok = true;
