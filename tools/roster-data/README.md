@@ -626,7 +626,8 @@ tools/roster-data/tests/kt-data.test.ts                              струк�
   Этап 3 (30.11.2026, 17 команд: AOD, BC, BOK, COR, DKK, ESS, FSKB, HKS, HIER, KAS, KOM, VDT, WC, WS, WK, WB, XV26) — сверены все 47 команд
   с PDF. Этап 4 (30.11.2026): карточки сверены по названию с префиксом команды и без диакритики — ещё 6 правок характеристик/оружия
   и 4 сложные правки лога (XV26 Homing Beacon, Multitrackers; Murderwing Slice the Veil; Raveners Toxic Lunge). Не сверены: карточка
-  Kabalite Archsybarite (HOTA); опечатки названий ktdash (Yeagir Theyn, Yeaegir Riflekyn, MV76 Marker Drone) не исправляются.
+  Kabalite Archsybarite (HOTA: карточки нет в тексте PDF). Опечатки названий ktdash исправлены правками `rename` (03.12.2026): Yaegir Theyn,
+  Yaegir Riflekyn, MV75 Marker Drone — ростеры хранят id оперативника, сохранённые ростеры не затронуты.
 - Русский интерфейс (вариант А, 28.11.2026): термины — «English (Русский)», словарь `client/src/features/roster/skirmish/ktTerms.ts`
   (перевод WarpHub; официального русского Kill Team нет). Тексты правил остаются английскими (источник один).
 

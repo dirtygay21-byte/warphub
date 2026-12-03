@@ -12,6 +12,11 @@ test('каждая официальная правка (October ’26 и пре�
   assert.equal(official.source.date, '2026-10-28');
   for (const it of official.items) {
     const t = team(it.team);
+    if (it.rename) {
+      assert.ok(t.operatives.some((o: { name: string }) => o.name === it.rename), it.id);
+      assert.ok(!t.operatives.some((o: { name: string }) => o.name === it.target.operative), it.id);
+      continue;
+    }
     if (it.set) {
       const ops = t.operatives.filter((o: { name: string }) => o.name.includes(it.target.operative));
       const objs = it.target.weapon

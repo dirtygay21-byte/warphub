@@ -178,9 +178,18 @@ for (const [id, t] of Object.entries(files)) {
 const OFFICIAL = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'kt', 'official-updates.json'), 'utf8'));
 function applyOfficialUpdates(teamFiles, official, rep) {
   let applied = 0;
-  for (const it of official.items) {
+  // сначала переименования (опечатки названий в ktdash), чтобы остальные правки искали оперативника по названию GW
+  const items = [...official.items].sort((x, y) => Number(!x.rename) - Number(!y.rename));
+  for (const it of items) {
     const t = teamFiles[it.team];
     if (!t) { rep.errors.push(`официальная правка ${it.id}: нет команды ${it.team}`); continue; }
+    if (it.rename) {
+      const ops = t.operatives.filter((o) => o.name === it.target.operative);
+      if (ops.length !== 1) { rep.errors.push(`официальная правка ${it.id}: оперативник «${it.target.operative}» найден ${ops.length} раз`); continue; }
+      ops[0].name = it.rename;
+      applied++;
+      continue;
+    }
     if (it.set) { // характеристики оперативника или профиль оружия (правка GW «stat changed to …»)
       const ops = t.operatives.filter((o) => o.name.includes(it.target.operative));
       const objs = it.target.weapon
