@@ -1029,19 +1029,6 @@
    "doc": "Kill Team Team Rules: wolf_scouts (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка: Fenrisian Wolf, Fangs 4 3+ 4/5"
   },
   {
-   "id": "HKY-E4",
-   "team": "VOT-HKY",
-   "target": {
-    "operative": "Yeagir Theyn",
-    "weapon": "Bolt Shotgun",
-    "profile": "Long Range"
-   },
-   "set": {
-    "dmg": "2/3"
-   },
-   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Errata / карточка оперативника: Theyn & Warrior, Bolt shotgun (long range): Dmg stat changed to ‘2/3’"
-  },
-  {
    "id": "XV26-E3",
    "team": "TAU-XV26",
    "target": {
@@ -1080,6 +1067,33 @@
    "find": "- Select one enemy operative within 2\" of this operative.",
    "replace": "- Select one enemy operative visible to and within 2\" of this operative. If enemy operatives are within control range of this operative, you cannot select an enemy operative that isn’t.",
    "doc": "Kill Team Team Rules: raveners (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), Update Log — Felltalon operative, Toxic Lunge action"
+  },
+  {
+   "id": "HKY-N1",
+   "team": "VOT-HKY",
+   "target": {
+    "operative": "Yeagir Theyn"
+   },
+   "rename": "Yaegir Theyn",
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка оперативника: YAEGIR THEYN (в ktdash опечатка «Yeagir»)"
+  },
+  {
+   "id": "HKY-N2",
+   "team": "VOT-HKY",
+   "target": {
+    "operative": "Yeaegir Riflekyn"
+   },
+   "rename": "Yaegir Riflekyn",
+   "doc": "Kill Team Team Rules: hernkyn_yaegirs (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка оперативника: YAEGIR RIFLEKYN (в ktdash опечатка «Yeaegir»)"
+  },
+  {
+   "id": "XV26-N1",
+   "team": "TAU-XV26",
+   "target": {
+    "operative": "MV76 Marker Drone"
+   },
+   "rename": "MV75 Marker Drone",
+   "doc": "Kill Team Team Rules: xv26_stealth_battlesuits (warhammer-community.com, PDF текущей редакции, скачан 29.11.2026), карточка оперативника: MV75 MARKER DRONE (в ktdash «MV76»)"
   }
  ],
  "notApplied": [
@@ -1139,11 +1153,6 @@
    "reason": "только формулировка (смысл тот же) — не меняется"
   },
   {
-   "team": "VOT-HKY, TAU-XV26",
-   "rule": "Названия оперативников в ktdash с опечатками: Yeagir Theyn, Yeaegir Riflekyn, MV76 Marker Drone (GW: Yaegir Theyn, Yaegir Riflekyn, MV75 Marker Drone)",
-   "reason": "названия не меняются (по ним сверяются данные и сохранённые ростеры); правила и характеристики сверены"
-  },
-  {
    "team": "IMP-INQ",
    "rule": "Союзные оперативники Death Korps и др. в Inquisitorial Agents",
    "reason": "карточек этих оперативников в PDF Inquisitorial Agents нет — характеристики сверены по PDF их команд"
@@ -1151,7 +1160,7 @@
   {
    "team": "AEL-HOTA",
    "rule": "Kabalite Archsybarite",
-   "reason": "карточка в PDF не разобрана скриптом — характеристики не сверены"
+   "reason": "карточки Kabalite Archsybarite нет в тексте PDF 28.10.2026 (только описание и выбор оружия; карточка, видимо, картинкой) — характеристики не сверены. Оружие совпадает с профилями тех же видов оружия у других оперативников PDF (Array of blades 3 3+ 3/4)"
   }
  ]
 }
