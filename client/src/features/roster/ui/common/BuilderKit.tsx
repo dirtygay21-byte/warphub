@@ -254,9 +254,12 @@ export function EditorHeader({
   issues,
   readOnly = false,
   onOpenIssue,
+  below,
 }: {
   name: string;
   onName: (v: string) => void;
+  /** под полосой очков: чипы разделов ростера */
+  below?: ReactNode;
   onBack: () => void;
   actions?: ReactNode;
   big: number;
@@ -301,6 +304,7 @@ export function EditorHeader({
         </div>
       </div>
       {bigLimit != null && <PointsBar used={big} limit={bigLimit} unit={bigUnit ?? 'очк.'} />}
+      {below}
       <Sheet open={open} onClose={() => setOpen(false)} title="Проверка ростера">
         {!issues.length ? (
           <p className="flex items-center gap-2 text-sm text-accent">
@@ -591,9 +595,12 @@ export function UnitRowCard({
   onToggle,
   children,
   photo,
+  panel = false,
 }: {
   id?: string;
   title: string;
+  /** строка открывает панель юнита (05.12.2026), а не раскрывается в списке */
+  panel?: boolean;
   /** ключ фото юнита (photos.ts): миниатюра в шапке, блок фото в раскрытой карточке; readOnly — только просмотр */
   photo?: { key: string; readOnly?: boolean };
   crown?: boolean;
@@ -612,7 +619,7 @@ export function UnitRowCard({
     <div id={id} className={cx('overflow-hidden rounded-2xl border bg-app-elevated transition', errors ? 'border-danger/40' : open ? 'border-white/20' : 'border-white/10')}>
       <div className="flex items-center">
         {photo && <UnitThumbButton photoKey={photo.key} name={title} onEmpty={onToggle} className="pl-3.5" />}
-        <button type="button" onClick={() => (haptic.tap(), onToggle())} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left">
+        <button type="button" onClick={() => (haptic.tap(), onToggle())} aria-expanded={panel ? undefined : open} aria-haspopup={panel ? 'dialog' : undefined} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-[15px] font-semibold leading-snug">
               {crown && <Icon name="crown" className="size-4 shrink-0 text-accent" />}
@@ -628,7 +635,7 @@ export function UnitRowCard({
               {valueLabel && <span className="text-[12px] uppercase text-fg-3">{valueLabel}</span>}
             </span>
           )}
-          <Icon name="down" className={cx('size-4 shrink-0 text-fg-3 transition', open && 'rotate-180')} />
+          <Icon name={panel ? 'chevron' : 'down'} className={cx('size-4 shrink-0 text-fg-3 transition', open && 'rotate-180')} />
         </button>
       </div>
       {open && (

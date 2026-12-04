@@ -15,8 +15,11 @@ test('редактор Kill Team имеет общий view/edit контрак�
     "view ? 'Редактировать' : 'Режим просмотра'",
     'onOpenIssue={(issue) =>',
     'scrollToOperative',
-    'onToggle={readOnly ? undefined : toggle}',
-    '{!readOnly && (',
+    // панель оперативника (05.12.2026): выбор оружия только в режиме правки, в просмотре — выбранное оружие
+    '<KtOpSheet uid={expanded}',
+    '{readOnly ? (\n            <WeaponTable list={chosen}',
+    'onToggle={toggle}',
+    'readOnly ? undefined : (',
   ]);
 });
 

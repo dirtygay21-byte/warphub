@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { cx } from '../util';
+import { useSections } from './sections';
 
 export function SectionChips({ items, active, onGo }: { items: { key: string; label: string; count?: number }[]; active: string | null; onGo: (key: string) => void }) {
   if (items.length < 2) return null;
@@ -19,6 +21,24 @@ export function SectionChips({ items, active, onGo }: { items: { key: string; la
           {g.count != null && <span className={cx('tabular-nums', active === g.key ? 'text-accent/70' : 'text-fg-3')}>{g.count}</span>}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Чипы разделов внутри закреплённой шапки, когда у редактора нет ссылки на шапку (Warcry, общий EditorHeader). */
+export function SectionNav({ items }: { items: { key: string; label: string; count?: number }[] }) {
+  const self = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    header.current = self.current?.closest<HTMLElement>('.sticky') ?? null;
+  });
+  const { active, go } = useSections(
+    items.map((x) => x.key),
+    header,
+  );
+  return (
+    <div ref={self}>
+      <SectionChips items={items} active={active} onGo={go} />
     </div>
   );
 }

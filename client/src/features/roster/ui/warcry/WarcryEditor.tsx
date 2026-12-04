@@ -2,7 +2,10 @@ import { AnimatePresence } from 'motion/react';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
-import { PhotoStrip, RosterPhotos } from '../common/UnitPhoto';
+import { PhotoStrip, RosterPhotos, UnitPhotoBlock } from '../common/UnitPhoto';
+import { UnitPanel } from '../common/UnitPanel';
+import { SectionNav } from '../common/SectionChips';
+import { sectionId } from '../common/sections';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadWarcryFaction } from '../../data';
 import { uid } from '../../engine/roster';
@@ -35,7 +38,7 @@ import { Button, Empty, Icon, IconButton, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
 import { RuleTrigger } from '../common/RulePopover';
 import { runemarkHint } from '../../warcry/runemarks';
-import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
+import { AddRow, ArmyBlock, ControlRow, CostBadge, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { wc } from '../../skirmish/wcTerms';
 
 const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
@@ -106,10 +109,10 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
     { key: 'none', title: 'Без группы', group: null, list: roster.fighters.filter((x) => !x.group) },
   ];
   const groupPoints = (list: WarcryRosterFighter[]) => list.reduce((s, x) => s + (fighterOf(data, x)?.points ?? 0), 0);
-  const scrollToFighter = (id: string) => {
-    setExpanded(id);
-    window.setTimeout(() => document.getElementById(`u-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-  };
+  const scrollToFighter = (id: string) => setExpanded(id);
+  // порядок панели бойца — как в списке: группы по порядку, затем бойцы без группы
+  const order = sections.flatMap((sec) => sec.list.filter((x) => !!fighterOf(data, x)));
+  const shownSections = sections.filter((sec) => sec.list.length > 0);
 
   // фото варбанды (16.11.2026): бойцы в порядке групп
   const photoList: PhotoItem[] = sections.flatMap((sec) =>
@@ -144,6 +147,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
           }
           big={points}
           bigLimit={L.points}
+          below={<SectionNav items={shownSections.map((sec) => ({ key: sec.key, label: sec.title, count: sec.list.length }))} />}
           stats={
             <>
               <HeaderStat label="Бойцы" value={`${n}/${L.maxFighters}`} bad={n > 0 && (n < L.minFighters || n > L.maxFighters)} />
@@ -231,7 +235,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
 
           {sections.map((sec) =>
             !sec.list.length && (sec.group === null || !n) ? null : (
-              <section key={sec.key}>
+              <section key={sec.key} id={sectionId(sec.key)}>
                 <GroupHeading
                   title={sec.title}
                   count={sec.list.length}
@@ -244,22 +248,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
                     return (
                       <ListItemMotion key={x.uid}>
                       {f ? (
-                      <FighterCard
-                        key={x.uid}
-                        leader={x.uid === leaderUid}
-                        x={x}
-                        f={f}
-                        src={data.get(x.factionId)}
-                        own={own}
-                        universal={index.universal}
-                        issues={issues.filter((i) => i.uids?.includes(x.uid))}
-                        open={expanded === x.uid}
-                        onToggle={() => setExpanded((e) => (e === x.uid ? null : x.uid))}
-                        onChange={(p) => onChange(updateFighter(roster, x.uid, p))}
-                        onLeader={() => (haptic.select(), onChange(makeLeader(roster, x.uid)))}
-                        onRemove={() => onChange(removeFighter(roster, x.uid))}
-                        readOnly={view}
-                      />
+                      <FighterCard key={x.uid} leader={x.uid === leaderUid} x={x} f={f} src={data.get(x.factionId)} own={own} issues={issues.filter((i) => i.uids?.includes(x.uid))} onOpen={() => setExpanded(x.uid)} />
                     ) : (
                       <div key={x.uid} className="flex items-center justify-between rounded-2xl border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
                         Нет в данных: {x.fighterId}
@@ -298,6 +287,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
           </div>
         </div>
 
+        <FighterSheet order={order} uid={expanded} onOpen={setExpanded} roster={roster} data={data} own={own} universal={index.universal} issues={issues} onChange={onChange} readOnly={view} />
         <AddSheet
           open={!!adding}
           onClose={() => setAdding(false)}
@@ -378,57 +368,127 @@ const FIGHTER_STATS = (f: WarcryFighter) => [
   { label: 'Очки', value: f.points },
 ];
 
-/** Боец (как юнит AoS): имя, роль и характеристики строкой, очки справа; раскрытый — группа, лидер, имя, затем датакарта. */
-function FighterCard({
-  leader,
-  x,
-  f,
-  src,
-  own,
-  universal,
-  issues,
-  open,
-  onToggle,
-  onChange,
-  onLeader,
-  onRemove,
-  readOnly,
-}: {
-  leader: boolean;
-  x: WarcryRosterFighter;
-  f: WarcryFighter;
-  src: WarcryFaction | undefined;
-  own: WarcryFaction;
-  universal: WarcryAbility[];
-  issues: BuilderIssue[];
-  open: boolean;
-  onToggle: () => void;
-  onChange: (p: Partial<Pick<WarcryRosterFighter, 'name' | 'group'>>) => void;
-  onLeader: () => void;
-  onRemove: () => void;
-  readOnly: boolean;
-}) {
-  const abilities = useMemo(() => (open ? sortByCost(abilitiesFor(src, f)) : []), [open, src, f]);
-  const univ = useMemo(() => (open ? sortByCost(universalFor(universal, f)) : []), [open, universal, f]);
-  const from = src && src.id !== own.id ? (src.generic ? `${ALLIANCE[src.grandAlliance] ?? src.grandAlliance} · общий` : src.name) : null;
+/** Боец строкой списка: имя, роль и характеристики, очки справа; по нажатию — панель бойца (05.12.2026). */
+function FighterCard({ leader, x, f, src, own, issues, onOpen }: { leader: boolean; x: WarcryRosterFighter; f: WarcryFighter; src: WarcryFaction | undefined; own: WarcryFaction; issues: BuilderIssue[]; onOpen: () => void }) {
   return (
     <UnitRowCard
       id={`u-${x.uid}`}
-      photo={{ key: photoKey('warcry', f.id), readOnly }}
+      photo={{ key: photoKey('warcry', f.id), readOnly: true }}
       title={x.name || f.name}
       crown={leader}
-      meta={[leader ? 'Лидер' : null, x.role !== 'warband' ? ROLE_LABEL[x.role] : null, x.name ? f.name : null, from, `Move ${f.movement}`, `T${f.toughness}`, `${f.wounds} W`]}
+      meta={[leader ? 'Лидер' : null, x.role !== 'warband' ? ROLE_LABEL[x.role] : null, x.name ? f.name : null, fromLabel(src, own), `Move ${f.movement}`, `T${f.toughness}`, `${f.wounds} W`]}
       accentLine={f.runemarks.join(' · ') || null}
       value={f.points}
       valueLabel="очк."
       issues={issues}
-      open={open}
-      onToggle={onToggle}
+      open={false}
+      panel
+      onToggle={onOpen}
+    />
+  );
+}
+
+const fromLabel = (src: WarcryFaction | undefined, own: WarcryFaction) => (src && src.id !== own.id ? (src.generic ? `${ALLIANCE[src.grandAlliance] ?? src.grandAlliance} · общий` : src.name) : null);
+
+type WcTab = 'profile' | 'abilities' | 'setup' | 'info';
+
+/** Панель бойца: «‹ N из M ›» по варбанде в порядке групп, вкладки профиль / способности / настройка / сведения. */
+function FighterSheet({
+  order,
+  uid: openUid,
+  onOpen,
+  roster,
+  data,
+  own,
+  universal,
+  issues,
+  onChange,
+  readOnly,
+}: {
+  order: WarcryRosterFighter[];
+  uid: string | null;
+  onOpen: (uid: string | null) => void;
+  roster: WarcryRoster;
+  data: Map<string, WarcryFaction>;
+  own: WarcryFaction;
+  universal: WarcryAbility[];
+  issues: BuilderIssue[];
+  onChange: (r: WarcryRoster) => void;
+  readOnly: boolean;
+}) {
+  const [tab, setTab] = useState<WcTab>('profile');
+  const index = openUid ? order.findIndex((x) => x.uid === openUid) : -1;
+  const x = index >= 0 ? order[index] : null;
+  const f = x ? fighterOf(data, x) : undefined;
+  if (!x || !f) return null;
+  const src = data.get(x.factionId);
+  const leader = roster.fighters[0]?.uid === x.uid;
+  const abilities = sortByCost(abilitiesFor(src, f));
+  const univ = sortByCost(universalFor(universal, f));
+  const mine = issues.filter((i) => i.uids?.includes(x.uid));
+  const dot = mine.some((i) => i.level === 'error') ? ('error' as const) : mine.length ? ('warn' as const) : undefined;
+  const change = (p: Partial<Pick<WarcryRosterFighter, 'name' | 'group'>>) => onChange(updateFighter(roster, x.uid, p));
+  const remove = () => {
+    const next = order[index + 1] ?? order[index - 1];
+    onChange(removeFighter(roster, x.uid));
+    haptic.tap();
+    onOpen(next ? next.uid : null);
+  };
+  const issueList = mine.map((i, n) => (
+    <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
+      {i.message}
+    </p>
+  ));
+  return (
+    <UnitPanel
+      open
+      onClose={() => onOpen(null)}
+      title={
+        <>
+          {leader && <Icon name="crown" className="-mt-1 mr-1 inline size-4 text-accent" />}
+          {x.name || f.name}
+        </>
+      }
+      sub={[leader ? 'Лидер' : null, x.role !== 'warband' ? ROLE_LABEL[x.role] : null, x.name ? f.name : null, fromLabel(src, own), x.group ? GROUP_LABEL[x.group] : 'Без группы'].filter(Boolean).join(' · ')}
+      points={f.points}
+      index={index}
+      count={order.length}
+      onGo={(i) => onOpen(order[i].uid)}
+      tabs={[
+        { key: 'profile', label: 'Профиль', dot },
+        { key: 'abilities', label: 'Способности' },
+        { key: 'setup', label: 'Настройка', dot },
+        { key: 'info', label: 'Инфо' },
+      ]}
+      tab={tab}
+      onTab={setTab}
+      contentKey={x.uid}
+      footer={
+        readOnly ? undefined : (
+          <Button variant="danger" className="w-full" onClick={remove}>
+            <Icon name="trash" className="size-4" /> Удалить бойца
+          </Button>
+        )
+      }
     >
-      {!readOnly && (
-        <div className="space-y-2">
+      {tab === 'profile' && (
+        <>
+          {issueList}
+          <StatTiles stats={FIGHTER_STATS(f)} />
+          <WeaponTable list={f.weapons} />
+        </>
+      )}
+      {tab === 'abilities' && (
+        <>
+          <AbilityList title="Способности" list={abilities} empty="Нет способностей фракции для рунмарок этого бойца." />
+          <AbilityList title="Универсальные способности" list={univ} collapsed />
+        </>
+      )}
+      {tab === 'setup' && (
+        <>
+          {issueList}
           <ControlRow label="Группа" value={x.group ? GROUP_LABEL[x.group] : 'Не выбрана'}>
-            <GroupPicker value={x.group} onGroup={(group) => onChange({ group })} readOnly={readOnly} />
+            <GroupPicker value={x.group} onGroup={(group) => change({ group })} readOnly={readOnly} />
           </ControlRow>
           <ControlRow
             label="Лидер"
@@ -436,52 +496,48 @@ function FighterCard({
             action={
               leader ? (
                 <Tag tone="accent">Лидер</Tag>
-              ) : (
-                <Button className="h-9 px-3 text-xs" onClick={onLeader}>
+              ) : readOnly ? undefined : (
+                <Button className="h-9 px-3 text-xs" onClick={() => (haptic.select(), onChange(makeLeader(roster, x.uid)))}>
                   <Icon name="crown" className="size-4" /> Сделать
                 </Button>
               )
             }
           />
-          <ControlRow label="Своё имя">
-            <input
-              value={x.name}
-              onChange={(e) => onChange({ name: e.target.value.slice(0, 40) })}
-              placeholder={f.name}
-              className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none placeholder:text-fg-3 focus:border-accent"
-            />
-          </ControlRow>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button variant="danger" className="h-9 px-3 text-xs" onClick={onRemove}>
-              <Icon name="trash" className="size-4" /> Удалить
-            </Button>
-          </div>
-        </div>
+          {!readOnly && (
+            <ControlRow label="Своё имя">
+              <input
+                value={x.name}
+                onChange={(e) => change({ name: e.target.value.slice(0, 40) })}
+                placeholder={f.name}
+                className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none placeholder:text-fg-3 focus:border-accent"
+              />
+            </ControlRow>
+          )}
+        </>
       )}
-      <DatasheetBlock defaultOpen={readOnly}>
-        <StatTiles stats={FIGHTER_STATS(f)} />
-        <WeaponTable list={f.weapons} />
-        <AbilityList title="Способности" list={abilities} empty="Нет способностей фракции для рунмарок этого бойца." />
-        <AbilityList title="Универсальные способности" list={univ} collapsed />
-        {(f.subfaction || f.runemarks.length > 0) && (
-          <div className="flex flex-wrap gap-1">
-            {f.subfaction && <Tag tone="accent">{f.subfaction}</Tag>}
-            {f.runemarks.map((r) => {
-              // рунмарка нажимается: какие способности она открывает этому бойцу
-              const hint = runemarkHint(r, [...abilities, ...univ]);
-              return (
-                <RuleTrigger key={r} source={{ title: hint.title, text: hint.text, sub: hint.sub }} className="inline-flex">
-                  <Tag tone={hint.count ? 'accent' : undefined}>
-                    {r}
-                    {hint.count ? ` · ${hint.count}` : ''}
-                  </Tag>
-                </RuleTrigger>
-              );
-            })}
-          </div>
-        )}
-      </DatasheetBlock>
-    </UnitRowCard>
+      {tab === 'info' && (
+        <>
+          {(f.subfaction || f.runemarks.length > 0) && (
+            <div className="flex flex-wrap gap-1">
+              {f.subfaction && <Tag tone="accent">{f.subfaction}</Tag>}
+              {f.runemarks.map((r) => {
+                // рунмарка нажимается: какие способности она открывает этому бойцу
+                const hint = runemarkHint(r, [...abilities, ...univ]);
+                return (
+                  <RuleTrigger key={r} source={{ title: hint.title, text: hint.text, sub: hint.sub }} className="inline-flex">
+                    <Tag tone={hint.count ? 'accent' : undefined}>
+                      {r}
+                      {hint.count ? ` · ${hint.count}` : ''}
+                    </Tag>
+                  </RuleTrigger>
+                );
+              })}
+            </div>
+          )}
+          <UnitPhotoBlock photoKey={photoKey('warcry', f.id)} name={x.name || f.name} readOnly={readOnly} />
+        </>
+      )}
+    </UnitPanel>
   );
 }
 
