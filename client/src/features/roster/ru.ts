@@ -9,6 +9,8 @@ export interface RuText {
   text: string;
   /** перевод WarpHub (текста нет на wh-rules.ru; решение владельца 06.11.2026) — показывать с пометкой WARPHUB_LABEL */
   src?: 'warphub';
+  /** варианты способности (реликвии, психосилы, способности Warmaster…): en — заголовок английского текста */
+  items?: { en: string; name?: string; text?: string }[];
 }
 
 /** Пометка текстов, переведённых WarpHub (их нет на wh-rules.ru). */
@@ -42,7 +44,11 @@ export const ruPlain = (text: string): string =>
     .replace(/__([^_\n]+?)__/g, '$1');
 
 export const ruRule = (o: RuOverlay | null, id: string | null | undefined) => (o && id ? (o.rules?.[id] ?? null) : null);
-export const ruAbility = (o: RuOverlay | null, dsId: string, name: string) => o?.datasheets?.[dsId]?.abilities?.[name] ?? null;
+/**
+ * Русский текст способности инфолиста. Две способности с одним названием (правило выбора и сами варианты, 04.12.2026):
+ * вторая — ключ «название#2» (nth — номер повтора, с 1).
+ */
+export const ruAbility = (o: RuOverlay | null, dsId: string, name: string, nth = 1) => o?.datasheets?.[dsId]?.abilities?.[nth > 1 ? `${name}#${nth}` : name] ?? null;
 export const ruDatasheet = (o: RuOverlay | null, dsId: string) => o?.datasheets?.[dsId] ?? null;
 export const ruDetachmentRule = (o: RuOverlay | null, detId: string, abilityId: string) => o?.detachments?.[detId]?.rules?.[abilityId] ?? null;
 export const ruDetachmentName = (o: RuOverlay | null, detId: string) => o?.detachments?.[detId]?.name ?? null;

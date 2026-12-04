@@ -25,7 +25,8 @@ describe('оверлеи ru/', () => {
       for (const [dsId, e] of Object.entries(o.datasheets ?? {}) as [string, { abilities?: Record<string, unknown> }][]) {
         const d = ds.get(dsId) as { abilities: { name: string }[] } | undefined;
         expect(d).toBeDefined();
-        for (const name of Object.keys(e.abilities ?? {})) expect(d!.abilities.some((a) => a.name === name)).toBe(true);
+        // «название#2» — вторая способность с тем же названием (04.12.2026)
+        for (const name of Object.keys(e.abilities ?? {})) expect(d!.abilities.some((a) => a.name === name.replace(/#\d+$/, ''))).toBe(true);
       }
       const dets = new Map(f.detachments.map((d: { id: string }) => [d.id, d]));
       for (const [detId, e] of Object.entries(o.detachments ?? {}) as [string, { rules?: Record<string, unknown> }][]) {
