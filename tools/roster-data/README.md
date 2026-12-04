@@ -65,6 +65,13 @@ npm test             # движок и правила формирования �
 
 ## Обновление данных
 
+**Проверка источников (04.12.2026, аудит C1).** Workflow «Roster data source watch» по понедельникам запускает
+`scripts/source-watch.mjs`: версии в данных приложения (KT — `kt/index.json → source.commit`, Warcry — `warcry/index.json → source.commit`,
+AoS — `aos/index.json → lastUpdate`, wh-rules.ru — `40k/freshness-report.json → snapshot.dataVersion`, Warmind — файл данных в
+`40k/warmind-11e.json → source.bundle`) сравниваются с тем, что опубликовано сейчас. Отчёт — в задаче GitHub «Roster data updates»
+(комментарий — только при новом наборе обновлений). Данные скрипт не меняет; недоступный источник — «не удалось проверить».
+Выгрузка Wahapedia 40K не проверяется (приостановлена 23.10.2026). После обновления данных задачу закрыть.
+
 ### Чеклист обновления данных 40K (P1-T7, 30.10.2026)
 
 С 23.10.2026 выгрузка Wahapedia для 40K приостановлена (`CLAUDE.md`): основной датированный источник — wh-rules.ru.

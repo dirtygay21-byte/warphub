@@ -1,0 +1,65 @@
+# Roster data source watch (audit 04.12.2026, C1): once a week compares the source versions recorded in the app data
+# (ktdash, warcry_data, Wahapedia AoS Last_update, wh-rules.ru data version, Warmind data file) with what the sources
+# publish now. Read-only: no data is changed or committed. The report goes to the issue "Roster data updates"
+# (body = latest report; a comment only when the set of new versions changes). On a pull request the report goes to
+# the job summary only. A source that cannot be reached is reported as "не удалось проверить", not as a failure.
+name: Roster data source watch
+
+on:
+  schedule:
+    - cron: "41 6 * * 1" # Mondays 06:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/roster-source-watch.yml", "tools/roster-data/scripts/source-watch.mjs"]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: roster-source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check sources
+        working-directory: tools/roster-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/source-watch.mjs --out "$RUNNER_TEMP/report.md" --json "$RUNNER_TEMP/state.json"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/state.json"
+      - name: Update the issue "Roster data updates"
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="Roster data updates"
+          key=$(jq -r .changedKey "$RUNNER_TEMP/state.json")
+          marker="<!-- source-watch:$(printf '%s' "$key" | sha256sum | cut -c1-16) -->"
+          body="$(cat "$RUNNER_TEMP/report.md")"$'\n\n'"$marker"
+          num=$(gh api "repos/$REPO/issues?state=all&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty")
+          if [ -z "$num" ]; then
+            num=$(gh api "repos/$REPO/issues" -f title="$title" -f body="$body" --jq .number)
+            echo "created issue #$num"
+            exit 0
+          fi
+          old=$(gh api "repos/$REPO/issues/$num" --jq .body)
+          gh api -X PATCH "repos/$REPO/issues/$num" -f body="$body" >/dev/null
+          # новые версии → задача снова открыта; закрыть её после обновления данных
+          [ -z "$key" ] || gh api -X PATCH "repos/$REPO/issues/$num" -f state=open >/dev/null
+          if [ -n "$key" ] && ! grep -qF "$marker" <<<"$old"; then
+            gh api "repos/$REPO/issues/$num/comments" -f body="🆕 Есть новые версии источников данных ростера — подробности в описании задачи."$'\n\n'"$(grep -A20 '^\*\*Что обновить' "$RUNNER_TEMP/report.md")" >/dev/null
+            echo "commented on #$num"
+          fi
+          echo "updated issue #$num"
