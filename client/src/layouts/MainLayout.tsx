@@ -8,6 +8,9 @@ import { useEffect, useRef, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import PageFallback from "@/components/PageFallback";
 import { useScreenMotion } from "@/hooks/useScreenMotion";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useFx } from "@/stores/useEffectsStore";
+import { RefreshCw } from "lucide-react";
 
 /**
  * Каркас приложения.
@@ -30,9 +33,25 @@ export default function MainLayout() {
     scroller.current?.scrollTo({ top: 0 });
   }, [pathname, currentStage]);
 
+  // обновление потягиванием вниз (05.12.2026); в полноэкранном режиме Telegram выключено
+  const indicator = useRef<HTMLDivElement>(null);
+  const { refreshing } = usePullToRefresh(scroller, indicator);
+  const { reduced } = useFx();
+
   return (
     <div ref={scroller} className={clsx("relative h-dvh w-full overflow-x-hidden overflow-y-scroll bg-app-bg pb-20 lg:pb-0", SIDEBAR_CLASS)}>
       <Sidebar />
+
+      <div
+        ref={indicator}
+        aria-hidden={!refreshing}
+        role="status"
+        aria-label={refreshing ? "Обновляем" : undefined}
+        className="pointer-events-none fixed left-1/2 top-2 z-40 flex size-9 items-center justify-center rounded-full border border-white/10 bg-app-elevated text-fg-2 opacity-0 shadow-lg data-[ready=1]:text-accent"
+        style={{ transform: "translate(-50%, -44px)" }}
+      >
+        <RefreshCw className={clsx("size-[18px]", refreshing && !reduced && "animate-spin")} />
+      </div>
 
       <div className="mx-auto w-full md:max-w-2xl lg:max-w-[1120px] lg:px-4">
         <Header />
