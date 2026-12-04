@@ -12,6 +12,7 @@ import { cx, fmtPts } from './util';
 import { cleanRuleText, INCOMPLETE_TEXT, splitOptions } from '../text';
 import { useEn, useT } from './common/i18n';
 import { compositionRu, invulnNoteRu, sizeLabelRu } from './unitTextRu';
+import { unitMeta } from './unitMeta';
 import { RuleText } from './DetachmentPanel';
 import { RuleTrigger, WeaponAbilityTag } from './common/RulePopover';
 import { useGlossary } from './common/useGlossary';
@@ -39,6 +40,7 @@ export function UnitCard({
   onDuplicate,
   onRemove,
   readOnly = false,
+  panel = false,
 }: {
   c: ComputedUnit;
   cr: ComputedRoster;
@@ -54,6 +56,8 @@ export function UnitCard({
   onRemove: () => void;
   /** режим просмотра: вместо переключателей — итог выбора, без кнопок изменения */
   readOnly?: boolean;
+  /** строка открывает панель юнита (редактор 40K), а не раскрывается в списке */
+  panel?: boolean;
 }) {
   const en = useEn();
   const t = useT();
@@ -61,8 +65,6 @@ export function UnitCard({
   const isWarlord = roster.warlordUid === c.unit.uid;
   const hasErr = issues.some((i) => i.level === 'error');
   const hasWarn = !hasErr && issues.length > 0;
-  const ru = useRu(L.faction.id);
-  const g = useGlossary();
 
   if (!ds) {
     return (
@@ -77,23 +79,8 @@ export function UnitCard({
     );
   }
 
-  const opt = c.band?.options.find((o) => o.label === c.unit.size);
   const attachedTo = c.unit.attachedTo ? cr.byUid.get(c.unit.attachedTo) : undefined;
-  const meta: string[] = [];
-  if (opt && (c.band!.options.length > 1 || opt.models > 1)) meta.push(en ? opt.label : sizeLabelRu(opt.label));
-  if (c.enhancement) meta.push(c.enhancement.name);
-  for (const [l, n] of [...Object.entries(c.unit.addons), ...Object.entries(paidWargear(c))]) if (n > 0) meta.push(`${n}× ${l}`);
-
-  // доступные улучшения
-  const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id) && selectableEnhancement(e, c.unit.enhancementId, roster.legacyKept?.enhancements));
-  const enhBlocked = ds.epicHero ? t('Epic Hero не может получить улучшение', 'An Epic Hero cannot take an Enhancement') : ds.group.startsWith('ally:') && !c.grant ? t('Союзники не получают улучшения', 'Allies cannot take Enhancements') : null;
-  const usedBy = new Map<string, number>();
-  for (const u of cr.units) if (u.unit.enhancementId && u.unit.uid !== c.unit.uid) usedBy.set(u.unit.enhancementId, (usedBy.get(u.unit.enhancementId) ?? 0) + 1);
-
-  // к кому можно присоединить
-  const bodyguards = ds.leads.length
-    ? cr.units.filter((x) => x.unit.uid !== c.unit.uid && x.ds && ds.leads.includes(x.ds.id) && !x.unit.attachedTo)
-    : [];
+  const meta = unitMeta(c, en);
 
   const role = nested ? (attachedTo ? (ds.support ? 'Support' : 'Leader') : t('Телохранители', 'Bodyguard')) : null;
   const tags: { label: string; tone: 'muted' | 'accent' | 'warn' }[] = [];
@@ -151,48 +138,71 @@ export function UnitCard({
               <p className="font-display text-[19px] font-semibold leading-none tabular-nums">{fmtPts(c.total)}</p>
               <p className="mt-0.5 text-[12px] font-medium uppercase tracking-wide text-fg-3">{t('очк.', 'pts')}</p>
             </div>
-            <Icon name="down" className={cx('size-4 text-fg-3 transition', expanded && 'rotate-180')} />
+            <Icon name={panel ? 'chevron' : 'down'} className={cx('size-4 text-fg-3 transition', expanded && 'rotate-180')} />
           </div>
         </button>
       </div>
 
       {expanded && (
         <div className="space-y-5 border-t border-white/[0.06] bg-black/20 px-4 pb-4 pt-4">
-          {ds.outdated && <p className="rounded-lg bg-warn/10 px-2.5 py-2 text-[13px] text-amber-200">{outdatedNote(ds)}</p>}
-          {issues.length > 0 && (
-            <ul className="space-y-1.5">
-              {issues.map((i, n) => (
-                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-amber-200')}>
-                  {i.message}
-                </li>
-              ))}
-              {c.unit.migration && !readOnly && (
-                <li>
-                  <Button variant="outline" className="w-full" onClick={() => onPatch({ migration: null })}>
-                    {c.unit.migration.reason === 'options' ? t('Понятно — скрыть сообщение об изменённых вариантах', 'Got it — hide the message about changed options') : c.unit.migration.reason === 'size' ? t('Понятно — скрыть сообщение о размере отряда', 'Got it — hide the message about unit size') : t('Понятно — скрыть сообщение о замене инфолиста', 'Got it — hide the message about the replaced datasheet')}
-                  </Button>
-                </li>
-              )}
-            </ul>
-          )}
+          <UnitDetails c={c} cr={cr} roster={roster} L={L} issues={issues} onPatch={onPatch} onWarlord={onWarlord} readOnly={readOnly} tab="all" />
+          <UnitActions c={c} readOnly={readOnly} onDuplicate={onDuplicate} onRemove={onRemove} />
+        </div>
+      )}
+    </div>
+  );
+}
 
-          <Profile c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} />
+/** Вкладки панели юнита (05.12.2026): профиль, способности, снаряжение и настройка, сведения. */
+export type UnitTab = 'profile' | 'abilities' | 'wargear' | 'info';
 
-          <UnitPhotoBlock photoKey={photoKey('40k', ds.id)} name={ds.name} readOnly={readOnly} />
+/**
+ * Содержимое юнита. tab="all" — прежняя карточка целиком (раскрытие в списке, просмотр в тестовой армии);
+ * вкладка — одна часть для панели юнита в редакторе.
+ */
+export function UnitDetails({
+  c,
+  cr,
+  roster,
+  L,
+  issues,
+  onPatch,
+  onWarlord,
+  readOnly = false,
+  tab,
+}: {
+  c: ComputedUnit;
+  cr: ComputedRoster;
+  roster: Roster;
+  L: DataLookup;
+  issues: Issue[];
+  onPatch: (p: Partial<RosterUnit>) => void;
+  onWarlord: () => void;
+  readOnly?: boolean;
+  tab: UnitTab | 'all';
+}) {
+  const en = useEn();
+  const t = useT();
+  const ds = c.ds!;
+  const isWarlord = roster.warlordUid === c.unit.uid;
+  const ru = useRu(L.faction.id);
+  const g = useGlossary();
+  const attachedTo = c.unit.attachedTo ? cr.byUid.get(c.unit.attachedTo) : undefined;
+  const meta = unitMeta(c, en);
+  const all = tab === 'all';
+  // доступные улучшения
+  const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id) && selectableEnhancement(e, c.unit.enhancementId, roster.legacyKept?.enhancements));
+  const enhBlocked = ds.epicHero ? t('Epic Hero не может получить улучшение', 'An Epic Hero cannot take an Enhancement') : ds.group.startsWith('ally:') && !c.grant ? t('Союзники не получают улучшения', 'Allies cannot take Enhancements') : null;
+  const usedBy = new Map<string, number>();
+  for (const u of cr.units) if (u.unit.enhancementId && u.unit.uid !== c.unit.uid) usedBy.set(u.unit.enhancementId, (usedBy.get(u.unit.enhancementId) ?? 0) + 1);
 
-          {readOnly ? (
-            <ReadOnlyChoices c={c} cr={cr} isWarlord={isWarlord} attachedTo={attachedTo?.ds?.name ?? null} ru={ru} />
-          ) : (
-            // настройка свёрнута (профиль — главное при открытии); при ошибках и предупреждениях открыта сразу
-            <details className="group rounded-xl border border-white/10 bg-white/[0.02]" open={issues.length > 0}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-fg-2">
-                <span className="min-w-0">
-                  {t('Настройка отряда', 'Unit setup')}
-                  <span className="block truncate text-[12px] font-normal text-fg-3">{meta.length ? meta.join(' · ') : t('состав, снаряжение, улучшение', 'size, wargear, enhancement')}</span>
-                </span>
-                <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
-              </summary>
-              <div className="space-y-5 border-t border-white/[0.06] px-3 pb-3 pt-3">
+  // к кому можно присоединить
+  const bodyguards = ds.leads.length
+    ? cr.units.filter((x) => x.unit.uid !== c.unit.uid && x.ds && ds.leads.includes(x.ds.id) && !x.unit.attachedTo)
+    : [];
+
+  const setupFields = (
+        <>
           {c.band && c.band.options.length > 1 && (
             <Field label={t('Состав', 'Unit size')} hint={c.band.from > 1 || c.band.to ? t(`цены для копии №${c.copy}`, `prices for copy #${c.copy}`) : undefined}>
               <Segmented value={c.unit.size} onChange={(size) => onPatch({ size })} options={c.band.options.map((o) => ({ value: o.label, label: en ? o.label : sizeLabelRu(o.label), hint: `${o.cost} ${t('очк.', 'pts')}` }))} />
@@ -324,30 +334,92 @@ export function UnitCard({
             </Field>
           )}
 
-              </div>
-            </details>
+        </>
+  );
+  return (
+    <>
+      {(all || tab === 'profile' || tab === 'wargear') && (
+        <>
+          {ds.outdated && <p className="rounded-lg bg-warn/10 px-2.5 py-2 text-[13px] text-amber-200">{outdatedNote(ds)}</p>}
+          {issues.length > 0 && (
+            <ul className="space-y-1.5">
+              {issues.map((i, n) => (
+                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-amber-200')}>
+                  {i.message}
+                </li>
+              ))}
+              {c.unit.migration && !readOnly && (
+                <li>
+                  <Button variant="outline" className="w-full" onClick={() => onPatch({ migration: null })}>
+                    {c.unit.migration.reason === 'options' ? t('Понятно — скрыть сообщение об изменённых вариантах', 'Got it — hide the message about changed options') : c.unit.migration.reason === 'size' ? t('Понятно — скрыть сообщение о размере отряда', 'Got it — hide the message about unit size') : t('Понятно — скрыть сообщение о замене инфолиста', 'Got it — hide the message about the replaced datasheet')}
+                  </Button>
+                </li>
+              )}
+            </ul>
           )}
+        </>
+      )}
 
-          <CombinedUnit c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} />
+      {(all || tab === 'profile') && <Profile c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} part={all ? 'all' : 'top'} />}
 
-          <div className="flex gap-2 pt-1">
-            {!readOnly && (
-              <Button variant="ghost" className="flex-1" onClick={onDuplicate}>
-                <Icon name="copy" className="size-4" /> {t('Копия', 'Copy')}
-              </Button>
-            )}
-            {ds.link && (
-              <Button variant="ghost" className="flex-1" onClick={() => openExternal(ds.link)}>
-                <Icon name="link" className="size-4" /> {linkLabel(ds.link)}
-              </Button>
-            )}
-            {!readOnly && (
-              <Button variant="danger" className="px-3" onClick={onRemove}>
-                <Icon name="trash" className="size-4" />
-              </Button>
-            )}
-          </div>
-        </div>
+      {all && <UnitPhotoBlock photoKey={photoKey('40k', ds.id)} name={ds.name} readOnly={readOnly} />}
+
+      {(all || tab === 'wargear') &&
+        (readOnly ? (
+          <ReadOnlyChoices c={c} cr={cr} isWarlord={isWarlord} attachedTo={attachedTo?.ds?.name ?? null} ru={ru} />
+        ) : all ? (
+          // настройка свёрнута (профиль — главное при открытии); при ошибках и предупреждениях открыта сразу
+          <details className="group rounded-xl border border-white/10 bg-white/[0.02]" open={issues.length > 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-fg-2">
+              <span className="min-w-0">
+                {t('Настройка отряда', 'Unit setup')}
+                <span className="block truncate text-[12px] font-normal text-fg-3">{meta.length ? meta.join(' · ') : t('состав, снаряжение, улучшение', 'size, wargear, enhancement')}</span>
+              </span>
+              <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
+            </summary>
+            <div className="space-y-5 border-t border-white/[0.06] px-3 pb-3 pt-3">{setupFields}</div>
+          </details>
+        ) : (
+          <div className="space-y-5">{setupFields}</div>
+        ))}
+
+      {tab === 'wargear' && <Profile c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} part="wargear" />}
+
+      {(all || tab === 'profile') && <CombinedUnit c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} />}
+
+      {tab === 'abilities' && <Profile c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} part="abilities" />}
+
+      {tab === 'info' && (
+        <>
+          <Profile c={c} cr={cr} L={L} detachmentIds={roster.detachmentIds} part="info" />
+          <UnitPhotoBlock photoKey={photoKey('40k', ds.id)} name={ds.name} readOnly={readOnly} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Копия, ссылка на источник, удаление. */
+export function UnitActions({ c, readOnly, onDuplicate, onRemove, className }: { c: ComputedUnit; readOnly: boolean; onDuplicate: () => void; onRemove: () => void; className?: string }) {
+  const t = useT();
+  const ds = c.ds;
+  if (!ds || (readOnly && !ds.link)) return null;
+  return (
+    <div className={cx('flex gap-2 pt-1', className)}>
+      {!readOnly && (
+        <Button variant="ghost" className="flex-1" onClick={onDuplicate}>
+          <Icon name="copy" className="size-4" /> {t('Копия', 'Copy')}
+        </Button>
+      )}
+      {ds.link && (
+        <Button variant="ghost" className="flex-1" onClick={() => openExternal(ds.link)}>
+          <Icon name="link" className="size-4" /> {linkLabel(ds.link)}
+        </Button>
+      )}
+      {!readOnly && (
+        <Button variant="danger" className="px-3" onClick={onRemove} aria-label={t('Удалить', 'Remove')}>
+          <Icon name="trash" className="size-4" />
+        </Button>
       )}
     </div>
   );
@@ -425,7 +497,8 @@ function Choice({ active, onClick, title, right, sub, dim, detail }: { active: b
   );
 }
 
-function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRoster; L: DataLookup; detachmentIds: string[] }) {
+/** Профиль инфолиста по частям: top — характеристики, оружие, чипы; abilities, wargear, info — вкладки панели; all — прежняя карточка. */
+function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: ComputedRoster; L: DataLookup; detachmentIds: string[]; part: 'all' | 'top' | 'abilities' | 'wargear' | 'info' }) {
   const en = useEn();
   const t = useT();
   const ds = c.ds!;
@@ -448,8 +521,7 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
   const melee = shown.filter((w) => w.profiles.every((p) => p.type === 'Melee'));
   // 01.11.2026 (по образцу wh-rules.ru): при открытии юнита сразу видны характеристики, оружие и способности-чипы;
   // тексты способностей, правила детачмента, состав и ключевые слова — в свёрнутом блоке ниже
-  return (
-    <>
+  const top = (
       <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 pb-3 pt-3">
         {ds.stats.length > 0 && (
           // 07.11.2026: таблица помещается в ширину экрана — имя модели строкой над значениями (если моделей несколько)
@@ -520,15 +592,9 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
           </div>
         )}
       </div>
-      <details className="group rounded-xl border border-white/10 bg-white/[0.02]">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-fg-2">
-          <span className="min-w-0">
-            {t('Способности и подробности', 'Abilities and details')}
-            <span className="block truncate text-[12px] font-normal text-fg-3">{moreSummary}</span>
-          </span>
-          <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
-        </summary>
-        <div className="space-y-3 border-t border-white/[0.06] px-3 pb-3 pt-3">
+  );
+  const abilities = (
+    <>
           {blocks.map(({ a, nth, options }, i) => {
             // 01.11.2026: русский текст с wh-rules.ru, если есть (название «Русское (English)», термины нажимаются)
             const r = ruOf(ru, ds.id, a, nth);
@@ -558,9 +624,21 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
           })}
           <UnitRules c={c} L={L} detachmentIds={detachmentIds} ru={ru} />
           {ds.damaged && <Txt title={t(`Повреждён: ${ds.damaged.w} ран`, `Damaged: ${ds.damaged.w} wounds remaining`)} text={ds.damaged.text} ru={rds?.damaged} g={g} warphub={rds?.warphub?.includes('damaged')} />}
+    </>
+  );
+  const composition = (
+    <>
           {ds.composition.length > 0 && <Txt title={t('Состав отряда', 'Unit composition')} text={ds.composition.join('\n')} ru={ru ? compositionRu(ds.composition).join('\n') : null} />}
+    </>
+  );
+  const loadout = (
+    <>
           {ds.loadout && <Txt title={t('Снаряжение', 'Wargear')} text={ds.loadout} ru={rds?.loadout} g={g} warphub={rds?.warphub?.includes('loadout')} />}
           {rds?.options && <Txt title={t('Варианты снаряжения', 'Wargear options')} text="" ru={rds.options.map((o) => `▪ ${o}`).join('\n')} g={g} warphub={rds.warphub?.includes('options')} />}
+    </>
+  );
+  const info = (
+    <>
           {ds.transport && <Txt title={t('Транспорт', 'Transport')} text={ds.transport} ru={rds?.transport} g={g} warphub={rds?.warphub?.includes('transport')} />}
           <div className="flex flex-wrap gap-1">
             {ds.keywords.map((k) =>
@@ -574,6 +652,40 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
             )}
           </div>
           <p className="text-[12px] text-fg-3">{ds.source}</p>
+    </>
+  );
+  if (part === 'top') return top;
+  if (part === 'abilities')
+    return (
+      <div className="space-y-4">
+        {!blocks.length && !ds.damaged && <p className="text-sm text-fg-3">{t('У инфолиста нет способностей с текстом — основные способности на вкладке «Профиль».', 'The datasheet has no abilities with text — core abilities are on the Profile tab.')}</p>}
+        {abilities}
+      </div>
+    );
+  if (part === 'wargear') return (ds.loadout || rds?.options) ? <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-3">{loadout}</div> : null;
+  if (part === 'info')
+    return (
+      <div className="space-y-3">
+        {composition}
+        {info}
+      </div>
+    );
+  return (
+    <>
+      {top}
+      <details className="group rounded-xl border border-white/10 bg-white/[0.02]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-fg-2">
+          <span className="min-w-0">
+            {t('Способности и подробности', 'Abilities and details')}
+            <span className="block truncate text-[12px] font-normal text-fg-3">{moreSummary}</span>
+          </span>
+          <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
+        </summary>
+        <div className="space-y-3 border-t border-white/[0.06] px-3 pb-3 pt-3">
+{abilities}
+          {composition}
+          {loadout}
+          {info}
         </div>
       </details>
     </>

@@ -34,6 +34,7 @@ export function AosUnitCard({
   expanded,
   actions,
   readOnly = false,
+  panel = false,
 }: {
   unit: AosUnit;
   roster: AosRoster;
@@ -45,6 +46,8 @@ export function AosUnitCard({
   actions: UnitActions;
   /** режим просмотра: без кнопок изменения, варскролл сразу раскрыт */
   readOnly?: boolean;
+  /** строка открывает панель юнита, а не раскрывается в списке */
+  panel?: boolean;
 }) {
   const ws = L.ws.get(unit.warscrollId);
   const issues: AosIssue[] = cr.byUid.get(unit.uid) ?? [];
@@ -89,30 +92,117 @@ export function AosUnitCard({
             <span className="font-display block text-[19px] font-semibold leading-none tabular-nums">{unitTotal(unit, L)}</span>
             <span className="text-[12px] uppercase text-fg-3">очк.</span>
           </span>
-          <Icon name="down" className={cx('size-4 shrink-0 text-fg-3 transition', expanded && 'rotate-180')} />
+          <Icon name={panel ? 'chevron' : 'down'} className={cx('size-4 shrink-0 text-fg-3 transition', expanded && 'rotate-180')} />
         </button>
       </div>
       {expanded && (
         <div className="space-y-3 border-t border-white/[0.06] px-3.5 pb-3.5 pt-3">
-          {issues.map((i, n) => (
-            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
-              {i.message}
-            </p>
-          ))}
-          {!readOnly && <Controls unit={unit} ws={ws} roster={roster} L={L} regiment={regiment} leader={leader} isGeneral={isGeneral} actions={actions} />}
-          <UnitPhotoBlock photoKey={photoKey('aos', ws.id)} name={ws.name} readOnly={readOnly} />
-          {enhRefs.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Unit enhancements')}</p>
-              {enhRefs.map((e) => (
-                <AosRuleCard key={e.item.id} rule={e.item} L={L} open={readOnly} extraSub={[e.type.name, e.item.points ? `+${e.item.points} очк.` : null, seasonLabel(e.table.season)].filter(Boolean).join(' · ')} />
-              ))}
-            </div>
-          )}
-          <KnownLores ws={ws} roster={roster} L={L} />
-          <Warscroll ws={ws} unit={unit} L={L} defaultOpen={readOnly} />
+          <AosUnitBody unit={unit} ws={ws} roster={roster} L={L} cr={cr} regiment={regiment} leader={leader} actions={actions} readOnly={readOnly} tab="all" />
         </div>
       )}
+    </div>
+  );
+}
+
+export type AosUnitTab = 'profile' | 'abilities' | 'setup' | 'info';
+
+/**
+ * Содержимое юнита AoS. tab="all" — прежняя раскрытая карточка; вкладка — одна часть для панели юнита (05.12.2026).
+ */
+export function AosUnitBody({
+  unit,
+  ws,
+  roster,
+  L,
+  cr,
+  regiment,
+  leader,
+  actions,
+  readOnly,
+  tab,
+}: {
+  unit: AosUnit;
+  ws: AosWarscroll;
+  roster: AosRoster;
+  L: AosLookup;
+  cr: AosComputed;
+  regiment: AosRegiment | null;
+  leader: boolean;
+  actions: UnitActions;
+  readOnly: boolean;
+  tab: AosUnitTab | 'all';
+}) {
+  const issues: AosIssue[] = cr.byUid.get(unit.uid) ?? [];
+  const isGeneral = leader && roster.generalUid === unit.uid;
+  const all = tab === 'all';
+  const enhRefs = Object.values(unit.enhancements)
+    .map((id) => L.enh.get(id))
+    .filter((x): x is NonNullable<typeof x> => !!x);
+  const issueList = issues.map((i, n) => (
+    <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
+      {i.message}
+    </p>
+  ));
+  const enhancements = enhRefs.length > 0 && (
+    <div className="space-y-1.5">
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Unit enhancements')}</p>
+      {enhRefs.map((e) => (
+        <AosRuleCard key={e.item.id} rule={e.item} L={L} open={readOnly} extraSub={[e.type.name, e.item.points ? `+${e.item.points} очк.` : null, seasonLabel(e.table.season)].filter(Boolean).join(' · ')} />
+      ))}
+    </div>
+  );
+  if (all)
+    return (
+      <>
+        {issueList}
+        {!readOnly && <Controls unit={unit} ws={ws} roster={roster} L={L} regiment={regiment} leader={leader} isGeneral={isGeneral} actions={actions} />}
+        <UnitPhotoBlock photoKey={photoKey('aos', ws.id)} name={ws.name} readOnly={readOnly} />
+        {enhancements}
+        <KnownLores ws={ws} roster={roster} L={L} />
+        <Warscroll ws={ws} unit={unit} L={L} defaultOpen={readOnly} />
+      </>
+    );
+  if (tab === 'profile')
+    return (
+      <>
+        {issueList}
+        <Warscroll ws={ws} unit={unit} L={L} part="profile" />
+      </>
+    );
+  if (tab === 'abilities') return <Warscroll ws={ws} unit={unit} L={L} part="abilities" />;
+  if (tab === 'setup')
+    return (
+      <>
+        {issueList}
+        {!readOnly && <Controls unit={unit} ws={ws} roster={roster} L={L} regiment={regiment} leader={leader} isGeneral={isGeneral} actions={actions} withActions={false} />}
+        {enhancements}
+        <KnownLores ws={ws} roster={roster} L={L} />
+        {readOnly && !enhRefs.length && !ws.wizard && !ws.priest && <p className="text-sm text-fg-3">Улучшений нет.</p>}
+      </>
+    );
+  return (
+    <>
+      <Warscroll ws={ws} unit={unit} L={L} part="info" />
+      <UnitPhotoBlock photoKey={photoKey('aos', ws.id)} name={ws.name} readOnly={readOnly} />
+    </>
+  );
+}
+
+/** Перенести, копия, удалить — в раскрытой карточке и внизу панели юнита. */
+export function AosActionRow({ leader, actions, className }: { leader: boolean; actions: UnitActions; className?: string }) {
+  return (
+    <div className={cx('grid gap-1.5', leader ? 'grid-cols-2' : 'grid-cols-3', className)}>
+      {!leader && (
+        <Button className="h-9 px-2 text-xs" onClick={actions.onMove}>
+          <Icon name="chevron" className="size-4 shrink-0" /> Перенести
+        </Button>
+      )}
+      <Button className="h-9 px-2 text-xs" onClick={actions.onDuplicate}>
+        <Icon name="copy" className="size-4 shrink-0" /> {leader ? 'Ещё такой полк' : 'Копия'}
+      </Button>
+      <Button variant="danger" className="h-9 px-2 text-xs" onClick={actions.onRemove}>
+        <Icon name="trash" className="size-4 shrink-0" /> {leader ? 'Удалить полк' : 'Удалить'}
+      </Button>
     </div>
   );
 }
@@ -137,6 +227,7 @@ function Controls({
   leader,
   isGeneral,
   actions,
+  withActions = true,
 }: {
   unit: AosUnit;
   ws: AosWarscroll;
@@ -146,6 +237,7 @@ function Controls({
   leader: boolean;
   isGeneral: boolean;
   actions: UnitActions;
+  withActions?: boolean;
 }) {
   const reinforce = reinforceFit(unit, roster, L);
   const general = leader && regiment ? generalFit(regiment, roster, L) : null;
@@ -201,19 +293,7 @@ function Controls({
       })}
       {ws.unique && types.length === 0 && ws.hero && <p className="text-[12px] text-fg-3">UNIQUE — улучшения недоступны.</p>}
       {/* 07.11.2026: действия — одной строкой равной ширины (на узком экране «Удалить» не уходит на отдельную строку) */}
-      <div className={cx('grid gap-1.5 pt-1', leader ? 'grid-cols-2' : 'grid-cols-3')}>
-        {!leader && (
-          <Button className="h-9 px-2 text-xs" onClick={actions.onMove}>
-            <Icon name="chevron" className="size-4 shrink-0" /> Перенести
-          </Button>
-        )}
-        <Button className="h-9 px-2 text-xs" onClick={actions.onDuplicate}>
-          <Icon name="copy" className="size-4 shrink-0" /> {leader ? 'Ещё такой полк' : 'Копия'}
-        </Button>
-        <Button variant="danger" className="h-9 px-2 text-xs" onClick={actions.onRemove}>
-          <Icon name="trash" className="size-4 shrink-0" /> {leader ? 'Удалить полк' : 'Удалить'}
-        </Button>
-      </div>
+      {withActions && <AosActionRow leader={leader} actions={actions} className="pt-1" />}
       <p className="text-[12px] text-fg-3">
         Цена: {unitBaseCost(unit, ws)} очк.{Object.keys(unit.enhancements).length ? ' + улучшения' : ''}
       </p>
@@ -248,7 +328,7 @@ function Row({ label, value, action, reason }: { label: string; value: string; a
  * Варскролл: характеристики, оружие, способности, ключевые слова.
  * embedded — без своей кнопки «Варскролл» и без строки размера/очков (манифестация: очки платятся за лор).
  */
-export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }: { ws: AosWarscroll; unit?: AosUnit; L?: AosLookup; defaultOpen?: boolean; embedded?: boolean }) {
+export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false, part }: { ws: AosWarscroll; unit?: AosUnit; L?: AosLookup; defaultOpen?: boolean; embedded?: boolean; /** одна часть для вкладки панели юнита */ part?: 'profile' | 'abilities' | 'info' }) {
   const [toggled, setOpen] = useState(defaultOpen);
   const open = embedded || toggled;
   const ranged = ws.weapons.filter((w) => w.type === 'ranged');
@@ -261,16 +341,8 @@ export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }
       <p className="font-display text-[17px] font-semibold leading-tight">{v || '—'}</p>
     </div>
   );
-  return (
-    <div className={cx(!embedded && 'rounded-xl border border-white/10 bg-white/[0.02]')}>
-      {!embedded && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold text-fg-2">
-          Варскролл
-          <Icon name="down" className={cx('size-4 text-fg-3 transition', open && 'rotate-180')} />
-        </button>
-      )}
-      {open && (
-        <div className={cx('space-y-3', !embedded && 'border-t border-white/[0.06] px-3 pb-3 pt-3')}>
+  const profile = (
+    <>
           <div className={cx('grid gap-1.5', ws.stats.ward ? 'grid-cols-5' : 'grid-cols-4')}>
             {stat('Move', ws.stats.move)}
             {stat('Save', ws.stats.save)}
@@ -280,6 +352,10 @@ export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }
           </div>
           {ranged.length > 0 && <Weapons title="Дальнобойное оружие" list={ranged} ranged extra={extraRules} />}
           {melee.length > 0 && <Weapons title="Ближний бой" list={melee} extra={extraRules} />}
+    </>
+  );
+  const abilities = (
+    <>
           {ws.abilities.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{aos('Abilities')}</p>
@@ -288,6 +364,10 @@ export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }
               ))}
             </div>
           )}
+    </>
+  );
+  const info = (
+    <>
           {ws.composition.length > 0 && (
             <p className="text-[12.5px] text-fg-2">
               <span className="text-fg-3">Состав: </span>
@@ -327,6 +407,24 @@ export function Warscroll({ ws, unit, L, defaultOpen = false, embedded = false }
           <button type="button" onClick={() => openExternal(ws.link)} className="flex items-center gap-1.5 text-xs font-semibold text-accent/90">
             <Icon name="link" className="size-3.5" /> Открыть на Wahapedia
           </button>
+    </>
+  );
+  if (part === 'profile') return <div className="space-y-3">{profile}</div>;
+  if (part === 'abilities') return ws.abilities.length ? <div className="space-y-3">{abilities}</div> : <p className="text-sm text-fg-3">У варскролла нет способностей.</p>;
+  if (part === 'info') return <div className="space-y-3">{info}</div>;
+  return (
+    <div className={cx(!embedded && 'rounded-xl border border-white/10 bg-white/[0.02]')}>
+      {!embedded && (
+        <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold text-fg-2">
+          Варскролл
+          <Icon name="down" className={cx('size-4 text-fg-3 transition', open && 'rotate-180')} />
+        </button>
+      )}
+      {open && (
+        <div className={cx('space-y-3', !embedded && 'border-t border-white/[0.06] px-3 pb-3 pt-3')}>
+          {profile}
+          {abilities}
+          {info}
         </div>
       )}
     </div>

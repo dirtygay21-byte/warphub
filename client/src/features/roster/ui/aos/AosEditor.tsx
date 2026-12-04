@@ -29,6 +29,9 @@ import { HeaderStat, NameInput, BigPoints, ListItemMotion } from '../common/Buil
 import { AosExportSheet } from './AosExportSheet';
 import { AosPicker, type PickTarget } from './AosPicker';
 import { AosUnitCard, Warscroll } from './AosUnitCard';
+import { AosUnitSheet, type AosPanelEntry } from './AosUnitSheet';
+import { SectionChips } from '../common/SectionChips';
+import { sectionId, useSections } from '../common/sections';
 import { AosRuleCard, EnhancementsPanel, ManifestationsPanel, SpellsPanel } from './AosPanels';
 import { aosPointSystems } from '../../points';
 import { AosTerrainGuide } from './AosTerrainGuide';
@@ -142,10 +145,8 @@ function Editor({
     return false;
   };
   const set = (patch: Partial<AosRoster>) => onChange(touchAos({ ...roster, ...patch }));
-  const scrollTo = (uid: string) => {
-    setExpanded(uid);
-    window.setTimeout(() => document.getElementById('u-' + uid)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-  };
+  // панель юнита (05.12.2026): юнит открывается в шторке
+  const scrollTo = (uid: string) => setExpanded(uid);
 
   const pick = (w: AosWarscroll) => {
     if (!picker) return;
@@ -163,7 +164,7 @@ function Editor({
   };
 
   const actionsFor = (u: AosUnit, reg: AosRegiment | null, leader: boolean) => ({
-    onToggle: () => setExpanded(expanded === u.uid ? null : u.uid),
+    onToggle: () => setExpanded(u.uid),
     onReinforce: (on: boolean) => onChange(updateAosUnit(roster, u.uid, { reinforced: on })),
     onEnhancement: (typeKey: string) => setEnh({ uid: u.uid, typeKey }),
     onGeneral: () => (onChange(setGeneral(roster, u.uid)), haptic.ok()),
@@ -185,6 +186,18 @@ function Editor({
   const ror = roster.ror ? L.ror.get(roster.ror.id) : null;
   const terrain = roster.terrainId ? L.ws.get(roster.terrainId) : null;
   const regs = [...roster.regiments].sort((a, b) => Number(b.leader.uid === roster.generalUid) - Number(a.leader.uid === roster.generalUid));
+  // порядок панели юнита — как в списке: полки (лидер, юниты), затем юниты вне полков
+  const order: AosPanelEntry[] = [
+    ...regs.flatMap((r) => [{ unit: r.leader, regiment: r, leader: true }, ...r.units.map((u) => ({ unit: u, regiment: r, leader: false }))]),
+    ...roster.auxiliaries.map((u) => ({ unit: u, regiment: null, leader: false })),
+  ];
+  const regLabel = (n: number, isGen: boolean) => (isGen ? aos("General's Regiment") : ((k: number) => `Regiment ${k} (Полк ${k})`)(regs[0]?.leader.uid === roster.generalUid ? n : n + 1));
+  const sectionItems = [
+    ...regs.map((r, n) => ({ key: r.uid, label: r.leader.uid === roster.generalUid ? 'General' : `Regiment ${regs[0]?.leader.uid === roster.generalUid ? n : n + 1}`, count: 1 + r.units.length })),
+    ...(roster.auxiliaries.length ? [{ key: 'aux', label: 'Auxiliary', count: roster.auxiliaries.length }] : []),
+  ];
+  const header = useRef<HTMLDivElement>(null);
+  const sections = useSections(sectionItems.map((x) => x.key), header);
   // фото армии (16.11.2026): полки по порядку (лидер, юниты), затем юниты вне полков
   const photoList = useMemo<PhotoItem[]>(
     () =>
@@ -199,7 +212,7 @@ function Editor({
     <RosterPhotos items={photoList} onOpenCard={(it) => it.uid && scrollTo(it.uid)} readOnly={view}>
       <div className="mx-auto min-h-dvh max-w-lg pb-32 lg:max-w-3xl">
         {/* ---- шапка ---- */}
-        <div className="sticky top-0 z-30 border-b border-white/[0.06] bg-app/95 px-4 pb-3 pt-3 backdrop-blur">
+        <div ref={header} className="sticky top-0 z-30 border-b border-white/[0.06] bg-app/95 px-4 pb-3 pt-3 backdrop-blur">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
@@ -243,6 +256,7 @@ function Editor({
             </div>
           </div>
           <PointsBar used={cr.points.total} limit={roster.pointsLimit} />
+          <SectionChips items={sectionItems} active={sections.active} onGo={sections.go} />
         </div>
 
         <div className="space-y-5 px-4 pt-4">
@@ -311,10 +325,10 @@ function Editor({
             const cap = regimentCap(reg, roster);
             const total = [reg.leader, ...reg.units].reduce((s, u) => s + unitTotal(u, L), 0);
             return (
-              <section key={reg.uid}>
+              <section key={reg.uid} id={sectionId(reg.uid)}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">
-                    {isGen ? aos("General's Regiment") : ((k) => `Regiment ${k} (Полк ${k})`)(regs[0]?.leader.uid === roster.generalUid ? n : n + 1)}
+                    {regLabel(n, isGen)}
                     <span className="ml-2 font-sans text-xs font-semibold text-fg-3">
                       {used}/{cap}
                     </span>
@@ -322,13 +336,13 @@ function Editor({
                   <span className="text-xs font-semibold tabular-nums text-fg-3">{fmtPts(total)}</span>
                 </div>
                 <div className="space-y-2">
-                  <AosUnitCard unit={reg.leader} roster={roster} L={L} cr={cr} regiment={reg} leader expanded={expanded === reg.leader.uid} actions={actionsFor(reg.leader, reg, true)} readOnly={view} />
+                  <AosUnitCard unit={reg.leader} roster={roster} L={L} cr={cr} regiment={reg} leader expanded={false} panel actions={actionsFor(reg.leader, reg, true)} readOnly={view} />
                   {reg.units.length > 0 && (
                     <div className="space-y-2 border-l-2 border-white/[0.07] pl-2.5">
                       <AnimatePresence initial={false}>
                       {reg.units.map((u) => (
                         <ListItemMotion key={u.uid}>
-                        <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={reg} leader={false} expanded={expanded === u.uid} actions={actionsFor(u, reg, false)} readOnly={view} />
+                        <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={reg} leader={false} expanded={false} panel actions={actionsFor(u, reg, false)} readOnly={view} />
                         </ListItemMotion>
                       ))}
                       </AnimatePresence>
@@ -350,7 +364,7 @@ function Editor({
 
           {/* ---- вспомогательные ---- */}
           {(roster.auxiliaries.length > 0 || (!view && roster.regiments.length > 0)) && (
-            <section>
+            <section id={sectionId('aux')}>
               <div className="mb-2 flex items-baseline justify-between px-1">
                 <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">
                   {aos('Auxiliary units')}
@@ -362,7 +376,7 @@ function Editor({
                 <AnimatePresence initial={false}>
                 {roster.auxiliaries.map((u) => (
                   <ListItemMotion key={u.uid}>
-                  <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={null} leader={false} expanded={expanded === u.uid} actions={actionsFor(u, null, false)} readOnly={view} />
+                  <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={null} leader={false} expanded={false} panel actions={actionsFor(u, null, false)} readOnly={view} />
                   </ListItemMotion>
                 ))}
                 </AnimatePresence>
@@ -425,7 +439,8 @@ function Editor({
         )}
 
         <AosPicker key={picker ? picker.kind + (picker.kind === 'regiment' ? picker.regUid : '') : 'none'} target={picker} onClose={() => setPicker(null)} roster={roster} L={L} onPick={pick} onToggleLegends={() => set({ showLegends: !roster.showLegends })} />
-        <FormationSheet open={sheet === 'formation'} onClose={() => setSheet(null)} roster={roster} L={L} onPick={(id) => (set({ formationId: id }), setSheet(null))} />
+        <AosUnitSheet order={order} uid={expanded} onOpen={setExpanded} roster={roster} L={L} cr={cr} actionsFor={actionsFor} readOnly={view} />
+                <FormationSheet open={sheet === 'formation'} onClose={() => setSheet(null)} roster={roster} L={L} onPick={(id) => (set({ formationId: id }), setSheet(null))} />
         <TerrainSheet open={sheet === 'terrain'} onClose={() => setSheet(null)} roster={roster} L={L} onPick={(id) => (set({ terrainId: id }), setSheet(null))} onGuide={(id) => (setSheet(null), setGuide(id))} />
         <AosTerrainGuide ws={guide ? (L.ws.get(guide) ?? null) : null} L={L} onClose={() => setGuide(null)} />
         <RorSheet key={sheet === 'ror' ? 'ror-open' : 'ror'} open={sheet === 'ror'} onClose={() => setSheet(null)} roster={roster} L={L} onPick={(v) => (set({ ror: v }), setSheet(null))} />
