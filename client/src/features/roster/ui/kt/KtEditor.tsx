@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
@@ -12,7 +13,7 @@ import { confirmAsk, haptic, openExternal, shareText } from '../../telegram';
 import { Button, Empty, Icon, IconButton, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
 import { kt } from '../../skirmish/ktTerms';
-import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, PickRow, RuleCard, RulesPanel, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue } from '../common/BuilderKit';
+import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, PickRow, RuleCard, RulesPanel, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { Md } from './Md';
 import { RuleTrigger } from '../common/RulePopover';
 import { ktRuleIndex, ktWeaponRuleTokens } from '../../kt/weaponRules';
@@ -227,9 +228,12 @@ export function KtEditor({
             />
             <div className="space-y-2">
               {!roster.operatives.length && <Empty title="Нет оперативников">Добавьте оперативников — первым обычно берут лидера команды.</Empty>}
+              <AnimatePresence initial={false}>
               {roster.operatives.map((x, n) => {
                 const o = opOf(x);
-                return o ? (
+                return (
+                  <ListItemMotion key={x.uid}>
+                  {o ? (
                   <OpCard
                     key={x.uid}
                     n={n + 1}
@@ -254,8 +258,11 @@ export function KtEditor({
                       </Button>
                     )}
                   </div>
+                  )}
+                  </ListItemMotion>
                 );
               })}
+              </AnimatePresence>
               {!view && roster.operatives.length > 0 && <AddRow onClick={() => setAdding(true)}>Оперативник{total != null ? ` · ${roster.operatives.length}/${total}` : ''}</AddRow>}
             </div>
           </section>

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
@@ -34,7 +35,7 @@ import { Button, Empty, Icon, IconButton, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
 import { RuleTrigger } from '../common/RulePopover';
 import { runemarkHint } from '../../warcry/runemarks';
-import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue } from '../common/BuilderKit';
+import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { wc } from '../../skirmish/wcTerms';
 
 const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
@@ -237,9 +238,12 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
                   right={sec.group === null ? <span className="text-xs font-semibold text-warn">распределите по группам</span> : <span className="text-xs font-semibold tabular-nums text-fg-3">{groupPoints(sec.list)} очк.</span>}
                 />
                 <div className="space-y-2">
+                  <AnimatePresence initial={false}>
                   {sec.list.map((x) => {
                     const f = fighterOf(data, x);
-                    return f ? (
+                    return (
+                      <ListItemMotion key={x.uid}>
+                      {f ? (
                       <FighterCard
                         key={x.uid}
                         leader={x.uid === leaderUid}
@@ -265,8 +269,11 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
                           </Button>
                         )}
                       </div>
+                      )}
+                      </ListItemMotion>
                     );
                   })}
+                  </AnimatePresence>
                   {!view && sec.group !== null && <AddRow onClick={() => setAdding({ group: sec.group })}>Боец в {sec.title}</AddRow>}
                 </div>
               </section>

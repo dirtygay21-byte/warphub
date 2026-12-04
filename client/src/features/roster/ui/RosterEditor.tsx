@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react';
+import { BigPoints, ListItemMotion } from './common/BuilderKit';
 import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { factionColor } from './common/factionColors';
@@ -233,7 +235,7 @@ function Editor({
           <div className="mt-3 flex items-end justify-between gap-3">
             <button type="button" onClick={() => (haptic.tap(), setPointsInfo(true))} aria-label={t('Очки: сборка армии и партия', 'Points: army building and game')} className="min-w-0 rounded-lg text-left active:opacity-70">
               <div className="flex items-baseline gap-1.5">
-                <span className={cx('font-display text-[32px] font-semibold leading-none tabular-nums', over ? 'text-danger' : 'text-white')}>{fmtPts(cr.points)}</span>
+                <BigPoints value={cr.points} over={over} />
                 <span className="text-sm text-fg-3">/ {fmtPts(size.points)}</span>
                 <Icon name="info" className="size-3.5 shrink-0 self-center text-fg-3" />
               </div>
@@ -424,7 +426,9 @@ function Editor({
                   <span className="text-xs font-semibold tabular-nums text-fg-3">{fmtPts(g.list.reduce((s, c) => s + c.total + c.attached.reduce((a, u) => a + (cr.byUid.get(u.uid)?.total ?? 0), 0), 0))}</span>
                 </div>
                 <div className="space-y-2.5">
+                  <AnimatePresence initial={false}>
                   {g.list.map((c) => (
+                    <ListItemMotion key={c.unit.uid}>
                     <UnitGroup
                       key={c.unit.uid}
                       c={c}
@@ -437,7 +441,9 @@ function Editor({
                       onChange={onChange}
                       readOnly={view}
                     />
+                    </ListItemMotion>
                   ))}
+                  </AnimatePresence>
                 </div>
               </section>
             ))

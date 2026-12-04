@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { LoadingScreen } from '@/components/ui/ds';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { factionColor } from '../common/factionColors';
@@ -24,7 +25,7 @@ import type { AosFactionData, AosIndex, AosRegiment, AosRoster, AosUnit, AosWars
 import { confirmAsk, haptic } from '../../telegram';
 import { Button, Empty, Field, Icon, IconButton, PointsBar, Segmented, Sheet, Tag } from '../kit';
 import { cx, fmtPts } from '../util';
-import { HeaderStat, NameInput } from '../common/BuilderKit';
+import { HeaderStat, NameInput, BigPoints, ListItemMotion } from '../common/BuilderKit';
 import { AosExportSheet } from './AosExportSheet';
 import { AosPicker, type PickTarget } from './AosPicker';
 import { AosUnitCard, Warscroll } from './AosUnitCard';
@@ -221,7 +222,7 @@ function Editor({
           </div>
           <div className="mt-3 flex items-end justify-between gap-3">
             <button type="button" onClick={() => (haptic.tap(), setSheet('points'))} aria-label="Очки: сборка армии и партия" className="flex min-w-0 items-baseline gap-1.5 rounded-lg text-left active:opacity-70">
-              <span className={cx('font-display text-[32px] max-[359px]:text-[26px] font-semibold leading-none tabular-nums', over ? 'text-danger' : 'text-white')}>{fmtPts(cr.points.total)}</span>
+              <BigPoints value={cr.points.total} over={over} />
               <span className="whitespace-nowrap text-sm text-fg-3">/ {fmtPts(roster.pointsLimit)}</span>
               <Icon name="info" className="size-3.5 shrink-0 self-center text-fg-3" />
             </button>
@@ -324,9 +325,13 @@ function Editor({
                   <AosUnitCard unit={reg.leader} roster={roster} L={L} cr={cr} regiment={reg} leader expanded={expanded === reg.leader.uid} actions={actionsFor(reg.leader, reg, true)} readOnly={view} />
                   {reg.units.length > 0 && (
                     <div className="space-y-2 border-l-2 border-white/[0.07] pl-2.5">
+                      <AnimatePresence initial={false}>
                       {reg.units.map((u) => (
+                        <ListItemMotion key={u.uid}>
                         <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={reg} leader={false} expanded={expanded === u.uid} actions={actionsFor(u, reg, false)} readOnly={view} />
+                        </ListItemMotion>
                       ))}
+                      </AnimatePresence>
                     </div>
                   )}
                   {!view && leaderWs && leaderWs.options.length > 0 && (
@@ -354,9 +359,13 @@ function Editor({
                 {cr.points.auxiliary > 0 && <span className="text-xs font-semibold text-warn">доплата +{auxiliarySurcharge(roster.auxiliaries.length)}</span>}
               </div>
               <div className="space-y-2">
+                <AnimatePresence initial={false}>
                 {roster.auxiliaries.map((u) => (
+                  <ListItemMotion key={u.uid}>
                   <AosUnitCard key={u.uid} unit={u} roster={roster} L={L} cr={cr} regiment={null} leader={false} expanded={expanded === u.uid} actions={actionsFor(u, null, false)} readOnly={view} />
+                  </ListItemMotion>
                 ))}
+                </AnimatePresence>
                 {!view && (
                 <button
                   type="button"
