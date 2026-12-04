@@ -35,6 +35,8 @@ echo "== 4 other WarpHub folders"
 ls -l --time-style=long-iso /var/www/warphub.ru 2>&1
 echo "old /server roster data: $(sha256sum /var/www/warphub.ru/server/roster-data/aos/index.json 2>/dev/null | cut -c1-16)"
 ls -l --time-style=long-iso /root/warphub-backup 2>&1 | tail -n +2
+echo "-- database dumps (daily, newest first)"
+ls -lt --time-style=long-iso /root/warphub-backup/db 2>/dev/null | tail -n +2 | head -3 | awk '{print $6, $7, $5, $8}' || echo "none yet"
 echo "== 5 pm2"
 pm2 list 2>&1
 for n in $(pm2 jlist 2>/dev/null | python3 -c 'import json,sys;print(" ".join(p["name"] for p in json.load(sys.stdin)))' 2>/dev/null); do

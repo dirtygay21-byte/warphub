@@ -2,15 +2,19 @@
 # Tests (only the chosen parts) and builds the chosen commit, packages only the chosen parts with checksums and sends the package
 # over SSH to /usr/local/bin/warphub-deploy (ops/server/warphub-deploy), the only command the deploy key may run.
 # The server output is posted as a comment on the "Deploys" issue.
+# Also runs daily on a schedule in mode=backup (database dump on the server, newest 14 kept); a scheduled run posts
+# to the issue only when it fails.
 name: Deploy
 
 on:
+  schedule:
+    - cron: "17 22 * * *" # 03:17 Yekaterinburg — daily database backup
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run = check only; apply = install; rollback = restore a deploy backup; list = show backups"
+        description: "dry-run = check only; apply = install; rollback = restore a deploy backup; list = show backups; backup = database dump now"
         type: choice
-        options: [dry-run, apply, rollback, list]
+        options: [dry-run, apply, rollback, list, backup]
         default: dry-run
       parts:
         description: "What to update (data = roster data, client = Mini App, backend = API code)"
@@ -130,7 +134,7 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'backup' }}
           PARTS: ${{ inputs.parts }}
           MIGRATE: ${{ inputs.migrate && 'yes' || 'no' }}
           RB_ID: ${{ inputs.rollback_id }}
@@ -143,6 +147,8 @@ jobs:
             rollback) [[ "$RB_ID" =~ ^[0-9]{8}-[0-9]{6}$ ]] || { echo "::error::rollback_id must look like 20261023-101500"; exit 1; }
                       CMD="warphub-deploy rollback $RB_ID"; IN=/dev/null ;;
             list) CMD="warphub-deploy list"; IN=/dev/null ;;
+            backup) CMD="warphub-deploy backup"; IN=/dev/null ;;
+            *) echo "::error::unknown mode $MODE"; exit 1 ;;
           esac
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/warphub_deploy && chmod 600 ~/.ssh/warphub_deploy
@@ -155,8 +161,14 @@ jobs:
           rm -f ~/.ssh/warphub_deploy
           echo "CMD=$CMD" >> "$GITHUB_ENV"
 
+      - name: Scheduled backup result
+        if: ${{ always() && github.event_name == 'schedule' }}
+        run: |
+          cat output.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          [ "${SSH_EXIT:-1}" = "0" ] || { echo "::error::scheduled backup failed (exit ${SSH_EXIT:-unknown})"; exit 1; }
+
       - name: Post the output on the "Deploys" issue
-        if: ${{ always() && hashFiles('output.txt') != '' }}
+        if: ${{ always() && hashFiles('output.txt') != '' && (github.event_name != 'schedule' || env.SSH_EXIT != '0') }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
