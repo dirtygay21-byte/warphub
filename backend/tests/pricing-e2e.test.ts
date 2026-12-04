@@ -324,6 +324,12 @@ describe('pricing: тарифы и создание записей', () => {
     expect((await api('DELETE', `/reservations/${second.json.id}/cancel`, T.split2)).status).toBe(200);
     const alone = await api('GET', `/admin/reservations/${first.json.id}/pricing`, T.admin);
     expect(alone.json).toMatchObject({ baseAmount: 1000, totalAmount: 1000, overpaidAmount: 0, status: 'paid' });
+
+    // начавшуюся запись игрок отменить не может (04.12.2026)
+    sql(`update reservations set starts_at = now() - interval '10 minutes', ends_at = now() + interval '50 minutes' where id = '${first.json.id}'`);
+    const late = await api('DELETE', `/reservations/${first.json.id}/cancel`, T.split1);
+    expect(late.status).toBe(400);
+    expect(sql(`select status from reservations where id = '${first.json.id}'`)).not.toBe('cancelled');
   });
 });
 

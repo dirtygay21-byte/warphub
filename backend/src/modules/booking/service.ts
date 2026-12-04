@@ -1792,6 +1792,10 @@ export async function cancelReservation(
       'Reservation is already cancelled',
     );
   }
+  // начавшуюся или прошедшую запись игрок не отменяет (кнопку скрывает и клиент); администратор — отдельным путём
+  if (reservation.startsAt && reservation.startsAt.getTime() <= Date.now()) {
+    throw new BookingError('RESERVATION_STARTED', 'The booking has already started');
+  }
 
   const [updated] = await db
     .update(reservationsTable)

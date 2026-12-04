@@ -20,6 +20,14 @@ Output goes to the issues "Server check" and "Deploys".
 - Mini App: `/var/www/warphub.ru/client/dist` (Nginx root of `warphub.ru`; `/api` → `127.0.0.1:4000`).
 - Other projects on the same server are never touched.
 
+## Daily database backup
+
+`deploy.yml` also runs every day at 22:17 UTC with `mode=backup` (and by hand: Run workflow → mode `backup`):
+`warphub-deploy backup` dumps the database (`pg_dump` in the postgres container, gzip) to `/root/warphub-backup/db/`,
+keeps the newest 14 and refuses when free disk space is low. Dumps never leave the server (the repository is public).
+A scheduled run posts to the "Deploys" issue only on failure; `warphub-check` shows the newest dumps.
+After changing `ops/server/warphub-deploy` or `warphub-check`, the owner copies them to `/usr/local/bin/` on the server.
+
 ## Deploy workflow
 
 Inputs: `mode` (`dry-run`, `apply`, `rollback`, `list`), `parts` (`data`, `client`, `backend` combinations),

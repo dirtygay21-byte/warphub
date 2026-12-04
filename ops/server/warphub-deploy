@@ -6,10 +6,11 @@
 #   warphub-deploy apply   <parts> <migrate>   back up, install, health-check; puts the backup back on failure
 #   warphub-deploy rollback <deploy-id>         restore the parts saved by that deploy (no package needed)
 #   warphub-deploy list                         list deploy backups
+#   warphub-deploy backup                       daily database dump to /root/warphub-backup/db (keeps the newest 14)
 #   <parts>   = comma list of data, client, backend   (data = roster data, client = Mini App, backend = API code)
 #   <migrate> = yes | no   (yes needs the backend part; a database dump is taken first)
 #
-# It writes only to the WarpHub backend folder, the Mini App folder and /root/warphub-backup/deploy-*,
+# It writes only to the WarpHub backend folder, the Mini App folder, /root/warphub-backup/deploy-* and /root/warphub-backup/db,
 # and restarts only the PM2 process warphub-api (only when backend code changed). It never reads or prints .env
 # values except PORT and ROSTER_DATA_DIR.
 set -uo pipefail
@@ -38,6 +39,8 @@ elif [[ "$CMD" =~ ^warphub-deploy\ rollback\ ([0-9]{8}-[0-9]{6})$ ]]; then
   MODE=rollback; RB_ID=${BASH_REMATCH[1]}; PARTS=""; MIGRATE=no
 elif [[ "$CMD" =~ ^warphub-deploy\ list$ ]]; then
   MODE=list; PARTS=""; MIGRATE=no
+elif [[ "$CMD" =~ ^warphub-deploy\ backup$ ]]; then
+  MODE=backup; PARTS=""; MIGRATE=no
 else
   die "unsupported command: $CMD"
 fi
@@ -62,6 +65,28 @@ CWD=$(pm2_cwd)
 grep -qE '^ROSTER_DATA_DIR=' "$B/.env" 2>/dev/null && die "ROSTER_DATA_DIR is set in .env — this script only supports $B/roster-data"
 D=$B/roster-data
 PORT=$(grep -E '^PORT=' "$B/.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -dc '0-9'); PORT=${PORT:-4000}
+
+# ---------- database backup (scheduled daily by .github/workflows/deploy.yml) ----------
+if [ "$MODE" = backup ]; then
+  DBK=$BACKUPS/db; DB_KEEP=14
+  mkdir -p "$DBK" && chmod 700 "$DBK" || die "cannot create $DBK"
+  PG=$(docker ps --format '{{.Names}} {{.Image}}' | awk '/postgres/{print $1; exit}')
+  [ -n "$PG" ] || die "no running postgres container found"
+  LAST=$(ls -1t "$DBK"/db-*.sql.gz 2>/dev/null | head -1)
+  NEED_KB=$(( $( [ -n "$LAST" ] && du -k "$LAST" | cut -f1 || echo 0 ) * 3 + 512000 ))
+  FREE_KB=$(df -Pk "$DBK" | awk 'NR==2{print $4}')
+  [ "${FREE_KB:-0}" -gt "$NEED_KB" ] || die "not enough free disk space for a dump (free ${FREE_KB} KB, need ${NEED_KB} KB) — skipped"
+  F=$DBK/db-$(date -u +%Y%m%d-%H%M%S).sql.gz
+  if docker exec "$PG" pg_dump -U postgres postgres | gzip -c > "$F.part" && [ -s "$F.part" ] && gzip -t "$F.part"; then
+    mv "$F.part" "$F" && chmod 600 "$F"
+  else
+    rm -f "$F.part"; die "database dump failed"
+  fi
+  ls -1t "$DBK"/db-*.sql.gz | tail -n +$((DB_KEEP + 1)) | xargs -r rm -f
+  say "backup: $(basename "$F") $(du -h "$F" | cut -f1); kept $(ls -1 "$DBK"/db-*.sql.gz | wc -l) dumps; free disk $(df -Ph "$DBK" | awk 'NR==2{print $4}')"
+  say "BACKUP OK"
+  exit 0
+fi
 
 # ---------- list / rollback ----------
 if [ "$MODE" = list ]; then
