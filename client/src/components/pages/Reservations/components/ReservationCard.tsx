@@ -26,7 +26,7 @@ import { CopyNick, PlayerInfo } from "@/components/booking/PlayerInfo";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { BookingDetailsRows } from "./BookingDetailsRows";
 import { BillSheet } from "./BillSheet";
-import { DateTile, DsButton } from "@/components/ui/ds";
+import { Collapse, DateTile, DsButton } from "@/components/ui/ds";
 import { detailsKindForSlug, gameLabelOf, isWhPlayerDetails, clubArmyLabel } from "@/apiUtils/booking";
 import type { Reservation } from "@/types";
 import { getSkeletonColors } from "@/theme/colors";
@@ -137,8 +137,8 @@ export function ReservationCard({
           <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
         </button>
 
-        {open && (
-        <div className="ds-fade border-t border-white/[0.06]">
+        <Collapse open={open}>
+        <div className="border-t border-white/[0.06]">
         <div className="space-y-2.5 px-4 py-3 text-sm">
           <DetailRow
             icon={<UsersRound className="size-4" />}
@@ -223,7 +223,7 @@ export function ReservationCard({
           </div>
         )}
         </div>
-        )}
+        </Collapse>
       </article>
     </SkeletonTheme>
   );

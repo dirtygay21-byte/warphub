@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { haptic } from "@/utils/haptic";
 
 export default function NavigationItem({
   id,
@@ -16,14 +17,18 @@ export default function NavigationItem({
   return (
     <button
       id={id}
-      onClick={onClick}
+      onClick={() => {
+        if (!isActive) haptic.select();
+        onClick();
+      }}
       className={clsx(
         "flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 hover:cursor-pointer",
         isActive && "font-semibold text-accent",
         !isActive && "text-fg-2"
       )}
     >
-      <div className="size-6">{icon}</div>
+      {/* значок выбранного раздела подпрыгивает при выборе (анимации 2.0) */}
+      <div className={clsx("size-6", isActive && "ds-bounce")}>{icon}</div>
       <span className="text-xs">{title}</span>
     </button>
   );

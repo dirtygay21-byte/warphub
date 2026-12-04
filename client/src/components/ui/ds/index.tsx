@@ -6,7 +6,7 @@
  */
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { haptic } from "@/utils/haptic";
 import { formatClub } from "@/utils/clubTime";
 
@@ -184,6 +184,28 @@ export function Segmented<T extends string>({
 /** Заготовка загрузки с бегущим бликом. */
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={clsx("ds-shimmer rounded-lg", className)} />;
+}
+
+/**
+ * Раскрывающийся блок (анимации 2.0): высота и прозрачность плавно, соседи отъезжают, а не прыгают (240 ms).
+ * Содержимое создаётся при первом раскрытии и остаётся, чтобы закрытие тоже было плавным; закрытое — inert.
+ */
+export function Collapse({ open, children, className }: { open: boolean; children: ReactNode; className?: string }) {
+  const [seen, setSeen] = useState(open);
+  if (open && !seen) setSeen(true);
+  return (
+    <div
+      className={clsx(
+        "grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        className,
+      )}
+    >
+      <div className="min-h-0 overflow-hidden" inert={!open}>
+        {seen && children}
+      </div>
+    </div>
+  );
 }
 
 /** Скелет строки текста внутри абзаца (вместо «Загружаем…» в подписи). */

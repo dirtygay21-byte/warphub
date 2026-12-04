@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { useEffect, useRef, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import PageFallback from "@/components/PageFallback";
+import { useScreenMotion } from "@/hooks/useScreenMotion";
 
 /**
  * Каркас приложения.
@@ -20,6 +21,8 @@ export default function MainLayout() {
   const isHomeRoute = pathname === "/";
 
   const { currentStage } = useRegistrationStageStore();
+  // разделы нижнего меню — проявление; возврат «Назад» из полноэкранного раздела — въезд слева
+  const screenMotion = useScreenMotion("tab");
 
   // новый раздел или шаг записи открывается сверху, а не там, где была прокрутка прошлого экрана (U2)
   const scroller = useRef<HTMLDivElement>(null);
@@ -35,14 +38,14 @@ export default function MainLayout() {
         <Header />
 
         <div
-          className={clsx(!isHomeRoute && "hidden", "relative z-[1]")}
+          className={clsx(!isHomeRoute && "hidden", "relative z-[1]", screenMotion)}
           aria-hidden={!isHomeRoute}
         >
           <Home />
         </div>
 
         {!isHomeRoute && (
-          <div key={pathname} className="fx-strong fx-page">
+          <div key={pathname} className={screenMotion}>
             <Suspense fallback={<PageFallback />}>
               <Outlet />
             </Suspense>

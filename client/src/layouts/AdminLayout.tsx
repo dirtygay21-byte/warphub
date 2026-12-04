@@ -1,3 +1,4 @@
+import { useScreenMotion } from "@/hooks/useScreenMotion";
 import AdminNav from "@/components/pages/Admin/AdminNav";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useEffect, useRef, useState, Suspense } from "react";
@@ -10,6 +11,8 @@ export default function AdminLayout() {
   // «Назад» Telegram: сначала закрывает список разделов, иначе — в профиль, откуда в админку входят (C1)
   useTelegramBack(() => (menuOpen ? setMenuOpen(false) : navigate("/profile")));
   const { pathname } = useLocation();
+  // разделы админки — проявление (анимации 2.0)
+  const screenMotion = useScreenMotion("tab");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
@@ -19,9 +22,11 @@ export default function AdminLayout() {
       {/* на широком экране — колонка до 1280 px по центру (вкладки разделов выровнены по ней же) */}
       <div className="mx-auto w-full max-w-screen-2xl">
         <AdminNav open={menuOpen} onOpenChange={setMenuOpen} />
-        <Suspense fallback={<PageFallback />}>
-          <Outlet />
-        </Suspense>
+        <div key={pathname} className={screenMotion}>
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

@@ -193,12 +193,41 @@ body {
   .ds-leaving .ds-sheet {
     animation: ds-sheet-out 180ms var(--ease-out-soft) forwards;
   }
+  /* экраны (анимации 2.0, 04.12.2026): вперёд — справа 260 ms, назад — слева 220 ms, вкладки — проявление 180 ms.
+     backwards: после анимации нет transform — fixed-элементы внутри экрана не сдвигаются */
+  .ds-push {
+    animation: ds-push 260ms var(--ease-out-soft) backwards;
+  }
+  .ds-pop-back {
+    animation: ds-pop-back 220ms var(--ease-out-soft) backwards;
+  }
+  .ds-tab {
+    animation: ds-fade 180ms ease backwards;
+  }
+  /* значок выбранного раздела нижнего меню подпрыгивает */
+  .ds-bounce {
+    animation: ds-bounce 360ms var(--ease-out-soft);
+  }
   /* успех: круг пружинит */
   .ds-pop {
     animation: ds-pop 600ms var(--ease-out-soft) backwards;
   }
 }
 
+@keyframes ds-push {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ds-pop-back {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ds-bounce {
+  0% { transform: none; }
+  35% { transform: translateY(-4px) scale(1.08); }
+  70% { transform: translateY(1px); }
+  100% { transform: none; }
+}
 @keyframes ds-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -229,9 +258,13 @@ body {
 
 /* «Уменьшить движение» в системе — без анимаций */
 @media (prefers-reduced-motion: reduce) {
-  .ds-press, .ds-enter, .ds-sheet, .ds-fade, .ds-shimmer, .ds-pop, .ds-stagger > *, .ds-leaving, .ds-leaving .ds-sheet {
+  .ds-press, .ds-enter, .ds-sheet, .ds-fade, .ds-shimmer, .ds-pop, .ds-stagger > *, .ds-leaving, .ds-leaving .ds-sheet, .ds-bounce {
     animation: none !important;
     transition: none !important;
+  }
+  /* смена экрана при «уменьшить движение» — только короткое проявление, без сдвига */
+  .ds-push, .ds-pop-back, .ds-tab {
+    animation: ds-fade 120ms ease backwards !important;
   }
 }
 

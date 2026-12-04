@@ -2,7 +2,7 @@ import { DetailRow } from "./DetailRow";
 import ContentImage from "@/components/ui/ContentImage";
 import { formatTimeRange } from "@/utils/reservationDisplay";
 import clsx from "clsx";
-import { DateTile, DsButton } from "@/components/ui/ds";
+import { Collapse, DateTile, DsButton } from "@/components/ui/ds";
 import {
   LoaderCircle,
   Table2,
@@ -60,8 +60,8 @@ export function EventReservationCard({
         <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
       </button>
 
-      {open && (
-      <div className="ds-fade">
+      <Collapse open={open}>
+      <div>
 
       <div className="space-y-2.5 border-t border-white/[0.06] px-4 py-3 text-sm">
         <DetailRow
@@ -93,7 +93,7 @@ export function EventReservationCard({
         </div>
       )}
       </div>
-      )}
+      </Collapse>
     </article>
   );
 }
