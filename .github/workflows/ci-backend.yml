@@ -49,6 +49,7 @@ jobs:
       REMINDERS: "off"
       NOTIFICATION_WORKER: "off"
       RATE_LIMIT: "off"
+      BOOKING_MAX_FUTURE: "10"
       BROADCAST_OWNER_IDS: "777"
       ADMIN_TELEGRAM_IDS: "777"
       DOMINATUS_API_URL: "http://127.0.0.1:41999"
