@@ -51,7 +51,7 @@ export type CuratorRule =
   | { kind: 'discount'; id: string };
 
 const UUID = '[0-9a-fA-F-]{36}';
-const RESERVATION_ACTION = new RegExp(`^/admin/reservations/(${UUID})/(pricing|discounts|training-game|reward|payments|charges|charges/reset|confirm|reject|extend|move)$`);
+const RESERVATION_ACTION = new RegExp(`^/admin/reservations/(${UUID})/(pricing|discounts|training-game|reward|payments|charges|charges/reset|confirm|reject|extend|move|attendance)$`);
 const DISCOUNT = new RegExp(`^/admin/reservations/discounts/(${UUID})$`);
 
 /**

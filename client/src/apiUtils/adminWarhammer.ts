@@ -8,6 +8,10 @@ export type AdminPlayer = {
   partySize: number;
   details: ReservationDetails | null;
   seatClubArmyOptions: boolean[] | null;
+  /** посещение: null — не отмечено */
+  attendance: "came" | "no_show" | null;
+  /** неявки игрока за 180 дней */
+  noShows: number;
   user: {
     id: string;
     telegramId: number;
@@ -78,3 +82,11 @@ export type ClubArmyBooking = {
 };
 
 export const getClubArmyCalendar = () => apiRequest<ClubArmyBooking[]>("/admin/club-armies");
+
+/** Посещение (B4, 04.12.2026): «пришёл» / «не пришёл» после начала записи; null — снять отметку. */
+export type Attendance = "came" | "no_show";
+export const setAdminAttendance = (reservationId: string, attendance: Attendance | null) =>
+  apiRequest<{ reservationId: string; attendance: Attendance | null; attendanceAt: string | null }>(
+    `/admin/reservations/${reservationId}/attendance`,
+    { method: "PATCH", body: JSON.stringify({ attendance }) },
+  );

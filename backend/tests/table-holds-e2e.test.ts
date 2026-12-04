@@ -48,6 +48,7 @@ const day = (() => {
 const local = (hh: string) => new Date(`${day}T${hh}:00+05:00`).toISOString();
 
 const T: Record<string, string> = {};
+let gameId = '';
 let serviceId = 0;
 let tableId = 0;
 const player = { game: '40k', army: 'Orks', points: 1000, experienceLevel: 'player' };
@@ -119,5 +120,40 @@ describe('бронь стола администратором', () => {
     const after = await book('19:00');
     if (after.status !== 200) console.error(`::error::book 19:00 → ${after.status}: ${JSON.stringify(after.json).slice(0, 600)}`);
     expect(after.status).toBe(200);
+    gameId = after.json.id;
+  });
+});
+
+describe('посещение (B4)', () => {
+  const mark = (attendance: string | null, token = T.admin) => api('PATCH', `/admin/reservations/${gameId}/attendance`, token, { attendance });
+
+  test('только администратор и только после начала записи', async () => {
+    expect((await mark('came', T.player)).status).toBe(403);
+    const invalid = (await mark('maybe')).status;
+    expect(invalid >= 400 && invalid < 500).toBe(true);
+    const early = await mark('no_show');
+    expect(early.status).toBe(400);
+  });
+
+  test('«не пришёл» видно в дне столов и в счётчике неявок; отметку можно снять', async () => {
+    // запись «уже прошла»: сдвигаем на две недели назад прямо в базе (сама она — через 2–8 дней)
+    sql(`update reservations set starts_at = starts_at - interval '14 days', ends_at = ends_at - interval '14 days' where id = '${gameId}'`);
+    const past = new Date(new Date(`${day}T12:00:00Z`).getTime() - 14 * 86400_000).toISOString().slice(0, 10);
+    const r = await mark('no_show');
+    if (r.status !== 200) console.error(`::error::attendance → ${r.status}: ${JSON.stringify(r.json).slice(0, 600)}`);
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ reservationId: gameId, attendance: 'no_show' });
+    const view = await api('GET', `/admin/warhammer/day?date=${past}`, T.admin);
+    const row = view.json.sessions.flatMap((s: { players: any[] }) => s.players).find((p: any) => p.reservationId === gameId);
+    expect(row).toMatchObject({ attendance: 'no_show', noShows: 1 });
+    // будущая запись того же игрока несёт тот же счётчик
+    const future = await api('GET', `/admin/warhammer/day?date=${day}`, T.admin);
+    const next = future.json.sessions.flatMap((s: { players: any[] }) => s.players).find((p: any) => p.user.telegramId === 4401);
+    expect(next).toMatchObject({ attendance: null, noShows: 1 });
+
+    expect((await mark('came')).json.attendance).toBe('came');
+    expect((await mark(null)).json).toMatchObject({ attendance: null, attendanceAt: null });
+    const cleared = await api('GET', `/admin/warhammer/day?date=${past}`, T.admin);
+    expect(cleared.json.sessions.flatMap((s: { players: any[] }) => s.players).find((p: any) => p.reservationId === gameId).noShows).toBe(0);
   });
 });
