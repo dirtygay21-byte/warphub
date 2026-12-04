@@ -136,9 +136,9 @@ describe('посещение (B4)', () => {
   });
 
   test('«не пришёл» видно в дне столов и в счётчике неявок; отметку можно снять', async () => {
-    // запись «уже прошла»: сдвигаем на неделю назад прямо в базе
-    sql(`update reservations set starts_at = starts_at - interval '7 days', ends_at = ends_at - interval '7 days' where id = '${gameId}'`);
-    const past = new Date(new Date(`${day}T12:00:00Z`).getTime() - 7 * 86400_000).toISOString().slice(0, 10);
+    // запись «уже прошла»: сдвигаем на две недели назад прямо в базе (сама она — через 2–8 дней)
+    sql(`update reservations set starts_at = starts_at - interval '14 days', ends_at = ends_at - interval '14 days' where id = '${gameId}'`);
+    const past = new Date(new Date(`${day}T12:00:00Z`).getTime() - 14 * 86400_000).toISOString().slice(0, 10);
     const r = await mark('no_show');
     if (r.status !== 200) console.error(`::error::attendance → ${r.status}: ${JSON.stringify(r.json).slice(0, 600)}`);
     expect(r.status).toBe(200);
