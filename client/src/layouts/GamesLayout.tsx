@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import PageFallback from "@/components/PageFallback";
 
 /**
  * Мини-игры: полный экран без нижнего меню (чтобы не нажать его случайно во время игры).
@@ -14,7 +15,9 @@ export default function GamesLayout() {
   return (
     <div ref={scroller} className="relative h-dvh w-full overflow-x-hidden overflow-y-auto bg-app-bg">
       <div className="mx-auto w-full md:max-w-xl">
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   );
