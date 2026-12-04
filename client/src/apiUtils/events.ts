@@ -91,6 +91,23 @@ export const getNearestEvent = async (): Promise<Event | null> => {
   }
 };
 
+/**
+ * Ближайшие ивенты для карусели на главной (анимации 2.0): до 5, ещё не начались.
+ * Сервер без /events/upcoming (старая версия) → один ближайший ивент, как раньше.
+ */
+export const getUpcomingEvents = async (): Promise<Event[]> => {
+  try {
+    const data = await apiRequest<EventApi[]>("/events/upcoming");
+    return data.map(mapEvent);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("404")) {
+      const nearest = await getNearestEvent();
+      return nearest ? [nearest] : [];
+    }
+    throw error;
+  }
+};
+
 export const getEventById = async (id: number): Promise<Event> => {
   const data = await apiRequest<EventApi>(`/events/${id}`);
 

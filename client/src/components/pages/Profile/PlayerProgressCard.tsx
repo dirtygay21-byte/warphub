@@ -1,5 +1,6 @@
 import { CATEGORY_LABELS, RANK_MIN, RANK_ORDER, type CategoryProgress, type ProgressCategory, type RankKey } from "@/apiUtils/progress";
-import { Badge } from "@/components/ui/ds";
+import { Badge, Collapse, SparkBurst } from "@/components/ui/ds";
+import { useCountUp } from "@/hooks/useCountUp";
 import { haptic } from "@/utils/haptic";
 import clsx from "clsx";
 import { Brush, Check, ChevronDown, Dice5, Swords, Trophy, Users } from "lucide-react";
@@ -64,6 +65,8 @@ export default function PlayerProgressCard({
   // свёрнуто по умолчанию: строка «Мой прогресс» раскрывает категории (решение владельца 30.10.2026)
   const [open, setOpen] = useState(false);
   const total = categories.reduce((sum, c) => sum + c.games, 0);
+  // число игр досчитывается при открытии профиля (анимации 2.0)
+  const shownTotal = useCountUp(total);
   const [seenAtMount] = useState(readSeenRanks);
   const rankedUp = rankedUpSince(seenAtMount, categories);
 
@@ -92,6 +95,7 @@ export default function PlayerProgressCard({
             <>
               <span aria-hidden="true" className="fx-strong-only fx-burst" />
               <span aria-hidden="true" className="fx-strong-only fx-burst fx-burst-late" />
+              <SparkBurst rx={56} ry={56} delayMs={150} />
             </>
           )}
         </span>
@@ -101,13 +105,13 @@ export default function PlayerProgressCard({
             {rankedUp.size > 0 && <Badge tone="accent" className="ds-pop">Новый ранг!</Badge>}
           </span>
           <span className="mt-0.5 block text-sm text-fg-2">
-            {total} {gamesWord(total)} · ранги и рамки аватара
+            {shownTotal} {gamesWord(total)} · ранги и рамки аватара
           </span>
         </span>
         <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
       </button>
-      {open && (
-      <div className="ds-fade mt-2.5">
+      <Collapse open={open}>
+      <div className="mt-2.5">
       <div className="divide-y divide-white/[0.06] overflow-hidden rounded-[18px] border border-white/10 bg-app-elevated">
         {categories.map((c) => {
           const from = RANK_MIN[c.rank];
@@ -133,7 +137,7 @@ export default function PlayerProgressCard({
                   <span className={clsx("shrink-0 whitespace-nowrap text-sm font-semibold text-accent", rankedUp.has(c.category) && "fx-strong fx-bump")}>{c.rankLabel}</span>
                 </span>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                  <span className="block h-full rounded-full bg-accent transition-[width] duration-500 ease-out-soft" style={{ width: `${pct}%` }} />
+                  <GrowBar pct={open ? pct : 0} />
                 </span>
                 <span className="mt-1 block text-[13px] text-fg-2">
                   {c.games} {gamesWord(c.games)}
@@ -149,7 +153,22 @@ export default function PlayerProgressCard({
         Считаются подтверждённые записи после того, как игра прошла. Нажмите на категорию, чтобы выбрать рамку аватара.
       </p>
       </div>
-      )}
+      </Collapse>
     </section>
+  );
+}
+
+/** Полоса до следующего ранга: при раскрытии дозаполняется с нуля (анимации 2.0); при «уменьшить движение» — сразу. */
+function GrowBar({ pct }: { pct: number }) {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setWidth(pct));
+    return () => cancelAnimationFrame(raf);
+  }, [pct]);
+  return (
+    <span
+      className="block h-full rounded-full bg-accent transition-[width] duration-[600ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+      style={{ width: `${width}%` }}
+    />
   );
 }
