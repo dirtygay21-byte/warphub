@@ -4,8 +4,9 @@ import Navigation from "@/components/ui/Navigation/Navigation";
 import Sidebar, { SIDEBAR_CLASS } from "@/components/ui/Navigation/Sidebar";
 import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
 import clsx from "clsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import PageFallback from "@/components/PageFallback";
 
 /**
  * Каркас приложения.
@@ -42,7 +43,9 @@ export default function MainLayout() {
 
         {!isHomeRoute && (
           <div key={pathname} className="fx-strong fx-page">
-            <Outlet />
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         )}
       </div>

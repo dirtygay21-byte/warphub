@@ -3,35 +3,44 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import TelegramInitializer from "@/components/TelegramInitializer";
 import TanstackProvider from "@/apiUtils/provider";
 import EffectsRoot from "@/components/EffectsRoot";
-import AdminLayout from "@/layouts/AdminLayout";
 import MainLayout from "@/layouts/MainLayout";
-import AdminReservations from "@/components/pages/Admin/Reservations";
-import AdminSupporters from "@/components/pages/Admin/Supporters/AdminSupporters";
-import AdminDominatus from "@/components/pages/Admin/Dominatus/AdminDominatus";
-import ContentManagment from "@/components/pages/Admin/ContentManagment";
-import AdminWarhammer from "@/components/pages/Admin/Warhammer/AdminWarhammer";
-import AdminDnd from "@/components/pages/Admin/Dnd/AdminDnd";
-import AdminRewards from "@/components/pages/Admin/Rewards/AdminRewards";
-import AdminNotifications from "@/components/pages/Admin/Notifications/AdminNotifications";
-import AdminPricing from "@/components/pages/Admin/Pricing/AdminPricing";
-import GamesHub, { MyRewards } from "@/components/games/GamesHub";
-import RunnerGame from "@/components/games/RunnerGame";
-import DiceGame from "@/components/games/DiceGame";
-import EggGame from "@/components/games/EggGame";
-import CardsGame, { CardCollection } from "@/components/games/CardsGame";
-import GamesLayout from "@/layouts/GamesLayout";
-import { TutorialHub, TutorialRound, TutorialViewer } from "@/components/tutorial/TutorialPages";
-import LeaguePage from "@/components/pages/League/LeaguePage";
-import TournamentPage from "@/components/pages/Tournament/TournamentPage";
-import AdminTournament from "@/components/pages/Admin/Tournament/AdminTournament";
-import Reservation from "@/components/pages/Reservations/Reservation";
-import News from "@/components/pages/News/News";
-import Profile from "@/components/pages/Profile/Profile";
-import RosterPage from "@/components/pages/Roster/RosterPage";
-import AdminRoster from "@/components/pages/Admin/Roster/AdminRoster";
-import AdminAdmins from "@/components/pages/Admin/Admins/AdminAdmins";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Toaster from "@/components/ui/ds/Toaster";
+import { Suspense } from "react";
+import PageFallback from "@/components/PageFallback";
+import { lazyPage } from "@/utils/lazyPage";
+
+// Экраны грузятся отдельными файлами при первом открытии (аудит 04.12.2026): в стартовой загрузке — оболочка, главная и запись.
+const AdminLayout = lazyPage(() => import("@/layouts/AdminLayout"));
+const AdminReservations = lazyPage(() => import("@/components/pages/Admin/Reservations"));
+const AdminSupporters = lazyPage(() => import("@/components/pages/Admin/Supporters/AdminSupporters"));
+const AdminDominatus = lazyPage(() => import("@/components/pages/Admin/Dominatus/AdminDominatus"));
+const ContentManagment = lazyPage(() => import("@/components/pages/Admin/ContentManagment"));
+const AdminWarhammer = lazyPage(() => import("@/components/pages/Admin/Warhammer/AdminWarhammer"));
+const AdminDnd = lazyPage(() => import("@/components/pages/Admin/Dnd/AdminDnd"));
+const AdminRewards = lazyPage(() => import("@/components/pages/Admin/Rewards/AdminRewards"));
+const AdminNotifications = lazyPage(() => import("@/components/pages/Admin/Notifications/AdminNotifications"));
+const AdminPricing = lazyPage(() => import("@/components/pages/Admin/Pricing/AdminPricing"));
+const RunnerGame = lazyPage(() => import("@/components/games/RunnerGame"));
+const DiceGame = lazyPage(() => import("@/components/games/DiceGame"));
+const EggGame = lazyPage(() => import("@/components/games/EggGame"));
+const GamesLayout = lazyPage(() => import("@/layouts/GamesLayout"));
+const LeaguePage = lazyPage(() => import("@/components/pages/League/LeaguePage"));
+const TournamentPage = lazyPage(() => import("@/components/pages/Tournament/TournamentPage"));
+const AdminTournament = lazyPage(() => import("@/components/pages/Admin/Tournament/AdminTournament"));
+const Reservation = lazyPage(() => import("@/components/pages/Reservations/Reservation"));
+const News = lazyPage(() => import("@/components/pages/News/News"));
+const Profile = lazyPage(() => import("@/components/pages/Profile/Profile"));
+const RosterPage = lazyPage(() => import("@/components/pages/Roster/RosterPage"));
+const AdminRoster = lazyPage(() => import("@/components/pages/Admin/Roster/AdminRoster"));
+const AdminAdmins = lazyPage(() => import("@/components/pages/Admin/Admins/AdminAdmins"));
+const GamesHub = lazyPage(() => import("@/components/games/GamesHub"));
+const MyRewards = lazyPage(() => import("@/components/games/GamesHub").then((m) => ({ default: m.MyRewards })));
+const CardsGame = lazyPage(() => import("@/components/games/CardsGame"));
+const CardCollection = lazyPage(() => import("@/components/games/CardsGame").then((m) => ({ default: m.CardCollection })));
+const TutorialHub = lazyPage(() => import("@/components/tutorial/TutorialPages").then((m) => ({ default: m.TutorialHub })));
+const TutorialViewer = lazyPage(() => import("@/components/tutorial/TutorialPages").then((m) => ({ default: m.TutorialViewer })));
+const TutorialRound = lazyPage(() => import("@/components/tutorial/TutorialPages").then((m) => ({ default: m.TutorialRound })));
 
 export default function App() {
   return (
@@ -41,6 +50,7 @@ export default function App() {
 
         <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AppErrorBoundary>
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<MainLayout />}>
               <Route path="reservations" element={<Reservation />} />
@@ -100,6 +110,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
           </AppErrorBoundary>
         </BrowserRouter>
         <Toaster />

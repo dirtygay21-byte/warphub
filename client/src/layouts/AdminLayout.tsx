@@ -1,7 +1,8 @@
 import AdminNav from "@/components/pages/Admin/AdminNav";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import PageFallback from "@/components/PageFallback";
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -18,7 +19,9 @@ export default function AdminLayout() {
       {/* на широком экране — колонка до 1280 px по центру (вкладки разделов выровнены по ней же) */}
       <div className="mx-auto w-full max-w-screen-2xl">
         <AdminNav open={menuOpen} onOpenChange={setMenuOpen} />
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   );
