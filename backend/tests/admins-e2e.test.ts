@@ -124,3 +124,18 @@ describe('notification check (N1)', () => {
     expect(r.json.recipients).toBeGreaterThan(0);
   });
 });
+
+describe('needs attention (D2)', () => {
+  test('full admins only; all five counters are numbers with a link', async () => {
+    expect((await api('GET', '/admin/attention')).status).toBe(401);
+    expect((await api('GET', '/admin/attention', T.newbie)).status).toBe(403);
+    const r = await api('GET', '/admin/attention', T.owner);
+    expect(r.status).toBe(200);
+    expect(r.json.items.map((i: any) => i.key)).toEqual(['disputes', 'notify_errors', 'outbox_stuck', 'open_games', 'holds_24h']);
+    for (const item of r.json.items) {
+      expect(Number.isInteger(item.count) && item.count >= 0).toBe(true);
+      expect(item.to).toMatch(/^\/admin\//);
+    }
+    expect(Number.isInteger(r.json.blockedBot24h)).toBe(true);
+  });
+});
