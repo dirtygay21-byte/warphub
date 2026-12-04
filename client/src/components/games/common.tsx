@@ -8,7 +8,9 @@ import {
 import { formatClub } from "@/utils/clubTime";
 import clsx from "clsx";
 import { Check, ChevronLeft, Copy, Gift, RotateCcw, Trophy } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { SparkBurst } from "@/components/ui/ds";
+import { useCountUp } from "@/hooks/useCountUp";
 import { useNavigate } from "react-router-dom";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { haptic } from "@/utils/haptic";
@@ -228,6 +230,14 @@ export function ResultPanel({
     (result.rewardOutcome === "new" ||
       result.rewardOutcome === "upgraded" ||
       result.rewardOutcome === "kept");
+  // новая или улучшенная награда (анимации 2.0): карточка «пружинит», по ней пробегает блик, лаймовые искры, вибрация
+  const freshReward = !!result.reward && (result.rewardOutcome === "new" || result.rewardOutcome === "upgraded");
+  useEffect(() => {
+    if (!freshReward) return;
+    const timer = window.setTimeout(() => haptic.ok(), 250);
+    return () => window.clearTimeout(timer);
+  }, [freshReward]);
+  const shownScore = useCountUp(result.score, 600);
 
   const actions = (
     <div className="grid grid-cols-2 gap-3">
@@ -246,7 +256,7 @@ export function ResultPanel({
       <div className="rounded-2xl border border-white/10 bg-app-elevated p-5 text-center">
         <p className={`text-sm uppercase tracking-widest text-fg-3 ${oswald}`}>{title}</p>
         <p className={`mt-1 text-6xl font-semibold text-accent ${oswald}`}>
-          {result.score}
+          <span className="tabular-nums">{shownScore}</span>
           <span className="ml-2 text-base text-fg-2">
             {game?.key === "dice" ? pluralWins(result.score) : game?.scoreUnit}
           </span>
@@ -286,7 +296,17 @@ export function ResultPanel({
           </p>
         )}
 
-        {showReward && result.reward && <RewardCodeCard reward={result.reward} />}
+        {showReward && result.reward && (freshReward ? (
+          <div className="relative">
+            <SparkBurst rx={170} ry={100} delayMs={200} />
+            <div className="ds-pop relative overflow-hidden rounded-2xl">
+              <RewardCodeCard reward={result.reward} />
+              <span aria-hidden="true" className="fx-strong-only reward-sheen" />
+            </div>
+          </div>
+        ) : (
+          <RewardCodeCard reward={result.reward} />
+        ))}
       </div>
 
       {!actionsOnTop && <div className="mt-6">{actions}</div>}
