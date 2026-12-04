@@ -32,6 +32,7 @@ import {
   listReservations,
   withTableGames,
   moveReservationToTable,
+  setReservationAttendance,
   parseIsoDateTime,
   rejectReservation,
   toReservationResponse,
@@ -748,6 +749,28 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
         summary: 'Пересадить игрока за другой стол',
         description:
           'Время не меняется. Целевой стол должен быть свободен или содержать игру той же услуги с тем же временем начала и свободным местом. Игрок получает уведомление.',
+      },
+    },
+  )
+  .patch(
+    '/reservations/:id/attendance',
+    async ({ params, body }) => {
+      try {
+        return await setReservationAttendance(params.id, body.attendance);
+      } catch (error) {
+        if (error instanceof BookingError) return mapBookingError(error);
+        return status(500, { error: (error as Error).message });
+      }
+    },
+    {
+      params: t.Object({ id: t.String({ format: 'uuid', description: 'ID бронирования' }) }),
+      body: t.Object({
+        attendance: t.Nullable(t.Union([t.Literal('came'), t.Literal('no_show')]), { description: 'null — снять отметку' }),
+      }),
+      detail: {
+        tags: ['Admin'],
+        summary: 'Посещение: пришёл / не пришёл',
+        description: 'Только после начала записи и не для отменённой. «Не пришёл» учитывается в счётчике неявок игрока (180 дней).',
       },
     },
   )

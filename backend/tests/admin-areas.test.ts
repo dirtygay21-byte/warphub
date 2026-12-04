@@ -34,6 +34,7 @@ describe('разделы админки для куратора', () => {
     expect(curatorRule('GET', '/admin/reservations/count')).toEqual({ kind: 'allow' });
     expect(curatorRule('PATCH', `/admin/reservations/${R}/confirm`)).toEqual({ kind: 'reservation', id: R });
     expect(curatorRule('POST', `/admin/reservations/${R}/payments`)).toEqual({ kind: 'reservation', id: R });
+    expect(curatorRule('PATCH', `/admin/reservations/${R}/attendance`)).toEqual({ kind: 'reservation', id: R });
     expect(curatorRule('DELETE', `/admin/reservations/discounts/${R}`)).toEqual({ kind: 'discount', id: R });
     expect(curatorRule('GET', `/admin/users/${R}`)).toEqual({ kind: 'allow' });
   });

@@ -2017,6 +2017,10 @@ export type AdminPlayerView = {
   partySize: number;
   details: ReservationDetails | null;
   seatClubArmyOptions: boolean[] | null;
+  /** посещение (B4): null — не отмечено */
+  attendance: Attendance | null;
+  /** неявки игрока за последние NO_SHOW_WINDOW_DAYS дней */
+  noShows: number;
   user: {
     id: string;
     telegramId: number;
@@ -2086,6 +2090,7 @@ export async function getAdminWarhammerDay(
       status: reservationsTable.status,
       details: reservationsTable.details,
       seatClubArmyOptions: reservationsTable.seatClubArmyOptions,
+      attendance: reservationsTable.attendance,
       userId: usersTable.id,
       telegramId: usersTable.telegramId,
       firstName: usersTable.firstName,
@@ -2107,12 +2112,15 @@ export async function getAdminWarhammerDay(
     )
     .orderBy(asc(reservationsTable.startsAt));
 
+  const noShows = await countNoShows([...new Set(rows.map((row) => row.userId))]);
   const toPlayer = (row: (typeof rows)[number]): AdminPlayerView => ({
     reservationId: row.id,
     status: row.status as AdminPlayerView['status'],
     partySize: row.partySize ?? 1,
     details: (row.details as ReservationDetails | null) ?? null,
     seatClubArmyOptions: row.seatClubArmyOptions,
+    attendance: row.attendance ?? null,
+    noShows: noShows.get(row.userId) ?? 0,
     user: {
       id: row.userId,
       telegramId: row.telegramId,
@@ -2196,6 +2204,48 @@ export async function getAdminWarhammerDay(
 }
 
 /** Администратор пересаживает игрока за другой стол (то же время) */
+export type Attendance = 'came' | 'no_show';
+
+/** Окно подсчёта неявок для администратора (B4): старые неявки не тянутся за игроком вечно. */
+export const NO_SHOW_WINDOW_DAYS = 180;
+
+/** Неявки по игрокам за последние NO_SHOW_WINDOW_DAYS дней (только отмеченные администратором «не пришёл»). */
+export async function countNoShows(userIds: string[], now = new Date()): Promise<Map<string, number>> {
+  if (userIds.length === 0) return new Map();
+  const since = new Date(now.getTime() - NO_SHOW_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const rows = await db
+    .select({ userId: reservationsTable.userId, n: count() })
+    .from(reservationsTable)
+    .where(
+      and(
+        inArray(reservationsTable.userId, userIds),
+        eq(reservationsTable.attendance, 'no_show'),
+        gte(reservationsTable.startsAt, since),
+      ),
+    )
+    .groupBy(reservationsTable.userId);
+  return new Map(rows.map((row) => [row.userId, Number(row.n)]));
+}
+
+/**
+ * Отметка посещения (B4, 04.12.2026): только активная запись и только после её начала; null — снять отметку.
+ */
+export async function setReservationAttendance(
+  reservationId: string,
+  attendance: Attendance | null,
+  now = new Date(),
+): Promise<{ reservationId: string; attendance: Attendance | null; attendanceAt: string | null }> {
+  const reservation = await getReservationById(reservationId);
+  if (!reservation) throw new BookingError('RESERVATION_NOT_FOUND', 'Reservation not found');
+  if (reservation.status === 'cancelled') throw new BookingError('RESERVATION_ALREADY_CANCELLED', 'Reservation is cancelled');
+  if (!reservation.startsAt || reservation.startsAt.getTime() > now.getTime()) {
+    throw new BookingError('INVALID_TIME', 'Attendance can be marked only after the reservation starts');
+  }
+  const attendanceAt = attendance ? now : null;
+  await db.update(reservationsTable).set({ attendance, attendanceAt }).where(eq(reservationsTable.id, reservationId));
+  return { reservationId, attendance, attendanceAt: attendanceAt?.toISOString() ?? null };
+}
+
 export async function moveReservationToTable(
   reservationId: string,
   targetTableId: number,

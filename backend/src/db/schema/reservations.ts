@@ -37,6 +37,9 @@ export const reservationsTable = pgTable(
     })
       .default('pending')
       .notNull(),
+    /** посещение (B4, 04.12.2026): отмечает администратор после начала; null — не отмечено */
+    attendance: varchar('attendance', { length: 16, enum: ['came', 'no_show'] }),
+    attendanceAt: timestamp('attendance_at', { withTimezone: true }),
     remindAt: timestamp('remind_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
