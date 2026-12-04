@@ -16,6 +16,9 @@ type WebAppExtras = {
   requestFullscreen?: () => void;
   exitFullscreen?: () => void;
   isFullscreen?: boolean;
+  disableVerticalSwipes?: () => void;
+  enableVerticalSwipes?: () => void;
+  isVerticalSwipesEnabled?: boolean;
   onEvent?: (event: string, handler: () => void) => void;
   offEvent?: (event: string, handler: () => void) => void;
 };
@@ -66,6 +69,18 @@ export function onFullscreenChanged(handler: () => void): () => void {
   const app = webApp();
   app?.onEvent?.("fullscreenChanged", handler);
   return () => app?.offEvent?.("fullscreenChanged", handler);
+}
+
+/**
+ * Свайп вниз сворачивает Mini App (Bot API 7.7+). Выключается на время, когда этот жест нужен приложению
+ * (обновление потягиванием на главных разделах). Возвращает, был ли он включён до вызова.
+ */
+export function setVerticalSwipes(on: boolean): boolean {
+  const app = webApp();
+  const was = app?.isVerticalSwipesEnabled !== false;
+  if (on) app?.enableVerticalSwipes?.();
+  else app?.disableVerticalSwipes?.();
+  return was;
 }
 
 /** Ссылка на бота клуба — из неё открывается WarpHub. */
