@@ -102,6 +102,20 @@ export const ruAbility = (v) =>
         : { name: v.name ?? null, text: v.text ?? null };
 
 /**
+ * Набор вариантов в английском тексте способности: «Заголовок\nтекст\n\nЗаголовок\nтекст…» (реликвии Triumph of Saint Katherine,
+ * психосилы библиариев, способности Warmaster у Abaddon и т. п.). null — текст не набор (каждый блок — заголовок и текст).
+ */
+export function splitOptions(text) {
+  const chunks = String(text ?? '').trim().split(/\n\s*\n/);
+  const items = chunks.map((c) => {
+    const [head, ...rest] = c.split('\n');
+    return { en: head.trim(), text: rest.join('\n').trim() };
+  });
+  const ok = items.length > 0 && items.every((i) => i.en && i.text && i.en.length < 90 && !/[.:]$/.test(i.en));
+  return ok ? items : null;
+}
+
+/**
  * Армейское правило на сайте — основной текст и разделы «### English | Русское» с остальными правилами фракции
  * (у Orks: Da Boss, Unstable Energies, Special Move Types). Разделы сопоставляются с отдельными правилами приложения.
  */
@@ -186,6 +200,8 @@ export function matchFaction(snap, faction) {
     }
     const names = site(owner).abilityNamesRu ?? {};
     const abil = {};
+    const seenNames = new Map();
+    const usedSection = new Map();
     // на сайте тексты инфолиста по разделам: abilities, wargear (снаряжение), special (ауры и т. п.), rules (ATTACHED UNIT…)
     const sections = Object.entries(hit).filter(([k, v]) => SECTIONS.includes(k) && v && typeof v === 'object' && !Array.isArray(v));
     for (const a of ds.abilities) {
@@ -195,19 +211,53 @@ export function matchFaction(snap, faction) {
         count('factionAbilities', a.ref ? ruleRu(a.ref) : armyRules.has(norm(a.name)));
         continue;
       }
+      // одинаковое название у двух способностей инфолиста (04.12.2026): первая — правило выбора («select one of the abilities in
+      // the … section»), вторая — сами варианты. Вторая — ключ «название#2», варианты по одному из разделов сайта
+      // (special, specialAbilities, abilitySets → options); у снаряжения — раздел снаряжения
+      const nth = (seenNames.get(a.name) ?? 0) + 1;
+      seenNames.set(a.name, nth);
+      const key = nth > 1 ? `${a.name}#${nth}` : a.name;
+      const nameKey = Object.keys(names).find((k) => bare(k) === bare(a.name));
+      const ruNameOf = (en, v) => v?.name ?? names[Object.keys(names).find((k) => bare(k) === bare(en)) ?? ''] ?? null;
       let found = null;
-      for (const [, sec] of sections) {
-        const key = Object.keys(sec).find((k) => bare(k) === bare(a.name));
-        if (key) {
-          const v = ruAbility(sec[key]);
-          const nameKey = Object.keys(names).find((k) => bare(k) === bare(a.name));
-          found = { ...(v.name || nameKey ? { name: v.name ?? names[nameKey] } : {}), text: v.text };
-          break;
+      const opts = nth > 1 ? splitOptions(a.text) : null;
+      if (opts) {
+        const pools = sections.flatMap(([k, sec]) =>
+          k === 'abilitySets' ? Object.values(sec).flatMap((set) => (set?.options ? Object.entries(set.options) : [])) : Object.entries(sec),
+        );
+        const items = opts.map((o) => {
+          const hit = pools.find(([k]) => bare(k) === bare(o.en));
+          const v = hit ? (typeof hit[1] === 'string' ? { text: hit[1] } : { name: hit[1]?.name ?? null, text: hit[1]?.text ?? null }) : null;
+          const name = ruNameOf(o.en, v);
+          return { en: o.en, ...(name && norm(name) !== norm(o.en) ? { name } : {}), ...(v?.text ? { text: v.text } : {}) };
+        });
+        const missing = items.filter((i) => !i.text).map((i) => i.en);
+        for (const m of missing) out.missing.abilities.push(`${ds.name}: ${a.name} → ${m}`);
+        if (items.some((i) => i.text))
+          found = {
+            ...(nameKey ? { name: names[nameKey] } : {}),
+            items,
+            // текстом — для подсказки-чипа (совместный отряд)
+            text: items.map((i) => `**${i.name && norm(i.name) !== norm(i.en) ? `${i.en} (${i.name})` : i.en}**\n${i.text ?? opts.find((o) => o.en === i.en).text}`).join('\n\n'),
+          };
+        count('abilities', !!found && !missing.length);
+      } else {
+        // снаряжение (Auspex Array и т. п.) ищется сначала в разделах снаряжения; повтор — не в том разделе, где первый
+        const order = a.type === 'wargear' ? [...sections.filter(([k]) => /^wargear/.test(k)), ...sections.filter(([k]) => !/^wargear/.test(k))] : sections;
+        for (const [k, sec] of order) {
+          if (nth > 1 && usedSection.get(a.name) === k && a.type !== 'wargear') continue;
+          const sk = Object.keys(sec).find((x) => bare(x) === bare(a.name));
+          if (sk) {
+            const v = ruAbility(sec[sk]);
+            found = { ...(v.name || nameKey ? { name: v.name ?? names[nameKey] } : {}), text: v.text };
+            if (nth === 1) usedSection.set(a.name, k);
+            break;
+          }
         }
+        count('abilities', !!found?.text);
       }
-      count('abilities', !!found?.text);
-      if (found?.text) abil[a.name] = found;
-      else out.missing.abilities.push(`${ds.name}: ${a.name}`);
+      if (found?.text) abil[key] = found;
+      else if (!opts) out.missing.abilities.push(`${ds.name}: ${a.name}`);
     }
     const entry = {
       ...(Object.keys(abil).length ? { abilities: abil } : {}),

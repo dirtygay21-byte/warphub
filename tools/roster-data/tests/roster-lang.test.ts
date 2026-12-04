@@ -6,7 +6,8 @@ import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ruName, ruPlain } from '../../../client/src/features/roster/ru';
-import { coreStratagems, leaderNoteRu } from '../scripts/whrules-ru.mjs';
+import { coreStratagems, leaderNoteRu, splitOptions } from '../scripts/whrules-ru.mjs';
+import { splitOptions as splitOptionsUi } from '../../../client/src/features/roster/text';
 
 const ROOT = path.join(import.meta.dirname, '..', '..', '..');
 const DATA = path.join(ROOT, 'backend', 'roster-data');
@@ -25,10 +26,12 @@ describe('русский текст есть у каждого текста пр
       for (const rid of f.armyRules ?? []) if (f.rules?.[rid]?.text?.trim() && !ru.rules?.[rid]) miss.push(`армейское правило ${f.rules[rid].name}`);
       for (const ds of f.datasheets) {
         const r = ru.datasheets?.[ds.id];
-        for (const a of ds.abilities) {
-          if (a.type === 'core' || !(a.ref ? f.rules?.[a.ref]?.text : a.text)?.trim()) continue;
-          if (a.ref ? !ru.rules?.[a.ref] : !r?.abilities?.[a.name]) miss.push(`${ds.name}: ${a.name}`);
-        }
+        ds.abilities.forEach((a: { name: string; type: string; ref?: string; text: string }, i: number) => {
+          if (a.type === 'core' || !(a.ref ? f.rules?.[a.ref]?.text : a.text)?.trim()) return;
+          // две способности с одним названием: вторая — ключ «название#2» (04.12.2026)
+          const nth = ds.abilities.slice(0, i + 1).filter((x: { name: string; type: string }) => x.name === a.name && x.type !== 'core' && x.type !== 'faction').length;
+          if (a.ref ? !ru.rules?.[a.ref] : !r?.abilities?.[nth > 1 ? `${a.name}#${nth}` : a.name]) miss.push(`${ds.name}: ${a.name}${nth > 1 ? ' #' + nth : ''}`);
+        });
         if (ds.loadout?.trim() && !r?.loadout) miss.push(`${ds.name}: снаряжение`);
         if (ds.leaderNote?.trim() && !r?.leaderNote) miss.push(`${ds.name}: лидер`);
       }
@@ -72,5 +75,39 @@ describe('экраны берут русский текст по переклю�
       'Цель получает преимущество от укрытия, не Deep Strike.',
     );
     expect(ruName('Упреждающий огонь', 'FIRE OVERWATCH')).toBe('FIRE OVERWATCH (Упреждающий огонь)');
+  });
+});
+
+describe('варианты способности (04.12.2026): реликвии, психосилы, способности Warmaster — по-русски каждый', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8'));
+  test('у второй способности с тем же названием и текстом-набором русский текст есть у каждого варианта', () => {
+    const miss: string[] = [];
+    let sets = 0;
+    for (const { id } of index.factions) {
+      const f = JSON.parse(fs.readFileSync(path.join(DATA, 'f', `${id}.json`), 'utf8'));
+      const ru = JSON.parse(fs.readFileSync(path.join(DATA, 'ru', `${id}.json`), 'utf8'));
+      for (const ds of f.datasheets) {
+        ds.abilities.forEach((a: { name: string; type: string; text: string }, i: number) => {
+          if (a.type === 'core' || a.type === 'faction') return;
+          const nth = ds.abilities.slice(0, i + 1).filter((x: { name: string; type: string }) => x.name === a.name && x.type !== 'core' && x.type !== 'faction').length;
+          const opts = nth > 1 ? splitOptions(a.text) : null;
+          if (!opts) return;
+          sets++;
+          const r = ru.datasheets?.[ds.id]?.abilities?.[`${a.name}#${nth}`];
+          for (const o of opts) if (!r?.items?.find((x: { en: string; text?: string }) => x.en === o.en && x.text)) miss.push(`${id} ${ds.name}: ${o.en}`);
+          // первая способность (правило выбора) и варианты — разные русские тексты
+          if (r?.text && r.text === ru.datasheets?.[ds.id]?.abilities?.[a.name]?.text) miss.push(`${id} ${ds.name}: варианты = правило`);
+        });
+      }
+    }
+    expect(sets).toBeGreaterThan(30);
+    expect(miss).toEqual([]);
+  });
+
+  test('приложение и генератор одинаково делят текст на варианты', () => {
+    const t = 'The Fiery Heart (Aura)\nWhile a friendly unit is within 6".\n\nCenser of the Sacred Rose (Aura)\nYou can re-roll Battle-shock tests.';
+    expect(splitOptionsUi(t)).toEqual(splitOptions(t));
+    expect(splitOptionsUi(t)?.map((x) => x.en)).toEqual(['The Fiery Heart (Aura)', 'Censer of the Sacred Rose (Aura)']);
+    expect(splitOptionsUi('Ranged weapons equipped by the bearer have the [IGNORES COVER] ability.')).toBeNull();
   });
 });

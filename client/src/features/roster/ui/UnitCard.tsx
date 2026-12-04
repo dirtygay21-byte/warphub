@@ -9,7 +9,7 @@ import { groupDetRules, groupOf, roleOf, unitAppliedRules } from '../engine/grou
 import { openExternal } from '../telegram';
 import { Button, Counter, Field, Icon, Segmented, Tag } from './kit';
 import { cx, fmtPts } from './util';
-import { cleanRuleText, INCOMPLETE_TEXT } from '../text';
+import { cleanRuleText, INCOMPLETE_TEXT, splitOptions } from '../text';
 import { useEn, useT } from './common/i18n';
 import { compositionRu, invulnNoteRu, sizeLabelRu } from './unitTextRu';
 import { RuleText } from './DetachmentPanel';
@@ -437,7 +437,8 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
   const g = useGlossary();
   const ru = useRu(L.faction.id);
   const rds = ruDatasheet(ru, ds.id);
-  const moreSummary = [textAbilities.length ? textAbilities.map((a) => a.name).join(', ') : null, ds.composition.length ? t('состав', 'composition') : null, t('ключевые слова', 'keywords')].filter(Boolean).join(' · ');
+  const blocks = abilityBlocks(ds.abilities, textAbilities);
+  const moreSummary = [textAbilities.length ? [...new Set(textAbilities.map((a) => a.name))].join(', ') : null, ds.composition.length ? t('состав', 'composition') : null, t('ключевые слова', 'keywords')].filter(Boolean).join(' · ');
   // в обычном виде — только оружие, которое сейчас есть у отряда; полный список — по кнопке
   const count = countIn(c.loadout);
   const equipped = ds.weapons.filter((w) => count(w.name) > 0);
@@ -528,9 +529,9 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
           <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
         </summary>
         <div className="space-y-3 border-t border-white/[0.06] px-3 pb-3 pt-3">
-          {textAbilities.map((a, i) => {
+          {blocks.map(({ a, nth, options }, i) => {
             // 01.11.2026: русский текст с wh-rules.ru, если есть (название «Русское (English)», термины нажимаются)
-            const r = ruOf(ru, ds.id, a);
+            const r = ruOf(ru, ds.id, a, nth);
             return (
               <div key={i}>
                 <p className="text-[13px] font-semibold text-accent/90">
@@ -551,6 +552,7 @@ function Profile({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: ComputedRos
                     </button>
                   </p>
                 )}
+                {options && <AbilityOptions items={options.items} ru={ruOf(ru, ds.id, a, options.nth)} g={g} />}
               </div>
             );
           })}
@@ -590,9 +592,62 @@ function Txt({ title, text, ru, g, warphub }: { title: string; text: string; ru?
   );
 }
 
-/** Русский текст способности инфолиста (wh-rules.ru): армейское правило по ссылке или способность самого инфолиста. */
-const ruOf = (ru: RuOverlay | null, dsId: string, a: Datasheet['abilities'][number]): RuText | null =>
-  a.type === 'core' ? null : a.type === 'faction' ? ruRule(ru, a.ref) : ruAbility(ru, dsId, a.name);
+/** Русский текст способности инфолиста (wh-rules.ru): армейское правило по ссылке или способность самого инфолиста (nth — повтор названия). */
+const ruOf = (ru: RuOverlay | null, dsId: string, a: Datasheet['abilities'][number], nth = 1): RuText | null =>
+  a.type === 'core' ? null : a.type === 'faction' ? ruRule(ru, a.ref) : ruAbility(ru, dsId, a.name, nth);
+
+type DsAbility = Datasheet['abilities'][number];
+/** Номер повтора названия способности инфолиста (1 — первая с таким названием); основные и армейские не считаются — как в оверлее. */
+const nthOf = (list: DsAbility[], i: number) =>
+  list[i].type === 'core' || list[i].type === 'faction' ? 1 : list.slice(0, i + 1).filter((x) => x.name === list[i].name && x.type !== 'core' && x.type !== 'faction').length;
+
+/**
+ * Блоки способностей (04.12.2026): способность с тем же названием и текстом-набором («Заголовок\nтекст…») — не отдельный блок,
+ * а варианты внутри первой (реликвии Triumph of Saint Katherine, психосилы библиариев, способности Warmaster…).
+ */
+function abilityBlocks(all: DsAbility[], shown: DsAbility[]) {
+  const blocks: { a: DsAbility; nth: number; options?: { nth: number; items: { en: string; text: string }[] } }[] = [];
+  for (const a of shown) {
+    const nth = nthOf(all, all.indexOf(a));
+    const items = nth > 1 ? splitOptions(a.text) : null;
+    const host = items ? blocks.find((b) => b.a.name === a.name && !b.options) : undefined;
+    if (host && items) host.options = { nth, items };
+    else blocks.push({ a, nth });
+  }
+  return blocks;
+}
+
+/** Варианты способности строками внутри неё: название (русское в скобках), текст — по нажатию. */
+function AbilityOptions({ items, ru, g }: { items: { en: string; text: string }[]; ru: RuText | null; g: Glossary | null }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="mt-2 space-y-1.5 border-l-2 border-accent/35 pl-2.5">
+      {items.map((it, i) => {
+        const r = ru?.items?.find((x) => x.en === it.en) ?? null;
+        const isOpen = open === i;
+        return (
+          <div key={it.en} className="overflow-hidden rounded-[10px] bg-white/[0.04]">
+            <button
+              type="button"
+              onClick={() => setOpen(isOpen ? null : i)}
+              aria-expanded={isOpen}
+              className="flex min-h-11 w-full items-center gap-2 px-2.5 py-1.5 text-left"
+            >
+              <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-fg">{r ? ruName(r.name, it.en) : it.en}</span>
+              <Icon name="down" className={cx('size-3.5 shrink-0 text-fg-3 transition-transform duration-200', isOpen && 'rotate-180')} />
+            </button>
+            {isOpen &&
+              (r?.text ? (
+                <RuleRichText text={r.text} g={g} className="ds-fade px-2.5 pb-2.5 text-[13px] leading-relaxed text-fg-2" />
+              ) : (
+                <p className="ds-fade whitespace-pre-line px-2.5 pb-2.5 text-[13px] leading-relaxed text-fg-2">{cleanRuleText(it.text)}</p>
+              ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
  * Русские тексты вариантов снаряжения по индексу ds.options. Сайт отдаёт варианты без «None» и пустых строк, в том же порядке;
@@ -808,7 +863,7 @@ function CombinedUnit({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: Comput
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
               {m.ds!.abilities.map((a, i) => (
-                <RuleChip key={i} name={a.name + (a.param ? ' ' + a.param : '')} text={text(a)} accent={a.type === 'faction'} core={a.type === 'core'} ru={ruOf(ru, m.ds!.id, a)} />
+                <RuleChip key={i} name={a.name + (a.param ? ' ' + a.param : '')} text={text(a)} accent={a.type === 'faction'} core={a.type === 'core'} ru={ruOf(ru, m.ds!.id, a, nthOf(m.ds!.abilities, i))} />
               ))}
             </div>
           </div>

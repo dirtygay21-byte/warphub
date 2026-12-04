@@ -31,6 +31,19 @@ const WAHA_LINK_ORPHAN = /%\d{6,}/g;
 /** Короткие теги разметки (<KY>, </KY>, <b>, <br> …). Сравнения вроде «x < 3» не задеваются: после «<» сразу буква и «>». */
 const TAG = /<\/?[A-Za-z][A-Za-z0-9]{0,9}\s*\/?>/g;
 
+/**
+ * Набор вариантов в английском тексте способности: «Заголовок\nтекст\n\nЗаголовок\nтекст…» (реликвии, психосилы,
+ * способности Warmaster). null — текст не набор. То же правило, что в tools/roster-data/scripts/whrules-ru.mjs → splitOptions.
+ */
+export function splitOptions(text: string | null | undefined): { en: string; text: string }[] | null {
+  const chunks = String(text ?? '').trim().split(/\n\s*\n/);
+  const items = chunks.map((c) => {
+    const [head, ...rest] = c.split('\n');
+    return { en: head.trim(), text: rest.join('\n').trim() };
+  });
+  return items.length > 0 && items.every((i) => i.en && i.text && i.en.length < 90 && !/[.:]$/.test(i.en)) ? items : null;
+}
+
 export function cleanRuleText(s: string | null | undefined): string {
   if (!s) return '';
   let out = String(s);
