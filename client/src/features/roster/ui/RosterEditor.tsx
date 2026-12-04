@@ -14,6 +14,8 @@ import { confirmAsk, haptic } from '../telegram';
 import { Button, Empty, Field, Icon, IconButton, PointsBar, Segmented, Sheet, Tag } from './kit';
 import { cx, fmtPts } from './util';
 import { UnitCard } from './UnitCard';
+import { UnitSheet } from './UnitSheet';
+import { SectionChips, sectionId, useSections } from './common/SectionChips';
 import { sortRosterUnits } from '../engine/sort';
 import { UnitPicker } from './UnitPicker';
 import { BattleSheet } from './BattleSheet';
@@ -185,10 +187,13 @@ function Editor({
     window.setTimeout(() => setFlash((f) => (f === ds.name ? null : f)), 1400);
   };
 
-  const scrollToUnit = (uid: string) => {
-    setExpanded(uid);
-    window.setTimeout(() => document.getElementById('u-' + uid)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-  };
+  // панель юнита (05.12.2026): юнит открывается в шторке, «‹ ›» листают ростер в порядке списка
+  const order = grouped.flatMap((g) => g.list.flatMap((c) => [...partsOf(c, cr), c]));
+  const scrollToUnit = (uid: string) => setExpanded(uid);
+
+  // разделы ростера чипами в шапке: нажатие прокручивает к разделу, подсвечен раздел у верхнего края
+  const header = useRef<HTMLDivElement>(null);
+  const sections = useSections(grouped.map((g) => g.key), header);
 
   const over = cr.points > size.points;
   // фото армии (16.11.2026): юниты в порядке списка, присоединённые — сразу после своего отряда
@@ -208,7 +213,7 @@ function Editor({
     <RosterPhotos items={photoList} onOpenCard={(it) => it.uid && scrollToUnit(it.uid)} readOnly={view}>
       <div className="mx-auto min-h-dvh max-w-lg pb-32 lg:max-w-3xl">
         {/* ---- шапка ---- */}
-        <div className="sticky top-0 z-30 border-b border-white/[0.06] bg-app/95 px-4 pb-3 pt-3 backdrop-blur">
+        <div ref={header} className="sticky top-0 z-30 border-b border-white/[0.06] bg-app/95 px-4 pb-3 pt-3 backdrop-blur">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
@@ -257,6 +262,7 @@ function Editor({
             </div>
           </div>
           <PointsBar used={cr.points} limit={size.points} />
+          <SectionChips items={grouped.map((g) => ({ key: g.key, label: t(g.title, g.en), count: g.list.reduce((n, c) => n + 1 + c.attached.length, 0) }))} active={sections.active} onGo={sections.go} />
         </div>
 
         <div className="space-y-6 px-4 pt-4">
@@ -417,7 +423,7 @@ function Editor({
             <Empty title={t('Нет юнитов', 'No units')}>{t('Нажмите «Добавить юнит» внизу.', 'Tap “Add unit” below.')}</Empty>
           ) : (
             grouped.map((g) => (
-              <section key={g.key}>
+              <section key={g.key} id={sectionId(g.key)}>
                 <div className="mb-2.5 flex items-baseline justify-between px-1">
                   <h2 className="font-display text-[15px] font-semibold uppercase tracking-wider text-fg-2">
                     {t(g.title, g.en)}
@@ -425,7 +431,7 @@ function Editor({
                   </h2>
                   <span className="text-xs font-semibold tabular-nums text-fg-3">{fmtPts(g.list.reduce((s, c) => s + c.total + c.attached.reduce((a, u) => a + (cr.byUid.get(u.uid)?.total ?? 0), 0), 0))}</span>
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <AnimatePresence initial={false}>
                   {g.list.map((c) => (
                     <ListItemMotion key={c.unit.uid}>
@@ -436,7 +442,6 @@ function Editor({
                       roster={roster}
                       L={L}
                       issuesByUid={issuesByUid}
-                      expanded={expanded}
                       setExpanded={setExpanded}
                       onChange={onChange}
                       readOnly={view}
@@ -541,6 +546,8 @@ function Editor({
           )}
         </Sheet>
 
+        <UnitSheet order={order} uid={expanded} onOpen={setExpanded} cr={cr} roster={roster} L={L} issuesByUid={issuesByUid} onChange={onChange} readOnly={view} />
+
         <BattleSheet open={battle} onClose={() => setBattle(false)} L={L} cr={cr} detachmentIds={roster.detachmentIds} />
 
         <ExportSheet open={exporting} onClose={() => setExporting(false)} roster={roster} L={L} cr={cr} dataVersion={index.lastUpdate} credit={factionCredit(L.faction, index, 'en')} />
@@ -621,13 +628,20 @@ function NameInput({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
+/** Присоединённые к отряду персонажи в порядке показа: Leader → Support (телохранители — после них). */
+function partsOf(c: ComputedUnit, cr: ComputedRoster): ComputedUnit[] {
+  return c.attached
+    .map((u) => cr.byUid.get(u.uid))
+    .filter((x): x is ComputedUnit => !!x)
+    .sort((a, b) => Number(!!a.ds?.support) - Number(!!b.ds?.support));
+}
+
 function UnitGroup({
   c,
   cr,
   roster,
   L,
   issuesByUid,
-  expanded,
   setExpanded,
   onChange,
   readOnly = false,
@@ -637,7 +651,6 @@ function UnitGroup({
   roster: Roster;
   L: DataLookup;
   issuesByUid: Map<string, ComputedRoster['issues']>;
-  expanded: string | null;
   setExpanded: (u: string | null) => void;
   onChange: (r: Roster) => void;
   readOnly?: boolean;
@@ -652,8 +665,9 @@ function UnitGroup({
       L={L}
       nested={nested}
       issues={issuesByUid.get(x.unit.uid) ?? []}
-      expanded={expanded === x.unit.uid}
-      onToggle={() => setExpanded(expanded === x.unit.uid ? null : x.unit.uid)}
+      expanded={false}
+      panel
+      onToggle={() => (haptic.tap(), setExpanded(x.unit.uid))}
       onPatch={(patch) => onChange(updateUnit(roster, x.unit.uid, patch))}
       onWarlord={() => onChange(touch({ ...roster, warlordUid: x.unit.uid }))}
       onDuplicate={() => onChange(duplicateUnit(roster, x.unit.uid))}
@@ -665,11 +679,7 @@ function UnitGroup({
     />
   );
   if (!c.attached.length) return card(c, false);
-  // порядок внутри отряда: Leader → Support → телохранители
-  const chars = c.attached
-    .map((u) => cr.byUid.get(u.uid))
-    .filter((x): x is ComputedUnit => !!x)
-    .sort((a, b) => Number(!!a.ds?.support) - Number(!!b.ds?.support));
+  const chars = partsOf(c, cr);
   const total = c.total + chars.reduce((s, x) => s + x.total, 0);
   return (
     <div className="overflow-hidden rounded-2xl border border-accent/25 bg-app-elevated">
