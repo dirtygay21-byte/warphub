@@ -173,8 +173,8 @@ function BookingRow({ row, onOpen }: { row: AdminReservationRow; onOpen: () => v
     <button type="button" onClick={onOpen} className={clsx(rowClass, "min-w-0 flex-1")}>
       <CalendarClock className="size-5 shrink-0 text-fg-3" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-white/90">{row.userLabel}</span>
-        <span className="mt-0.5 block truncate text-[13px] text-white/80">
+        <span className="block truncate text-sm font-semibold text-fg">{row.userLabel}</span>
+        <span className="mt-0.5 block truncate text-[13px] text-fg">
           {row.serviceTitle}
           {row.tableId ? ` · ${row.tableLabel}` : ""}
           {row.partySize > 1 ? ` · гостей: ${row.partySize}` : ""}
@@ -200,12 +200,12 @@ function GameRow({ row, onOpen }: { row: AdminReservationRow; onOpen: () => void
       <Swords className="size-5 shrink-0 text-accent" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-semibold text-white/90">
+          <span className="text-sm font-semibold text-fg">
             Игра за столом · {game.players.length} {game.players.length === 1 ? "игрок" : "игрока"}
           </span>
           <SeatsBadge occupied={game.occupied} seats={game.seats} />
         </span>
-        <span className="mt-0.5 block truncate text-[13px] text-white/80">{row.gamePlayers.map((p) => p.name).join(" · ")}</span>
+        <span className="mt-0.5 block truncate text-[13px] text-fg">{row.gamePlayers.map((p) => p.name).join(" · ")}</span>
         <span className="mt-0.5 block truncate text-[13px] text-fg-2">
           {row.serviceTitle} · {row.tableLabel} · {when(row)}
         </span>
@@ -219,7 +219,7 @@ function Field({ label, children, warn }: { label: string; children: ReactNode; 
   return (
     <>
       <dt className="text-fg-3">{label}</dt>
-      <dd className={clsx("min-w-0 break-words", warn ? "text-yellow-200" : "text-white/85")}>{children}</dd>
+      <dd className={clsx("min-w-0 break-words", warn ? "text-yellow-200" : "text-fg")}>{children}</dd>
     </>
   );
 }
@@ -243,7 +243,7 @@ function BookingCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {title && <p className="text-xs font-semibold uppercase tracking-wide text-fg-3">{title}</p>}
-          <p className="mt-0.5 text-base font-semibold text-white/90">{row.userLabel}</p>
+          <p className="mt-0.5 text-base font-semibold text-fg">{row.userLabel}</p>
           <CopyUserId userId={row.userId} />
         </div>
         <StatusBadgeCell reservation={row} onActionSelect={(action) => onStatusAction(row, action)} />
@@ -339,7 +339,7 @@ function DetailsSheet({
                   ) : (
                     <div className="rounded-2xl border border-white/10 bg-black/20 p-3.5 text-[13px]">
                       <p className="text-xs font-semibold uppercase tracking-wide text-fg-3">Игрок {index + 1}</p>
-                      <p className="mt-0.5 text-base font-semibold text-white/90">{player.name}</p>
+                      <p className="mt-0.5 text-base font-semibold text-fg">{player.name}</p>
                       <p className="mt-1 text-fg-2">{player.detailsLabel || "—"}</p>
                       <p className="mt-2 text-xs text-fg-3">
                         {STATUS_LABELS[player.status] ?? player.status} · запись на другой странице списка — действия там.

@@ -156,11 +156,11 @@ function DndHome({
             ))}
           </div>
         ) : gamesQuery.isError ? (
-          <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+          <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
             Не удалось загрузить игры. Попробуйте позже.
           </p>
         ) : games.length === 0 ? (
-          <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+          <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
             Ближайших игр пока нет. Оставьте заявку «Хочу попробовать» — мы
             сообщим, когда соберём группу.
           </p>
@@ -230,7 +230,7 @@ export function DndGameCard({
           </div>
         )}
 
-        <div className="mt-3 space-y-1.5 text-sm text-white/85">
+        <div className="mt-3 space-y-1.5 text-sm text-fg">
           <p className="flex items-center gap-2">
             <CalendarDays className="size-4 text-accent" />
             {formatGameDate(game)}
@@ -252,7 +252,7 @@ export function DndGameCard({
             type="button"
             disabled={!game.isBookable}
             onClick={onJoin}
-            className="mt-4 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:bg-white/10 disabled:text-white/40"
+            className="mt-4 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:bg-white/10 disabled:text-fg-3"
           >
             {game.isBookable ? "Записаться" : availabilityLabel(game)}
           </button>
@@ -321,7 +321,7 @@ function TrialForm({
       <BackLink onClick={onBack} />
       <h2 className="text-2xl font-semibold">Хочу попробовать D&D</h2>
 
-      <div className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-white/85">
+      <div className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-fg">
         Это заявка, а не запись на конкретную дату. Клуб свяжется с вами,
         соберёт участников и предложит подходящую игру.
       </div>
@@ -354,7 +354,7 @@ function TrialForm({
           />
         </Field>
 
-        <label className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-3 py-3 text-sm text-white/85">
+        <label className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-3 py-3 text-sm text-fg">
           <span>
             Хотим отдельную игру для своей компании
             <span className="mt-0.5 block text-xs text-fg-3">

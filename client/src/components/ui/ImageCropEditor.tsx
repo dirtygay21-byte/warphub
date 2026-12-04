@@ -64,7 +64,7 @@ export default function ImageCropEditor({
             type="button"
             onClick={onCancel}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
           >
             <X className="size-4" />
           </button>

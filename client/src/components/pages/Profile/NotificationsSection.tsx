@@ -1,7 +1,7 @@
 import { apiRequest } from "@/apiUtils/general";
 import { haptic } from "@/utils/haptic";
 import { GAME_OPTIONS, getNotificationPrefs, saveNotificationPrefs, type NotificationPrefs, type OpponentGame } from "@/apiUtils/notifications";
-import { ToggleRow } from "@/components/ui/ds";
+import { LoadingBlock, ToggleRow } from "@/components/ui/ds";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { BellRing, LoaderCircle } from "lucide-react";
@@ -106,7 +106,7 @@ function NotificationPrefsBlock() {
       <p id="notify-prefs-title" className="text-sm font-semibold text-fg">Что присылать</p>
       <div className="mt-3 space-y-3">
           {!p ? (
-            <p className="text-sm text-fg-3">{prefs.isError ? "Не удалось загрузить настройки." : "Загружаем…"}</p>
+            prefs.isError ? <p className="text-sm text-fg-3">Не удалось загрузить настройки.</p> : <LoadingBlock rows={3} title={false} size="sm" />
           ) : (
             <>
               <div>

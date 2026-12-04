@@ -50,7 +50,7 @@ export function CancelConfirmDialog({
 
         <div className="space-y-2 px-5 py-4 text-sm">
           {serviceTitle && (
-            <p className="font-medium text-white/90">{serviceTitle}</p>
+            <p className="font-medium text-fg">{serviceTitle}</p>
           )}
           <p className="text-fg-2">
             {dateLabel} · {timeLabel}

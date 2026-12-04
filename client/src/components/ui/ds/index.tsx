@@ -186,6 +186,48 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={clsx("ds-shimmer rounded-lg", className)} />;
 }
 
+/** Скелет строки текста внутри абзаца (вместо «Загружаем…» в подписи). */
+export function SkeletonText({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={clsx("ds-shimmer inline-block h-[0.9em] w-24 max-w-full rounded-md align-middle", className)} />;
+}
+
+/**
+ * Заглушка содержимого, пока оно грузится (вместо крутящегося значка и текста «Загружаем…»):
+ * строка-заголовок и `rows` карточек. Без внешних отступов по бокам — их задаёт экран.
+ */
+export function LoadingBlock({
+  rows = 3,
+  title = true,
+  size = "md",
+  className,
+  label = "Загрузка",
+}: {
+  rows?: number;
+  title?: boolean;
+  /** sm — строки списка (48 px), md — карточки (80 px) */
+  size?: "sm" | "md";
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <div role="status" aria-busy="true" aria-label={label} className={clsx("mx-auto flex w-full max-w-xl flex-col gap-3", className)}>
+      {title && <Skeleton className="h-6 w-2/5" />}
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className={clsx("w-full", size === "sm" ? "h-12 rounded-xl" : "h-20 rounded-2xl")} />
+      ))}
+    </div>
+  );
+}
+
+/** Экран целиком, пока он грузится: сверху, с боковыми отступами приложения. */
+export function LoadingScreen({ rows = 4, label }: { rows?: number; label?: string }) {
+  return (
+    <div className="min-h-dvh bg-app-bg px-4 pt-6">
+      <LoadingBlock rows={rows} label={label} />
+    </div>
+  );
+}
+
 /** Переключатель вкл/выкл с подписью — строка целиком нажимается. */
 export function ToggleRow({ title, subtitle, checked, onChange }: { title: ReactNode; subtitle?: ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
   return (

@@ -47,7 +47,7 @@ export function AttendanceControl({ player, startsAt }: { player: AdminPlayer; s
             onClick={() => mutation.mutate(current === value ? null : value)}
             className={clsx(
               "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60",
-              current === value ? active : "border-white/10 text-white/80 active:bg-white/10",
+              current === value ? active : "border-white/10 text-fg active:bg-white/10",
             )}
           >
             <Icon className="size-3.5" />

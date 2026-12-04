@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   BILLING_MODE_LABELS,
   getAdminServicePrices,
@@ -226,7 +227,7 @@ export default function AdminPricing() {
       </div>
 
       {query.isLoading && (
-        <div className="flex justify-center py-16"><LoaderCircle className="size-8 animate-spin text-accent" /></div>
+        <LoadingBlock rows={3} />
       )}
       {query.isError && (
         <div className="rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">

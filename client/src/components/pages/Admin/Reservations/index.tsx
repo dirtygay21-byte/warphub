@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   confirmAdminReservation,
   extendAdminReservation,
@@ -298,9 +299,7 @@ export default function AdminReservations() {
 
   if (reservationsQuery.isLoading) {
     return (
-      <div className="flex min-h-[calc(100dvh-140px)] items-center justify-center px-6 text-fg-2">
-        <LoaderCircle className="size-8 animate-spin text-accent" />
-      </div>
+      <LoadingBlock rows={5} className="px-4 pt-3" />
     );
   }
 
@@ -346,7 +345,7 @@ export default function AdminReservations() {
               "flex size-10 items-center justify-center rounded-xl border transition-colors active:bg-white/10",
               filtersOpen || hasActiveFilters(appliedFilters)
                 ? "border-accent/40 bg-accent/10 text-accent"
-                : "border-white/10 bg-white/3 text-white/80"
+                : "border-white/10 bg-white/3 text-fg"
             )}
             aria-label="Фильтры"
           >

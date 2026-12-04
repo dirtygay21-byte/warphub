@@ -8,7 +8,7 @@ import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { hoursLabel } from "@/utils/slots";
 import { getServiceDetailsMeta } from "./ServiceDetails/utils";
 import { formatSelectedDate } from "@/utils/date";
-import { DsButton, LimeHero } from "@/components/ui/ds";
+import { DsButton, LimeHero, SkeletonText } from "@/components/ui/ds";
 import { ConfirmTicket } from "@/components/booking/ConfirmTicket";
 import { s3Url } from "@/utils/s3utils";
 import { pluralizeRu } from "@/utils/plural";
@@ -92,7 +92,7 @@ export default function ConfirmationStage({
           <div className="mt-4">
             <ConfirmTicket
               image={apiService?.slug ? s3Url(`services/${apiService.slug}.webp`) : null}
-              kicker={[serviceQuery.isLoading ? "Загрузка…" : (activity ?? discipline ?? "Запись"), placeLabel].filter(Boolean).join(" · ")}
+              kicker={serviceQuery.isLoading ? <SkeletonText className="w-32" /> : [activity ?? discipline ?? "Запись", placeLabel].filter(Boolean).join(" · ")}
               title={formatSelectedDate(selectedDate)}
               facts={[
                 { label: "Время", value: time },

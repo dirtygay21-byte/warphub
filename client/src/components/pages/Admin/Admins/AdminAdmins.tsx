@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { addAdmin, getAdmins, removeAdmin, setAdminAreas, type AdminArea, type AdminEntry } from "@/apiUtils/admin";
 import { confirmAsk } from "@/features/roster/telegram";
 import { formatClub } from "@/utils/clubTime";
@@ -128,14 +129,14 @@ export default function AdminAdmins() {
         ) : null,
       )}
 
-      {list.isLoading && <LoaderCircle className="mx-auto size-8 animate-spin text-accent" />}
+      {list.isLoading && <LoadingBlock rows={2} title={false} />}
       {list.isError && <p className="text-sm text-red-300">Не удалось загрузить список администраторов.</p>}
 
       <ul className="grid gap-2">
         {list.data?.admins.map((a) => (
           <li key={a.telegramId} className="rounded-2xl border border-white/10 bg-white/3 px-3 py-3">
             <div className="flex items-center gap-3">
-            <div className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", a.builtin ? "bg-accent/15 text-accent" : "bg-white/10 text-white/80")}>
+            <div className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", a.builtin ? "bg-accent/15 text-accent" : "bg-white/10 text-fg")}>
               <ShieldCheck className="size-5" />
             </div>
             <div className="min-w-0 flex-1">

@@ -5,10 +5,10 @@
  */
 import { applyMyReward, applyMyTraining, getMyBill, requestMyMembership, type PlayerBill } from "@/apiUtils/pricing";
 import { useDialogExit } from "@/components/ui/ds/useDialogExit";
-import { DsButton } from "@/components/ui/ds";
+import { DsButton, LoadingBlock } from "@/components/ui/ds";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { BadgePercent, Gamepad2, GraduationCap, LoaderCircle, ReceiptText, UsersRound, X } from "lucide-react";
+import { BadgePercent, Gamepad2, GraduationCap, ReceiptText, UsersRound, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -78,7 +78,7 @@ export function BillSheet({ reservationId, title, onClose }: { reservationId: st
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
-          {bill.isLoading && <div className="flex justify-center py-12"><LoaderCircle className="size-7 animate-spin text-accent" /></div>}
+          {bill.isLoading && <LoadingBlock rows={3} />}
           {bill.isError && <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">Не получилось загрузить счёт. Попробуйте ещё раз.</p>}
           {data?.cancelled && <p className="rounded-xl bg-white/5 p-3 text-sm text-fg-2">Запись отменена — платить ничего не нужно.</p>}
           {data && !data.cancelled && <BillBody bill={data} />}

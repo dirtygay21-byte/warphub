@@ -35,7 +35,7 @@ function SystemCard({ s }: { s: PointSystem }) {
           <div key={i} className="border-b border-white/[0.05] py-1.5 last:border-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[12.5px] text-fg-2">{l.label}</span>
-              <span className={cx('shrink-0 text-[13.5px] font-semibold tabular-nums', l.bad ? 'text-danger' : 'text-white/90')}>{l.value}</span>
+              <span className={cx('shrink-0 text-[13.5px] font-semibold tabular-nums', l.bad ? 'text-danger' : 'text-fg')}>{l.value}</span>
             </div>
             {l.note && <p className="mt-0.5 text-[12px] leading-snug text-fg-3">{l.note}</p>}
           </div>

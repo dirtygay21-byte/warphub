@@ -77,8 +77,8 @@ export function Button({
       className={cx(
         'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40',
         variant === 'primary' && 'bg-accent text-accent-foreground hover:brightness-105',
-        variant === 'ghost' && 'bg-white/[0.05] text-white/85 hover:bg-white/[0.09] active:bg-white/10',
-        variant === 'outline' && 'border border-white/10 text-white/85 hover:bg-white/[0.04] active:bg-white/5',
+        variant === 'ghost' && 'bg-white/[0.05] text-fg hover:bg-white/[0.09] active:bg-white/10',
+        variant === 'outline' && 'border border-white/10 text-fg hover:bg-white/[0.04] active:bg-white/5',
         variant === 'danger' && 'bg-danger/10 text-danger hover:bg-danger/15 active:bg-danger/20',
         variant === 'ink' && 'min-h-12 bg-[#111110] text-[15px] text-accent',
         className,
@@ -99,7 +99,7 @@ export function IconButton({ icon, onClick, label, className }: { icon: string; 
         haptic.tap();
         onClick();
       }}
-      className={cx('ds-hit flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-white/80 transition hover:bg-white/[0.08] hover:text-white active:bg-white/10', className)}
+      className={cx('ds-hit flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-fg transition hover:bg-white/[0.08] hover:text-white active:bg-white/10', className)}
     >
       <Icon name={icon} />
     </button>
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
             }}
             className={cx(
               'min-h-10 rounded-lg border px-3 py-1.5 text-left text-sm font-semibold transition disabled:opacity-40',
-              active ? 'border-accent bg-accent/10 text-accent' : 'border-white/10 bg-white/[0.03] text-white/80 hover:border-white/20 active:bg-white/10',
+              active ? 'border-accent bg-accent/10 text-accent' : 'border-white/10 bg-white/[0.03] text-fg hover:border-white/20 active:bg-white/10',
             )}
           >
             <span className="block leading-tight">{o.label}</span>
@@ -174,7 +174,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
 
 export function Counter({ value, onChange, min = 0, max = 99 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const t = useT();
-  const btn = 'flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-white/80 active:bg-white/10 disabled:opacity-30';
+  const btn = 'flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-fg active:bg-white/10 disabled:opacity-30';
   return (
     <div className="flex items-center gap-1.5">
       <button type="button" aria-label={t('Меньше', 'Less')} className={btn} disabled={value <= min} onClick={() => (haptic.select(), onChange(value - 1))}>
@@ -219,7 +219,7 @@ export function Tag({ children, tone = 'muted' }: { children: ReactNode; tone?: 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-white/10 px-5 py-8 text-center">
-      <p className="font-display text-base font-semibold uppercase text-white/80">{title}</p>
+      <p className="font-display text-base font-semibold uppercase text-fg">{title}</p>
       {children && <div className="mt-1.5 text-sm text-fg-3">{children}</div>}
     </div>
   );

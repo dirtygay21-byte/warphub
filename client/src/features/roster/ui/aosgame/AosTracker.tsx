@@ -196,7 +196,7 @@ function Turn({ game }: { game: AosGameHook }) {
               {t ? (
                 <>
                   <p className="text-[12px] leading-snug text-fg-2">
-                    <b className="text-white/85">{TIER_LABEL[t.tier]}</b> · {t.name}: {t.text}
+                    <b className="text-fg">{TIER_LABEL[t.tier]}</b> · {t.name}: {t.text}
                   </p>
                   <Button
                     variant="outline"
@@ -311,7 +311,7 @@ function SeasonRules({ game }: { game: AosGameHook }) {
       <p className="text-[12px] font-semibold text-fg-2">Сезон: {bp.season.name}</p>
       {bp.season.rules.map((r) => (
         <p key={r.name} className="mt-1 text-[12px] leading-snug text-fg-2">
-          <b className="text-white/85">{r.name}</b> ({r.when}): {r.text}
+          <b className="text-fg">{r.name}</b> ({r.when}): {r.text}
         </p>
       ))}
     </div>
@@ -340,7 +340,7 @@ function RoundTable({ game }: { game: AosGameHook }) {
             <tr key={seat}>
               <td className="max-w-24 truncate text-left text-fg-2">{s.players[seat].name}</td>
               {totals[seat].byRound.map((v, i) => (
-                <td key={i} className="text-white/80">
+                <td key={i} className="text-fg">
                   {v}
                 </td>
               ))}

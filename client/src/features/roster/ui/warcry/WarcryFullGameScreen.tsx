@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ACTION_LABEL, applyWarcryEvent, createWarcryState, GROUP_LABEL, replayWarcry, WARCRY_GAME_SCHEMA, warcryUndoTarget, type Color, type Group, type Seat, type WcAction, type WcEvent, type WcEventBody, type WcRosterSetup, type WcState } from '../../warcrygame';
 import { buildWarcryRosterSetup, warcryAbilityCatalog } from '../../warcrygame/fighters';
@@ -391,7 +392,7 @@ function GroupEditor({ seat, roster, onChange }: { seat: Seat; roster: WarcryRos
       <GameLabel>{seatName(seat)} · группы</GameLabel>
       {roster.fighters.map((fighter) => (
         <div key={fighter.uid} className="space-y-1">
-          <p className="truncate text-[13px] font-semibold text-white/85">
+          <p className="truncate text-[13px] font-semibold text-fg">
             <FighterLabel fighter={fighter} />
           </p>
           <ChoiceField
@@ -462,7 +463,7 @@ function OnlinePlayerSetup({ rosters, index, seat, player, ensureFactions, unive
       )}
       {error && <p className="text-[12px] text-danger">{error}</p>}
       <Button variant="primary" className="w-full" disabled={!selected || busy} onClick={() => void save()}>
-        {busy ? 'Загрузка…' : saved ? 'Варбанда сохранена ✓' : 'Сохранить варбанду'}
+        {busy ? 'Сохраняем…' : saved ? 'Варбанда сохранена ✓' : 'Сохранить варбанду'}
       </Button>
     </div>
   );
@@ -651,7 +652,7 @@ function Player({ state, seat, rosterName, deployment, canAct, catalog, dispatch
   const reserveGroups = deployment && state.phase === 'reserve' && canAct ? (['dagger', 'shield', 'hammer'] as Group[]).filter((group) => deployment.points.find((item) => item.side === p.color && item.group === group)?.reserve === state.round && !arrived(group)) : [];
   return (
     <article className={cx('rounded-2xl border bg-white/[0.03] p-3', currentTurn && state.phase === 'combat' ? 'border-accent/40' : 'border-white/10')}>
-      <p className="truncate text-[13px] font-semibold text-white/90">
+      <p className="truncate text-[13px] font-semibold text-fg">
         {seatName(seat)} · {rosterName}
       </p>
       <p className="text-[12px] capitalize text-fg-3">
@@ -845,5 +846,5 @@ function Shell({ onBack, undo, children }: { onBack: () => void; undo?: () => vo
 }
 
 function Spinner() {
-  return <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  return <LoadingBlock rows={4} className="mt-6" />;
 }

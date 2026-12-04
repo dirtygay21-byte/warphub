@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   addAdminReservationDiscount,
   addAdminReservationPayment,
@@ -222,7 +223,7 @@ export function ReservationPricingDialog({
 
         <div className="space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
           {query.isLoading && (
-            <div className="flex justify-center py-16"><LoaderCircle className="size-8 animate-spin text-accent" /></div>
+            <LoadingBlock rows={3} />
           )}
           {query.isError && (
             <div className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">
@@ -331,7 +332,7 @@ export function ReservationPricingDialog({
                     {pricing.discounts.map((discount) => (
                       <div key={discount.id} className="flex items-start gap-3 px-4 py-3 text-sm">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-white/90">
+                          <p className="font-medium text-fg">
                             {discount.percent != null ? `−${discount.percent}%` : `−${money.format(discount.amount ?? 0)}`}
                             <span className="ml-2 text-xs font-normal text-fg-3">{DISCOUNT_KIND_LABELS[discount.kind]}</span>
                           </p>
@@ -359,7 +360,7 @@ export function ReservationPricingDialog({
               </section>
 
               <details className="group rounded-xl border border-white/10 bg-field">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-accent">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent">
                   <Plus className="size-4 text-accent" /> Добавить скидку
                 </summary>
                 <form onSubmit={submitDiscount} className="space-y-3 border-t border-white/10 p-4">
@@ -424,7 +425,7 @@ export function ReservationPricingDialog({
               </details>
 
               <details className="group rounded-xl border border-white/10 bg-field">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-accent">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent">
                   <Gift className="size-4 text-accent" /> Код скидки за мини‑игру
                 </summary>
                 <form onSubmit={submitReward} className="space-y-3 border-t border-white/10 p-4">
@@ -475,7 +476,7 @@ export function ReservationPricingDialog({
               </section>
 
               <details className="group rounded-xl border border-white/10 bg-field">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-accent">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-fg focus-visible:outline-2 focus-visible:outline-accent">
                   <WalletCards className="size-4 text-accent" /> Зафиксировать оплату
                 </summary>
                 <form onSubmit={submitPayment} className="space-y-3 border-t border-white/10 p-4">

@@ -235,7 +235,7 @@ function Row({ label, value, action, reason }: { label: string; value: string; a
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</p>
-          <p className="truncate text-[13px] font-semibold text-white/85">{value}</p>
+          <p className="truncate text-[13px] font-semibold text-fg">{value}</p>
         </div>
         {action}
       </div>

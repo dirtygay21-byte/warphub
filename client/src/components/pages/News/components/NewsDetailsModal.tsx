@@ -1,8 +1,9 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { getNewsById } from "@/apiUtils/news";
 import ContentImage from "@/components/ui/ContentImage";
 import { formatNewsPublishedAt } from "@/components/pages/News/utils";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { CalendarDays, RefreshCw, X } from "lucide-react";
 import { useDialogExit } from "@/components/ui/ds/useDialogExit";
 
 type NewsDetailsModalProps = {
@@ -42,7 +43,7 @@ export default function NewsDetailsModal({
             type="button"
             onClick={handleClose}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors active:bg-white/10"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors active:bg-white/10"
           >
             <X className="size-4" />
           </button>
@@ -50,9 +51,7 @@ export default function NewsDetailsModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {newsQuery.isLoading && (
-            <div className="flex min-h-48 items-center justify-center py-10">
-              <LoaderCircle className="size-8 animate-spin text-accent" />
-            </div>
+            <LoadingBlock rows={3} className="py-4" />
           )}
 
           {newsQuery.isError && (
@@ -99,7 +98,7 @@ export default function NewsDetailsModal({
                 </p>
               </div>
 
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/80">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-fg">
                 {newsQuery.data.text}
               </p>
             </div>

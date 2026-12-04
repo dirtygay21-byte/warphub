@@ -253,7 +253,7 @@ export function UnitPicker({
           {allyInfo.map((a) => (
             <details key={a.key} className="group rounded-lg bg-white/[0.04] px-3 py-2 text-xs text-fg-3">
               <summary className="cursor-pointer list-none">
-                <b className="text-white/80">{a.name}:</b> {en ? allyNoteEn(a.note) : a.note}
+                <b className="text-fg">{a.name}:</b> {en ? allyNoteEn(a.note) : a.note}
               </summary>
               {a.text && <p className="mt-1.5 whitespace-pre-line leading-relaxed text-fg-2">{cleanRuleText(a.text)}</p>}
             </details>

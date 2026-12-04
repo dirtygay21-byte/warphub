@@ -31,7 +31,7 @@ export function Md({ text, className }: { text: string; className?: string }) {
           <table className="w-full text-[12px] tabular-nums">
             <tbody>
               {rows.map((r, j) => (
-                <tr key={j} className={j === 0 ? 'text-fg-3' : 'text-white/80'}>
+                <tr key={j} className={j === 0 ? 'text-fg-3' : 'text-fg'}>
                   {r.map((c, k) => (
                     <td key={k} className="border-b border-white/5 px-1 py-0.5">
                       {inline(c)}

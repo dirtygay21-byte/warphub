@@ -39,7 +39,7 @@ export function PhaseBar({
           {t('ход', 'turn')}: {army}
         </button>
         <span className="flex-1" />
-        <button type="button" disabled={!canUndo} onClick={onUndo} className="rounded px-1.5 py-0.5 text-white/80 disabled:opacity-30">
+        <button type="button" disabled={!canUndo} onClick={onUndo} className="rounded px-1.5 py-0.5 text-fg disabled:opacity-30">
           ↶ {t('Отменить', 'Undo')}
         </button>
       </div>
@@ -50,7 +50,7 @@ export function PhaseBar({
               key={p.id}
               type="button"
               onClick={() => onPhase(i)}
-              className={cx('shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold', i === phase ? 'fx-phase text-[#0b0d12]' : 'bg-white/[0.06] text-white/60')}
+              className={cx('shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold', i === phase ? 'fx-phase text-[#0b0d12]' : 'bg-white/[0.06] text-fg-2')}
               style={i === phase ? { background: '#f5c542' } : undefined}
             >
               {p.label}
@@ -105,9 +105,9 @@ export function ActionPanel({
       {!embedded && <div className="mb-1.5 flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="font-display truncate text-[15px] font-bold uppercase leading-tight text-white">{title}</p>
-          <p className="truncate text-[11.5px] text-white/60">{sub}</p>
+          <p className="truncate text-[11.5px] text-fg-2">{sub}</p>
         </div>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-[12px] text-white/60" aria-label={t('Закрыть', 'Close')}>
+        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-[12px] text-fg-2" aria-label={t('Закрыть', 'Close')}>
           ✕
         </button>
       </div>}
@@ -121,7 +121,7 @@ export function ActionPanel({
           {order && onOrder && (
             <span className="flex overflow-hidden rounded-md border border-white/15 text-[12px] font-semibold">
               {(['engage', 'conceal'] as const).map((o) => (
-                <button key={o} type="button" onClick={() => onOrder(o)} className={cx('px-2 py-1', order === o ? 'bg-white text-[#0b0d12]' : 'text-white/60')}>
+                <button key={o} type="button" onClick={() => onOrder(o)} className={cx('px-2 py-1', order === o ? 'bg-white text-[#0b0d12]' : 'text-fg-2')}>
                   {o === 'engage' ? 'Engage' : 'Conceal'}
                 </button>
               ))}
@@ -135,7 +135,7 @@ export function ActionPanel({
         </div>
       )}
       {actions.length === 0 ? (
-        <p className="text-[12px] text-white/60">{t('В этой фазе у отряда нет действий.', 'The unit has no actions in this phase.')}</p>
+        <p className="text-[12px] text-fg-2">{t('В этой фазе у отряда нет действий.', 'The unit has no actions in this phase.')}</p>
       ) : (
         <div className="grid grid-cols-2 gap-1.5">
           {actions.map((a) => (
@@ -151,7 +151,7 @@ export function ActionPanel({
                 {a.label}
                 {a.ap != null && budget && <span className="ml-1 text-[11px] font-normal text-[#f5c542]">{a.ap}{budget.unit === 'AP' ? 'AP' : ''}</span>}
               </span>
-              <span className="mt-0.5 block text-[10.5px] leading-snug text-white/55">{a.blocked ?? a.hint ?? a.en}</span>
+              <span className="mt-0.5 block text-[10.5px] leading-snug text-fg-3">{a.blocked ?? a.hint ?? a.en}</span>
             </button>
           ))}
         </div>
@@ -190,8 +190,8 @@ export function MovePanel({
         <p className="font-display min-w-0 flex-1 truncate text-[14px] font-bold uppercase text-white">{title}</p>
         {roll && <Dice values={roll} small />}
       </div>
-      <p className="mt-0.5 text-[12px] text-white/75">{progress}</p>
-      {targets && <p className="text-[11.5px] text-white/55">{t('Цели', 'Targets')}: {targets}</p>}
+      <p className="mt-0.5 text-[12px] text-fg-2">{progress}</p>
+      {targets && <p className="text-[11.5px] text-fg-3">{t('Цели', 'Targets')}: {targets}</p>}
       {problems.map((p) => (
         <p key={p} className="mt-0.5 text-[12px] font-semibold text-[#ff6b6b]">
           ✕ {p}
@@ -245,8 +245,8 @@ export function ChargePanel({ color, targets, onRoll, onCancel }: { color: strin
   return (
     <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-2xl bg-[#0b0d12]/95 p-2.5" style={{ boxShadow: `0 0 0 2px ${color}, 0 12px 32px rgba(0,0,0,0.6)` }} onPointerDown={(e) => e.stopPropagation()}>
       <p className="font-display text-[14px] font-bold uppercase text-white">{t('Нападение', 'Charge')}</p>
-      <p className="mt-0.5 text-[12px] text-white/70">{targets.length ? `${t('Цели', 'Targets')}: ${targets.join(', ')}` : t('Нажмите на вражеские отряды в пределах 12″ — это цели нападения.', 'Tap enemy units within 12″ — they are the charge targets.')}</p>
-      <p className="text-[11px] text-white/45">
+      <p className="mt-0.5 text-[12px] text-fg-2">{targets.length ? `${t('Цели', 'Targets')}: ${targets.join(', ')}` : t('Нажмите на вражеские отряды в пределах 12″ — это цели нападения.', 'Tap enemy units within 12″ — they are the charge targets.')}</p>
+      <p className="text-[11px] text-fg-3">
         {t(
           'Красный пунктир — радиус связывания врагов (2″). Отряд должен закончить в нём со всеми целями и ни с кем больше.',
           'Red dashes — enemy Engagement Range (2″). The unit must end within it of every target and no other unit.',

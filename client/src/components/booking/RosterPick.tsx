@@ -1,8 +1,9 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { getRosterAccess } from "@/apiUtils/roster";
 import type { BookingRoster, BookingGame } from "@/features/roster/bookingRosters";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle, Swords } from "lucide-react";
+import { Swords } from "lucide-react";
 import { useState } from "react";
 
 /**
@@ -51,7 +52,7 @@ export function RosterPick({ game, onPick }: { game: BookingGame; onPick: (r: Bo
           {error ? (
             <p className="px-1 py-1 text-sm text-danger">{error}</p>
           ) : !shown ? (
-            <LoaderCircle className="mx-auto my-2 size-5 animate-spin text-fg-3" />
+            <LoadingBlock rows={2} title={false} size="sm" />
           ) : !shown.length ? (
             <p className="px-1 py-1 text-sm text-fg-3">Для этой игры сохранённых ростеров нет.</p>
           ) : (

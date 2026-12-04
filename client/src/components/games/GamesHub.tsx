@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Gift, Sparkles, Trophy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ErrorNote, GameTopBar, RewardCodeCard, TierStrip } from "./common";
-import { DsButton, LimeHero, Skeleton } from "@/components/ui/ds";
+import { DsButton, LimeHero, Skeleton, SkeletonText } from "@/components/ui/ds";
 import { errorText, useMinigames, oswald } from "./helpers";
 import { PixelSprite } from "./pixel/PixelSprite";
 import { eggSprite } from "./eggScene";
@@ -59,7 +59,7 @@ export default function GamesHub() {
               <span className="block text-[15px] font-semibold">Мои награды</span>
               <span className="block truncate text-[12.5px] text-fg-2">
                 {rewards.isLoading
-                  ? "Загружаем…"
+                  ? <SkeletonText className="w-48" />
                   : activeRewards.length
                     ? `Активных: ${activeRewards.length} — покажите код администратору`
                     : "Пока нет активных наград"}

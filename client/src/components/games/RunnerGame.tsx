@@ -157,7 +157,7 @@ export default function RunnerGame() {
               {meters} м
             </div>
             {phase === "playing" && nextTier && (
-              <div className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-[12px] text-white/80">
+              <div className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-[12px] text-fg">
                 {nextTier.label} · {nextTier.minScore} м
               </div>
             )}

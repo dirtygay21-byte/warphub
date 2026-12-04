@@ -1,3 +1,4 @@
+import { SkeletonText } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGlossary } from '../../data';
@@ -151,7 +152,7 @@ function RulePopover({ anchor, source, onClose }: { anchor: DOMRect; source: Rul
       className="fade-enter fixed z-[60] flex flex-col overflow-hidden rounded-xl border border-accent/30 bg-app-elevated shadow-2xl shadow-black/60">
       <div className="flex items-center gap-2 border-b border-white/[0.08] px-3 py-1.5">
         {stack.length > 0 && <IconButton icon="back" label={tt('Назад', 'Back')} onClick={() => setStack((s) => s.slice(0, -1))} className="size-7" />}
-        <p className="min-w-0 flex-1 truncate">{shown ? <Head shown={shown} /> : <span className="text-[13px] text-fg-3">{tt('Загрузка…', 'Loading…')}</span>}</p>
+        <p className="min-w-0 flex-1 truncate">{shown ? <Head shown={shown} /> : <SkeletonText className="w-32" />}</p>
         {shown?.kind === 'hit' && shown.hit.kind === 'ability' && shown.hit.ability.num && <span className="shrink-0 text-[12px] text-fg-3">{shown.hit.ability.num}</span>}
         <IconButton icon="close" label={tt('Закрыть', 'Close')} onClick={onClose} className="size-7" />
       </div>

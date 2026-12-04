@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from '@/components/ui/ds';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { applyKtEvent, createKtState, KT_GAME_SCHEMA, ktUndoTarget, replayKt, totalKtVp, type KtEvent, type KtEventBody, type KtState, type KtPloyType, type Op, type Seat } from '../../ktgame';
 import { newSeed } from '../../game/rng';
@@ -552,7 +553,7 @@ function Player({ state, seat, roster, rosterName, tacOpName, reveal, dispatch }
   return (
     <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
       <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white/90">
+        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg">
           {seatName(seat)} · {rosterName}
         </p>
         <RosterButton rosterId={p.rosterId} />
@@ -762,7 +763,7 @@ function Shell({ onBack, undo, master, onMaster, children }: { onBack: () => voi
 }
 
 function Spinner() {
-  return <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  return <LoadingBlock rows={4} className="mt-6" />;
 }
 
 // ---------- режим мастера и карта (07.11.2026) ----------
@@ -897,7 +898,7 @@ function PloysPanel({ state, seat, roster, dispatch }: { state: KtState; seat: S
               }}
               className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left"
             >
-              <span className="min-w-0 flex-1 text-[13px] font-semibold text-white/90">{ploy.name}</span>
+              <span className="min-w-0 flex-1 text-[13px] font-semibold text-fg">{ploy.name}</span>
               {used && <span className="shrink-0 rounded-md bg-accent/15 px-1.5 py-0.5 text-[12px] font-semibold text-accent">использована · {used.cp} CP</span>}
               <Icon name="down" className={cx('size-4 shrink-0 text-fg-3 transition', isOpen && 'rotate-180')} />
             </button>

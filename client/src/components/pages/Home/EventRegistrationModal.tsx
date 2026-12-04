@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from "@/components/ui/ds";
 import { getEventById, registerForEvent } from "@/apiUtils/events";
 import ContentImage from "@/components/ui/ContentImage";
 import SeatCountControl from "@/components/pages/Home/Stages/TableSelection/SeatCountControl";
@@ -104,7 +105,7 @@ export default function EventRegistrationModal({
             onClick={handleClose}
             disabled={registerMutation.isPending}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors active:bg-white/10 disabled:opacity-60"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors active:bg-white/10 disabled:opacity-60"
           >
             <X className="size-4" />
           </button>
@@ -112,9 +113,7 @@ export default function EventRegistrationModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {eventQuery.isLoading && (
-            <div className="flex min-h-48 items-center justify-center py-10">
-              <LoaderCircle className="size-8 animate-spin text-accent" />
-            </div>
+            <LoadingBlock rows={3} className="py-4" />
           )}
 
           {eventQuery.isError && (

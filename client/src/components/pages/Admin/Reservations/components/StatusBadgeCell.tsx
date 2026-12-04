@@ -76,7 +76,7 @@ export function StatusBadgeCell({
                   setOpen(false);
                   onActionSelect(action);
                 }}
-                className="flex w-full items-center px-3 py-2 text-left text-sm text-white/85 transition-colors hover:bg-white/5"
+                className="flex w-full items-center px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-white/5"
               >
                 <span
                   className={clsx(

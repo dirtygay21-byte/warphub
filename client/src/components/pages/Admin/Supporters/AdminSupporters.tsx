@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { SUPPORTER_LABELS, type SupporterTitle } from "@/apiUtils/progress";
 import { listSupporters, searchSupporterCandidates, setSupporterTitle, type SupporterRow } from "@/apiUtils/supporters";
 import { inputClassName } from "@/components/booking/FormControls";
@@ -5,7 +6,7 @@ import { formatClub } from "@/utils/clubTime";
 import { haptic } from "@/utils/haptic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { LoaderCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 
 const TITLES: SupporterTitle[] = ["flame", "crown", "banner"];
@@ -44,7 +45,7 @@ export default function AdminSupporters() {
       {query && (
         <section className="mt-4 space-y-3">
           {search.isLoading ? (
-            <LoaderCircle className="size-6 animate-spin text-accent" />
+            <LoadingBlock rows={2} title={false} />
           ) : (search.data ?? []).length === 0 ? (
             <p className="text-sm text-fg-2">Никого не нашли. Игрок должен хотя бы раз открыть приложение.</p>
           ) : (
@@ -55,7 +56,7 @@ export default function AdminSupporters() {
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">Сейчас со званием</h2>
       {list.isLoading ? (
-        <LoaderCircle className="size-6 animate-spin text-accent" />
+        <LoadingBlock rows={2} title={false} />
       ) : list.isError ? (
         <p className="text-sm text-danger">Не удалось загрузить: {list.error.message}</p>
       ) : (list.data ?? []).length === 0 ? (

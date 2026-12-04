@@ -74,7 +74,7 @@ export function ScoreRows({
                         <span className={cx('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border', on ? 'border-accent bg-accent text-black' : 'border-white/30')}>
                           {on && <Icon name="check" className="size-3.5" strokeWidth={3} />}
                         </span>
-                        <span className="text-[13px] leading-snug text-white/85">{row.text}</span>
+                        <span className="text-[13px] leading-snug text-fg">{row.text}</span>
                       </button>
                       <span className="shrink-0 text-right">
                         <span className="font-display block text-base font-semibold leading-none">

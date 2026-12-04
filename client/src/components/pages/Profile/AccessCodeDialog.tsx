@@ -121,7 +121,7 @@ export function AccessCodeDialog({
         <button
           type="button"
           onClick={onClose}
-          className="mt-1 w-full rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-semibold text-white/80 transition-colors active:bg-white/10"
+          className="mt-1 w-full rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-semibold text-fg transition-colors active:bg-white/10"
         >
           Закрыть
         </button>

@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadKtGame, loadWarcryGame } from '../../data';
 import type { KtRoster } from '../../kt/roster';
@@ -266,4 +267,4 @@ function SourceLink({ data }: { data: SkirmishGameData }) {
 function Shell({ onBack, title, children }: { onBack: () => void; title: string; children: ReactNode }) {
   return <div className="tg-safe-top mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-5"><header className="mb-4 flex items-end gap-3"><IconButton icon="back" label="Назад" onClick={onBack} className="mb-0.5 size-9" /><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">WarpBuilder</p><h1 className="font-display mt-1 text-3xl font-semibold uppercase leading-none">{title} · игра</h1></div><FullscreenButton className="mb-0.5 ml-auto" /></header>{children}</div>;
 }
-function Spinner() { return <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />; }
+function Spinner() { return <LoadingBlock rows={4} className="mt-6" />; }

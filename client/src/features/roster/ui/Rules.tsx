@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadFaction } from '../data';
 import type { DataIndex, Detachment, FactionData, Stratagem } from '../engine/types';
@@ -192,7 +193,7 @@ export function Rules({
                     >
                       <span className="font-display w-6 text-sm font-semibold text-accent/80 tabular-nums">{n}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-semibold text-white/90">{en ? anchor.replace(/-1$/, '').replace(/-/g, ' ') : title}</span>
+                        <span className="block text-[15px] font-semibold text-fg">{en ? anchor.replace(/-1$/, '').replace(/-/g, ' ') : title}</span>
                         {!en && <span className="block text-[12px] text-fg-3">{anchor.replace(/-1$/, '').replace(/-/g, ' ')}</span>}
                       </span>
                       <span className="text-fg-3">↗</span>
@@ -250,7 +251,7 @@ export function Rules({
           {error ? (
             <p className="mt-8 text-center text-sm text-fg-3">{error}</p>
           ) : !faction ? (
-            <div className="mx-auto mt-12 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+            <LoadingBlock rows={3} title={false} className="mt-6" />
           ) : groups.length === 0 ? (
             <p className="mt-8 text-center text-sm text-fg-3">{t('В этой фазе стратагем нет.', 'No Stratagems in this phase.')}</p>
           ) : (
@@ -286,7 +287,7 @@ function GlossaryTab({ g }: { g: Glossary | null }) {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<GlossaryGroup | 'all'>('all');
   const all = useMemo(() => (g ? glossaryEntries(g) : []), [g]);
-  if (!g) return <div className="mx-auto mt-10 size-6 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  if (!g) return <LoadingBlock rows={3} title={false} className="mt-6" />;
   const hits = all
     .map((e) => ({ e, hit: matchGlossary(e, q) }))
     .filter((x) => x.hit && (group === 'all' || x.e.group === group))
@@ -346,7 +347,7 @@ function StratCard({ s, ru, g }: { s: Stratagem; ru: RuText | null; g: Glossary 
     <li className="rounded-2xl border border-white/10 bg-white/[0.03]">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-start gap-3 px-3.5 py-3 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold leading-tight text-white/90">{ru ? ruName(ru.name, s.name) : s.name}</span>
+          <span className="block text-[15px] font-semibold leading-tight text-fg">{ru ? ruName(ru.name, s.name) : s.name}</span>
           <span className="mt-0.5 block text-[12px] text-fg-3">
             {[en ? s.turn : TURN_RU[s.turn] ?? s.turn, s.phase, isWarphub(ru) ? WARPHUB_LABEL : ''].filter(Boolean).join(' · ')}
           </span>
@@ -372,7 +373,7 @@ function Select({ value, onChange, children }: { value: string; onChange: (v: st
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-white/90 outline-none focus:border-accent/60 [&>option]:bg-[#1b1b18]"
+      className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-semibold text-fg outline-none focus:border-accent/60 [&>option]:bg-[#1b1b18]"
     >
       {children}
     </select>

@@ -132,7 +132,7 @@ export default function AdminWarhammer() {
           ))}
         </div>
       ) : dayQuery.isError || !day ? (
-        <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+        <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
           Не удалось загрузить данные: {dayQuery.error?.message}
         </p>
       ) : (
@@ -297,7 +297,7 @@ function SummaryTile({
 
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+    <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
       {children}
     </p>
   );
@@ -425,7 +425,7 @@ function PlayerRow({
           <button
             type="button"
             onClick={() => setMoving(true)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-xs font-semibold text-white/80 active:bg-white/10"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-xs font-semibold text-fg active:bg-white/10"
           >
             <Repeat className="size-3.5" />
             Пересадить
@@ -456,7 +456,7 @@ function PlayerRow({
                 setMoving(false);
                 moveMutation.reset();
               }}
-              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/80"
+              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-fg"
             >
               Отмена
             </button>

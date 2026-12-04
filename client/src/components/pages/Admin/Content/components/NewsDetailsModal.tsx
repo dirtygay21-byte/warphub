@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   createAdminNews,
   deleteAdminNews,
@@ -278,7 +279,7 @@ export default function NewsDetailsModal({
             onClick={handleClose}
             disabled={saveMutation.isPending || deleteMutation.isPending}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors active:bg-white/10 disabled:opacity-60"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors active:bg-white/10 disabled:opacity-60"
           >
             <X className="size-4" />
           </button>
@@ -286,9 +287,7 @@ export default function NewsDetailsModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!isCreate && newsQuery.isLoading && (
-            <div className="flex min-h-48 items-center justify-center py-10">
-              <LoaderCircle className="size-8 animate-spin text-accent" />
-            </div>
+            <LoadingBlock rows={3} className="py-4" />
           )}
 
           {!isCreate && newsQuery.isError && (
@@ -358,7 +357,7 @@ export default function NewsDetailsModal({
                 <button
                   type="button"
                   onClick={() => setIsCropEditorOpen(true)}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-white/10"
                 >
                   <ImageIcon className="size-4" />
                   Настроить отображение

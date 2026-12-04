@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { uploadAdminFile } from "@/apiUtils/admin";
 import {
   audienceSize,
@@ -194,7 +195,7 @@ function BroadcastsTab({ canEdit }: { canEdit: boolean }) {
           <Plus className="size-4" /> Новая рассылка
         </button>
       )}
-      {list.isLoading && <p className="text-sm text-fg-3">Загружаем…</p>}
+      {list.isLoading && <LoadingBlock rows={3} title={false} />}
       {list.data?.length === 0 && <p className="text-sm text-fg-3">Рассылок пока нет.</p>}
       {act.isError && <p className="text-sm text-red-300">{(act.error as Error).message}</p>}
       {list.data?.map((b) => (
@@ -520,7 +521,7 @@ const GROUPS: { id: NotificationGroup; title: string }[] = [
 
 function AutoTab({ catalog, loading }: { catalog?: NotificationCatalog; loading: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
-  if (loading || !catalog) return <p className="text-sm text-fg-3">Загружаем…</p>;
+  if (loading || !catalog) return <LoadingBlock rows={4} title={false} size="sm" />;
   return (
     <div className="space-y-5">
       {GROUPS.map((g) => (
@@ -701,7 +702,7 @@ function LogTab({ catalog }: { catalog?: NotificationCatalog }) {
         </div>
       )}
       <p className="text-[12px] text-fg-3">«Доставлено / отправлено». В очереди — объявления, которые ждут утра или своей очереди.</p>
-      {log.isLoading && <p className="text-sm text-fg-3">Загружаем…</p>}
+      {log.isLoading && <LoadingBlock rows={4} title={false} size="sm" />}
       <ul className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-app-elevated">
         {log.data?.rows.map((r) => (
           <li key={r.id} className="px-3 py-2.5 text-[13px]">
@@ -725,7 +726,7 @@ function SettingsTab({ catalog }: { catalog?: NotificationCatalog }) {
     mutationFn: saveNotificationConfig,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notification-catalog"] }),
   });
-  if (!value) return <p className="text-sm text-fg-3">Загружаем…</p>;
+  if (!value) return <LoadingBlock rows={3} title={false} size="sm" />;
   const hours = Array.from({ length: 24 }, (_, h) => h);
   const canEdit = catalog?.canEdit ?? false;
   const images = value.images ?? true;

@@ -1,9 +1,10 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { createPartnerCard, deletePartnerCard, fetchPartnerMetadata, getAdminPartners, updatePartnerCard, updatePartnerSettings, type PartnerCard, type PartnerCardInput, type PartnerLane, type PartnerSettings } from "@/apiUtils/partners";
 import { inputClassName } from "@/components/booking/FormControls";
 import { haptic } from "@/utils/haptic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowDown, ArrowUp, Edit2, Eye, EyeOff, LoaderCircle, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Edit2, Eye, EyeOff, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 export default function AdminPartners() {
@@ -52,7 +53,7 @@ export default function AdminPartners() {
 
       {editor && <CardEditor key={`${editor.mode}-${editor.card?.id ?? editor.lane}`} mode={editor.mode} lane={editor.lane} card={editor.card} onClose={closeEditor} onSaved={saved} />}
 
-      {query.isLoading ? <div className="flex justify-center py-8"><LoaderCircle className="size-7 animate-spin text-accent" /></div> : query.isError ? (
+      {query.isLoading ? <LoadingBlock rows={3} /> : query.isError ? (
         <div className="rounded-2xl border border-white/10 bg-app-elevated p-4 text-center"><p className="text-sm text-fg-2">Не удалось загрузить карточки.</p><button type="button" onClick={() => query.refetch()} className="ds-press mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-foreground"><RefreshCw className="size-4" />Повторить</button></div>
       ) : (
         ([1, 2] as PartnerLane[]).map((lane) => {
@@ -154,7 +155,7 @@ function CardEditor({ mode, lane, card, onClose, onSaved }: { mode: "create" | "
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium sm:col-span-2">Ссылка на миниатюру<input value={form.url} onChange={(event) => set("url", event.target.value)} className={inputClassName} placeholder="https://…" inputMode="url" /></label>
         <div className="sm:col-span-2 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={!form.url.trim() || metadata.isPending} onClick={() => metadata.mutate()} className="ds-press inline-flex min-h-10 items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 text-sm font-semibold text-accent disabled:opacity-50"><RefreshCw className={clsx("size-4", metadata.isPending && "animate-spin")} />{metadata.isPending ? "Загружаем…" : "Заполнить по ссылке"}</button>
+          <button type="button" disabled={!form.url.trim() || metadata.isPending} onClick={() => metadata.mutate()} className="ds-press inline-flex min-h-10 items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 text-sm font-semibold text-accent disabled:opacity-50"><RefreshCw className={clsx("size-4", metadata.isPending && "animate-spin")} />{metadata.isPending ? "Заполняем…" : "Заполнить по ссылке"}</button>
           {metadataError && <p className="text-sm text-danger">{metadataError}</p>}
         </div>
         <label className="text-sm font-medium">Лента<select value={form.lane} onChange={(event) => set("lane", Number(event.target.value) as PartnerLane)} className={inputClassName}><option value={1}>Партнёр 1</option><option value={2}>Партнёр 2</option></select></label>
