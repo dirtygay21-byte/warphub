@@ -27,6 +27,7 @@ import clsx from "clsx";
 import { Filter, LoaderCircle, RefreshCw, Shield } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ExtendReservationDialog } from "./components/ExtendReservationDialog";
+import { AttentionBlock } from "./components/AttentionBlock";
 import { NotificationCheck } from "./components/NotificationCheck";
 import { ReservationsFilters } from "./components/ReservationsFilters";
 import { ReservationsPagination } from "./components/ReservationsPagination";
@@ -324,6 +325,7 @@ export default function AdminReservations() {
 
   return (
     <div className="px-4 py-3 pb-28 text-white sm:px-6">
+      <AttentionBlock />
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-[28px] font-semibold uppercase leading-none">Все записи</h1>

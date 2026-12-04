@@ -9,6 +9,7 @@ import {
   saveMinigameSettings,
 } from '../minigames/service';
 import { handleMinigame } from '../minigames/http';
+import { getAdminAttention } from './attention';
 import { adminAdjustPoints, adminFindPlayers, getPointsHistory } from '../minigames/cards';
 import { adminMiddleware } from '../../plugins/admin-middleware';
 import { getClubArmyCalendar } from '../booking/club-armies';
@@ -617,6 +618,9 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
       detail: { tags: ['Admin'], summary: 'Решить спор: a / b / draw — засчитать, void — не учитывать' },
     },
   )
+  .get('/attention', async () => getAdminAttention(), {
+    detail: { tags: ['Admin'], summary: '«Требует внимания»: споры лиги, сбои уведомлений, застрявшая очередь, одиночки за столами на сегодня/завтра, брони столов на сутки' },
+  })
   .get('/club-armies', async () => getClubArmyCalendar(), {
     detail: { tags: ['Admin'], summary: 'Календарь армий клуба на 14 дней (кто и когда берёт армию / команду / варбанду клуба)' },
   })

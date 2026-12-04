@@ -525,3 +525,13 @@ export const getAdminReservationsCount = async (categories: string): Promise<num
   const data = await apiRequest<{ count?: number }>(`/admin/reservations/count?${new URLSearchParams({ categories })}`);
   return typeof data?.count === "number" ? data.count : 0;
 };
+
+/** «Требует внимания» на входе в админку (только полные администраторы; кураторам — 403). */
+export type AdminAttentionKey = "disputes" | "notify_errors" | "outbox_stuck" | "open_games" | "holds_24h";
+export type AdminAttention = {
+  generatedAt: string;
+  items: { key: AdminAttentionKey; count: number; to: string }[];
+  blockedBot24h: number;
+};
+
+export const getAdminAttention = () => apiRequest<AdminAttention>("/admin/attention");
