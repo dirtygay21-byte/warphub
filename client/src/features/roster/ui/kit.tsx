@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { haptic, pushOverlay } from '../telegram';
 import { cx } from './util';
 import { useT } from './common/i18n';
@@ -122,7 +122,25 @@ export function Sheet({ open, onClose, title, children, footer, tall }: { open: 
       pop();
     };
   }, [open, onClose]);
+  // свайп вниз за полоску или заголовок закрывает шторку (анимации 2.0): ниже 80 px — закрыть, иначе вернуть
+  const [drag, setDrag] = useState<{ y0: number; dy: number } | null>(null);
   if (!open) return null;
+  const dragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, input, a')) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ y0: e.clientY, dy: 0 });
+  };
+  const dragMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag) setDrag({ y0: drag.y0, dy: Math.max(0, e.clientY - drag.y0) });
+  };
+  const dragEnd = () => {
+    if (drag && drag.dy > 80) {
+      haptic.tap();
+      onClose();
+    }
+    setDrag(null);
+  };
+  const dy = drag?.dy ?? 0;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal>
       <div className="fade-enter absolute inset-0 bg-black/70 backdrop-blur-[2px]" onClick={onClose} />
@@ -131,11 +149,14 @@ export function Sheet({ open, onClose, title, children, footer, tall }: { open: 
           'sheet-enter relative flex w-full max-w-lg flex-col rounded-t-3xl border border-white/10 bg-app-elevated sm:rounded-3xl lg:max-w-xl',
           tall ? 'h-[92dvh] sm:h-[85dvh]' : 'max-h-[88dvh]',
         )}
+        style={{ transform: dy ? `translateY(${dy}px)` : undefined, transition: drag ? 'none' : 'transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1)' }}
       >
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
-        <div className="flex items-center gap-3 px-4 pb-2 pt-3">
-          <h2 className="font-display min-w-0 flex-1 truncate text-lg font-semibold uppercase">{title}</h2>
-          <IconButton icon="close" label={t('Закрыть', 'Close')} onClick={onClose} className="size-9" />
+        <div className="touch-none select-none" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
+          <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
+          <div className="flex items-center gap-3 px-4 pb-2 pt-3">
+            <h2 className="font-display min-w-0 flex-1 truncate text-lg font-semibold uppercase">{title}</h2>
+            <IconButton icon="close" label={t('Закрыть', 'Close')} onClick={onClose} className="size-9" />
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
         {footer && <div className="border-t border-white/10 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
@@ -240,7 +261,7 @@ export function PointsBar({ used, limit, unit }: { used: number; limit: number; 
   return (
     <div className="mt-2.5">
       <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-        <div className={cx('h-full rounded-full transition-[width] duration-300', over ? 'bg-danger' : 'bg-accent')} style={{ width: `${pct}%` }} />
+        <div className={cx('h-full rounded-full transition-[width,background-color] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none', over ? 'bg-danger' : 'bg-accent')} style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-1.5 flex justify-between text-[12px] font-semibold tabular-nums">
         <span className={over ? 'text-danger' : used === limit ? 'text-accent' : 'text-fg-2'}>

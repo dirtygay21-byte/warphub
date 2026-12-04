@@ -208,6 +208,10 @@ body {
   .ds-fill {
     animation: ds-fill 5s linear both;
   }
+  /* предупреждение (перебор очков): встряхивается один раз */
+  .ds-shake {
+    animation: ds-shake 360ms ease-out;
+  }
   /* значок выбранного раздела нижнего меню подпрыгивает */
   .ds-bounce {
     animation: ds-bounce 360ms var(--ease-out-soft);
@@ -225,6 +229,13 @@ body {
 @keyframes ds-pop-back {
   from { opacity: 0; transform: translateX(-24px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes ds-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
 }
 @keyframes ds-fill {
   from { transform: scaleX(0); }
@@ -266,7 +277,7 @@ body {
 
 /* «Уменьшить движение» в системе — без анимаций */
 @media (prefers-reduced-motion: reduce) {
-  .ds-press, .ds-enter, .ds-sheet, .ds-fade, .ds-shimmer, .ds-pop, .ds-stagger > *, .ds-leaving, .ds-leaving .ds-sheet, .ds-bounce {
+  .ds-press, .ds-enter, .ds-sheet, .ds-fade, .ds-shimmer, .ds-pop, .ds-stagger > *, .ds-leaving, .ds-leaving .ds-sheet, .ds-bounce, .ds-shake {
     animation: none !important;
     transition: none !important;
   }

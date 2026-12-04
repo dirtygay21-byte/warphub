@@ -4,11 +4,55 @@
  */
 import { RosterCardPhotos, UnitPhotoBlock, UnitThumbButton } from './UnitPhoto';
 import type { PhotoItem } from '../../photoList';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { haptic } from '../../telegram';
 import { Button, Icon, IconButton, PointsBar, Sheet, Tag } from '../kit';
 import { cx, fmtPts } from '../util';
 import { useT } from './i18n';
+import { motion } from 'motion/react';
+import { useCountUp } from '@/hooks/useCountUp';
+
+/**
+ * Отряд в списке ростера (анимации 2.0): новый въезжает слева, убранный схлопывается (240 ms).
+ * Список оборачивается в <AnimatePresence initial={false}> — при открытии ростера ничего не анимируется.
+ * «Уменьшить движение» выключает через MotionConfig (EffectsRoot).
+ */
+export function ListItemMotion({ children }: { children: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+      transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Крупное число очков в шапке редактора (анимации 2.0): досчитывается при добавлении/удалении отряда (400 ms);
+ * перебор лимита — красное, встряхивается один раз и вибрация «ошибка» (только в момент перехода через лимит).
+ */
+export function BigPoints({ value, over }: { value: number; over: boolean }) {
+  const shown = useCountUp(value, 400);
+  const wasOver = useRef(over);
+  useEffect(() => {
+    if (over && !wasOver.current) haptic.error();
+    wasOver.current = over;
+  }, [over]);
+  return (
+    <span
+      key={over ? 'over' : 'ok'}
+      className={cx(
+        'font-display text-[32px] font-semibold leading-none tabular-nums transition-colors duration-200 max-[359px]:text-[26px]',
+        over ? 'ds-shake text-danger' : 'text-white',
+      )}
+    >
+      {fmtPts(shown)}
+    </span>
+  );
+}
 
 /** Карточка ростера в списке: название, подпись, метки, очки справа, меню. */
 export function RosterCard({
@@ -236,7 +280,7 @@ export function EditorHeader({
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
         <p className="flex min-w-0 items-baseline gap-1.5">
-          <span className={cx('font-display text-[32px] font-semibold leading-none tabular-nums max-[359px]:text-[26px]', over ? 'text-danger' : 'text-white')}>{fmtPts(big)}</span>
+          <BigPoints value={big} over={over} />
           {bigLimit != null && <span className="whitespace-nowrap text-sm text-fg-3">/ {fmtPts(bigLimit)}</span>}
           {bigUnit && <span className="whitespace-nowrap text-sm text-fg-3">{bigUnit}</span>}
         </p>
