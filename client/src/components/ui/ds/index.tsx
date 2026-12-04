@@ -6,7 +6,7 @@
  */
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { haptic } from "@/utils/haptic";
 import { formatClub } from "@/utils/clubTime";
 
@@ -205,6 +205,37 @@ export function Collapse({ open, children, className }: { open: boolean; childre
         {seen && children}
       </div>
     </div>
+  );
+}
+
+/**
+ * Лаймовый всплеск искр (анимации 2.0): успех записи, новая награда. Только при «Ярких эффектах» (fx-strong-only).
+ * Слой — по центру родителя (родитель — relative); `rx`/`ry` — как далеко разлетаются искры, px.
+ */
+const SPARK_ANGLES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
+export function SparkBurst({ rx = 120, ry = 80, delayMs = 0, className }: { rx?: number; ry?: number; delayMs?: number; className?: string }) {
+  return (
+    <span aria-hidden="true" className={clsx("fx-strong-only pointer-events-none absolute inset-0", className)}>
+      {SPARK_ANGLES.map((deg, i) => {
+        const rad = (deg * Math.PI) / 180;
+        const far = i % 2 === 0 ? 1 : 0.7;
+        return (
+          <span
+            key={deg}
+            className="spark"
+            style={
+              {
+                "--sx": `${Math.round(Math.cos(rad) * rx * far)}px`,
+                "--sy": `${Math.round(Math.sin(rad) * ry * far)}px`,
+                animationDelay: `${delayMs + (i % 3) * 30}ms`,
+                width: i % 2 === 0 ? 8 : 6,
+                height: i % 2 === 0 ? 8 : 6,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </span>
   );
 }
 

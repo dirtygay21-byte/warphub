@@ -70,6 +70,11 @@ export default function Header() {
 
         {isHomeRoute && currentStage === "Home" && (
           <>
+            {/* фон «варп» (анимации 2.0): два пятна лаймового света медленно дрейфуют за шапкой; только «Яркие эффекты» */}
+            <span aria-hidden="true" className="fx-strong-only pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+              <span className="warp-glow warp-glow-a" />
+              <span className="warp-glow warp-glow-b" />
+            </span>
             {/* лаймовый концепт (15.11.2026): логотип и название клуба, приветствие справа */}
             <img src={s3Url("logo.png")} alt="" className="size-9 lg:hidden" />
             <h1 className="font-display text-[20px] font-semibold uppercase tracking-[0.04em] text-fg">WarpHub</h1>

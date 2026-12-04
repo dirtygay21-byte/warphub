@@ -385,6 +385,17 @@ export async function getNearestUpcomingEvent(): Promise<
   return loadPublicEventView(event);
 }
 
+/** Ближайшие ивенты для карусели на главной (анимации 2.0): ещё не начались, по дате, со свободными местами. */
+export async function listUpcomingPublicEvents(limit = 5): Promise<PublicEventView[]> {
+  const rows = await db
+    .select()
+    .from(eventsTable)
+    .where(gt(eventsTable.startsAt, new Date()))
+    .orderBy(asc(eventsTable.startsAt))
+    .limit(Math.max(1, Math.min(limit, 10)));
+  return Promise.all(rows.map((row) => loadPublicEventView(row)));
+}
+
 export async function registerForEvent(
   userId: string,
   eventId: number,

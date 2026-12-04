@@ -8,7 +8,9 @@ import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { hoursLabel } from "@/utils/slots";
 import { getServiceDetailsMeta } from "./ServiceDetails/utils";
 import { formatSelectedDate } from "@/utils/date";
-import { DsButton, LimeHero, SkeletonText } from "@/components/ui/ds";
+import { DsButton, LimeHero, SkeletonText, SparkBurst } from "@/components/ui/ds";
+import { useEffect } from "react";
+import { haptic } from "@/utils/haptic";
 import { ConfirmTicket } from "@/components/booking/ConfirmTicket";
 import { s3Url } from "@/utils/s3utils";
 import { pluralizeRu } from "@/utils/plural";
@@ -50,6 +52,15 @@ export default function ConfirmationStage({
   });
 
   const isSuccess = status !== "Error";
+  // вибрация: успех — в момент штампа на билете (2.4 с), ошибка — сразу (анимации 2.0)
+  useEffect(() => {
+    if (!isSuccess) {
+      haptic.error();
+      return;
+    }
+    const timer = window.setTimeout(() => haptic.ok(), 2400);
+    return () => window.clearTimeout(timer);
+  }, [isSuccess]);
   const time = lastBooking?.startsAt
     ? formatClubTimeRange(lastBooking.startsAt, lastBooking.endsAt)
     : "—";
@@ -89,7 +100,10 @@ export default function ConfirmationStage({
             <h2 className="font-display text-[34px] font-bold uppercase leading-none">{lastBooking?.joined ? "Ты в игре!" : "Ты записан!"}</h2>
             <p className="cf-late mt-2 text-sm text-fg-2">Мы напомним тебе за 1 час до начала игры.</p>
           </div>
-          <div className="mt-4">
+          <div className="relative mt-4">
+            {/* в момент штампа (2.4 с) из-за билета разлетаются лаймовые искры, вибрация «успех» */}
+            <SparkBurst rx={190} ry={130} delayMs={2400} />
+            <div className="relative">
             <ConfirmTicket
               image={apiService?.slug ? s3Url(`services/${apiService.slug}.webp`) : null}
               kicker={serviceQuery.isLoading ? <SkeletonText className="w-32" /> : [activity ?? discipline ?? "Запись", placeLabel].filter(Boolean).join(" · ")}
@@ -110,6 +124,7 @@ export default function ConfirmationStage({
                 )
               }
             />
+            </div>
           </div>
         </>
       ) : (

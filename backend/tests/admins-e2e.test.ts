@@ -139,3 +139,16 @@ describe('needs attention (D2)', () => {
     expect(Number.isInteger(r.json.blockedBot24h)).toBe(true);
   });
 });
+
+describe('upcoming events for the home carousel (motion 2.0)', () => {
+  test('list of not-yet-started events with free seats', async () => {
+    const r = await api('GET', '/events/upcoming', T.newbie);
+    expect(r.status).toBe(200);
+    expect(Array.isArray(r.json)).toBe(true);
+    expect(r.json.length).toBeLessThanOrEqual(5);
+    for (const e of r.json) {
+      expect(typeof e.freeSeats).toBe('number');
+      expect(new Date(e.startsAt).getTime()).toBeGreaterThan(Date.now());
+    }
+  });
+});

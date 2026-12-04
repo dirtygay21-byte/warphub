@@ -204,6 +204,10 @@ body {
   .ds-tab {
     animation: ds-fade 180ms ease backwards;
   }
+  /* полоска времени до следующего баннера карусели (длительность — style animation-duration) */
+  .ds-fill {
+    animation: ds-fill 5s linear both;
+  }
   /* значок выбранного раздела нижнего меню подпрыгивает */
   .ds-bounce {
     animation: ds-bounce 360ms var(--ease-out-soft);
@@ -221,6 +225,10 @@ body {
 @keyframes ds-pop-back {
   from { opacity: 0; transform: translateX(-24px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes ds-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @keyframes ds-bounce {
   0% { transform: none; }
@@ -319,6 +327,51 @@ body {
   from { opacity: 0; transform: translateY(14px) scale(0.985); }
   to { opacity: 1; transform: none; }
 }
+/* фон «варп» в шапке главной (анимации 2.0): только transform, циклы 12 и 16 с; слой — .fx-strong-only */
+.warp-glow {
+  position: absolute;
+  inset: -120% -40%;
+  will-change: transform;
+}
+.warp-glow-a {
+  background: radial-gradient(22% 30% at 28% 50%, rgb(var(--color-accent) / 0.16), rgb(var(--color-accent) / 0) 70%);
+  animation: warp-drift-a 12s ease-in-out infinite;
+}
+.warp-glow-b {
+  background: radial-gradient(20% 28% at 74% 52%, rgb(var(--color-accent) / 0.08), rgb(var(--color-accent) / 0) 70%);
+  animation: warp-drift-b 16s ease-in-out infinite;
+}
+@keyframes warp-drift-a {
+  0%, 100% { transform: translate(-6%, -4%) scale(1); }
+  50% { transform: translate(6%, 4%) scale(1.15); }
+}
+@keyframes warp-drift-b {
+  0%, 100% { transform: translate(5%, 3%) scale(1.08); }
+  50% { transform: translate(-5%, -3%) scale(0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .warp-glow { animation: none; }
+}
+
+/* лаймовый всплеск искр (успех записи, новая награда); слой — .fx-strong-only, задержка — style animation-delay */
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  background: rgb(var(--color-accent));
+  pointer-events: none;
+  animation: spark-fly 700ms var(--ease-out-soft) both;
+}
+@keyframes spark-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1); }
+}
+
 /* вспышка-кольцо вокруг значка (успех, новый ранг); слой — .fx-strong-only */
 .fx-burst {
   pointer-events: none;

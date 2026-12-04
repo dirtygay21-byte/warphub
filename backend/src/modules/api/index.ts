@@ -27,6 +27,7 @@ import {
 import {
   getEventById,
   getNearestUpcomingEvent,
+  listUpcomingPublicEvents,
   listEvents,
   registerForEvent,
   cancelEventRegistration,
@@ -366,6 +367,23 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
         tags: ['Events'],
         summary: 'Предстоящие ивенты',
         description: 'Публичный список ивентов, которые ещё не завершились.',
+      },
+    },
+  )
+  .get(
+    '/events/upcoming',
+    async () => {
+      try {
+        return await listUpcomingPublicEvents(5);
+      } catch (error) {
+        return status(500, { error: (error as Error).message });
+      }
+    },
+    {
+      detail: {
+        tags: ['Events'],
+        summary: 'Ближайшие ивенты для карусели',
+        description: 'До 5 ивентов, которые ещё не начались, по дате; со свободными местами (freeSeats).',
       },
     },
   )
