@@ -122,7 +122,7 @@ function EventCarousel({ events, onOpen }: { events: Event[]; onOpen: (event: Ev
         className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-[18px]"
         aria-roledescription="карусель"
       >
-        {events.map((event, i) => (
+        {events.map((event) => (
           <div key={event.id} className="w-full shrink-0 snap-center">
             <EventCard event={event} onOpen={onOpen} />
           </div>
