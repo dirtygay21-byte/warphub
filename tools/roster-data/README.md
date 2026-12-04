@@ -77,6 +77,16 @@ AoS — `aos/index.json → lastUpdate`, wh-rules.ru — `40k/freshness-report.j
 С 23.10.2026 выгрузка Wahapedia для 40K приостановлена (`CLAUDE.md`): основной датированный источник — wh-rules.ru.
 Подробности по каждому шагу — в разделах ниже.
 
+**Обновление 04.12.2026 (по отчёту «Roster data source watch»).** Warcry: warcry_data 538fa21 (02.12.2026, «faq/advent-2026-ogors») —
+Ogor Mawtribes переработаны: 16 бойцов убраны (Gnoblar, Frost Sabre, Leadbelcher, Gutlord, Mournfang Riders, Skalg и др.), 8 добавлены
+(Grell Firefist, Glutton, Hunter, Sabrefang, Cleaver, Gutseer, Maulbeast Cavalry, Maulbeast Raider), у 4 изменены очки и профили
+(Butcher, Irongut, Tyrant, Bloodpelt Hunter), способности заменены; остальные 70 фракций без изменений. Базы — `warcry-bases.mjs --apply`
+(новые бойцы найдены в варскроллах AoS). Сохранённые варбанды с убранными бойцами показывают «Нет в данных» и кнопку «Убрать».
+Warmind: новый файл данных (`data-11e-91bad072…`), данные те же (1.6 от 19.11.2026); сверка по хешам всех 2231 юнитов и детачментов —
+изменился один юнит: Ravenwing Command Squad (роль Character → Mounted, ключевое слово Character убрано, цифры те же). Конфликт:
+на wh-rules.ru (основной источник) ключевое слово Character есть — в данных приложения оставлено по сайту; `warmind-compare` ключевые
+слова не сравнивает (0 новых расхождений).
+
 **Сверка 28.11.2026.** wh-rules.ru: последняя версия данных по-прежнему 995 (MFM 1.6, 16.10.2026); очки и детачменты всех 30
 фракций совпадают со снимком `whrules-995.json` (у CSM изменилось только тире в трёх названиях оружия). Сайт перешёл на приложение 2.12:
 карта модулей данных теперь в `builtinSource-*.js` (ключи `../data/<раздел>/<фракция>.js`) — `whrules-extract.js` и

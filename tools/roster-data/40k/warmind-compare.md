@@ -1,6 +1,6 @@
-# Сверка с Warmind — 2026-11-28
+# Сверка с Warmind — 2026-12-04
 
-Снимок `40k/warmind-11e.json` (BSData wh40k-11e-mfm · Munitorum Field Manual; скрипт entry-06b46c18d4df7bf828532be35904d32f.js + data-11e-0a761ba4e0da869b77b158d17089e390.js). Сравниваются цифры: очки, очки за копии, характеристики, оружие, Leader, DP и очки улучшений. Строит `scripts/warmind-compare.mjs`; данные приложения не меняются.
+Снимок `40k/warmind-11e.json` (BSData wh40k-11e-mfm · Munitorum Field Manual; скрипт entry-f5b279de1e179a36203a5d33217f8ff7.js + data-11e-91bad072dbf4a86fa8299ea8e74bb3b1.js). Сравниваются цифры: очки, очки за копии, характеристики, оружие, Leader, DP и очки улучшений. Строит `scripts/warmind-compare.mjs`; данные приложения не меняются.
 
 | Армия | Сопост. | Только у нас | Очки | За копии | Характ. | Оружие | Leader | DP | Улучш. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
