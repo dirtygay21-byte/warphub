@@ -17,7 +17,7 @@ describe('ops-guard: частота запросов', () => {
     const module = new Elysia().post('/reservations', () => ({ ok: true }));
     const limiter = new RateLimiter([{ name: 'b', method: 'POST', path: /^\/reservations$/, limit: 1, windowMs: 60_000 }]);
     const app = new Elysia().use(opsGuard({ limiter })).use(module);
-    const req = (path: string) => app.handle(new Request(`http://x${path}`, { method: 'POST', headers: { authorization: 'Bearer abc' } }));
+    const req = (path: string) => app.handle(new Request(`http://localhost${path}`, { method: 'POST', headers: { authorization: 'Bearer abc' } }));
     expect((await req('/reservations')).status).toBe(200);
     const blocked = await req('/api/reservations');
     expect(blocked.status).toBe(429);
@@ -40,10 +40,10 @@ describe('ops-guard: ошибки сервера', () => {
     const app = new Elysia()
       .use(opsGuard({ alert: (t) => alerts.push(t), burst: new ErrorBurst(2, 60_000, 60_000) }))
       .use(new Elysia().get('/boom', () => { throw new Error('db down'); }));
-    expect((await app.handle(new Request('http://x/boom'))).status).toBe(500);
-    expect((await app.handle(new Request('http://x/missing'))).status).toBe(404);
+    expect((await app.handle(new Request('http://localhost/boom'))).status).toBe(500);
+    expect((await app.handle(new Request('http://localhost/missing'))).status).toBe(404);
     expect(alerts.length).toBe(0);
-    await app.handle(new Request('http://x/boom'));
+    await app.handle(new Request('http://localhost/boom'));
     expect(alerts.length).toBe(1);
     expect(alerts[0]).toContain('GET /boom');
     expect(alerts[0]).toContain('db down');
