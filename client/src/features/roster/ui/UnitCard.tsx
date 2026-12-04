@@ -162,7 +162,7 @@ export function UnitCard({
           {issues.length > 0 && (
             <ul className="space-y-1.5">
               {issues.map((i, n) => (
-                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-red-200' : 'bg-warn/10 text-amber-200')}>
+                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-amber-200')}>
                   {i.message}
                 </li>
               ))}
@@ -252,7 +252,7 @@ export function UnitCard({
             <button
               type="button"
               onClick={onWarlord}
-              className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[13.5px] font-semibold text-white/85 active:bg-white/10"
+              className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[13.5px] font-semibold text-fg active:bg-white/10"
             >
               <Icon name="crown" className={cx('size-4', isWarlord ? 'text-accent' : 'text-fg-3')} />
               <span className="flex-1 text-left">Warlord</span>
@@ -370,7 +370,7 @@ function ReadOnlyChoices({ c, cr, isWarlord, attachedTo, ru }: { c: ComputedUnit
           {lines.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3 border-b border-white/[0.05] py-1.5 last:border-0">
               <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{k}</span>
-              <span className="text-right text-[13px] font-semibold text-white/85">{v}</span>
+              <span className="text-right text-[13px] font-semibold text-fg">{v}</span>
             </div>
           ))}
         </div>
@@ -416,7 +416,7 @@ function Choice({ active, onClick, title, right, sub, dim, detail }: { active: b
       )}
     >
       <span className="flex items-baseline gap-2">
-        <span className={cx('flex-1 text-[13.5px] font-semibold', active ? 'text-accent' : 'text-white/85')}>{title}</span>
+        <span className={cx('flex-1 text-[13.5px] font-semibold', active ? 'text-accent' : 'text-fg')}>{title}</span>
         {right && <span className={cx('shrink-0 text-xs font-semibold tabular-nums', active ? 'text-accent' : 'text-fg-3')}>{right}</span>}
       </span>
       {sub && <span className="mt-0.5 block text-xs text-fg-3">{sub}</span>}
@@ -770,7 +770,7 @@ function OptionCard({ o, c, picks, paid, onPick }: { o: ParsedOption; c: Compute
           return (
             <div key={ci} className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <p className={cx('text-[13.5px] font-semibold leading-tight', (picks[ci] ?? 0) > 0 ? 'text-accent' : 'text-white/85')}>{name(choice)}</p>
+                <p className={cx('text-[13.5px] font-semibold leading-tight', (picks[ci] ?? 0) > 0 ? 'text-accent' : 'text-fg')}>{name(choice)}</p>
                 {cost > 0 && <p className="text-[12px] text-fg-3">+{cost} {t('очк. за модель', 'pts per model')}</p>}
               </div>
               <Counter value={picks[ci] ?? 0} max={Math.max(picks[ci] ?? 0, max[ci] ?? 0)} onChange={(n) => onPick(ci, n)} />
@@ -794,7 +794,7 @@ function CombinedUnit({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: Comput
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5">
         <span className="min-w-0">
           <span className="block text-[12px] font-semibold uppercase tracking-wider text-accent/80">{t('Совместный отряд', 'Combined unit')}</span>
-          <span className="block truncate text-sm font-semibold text-white/85">{members.map((m) => m.ds!.name).join(' + ')}</span>
+          <span className="block truncate text-sm font-semibold text-fg">{members.map((m) => m.ds!.name).join(' + ')}</span>
         </span>
         <Icon name="down" className="size-4 shrink-0 text-fg-3 transition group-open:rotate-180" />
       </summary>
@@ -802,7 +802,7 @@ function CombinedUnit({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: Comput
         <p className="text-[12px] leading-relaxed text-fg-3">{t('Способности каждой части отряда. Нажмите на название, чтобы прочитать текст.', 'Abilities of each part of the unit. Tap a name to read the text.')}</p>
         {members.map((m) => (
           <div key={m.unit.uid}>
-            <p className="text-[12.5px] font-semibold text-white/85">
+            <p className="text-[12.5px] font-semibold text-fg">
               {m.ds!.name}
               <span className="ml-1.5 text-[12px] font-semibold uppercase tracking-wider text-accent/70">{roleOf(m)}</span>
             </p>

@@ -124,7 +124,7 @@ export function DndGameDetailsModal({
           />
 
           <div className="space-y-5 px-4 py-5 sm:px-5">
-            <div className="space-y-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white/85">
+            <div className="space-y-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-fg">
               <p className="flex items-start gap-2.5">
                 <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" />
                 <span>{dateLabel}</span>
@@ -135,7 +135,7 @@ export function DndGameDetailsModal({
               </p>
               <p className="flex items-start gap-2.5">
                 <UsersRound className="mt-0.5 size-4 shrink-0 text-accent" />
-                <span className={game.isBookable ? "text-green-300" : "text-fg-3"}>
+                <span className={game.isBookable ? "text-accent" : "text-fg-3"}>
                   {availabilityLabel}
                 </span>
               </p>

@@ -64,7 +64,7 @@ export default function ImageCropEditor({
             type="button"
             onClick={onCancel}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
           >
             <X className="size-4" />
           </button>
@@ -144,7 +144,7 @@ export default function ImageCropEditor({
             type="button"
             disabled={!completedCrop}
             onClick={() => completedCrop && onApply(completedCrop)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-[0.99] disabled:opacity-40"
+            className="ds-press flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:opacity-40"
           >
             {!completedCrop && <LoaderCircle className="size-4 animate-spin" />}
             Применить

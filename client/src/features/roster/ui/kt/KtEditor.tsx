@@ -1,3 +1,4 @@
+import { LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
 import { PhotoStrip, RosterPhotos } from '../common/UnitPhoto';
@@ -85,7 +86,7 @@ export function KtEditor({
         </div>
       </div>
     );
-  if (!team) return <div className="mx-auto mt-24 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  if (!team) return <LoadingScreen />;
   const opOf = (x: KtRosterOp) => team.operatives.find((o) => o.id === x.opTypeId);
   const total = ktTeamTotal(team);
   const hasWeights = Object.keys(structureOf(team)?.weights ?? {}).length > 0;
@@ -528,9 +529,9 @@ function WeaponTable({ list, chosen, onToggle, empty, op, findRule }: { list: Kt
                   {p.name && p.rules ? ' · ' : ''}
                   {p.rules && <KtRuleList rules={p.rules} op={op} findRule={findRule} />}
                 </span>
-                <span className="text-center text-white/85">{p.atk}</span>
-                <span className="text-center text-white/85">{p.hit}</span>
-                <span className="text-center text-white/85">{p.dmg}</span>
+                <span className="text-center text-fg">{p.atk}</span>
+                <span className="text-center text-fg">{p.hit}</span>
+                <span className="text-center text-fg">{p.dmg}</span>
               </span>
             ))}
           </div>
@@ -667,7 +668,7 @@ function ExportSheet({ open, onClose, roster, team }: { open: boolean; onClose: 
           { value: 'code', label: 'Код KT1.' },
         ]}
       />
-      <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-white/80">{text}</pre>
+      <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );
 }

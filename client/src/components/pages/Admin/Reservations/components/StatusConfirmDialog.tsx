@@ -47,14 +47,14 @@ export function StatusConfirmDialog({
         </div>
 
         <div className="space-y-2 px-5 py-4 text-sm">
-          <p className="font-medium text-white/90">{serviceTitle}</p>
+          <p className="font-medium text-fg">{serviceTitle}</p>
           <p className="text-fg-2">
             {dateLabel} · {timeLabel}
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mx-5 mb-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+          <div className="mx-5 mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {errorMessage}
           </div>
         )}
@@ -67,8 +67,8 @@ export function StatusConfirmDialog({
             className={clsx(
               "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-60",
               isConfirm
-                ? "bg-green-400/15 text-green-200"
-                : "bg-red-400/15 text-red-200"
+                ? "bg-accent/15 text-accent"
+                : "bg-danger/15 text-danger"
             )}
           >
             {isPending

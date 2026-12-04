@@ -57,7 +57,7 @@ export function RuleText({
     <details open={open} className="group rounded-xl border border-white/10 bg-white/[0.03]">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2">
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-white/85">{ru ? ruName(ru.name, cleanRuleText(name)) : cleanRuleText(name)}</span>
+          <span className="block text-[13px] font-semibold text-fg">{ru ? ruName(ru.name, cleanRuleText(name)) : cleanRuleText(name)}</span>
           {subText && <span className="block text-[12px] text-fg-3">{subText}</span>}
         </span>
         {badge}

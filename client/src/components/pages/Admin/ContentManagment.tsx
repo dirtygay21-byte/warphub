@@ -41,7 +41,7 @@ export default function ContentManagment() {
               "shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm",
               activeTab === tab.id
                 ? "bg-accent text-accent-foreground"
-                : "border border-white/10 bg-white/3 text-white/80 active:bg-white/10",
+                : "border border-white/10 bg-white/3 text-fg active:bg-white/10",
             )}
           >
             {tab.label}

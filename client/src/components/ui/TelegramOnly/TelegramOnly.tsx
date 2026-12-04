@@ -16,7 +16,7 @@ export default function TelegramOnly({ what }: { what: string }) {
       </div>
       <a
         href="https://t.me/WarpHubBot"
-        className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+        className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground"
       >
         Открыть @WarpHubBot
       </a>

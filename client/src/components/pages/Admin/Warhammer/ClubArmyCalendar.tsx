@@ -1,6 +1,6 @@
 import { getClubArmyCalendar, type ClubArmyBooking } from "@/apiUtils/adminWarhammer";
 import { gameHasPoints, gameLabelOf } from "@/apiUtils/booking";
-import { DateTile, SectionLabel } from "@/components/ui/ds";
+import { DateTile, SectionLabel, SkeletonText } from "@/components/ui/ds";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { clubDateKeyOf, formatClubDate, formatClubTimeRange } from "@/utils/clubTime";
 import { userLabel } from "@/utils/user";
@@ -45,7 +45,7 @@ export default function ClubArmyCalendar() {
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold">Армии клуба · 14 дней</span>
           <span className="mt-0.5 block text-[13px] text-fg-2">
-            {query.isLoading ? "Загружаем…" : query.isError ? "Не удалось загрузить" : total === 0 ? "Никто не просит армию клуба" : `Записей: ${total}${clashes ? " · есть пересечения" : ""}`}
+            {query.isLoading ? <SkeletonText className="w-28" /> : query.isError ? "Не удалось загрузить" : total === 0 ? "Никто не просит армию клуба" : `Записей: ${total}${clashes ? " · есть пересечения" : ""}`}
           </span>
         </span>
         <ChevronDown className={`size-5 shrink-0 text-fg-3 transition-transform ${open ? "rotate-180" : ""}`} />

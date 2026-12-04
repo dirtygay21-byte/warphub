@@ -53,7 +53,7 @@ function CardModal({ card, points, onClose }: { card: CardDef | null; points?: n
         <button
           type="button"
           onClick={onClose}
-          className="mx-auto mt-4 flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80"
+          className="mx-auto mt-4 flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2 text-sm text-fg"
         >
           <X className="size-4" /> Закрыть
         </button>

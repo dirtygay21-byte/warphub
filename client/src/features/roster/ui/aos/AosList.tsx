@@ -199,7 +199,7 @@ function CreateSheet({ open, index, onClose, onCreate }: { open: boolean; index:
                   onClick={() => (haptic.select(), setFaction(f.id))}
                   className={cx(
                     'min-h-12 rounded-xl border px-3 py-2 text-left text-sm font-semibold leading-tight transition',
-                    faction === f.id ? 'border-accent bg-accent/10 text-accent' : 'border-white/10 bg-white/[0.03] text-white/85 active:bg-white/10',
+                    faction === f.id ? 'border-accent bg-accent/10 text-accent' : 'border-white/10 bg-white/[0.03] text-fg active:bg-white/10',
                   )}
                 >
                   {f.name}

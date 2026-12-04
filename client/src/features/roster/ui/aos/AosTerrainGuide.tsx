@@ -79,7 +79,7 @@ export function TerrainDiagram({ name }: { name: string }) {
         </text>
       </svg>
       <ul className="mt-2 grid grid-cols-1 gap-1 text-[12px] text-fg-2 min-[400px]:grid-cols-2">
-        <li><span className="text-amber-300">●</span> объектив, пунктир — 3" вокруг</li>
+        <li><span className="text-warn">●</span> объектив, пунктир — 3" вокруг</li>
         <li><span className="text-fg-2">■</span> обычный террейн, пунктир — 3"</li>
         <li><span className="text-violet-300">■</span> террейн фракции — вне пунктиров</li>
         <li><span className="text-sky-300">■</span> ваша территория</li>

@@ -1,5 +1,5 @@
 import { getAdminResults, resolveAdminResult, type AdminResult } from "@/apiUtils/league";
-import { DateTile } from "@/components/ui/ds";
+import { DateTile, SkeletonText } from "@/components/ui/ds";
 import { toast } from "@/stores/useToastStore";
 import { formatClubTimeRange } from "@/utils/clubTime";
 import { userLabel } from "@/utils/user";
@@ -36,7 +36,7 @@ export default function LeagueDisputes() {
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold">Споры лиги</span>
           <span className="mt-0.5 block text-[13px] text-fg-2">
-            {query.isLoading ? "Загружаем…" : query.isError ? "Не удалось загрузить" : list.length === 0 ? "Споров нет" : `Ждут решения: ${list.length}`}
+            {query.isLoading ? <SkeletonText className="w-28" /> : query.isError ? "Не удалось загрузить" : list.length === 0 ? "Споров нет" : `Ждут решения: ${list.length}`}
           </span>
         </span>
         <ChevronDown className={`size-5 shrink-0 text-fg-3 transition-transform ${open ? "rotate-180" : ""}`} />

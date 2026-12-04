@@ -67,7 +67,7 @@ export function ChoiceField<T extends string | number>({
       >
         <span className="min-w-0 flex-1">
           {label && <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>}
-          <span className={cx('block truncate text-[14px] font-semibold', current ? 'text-white/90' : 'text-accent')}>{current?.label ?? placeholder}</span>
+          <span className={cx('block truncate text-[14px] font-semibold', current ? 'text-fg' : 'text-accent')}>{current?.label ?? placeholder}</span>
           {current?.sub && <span className="block truncate text-[12px] text-fg-3">{current.sub}</span>}
         </span>
         <Icon name="chevron" className="size-4 shrink-0 text-fg-3" />
@@ -85,7 +85,7 @@ export function ChoiceField<T extends string | number>({
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className={cx('block text-[14px] font-semibold', o.value === value ? 'text-accent' : 'text-white/90')}>{o.label}</span>
+                <span className={cx('block text-[14px] font-semibold', o.value === value ? 'text-accent' : 'text-fg')}>{o.label}</span>
                 {o.sub && <span className="block text-[12px] text-fg-3">{o.sub}</span>}
               </span>
               {o.value === value && <Icon name="check" className="size-4 shrink-0 text-accent" />}

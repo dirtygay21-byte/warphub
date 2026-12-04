@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useFx } from "@/stores/useEffectsStore";
 import { SUPPORTER_DEFS, SUPPORTER_MARKUP, SUPPORTER_VIEWBOX } from "./supporters.generated";
 
 export type SupporterTitle = "flame" | "crown" | "banner";
@@ -11,16 +12,11 @@ const AVATAR_R = 52;
  */
 const VISIBLE_X: Record<SupporterTitle, [number, number]> = { flame: [-90, 90], crown: [-78, 78], banner: [-90, 175] };
 
-const reducedMotion = () => {
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-};
-
-/** SMIL-анимации (развевающееся знамя) CSS-правило не останавливает — при «уменьшить движение» убираем их. */
-const still = (markup: string) => (reducedMotion() ? markup.replace(/<animate(Transform)?\b[^>]*\/>/g, "") : markup);
+/**
+ * SMIL-анимации (развевающееся знамя) CSS-правило не останавливает — убираем их, когда яркие эффекты выключены
+ * или в системе «уменьшить движение» (уровень не full): на слабых телефонах рамка остаётся неподвижной картинкой.
+ */
+const still = (markup: string, animate: boolean) => (animate ? markup : markup.replace(/<animate(Transform)?\b[^>]*\/>/g, ""));
 
 /**
  * Рамка «Поддержка клуба» (макет «Поддержка клуба», 30.10.2026): Пламя варпа, Корона клуба, Знамя.
@@ -41,6 +37,7 @@ export default function SupporterFrame({
   children: ReactNode;
   label?: string;
 }) {
+  const animate = useFx().level === "full";
   const [vx, vy, vw, vh] = SUPPORTER_VIEWBOX[title];
   const unit = size / (AVATAR_R * 2);
   const w = vw * unit;
@@ -67,12 +64,12 @@ export default function SupporterFrame({
     >
       <svg aria-hidden="true" className="pointer-events-none absolute" style={box} viewBox={viewBox}>
         <defs dangerouslySetInnerHTML={{ __html: SUPPORTER_DEFS }} />
-        <g dangerouslySetInnerHTML={{ __html: still(markup.back) }} />
+        <g dangerouslySetInnerHTML={{ __html: still(markup.back, animate) }} />
       </svg>
       <div className="relative size-full overflow-hidden rounded-full">{children}</div>
+      {/* defs (градиенты, фильтры) — только в нижнем слое: id в документе не повторяются, верхний слой ссылается на них */}
       <svg aria-hidden="true" className="pointer-events-none absolute" style={box} viewBox={viewBox}>
-        <defs dangerouslySetInnerHTML={{ __html: SUPPORTER_DEFS }} />
-        <g dangerouslySetInnerHTML={{ __html: still(markup.front) }} />
+        <g dangerouslySetInnerHTML={{ __html: still(markup.front, animate) }} />
       </svg>
     </div>
   );

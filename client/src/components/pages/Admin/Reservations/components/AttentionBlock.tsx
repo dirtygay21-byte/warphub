@@ -26,8 +26,8 @@ export function AttentionBlock() {
   const items = query.data?.items.filter((item) => item.count > 0) ?? [];
   if (query.isError || items.length === 0) return null;
   return (
-    <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
-      <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-300">
+    <div className="mb-4 rounded-2xl border border-warn/30 bg-warn/5 p-3">
+      <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-warn">
         <AlertTriangle className="size-4" />
         Требует внимания
       </div>

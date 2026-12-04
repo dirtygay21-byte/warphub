@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from "@/components/ui/ds";
 import { getEventById, registerForEvent } from "@/apiUtils/events";
 import ContentImage from "@/components/ui/ContentImage";
 import SeatCountControl from "@/components/pages/Home/Stages/TableSelection/SeatCountControl";
@@ -104,7 +105,7 @@ export default function EventRegistrationModal({
             onClick={handleClose}
             disabled={registerMutation.isPending}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors active:bg-white/10 disabled:opacity-60"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors active:bg-white/10 disabled:opacity-60"
           >
             <X className="size-4" />
           </button>
@@ -112,9 +113,7 @@ export default function EventRegistrationModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {eventQuery.isLoading && (
-            <div className="flex min-h-48 items-center justify-center py-10">
-              <LoaderCircle className="size-8 animate-spin text-accent" />
-            </div>
+            <LoadingBlock rows={3} className="py-4" />
           )}
 
           {eventQuery.isError && (
@@ -125,7 +124,7 @@ export default function EventRegistrationModal({
               <button
                 type="button"
                 onClick={() => eventQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+                className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
               >
                 <RefreshCw className="size-4" />
                 Повторить
@@ -211,13 +210,13 @@ export default function EventRegistrationModal({
               <button
                 type="button"
                 onClick={() => (onClose(), navigate(`/tournament/${eventId}`))}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent/60 px-4 py-3 text-sm font-semibold text-accent active:scale-95"
+                className="ds-press flex w-full items-center justify-center gap-2 rounded-xl border border-accent/60 px-4 py-3 text-sm font-semibold text-accent"
               >
                 {tournament.status === "setup" ? "Турнир: участники" : tournament.status === "finished" ? "Турнир: итоги" : `Турнир: раунд ${tournament.currentRound} — пары и таблица`}
               </button>
             )}
             {errorMessage && (
-              <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {errorMessage}
               </div>
             )}
@@ -229,7 +228,7 @@ export default function EventRegistrationModal({
                 registerMutation.isPending || maxPartySize < 1 || partySize < 1
               }
               className={clsx(
-                "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-transform active:scale-95 disabled:opacity-40",
+                "ds-press flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-40",
                 "bg-accent text-accent-foreground"
               )}
             >

@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   findAdminRewards,
   findPointPromos,
@@ -58,7 +59,7 @@ export default function AdminRewards() {
               "shrink-0 rounded-lg px-3 py-2 text-xs font-semibold sm:text-sm",
               tab === item.id
                 ? "bg-accent text-accent-foreground"
-                : "border border-white/10 bg-white/3 text-white/80 active:bg-white/10",
+                : "border border-white/10 bg-white/3 text-fg active:bg-white/10",
             )}
           >
             {item.label}
@@ -77,7 +78,7 @@ export default function AdminRewards() {
 const STATUS_STYLE: Record<RewardStatus, string> = {
   active: "bg-accent/20 text-accent",
   used: "bg-white/10 text-fg-2",
-  expired: "bg-[#b13e53]/25 text-[#ff9db0]",
+  expired: "bg-[#b13e53]/25 text-danger",
 };
 
 function RewardRow({ reward }: { reward: AdminReward }) {
@@ -93,7 +94,7 @@ function RewardRow({ reward }: { reward: AdminReward }) {
   });
 
   return (
-    <div className="rounded-xl border border-white/10 bg-app-elevated p-4">
+    <div className="rounded-2xl border border-white/10 bg-app-elevated p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-lg font-bold tracking-widest text-accent">{reward.code}</p>
@@ -106,7 +107,7 @@ function RewardRow({ reward }: { reward: AdminReward }) {
           {REWARD_STATUS_LABELS[reward.status]}
         </span>
       </div>
-      <p className="mt-2 text-sm text-white/80">{userLabel(reward.user)}</p>
+      <p className="mt-2 text-sm text-fg">{userLabel(reward.user)}</p>
       <p className="mt-1 text-xs text-fg-3">
         Получена {formatClub(reward.createdAt, { day: "numeric", month: "short" })} · действует до{" "}
         {formatClub(reward.expiresAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
@@ -142,7 +143,7 @@ function RewardRow({ reward }: { reward: AdminReward }) {
             <CheckCircle2 className="size-4" /> Отметить использованной
           </button>
         ))}
-      {redeem.isError && <p className="mt-2 text-sm text-[#ff9db0]">{(redeem.error as Error).message}</p>}
+      {redeem.isError && <p className="mt-2 text-sm text-danger">{(redeem.error as Error).message}</p>}
     </div>
   );
 }
@@ -180,8 +181,8 @@ function CheckTab() {
         </button>
       </form>
       <p className="text-xs text-fg-3">Можно вводить без «WH-», регистр не важен.</p>
-      {query.isFetching && <LoaderCircle className="size-6 animate-spin text-accent" />}
-      {query.isError && <p className="text-sm text-[#ff9db0]">{(query.error as Error).message}</p>}
+      {query.isFetching && <LoadingBlock rows={2} title={false} />}
+      {query.isError && <p className="text-sm text-danger">{(query.error as Error).message}</p>}
       {query.data && query.data.length === 0 && (
         <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-fg-2">
           Код не найден. Проверьте, нет ли опечатки.
@@ -240,7 +241,7 @@ function ListTab() {
           </button>
         ))}
       </div>
-      {query.isLoading && <LoaderCircle className="size-6 animate-spin text-accent" />}
+      {query.isLoading && <LoadingBlock rows={2} title={false} />}
       {query.data?.length === 0 && <p className="text-sm text-fg-3">Пусто.</p>}
       {query.data?.map((reward) => <RewardRow key={reward.id} reward={reward} />)}
     </div>
@@ -249,7 +250,7 @@ function ListTab() {
 
 function PromoRow({ reward }: { reward: AdminReward }) {
   return (
-    <div className="rounded-xl border border-accent/25 bg-app-elevated p-4">
+    <div className="rounded-2xl border border-accent/25 bg-app-elevated p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-lg font-bold tracking-widest text-accent">{reward.code}</p>
@@ -260,7 +261,7 @@ function PromoRow({ reward }: { reward: AdminReward }) {
           {REWARD_STATUS_LABELS[reward.status]}
         </span>
       </div>
-      <p className="mt-2 text-sm text-white/80">{userLabel(reward.user)}</p>
+      <p className="mt-2 text-sm text-fg">{userLabel(reward.user)}</p>
       <p className="mt-1 text-xs text-fg-3">
         Выдан {formatClub(reward.createdAt, { day: "numeric", month: "short" })} · действует до {formatClub(reward.expiresAt, { day: "numeric", month: "short" })}
         {reward.usedAt && ` · использован ${formatClub(reward.usedAt, { day: "numeric", month: "short" })}`}
@@ -284,8 +285,8 @@ function PromoTab() {
           <button key={id} type="button" onClick={() => setStatus(id)} className={clsx("rounded-md px-2.5 py-1.5 text-xs", status === id ? "bg-white/15 text-white" : "text-fg-3")}>{label}</button>
         ))}
       </div>
-      {query.isLoading && <LoaderCircle className="size-6 animate-spin text-accent" />}
-      {query.isError && <p className="text-sm text-[#ff9db0]">{query.error.message}</p>}
+      {query.isLoading && <LoadingBlock rows={2} title={false} />}
+      {query.isError && <p className="text-sm text-danger">{query.error.message}</p>}
       {query.data?.length === 0 && <p className="text-sm text-fg-3">Промокодов нет.</p>}
       {query.data?.map((reward) => <PromoRow key={reward.id} reward={reward} />)}
     </div>
@@ -332,7 +333,7 @@ function NumberField({
 
 function SettingsTab() {
   const query = useQuery({ queryKey: ["admin", "minigames", "settings"], queryFn: getMinigameSettings });
-  if (!query.data) return <LoaderCircle className="size-6 animate-spin text-accent" />;
+  if (!query.data) return <LoadingBlock rows={2} title={false} />;
   return <SettingsForm initial={query.data} />;
 }
 
@@ -360,7 +361,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-app-elevated p-4">
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-app-elevated p-4">
         <NumberField
           label="Срок действия награды, дней"
           value={draft.rewardValidDays}
@@ -377,7 +378,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
       {GAME_KEYS.map((key) => {
         const g = draft.games[key];
         return (
-          <section key={key} className="rounded-xl border border-white/10 bg-app-elevated p-4">
+          <section key={key} className="rounded-2xl border border-white/10 bg-app-elevated p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-semibold">{GAME_TITLES[key]}</h3>
               <label className="flex items-center gap-2 text-sm">
@@ -493,7 +494,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
         );
       })}
 
-      <section className="rounded-xl border border-white/10 bg-app-elevated p-4">
+      <section className="rounded-2xl border border-white/10 bg-app-elevated p-4">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-semibold">{GAME_TITLES.cards}</h3>
           <label className="flex items-center gap-2 text-sm">
@@ -518,7 +519,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
             onChange={(v) => update((d) => void (d.games.cards.params.cardsPerPack = v))}
           />
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm text-white/80">
+        <label className="mt-3 flex items-center gap-2 text-sm text-fg">
           <input
             type="checkbox"
             checked={draft.games.cards.params.guaranteeUncommon}
@@ -558,7 +559,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
         </div>
       </section>
 
-      {save.isError && <p className="text-sm text-[#ff9db0]">{(save.error as Error).message}</p>}
+      {save.isError && <p className="text-sm text-danger">{(save.error as Error).message}</p>}
       <button
         type="button"
         onClick={() => save.mutate(draft)}
@@ -598,7 +599,7 @@ function PointsTab() {
         </button>
       </form>
       <p className="text-xs text-fg-3">Очки игроки получают за карты «Легенд Warp Hub». Здесь их можно списать (например, в счёт скидки) или начислить.</p>
-      {query.isFetching && <LoaderCircle className="size-6 animate-spin text-accent" />}
+      {query.isFetching && <LoadingBlock rows={2} title={false} />}
       {query.data && query.data.length === 0 && <p className="text-sm text-fg-3">Никого не нашли.</p>}
       {query.data?.map((player) => <PlayerPoints key={player.id} player={player} />)}
     </div>
@@ -622,7 +623,7 @@ function PlayerPoints({ player }: { player: AdminPlayerPoints }) {
   const balance = history.data?.balance ?? player.balance;
   const value = Math.floor(Number(amount));
   return (
-    <div className="rounded-xl border border-white/10 bg-app-elevated p-4">
+    <div className="rounded-2xl border border-white/10 bg-app-elevated p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{userLabel(player)}</p>
@@ -654,7 +655,7 @@ function PlayerPoints({ player }: { player: AdminPlayerPoints }) {
           Начислить
         </button>
       </div>
-      {adjust.isError && <p className="mt-2 text-sm text-[#ff9db0]">{(adjust.error as Error).message}</p>}
+      {adjust.isError && <p className="mt-2 text-sm text-danger">{(adjust.error as Error).message}</p>}
       {history.data && history.data.history.length > 0 && (
         <ul className="mt-3 space-y-1 border-t border-white/10 pt-2 text-xs text-fg-2">
           {history.data.history.slice(0, 6).map((h) => (
@@ -662,7 +663,7 @@ function PlayerPoints({ player }: { player: AdminPlayerPoints }) {
               <span className="truncate">
                 {formatClub(h.createdAt, { day: "numeric", month: "short" })} · {h.note ?? h.reason}
               </span>
-              <span className={h.delta > 0 ? "text-accent" : "text-[#ff8a80]"}>
+              <span className={h.delta > 0 ? "text-accent" : "text-danger"}>
                 {h.delta > 0 ? "+" : ""}
                 {h.delta}
               </span>

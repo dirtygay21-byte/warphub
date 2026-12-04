@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   adminCreateCampaign,
   adminDominatus,
@@ -15,7 +16,7 @@ import type { AllianceId } from "@/features/roster/dominatus/types";
 import { haptic } from "@/utils/haptic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { LoaderCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 const ALLIANCES: AllianceId[] = ["liberators", "oppressors", "raiders"];
@@ -50,7 +51,7 @@ export default function AdminDominatus() {
       <h1 className="font-display text-[28px] font-semibold uppercase leading-none">Dominatus</h1>
       <p className="mt-1 text-sm text-fg-2">Нарративная кампания 40K. Вы — Warmaster: игроки, альянсы, фазы. Битвы записывают игроки в «Начать игру».</p>
       {q.isLoading ? (
-        <LoaderCircle className="mt-6 size-6 animate-spin text-accent" />
+        <LoadingBlock rows={2} title={false} className="mt-6" />
       ) : q.isError ? (
         <p className="mt-6 text-sm text-danger">Не удалось загрузить: {q.error.message}</p>
       ) : hasCampaign(q.data ?? null) ? (
@@ -180,7 +181,7 @@ function EndPhase({ phase }: { phase: number }) {
             Показать итог фазы
           </button>
         ) : preview.isLoading ? (
-          <LoaderCircle className="size-6 animate-spin text-accent" />
+          <LoadingBlock rows={2} title={false} />
         ) : o ? (
           <div className="space-y-2 text-sm">
             <p>
@@ -257,7 +258,7 @@ function Players({ view }: { view: CampaignView }) {
       {query && (
         <div className="mt-3 space-y-3">
           {search.isLoading ? (
-            <LoaderCircle className="size-6 animate-spin text-accent" />
+            <LoadingBlock rows={2} title={false} />
           ) : (search.data ?? []).length === 0 ? (
             <p className="text-sm text-fg-2">Никого не нашли. Игрок должен хотя бы раз открыть приложение.</p>
           ) : (

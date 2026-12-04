@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataIndex, Roster } from '../../engine/types';
 import { currentSetupStep, setupSteps, type EventBody, type GameMode, type Seat, type SetupStepId } from '../../game';
@@ -84,7 +85,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
   if (!data) {
     return (
       <GameShell onBack={onBack} kicker="Chapter Approved 2026–27" title={tx('Начать игру', 'Start game')} className="pb-24 lg:max-w-4xl lg:pt-8">
-        <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+        <LoadingBlock rows={4} className="mt-6" />
       </GameShell>
     );
   }
@@ -105,7 +106,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
         >
           <OnlineBar game={game} />
           {game.online && !state ? (
-            <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+            <LoadingBlock rows={4} className="mt-6" />
           ) : !state ? (
             <StartCard game={game} onStart={start} onStartOnline={startOnline} starting={starting} />
           ) : (

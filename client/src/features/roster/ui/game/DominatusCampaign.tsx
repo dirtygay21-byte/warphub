@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useEffect, useMemo, useState } from 'react';
 import { agendasActive, battleResult, type Seat } from '../../game';
 import { ALLIANCE_RU, claimCampaignCard, deckFor, getDominatusGitExport, hasCampaign, KIND_RU, recordCampaignBattle, retryDominatusBattle, saveDominatusBattleToGit, uploadDominatusBattle, useCampaign, type CampaignCard, type CampaignView, type DominatusGitFile } from '../../dominatus/api';
@@ -26,7 +27,7 @@ export function DominatusCampaign({ onClose }: { onClose: () => void }) {
         <IconButton icon="back" label={tx('Назад', 'Back')} onClick={onClose} className="size-8" />
         <p className="font-display min-w-0 flex-1 text-xl font-semibold uppercase">{tx('Кампания Dominatus', 'Dominatus campaign')}</p>
       </div>
-      {loading && <div className="mx-auto mt-10 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />}
+      {loading && <LoadingBlock rows={3} className="mt-6" />}
       {error && <p className="py-6 text-center text-sm text-fg-3">{error}</p>}
       {view && !hasCampaign(view) && <p className="py-6 text-center text-sm text-fg-3">{tx('Активной кампании нет. Кампанию создаёт Warmaster (администратор клуба).', 'No active campaign. The Warmaster (club admin) creates the campaign.')}</p>}
       {hasCampaign(view) && <CampaignBody view={view} reload={reload} />}

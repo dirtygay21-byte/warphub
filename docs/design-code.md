@@ -25,6 +25,12 @@ Live sources of truth:
 
 Fonts: Inter Tight (body), Oswald (`font-display`, uppercase titles), UnifrakturMaguntia (only the Корона клуба inscription). Minimum UI text 12 px; touch targets 44 px (`.ds-hit`).
 
+Text colour: only `text-fg` / `text-fg-2` / `text-fg-3` (and `text-accent-foreground` on lime). No hand-picked `text-white/NN` shades (removed 04.12.2026: /80–/90 → fg, /60–/75 → fg-2, /40–/55 → fg-3).
+
+Corner radius (04.12.2026): cards, panels and sheets `rounded-2xl`; buttons, fields and chips `rounded-xl`; small badges and inline tags `rounded-md`; pills `rounded-full`.
+
+Loading (04.12.2026): never a text «Загружаем…» and never a spinner in place of content. Use `Skeleton` / `SkeletonText` (inline, inside a caption) / `LoadingBlock` (a block: title bar + `rows` cards, `size="sm"` for list rows) / `LoadingScreen` (whole screen) from `components/ui/ds`. A spinner is allowed only inside a button while its action runs, or as a small «refreshing» mark over content that is already shown.
+
 ## 2. Rank frames (AvatarFrame)
 
 Code: `client/src/components/ui/AvatarFrame/AvatarFrame.tsx` + `frames.generated.ts` (from `tools/design/frames/gen.py`).

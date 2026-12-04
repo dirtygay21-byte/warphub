@@ -1323,7 +1323,7 @@ function BoardInner({
             onCancel={cancelSim}
           />
         ) : null}
-        <p className="pointer-events-none absolute left-2 right-2 top-2 line-clamp-2 rounded-lg bg-black/75 px-2.5 py-1.5 text-[13px] leading-snug text-white/85">
+        <p className="pointer-events-none absolute left-2 right-2 top-2 line-clamp-2 rounded-lg bg-black/75 px-2.5 py-1.5 text-[13px] leading-snug text-fg">
           {status}
         </p>
       </div>

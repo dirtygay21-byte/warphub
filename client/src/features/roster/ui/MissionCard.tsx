@@ -59,7 +59,7 @@ export function MissionCardView({ card, foeName, className }: { card: Card; foeN
 function Lead({ label, children }: { label: string; children: string }) {
   return (
     <p className="border-l-2 border-accent/60 pl-2.5 text-[13px] leading-snug text-fg-2">
-      <span className="font-semibold text-white/90">{label}: </span>
+      <span className="font-semibold text-fg">{label}: </span>
       {children}
     </p>
   );
@@ -85,7 +85,7 @@ function Block({ block, showMode }: { block: MissionBlock; showMode: boolean }) 
               </p>
             )}
             <div className={cx('flex items-start gap-3', i === 0 && 'mt-1.5')}>
-              <p className="min-w-0 flex-1 text-[13px] leading-snug text-white/85">{r.text}</p>
+              <p className="min-w-0 flex-1 text-[13px] leading-snug text-fg">{r.text}</p>
               <span className="flex shrink-0 flex-col items-end">
                 <span className={cx('font-display rounded-lg px-2 py-1 text-lg font-semibold leading-none', end ? 'bg-accent text-black' : 'bg-white/10 text-white')}>
                   {r.plus ? '+' : ''}
@@ -125,7 +125,7 @@ function Action({ action }: { action: MissionAction }) {
           .map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="font-semibold text-fg-3">{k}</dt>
-              <dd className="text-white/85">{v}</dd>
+              <dd className="text-fg">{v}</dd>
             </div>
           ))}
       </dl>

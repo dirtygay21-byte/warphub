@@ -1,13 +1,13 @@
 import { getAdminWarhammerDay } from "@/apiUtils/adminWarhammer";
 import { createTableHold, HOLD_PURPOSE_LABELS, type HoldPurpose } from "@/apiUtils/tableHolds";
 import { ChoiceChips, Field, inputClassName } from "@/components/booking/FormControls";
-import { DsButton } from "@/components/ui/ds";
+import { DsButton, LoadingBlock } from "@/components/ui/ds";
 import { clubDateKeyOf, clubIso, dateKeyOf, formatClubTime, formatClubTimeRange, getClubToday } from "@/utils/clubTime";
 import { haptic } from "@/utils/haptic";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { LoaderCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDialogExit } from "@/components/ui/ds/useDialogExit";
 
@@ -141,7 +141,7 @@ export default function TableHoldSheet({ prefill, onClose }: { prefill?: TableHo
 
           <Field label="Стол">
             {dayQuery.isLoading ? (
-              <LoaderCircle className="size-5 animate-spin text-accent" />
+              <LoadingBlock rows={2} title={false} size="sm" />
             ) : tables.length === 0 ? (
               <p className="text-sm text-fg-2">Нет активных столов.</p>
             ) : (

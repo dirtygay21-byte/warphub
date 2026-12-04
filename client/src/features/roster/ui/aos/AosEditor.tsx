@@ -1,3 +1,4 @@
+import { LoadingScreen } from '@/components/ui/ds';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { factionColor } from '../common/factionColors';
 import { loadAosFaction } from '../../data';
@@ -77,9 +78,7 @@ export function AosEditor(props: {
     );
   if (!L || !cr)
     return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <div className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
-      </div>
+      <LoadingScreen />
     );
   return <Editor {...props} L={L} cr={cr} />;
 }
@@ -233,7 +232,7 @@ function Editor({
                 type="button"
                 onClick={() => (haptic.tap(), setSheet('problems'))}
                 className={cx(
-                  'flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition active:scale-95',
+                  'ds-press flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition',
                   cr.errors ? 'bg-danger text-accent-foreground' : cr.warnings ? 'bg-warn text-accent-foreground' : 'bg-accent text-accent-foreground',
                 )}
               >
@@ -463,7 +462,7 @@ function Editor({
                     }}
                     className={cx(
                       'flex w-full gap-3 rounded-xl border px-3 py-2.5 text-left text-sm',
-                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-red-100' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
+                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-fg-2' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
                     )}
                   >
                     <Icon name={i.level === 'error' ? 'alert' : 'info'} className={cx('mt-0.5 size-4 shrink-0', i.level === 'error' ? 'text-danger' : 'text-warn')} />
@@ -478,7 +477,7 @@ function Editor({
 
         <Sheet open={sheet === 'menu'} onClose={() => setSheet(null)} title="Ростер">
           <div className="space-y-2 pb-2">
-            <label className="flex items-center justify-between rounded-xl bg-white/[0.05] px-4 py-3 text-sm font-semibold text-white/85">
+            <label className="flex items-center justify-between rounded-xl bg-white/[0.05] px-4 py-3 text-sm font-semibold text-fg">
               Показывать Warhammer Legends
               <input type="checkbox" checked={roster.showLegends} onChange={() => set({ showLegends: !roster.showLegends })} className="size-5 accent-accent" />
             </label>
@@ -516,7 +515,7 @@ function ArmyView({ roster, L, onGuide }: { roster: AosRoster; L: AosLookup; onG
   const line = (label: string, value: string | null | undefined, points?: number | null) => (
     <div className="flex items-baseline justify-between gap-3 border-b border-white/[0.05] py-1.5 last:border-0">
       <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>
-      <span className="text-right text-[13.5px] font-semibold text-white/85">
+      <span className="text-right text-[13.5px] font-semibold text-fg">
         {value ?? <span className="text-fg-3">—</span>}
         {points ? <span className="ml-1.5 text-xs text-fg-3">+{points}</span> : null}
       </span>
@@ -571,7 +570,7 @@ function PickRow({ label, value, points, empty, warn, onClick }: { label: string
     >
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>
-        <span className={cx('block truncate text-[14px] font-semibold', value ? 'text-white/90' : warn ? 'text-accent' : 'text-fg-3')}>{value ?? empty}</span>
+        <span className={cx('block truncate text-[14px] font-semibold', value ? 'text-fg' : warn ? 'text-accent' : 'text-fg-3')}>{value ?? empty}</span>
       </span>
       {!!points && <Tag>+{points}</Tag>}
       {onClick && <Icon name="chevron" className="size-4 shrink-0 text-fg-3" />}

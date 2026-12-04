@@ -35,7 +35,7 @@ export function EventCancelConfirmDialog({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="border-b border-white/10 px-5 py-5 flex justify-around">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-red-400/15 text-red-300">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-danger/15 text-danger">
             <XCircle className="size-6" />
           </div>
           <div>
@@ -49,14 +49,14 @@ export function EventCancelConfirmDialog({
         </div>
 
         <div className="space-y-2 px-5 py-4 text-sm">
-          <p className="font-medium text-white/90">{eventTitle}</p>
+          <p className="font-medium text-fg">{eventTitle}</p>
           <p className="text-fg-2">
             {dateLabel} · {timeLabel}
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mx-5 mb-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+          <div className="mx-5 mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {errorMessage}
           </div>
         )}
@@ -66,7 +66,7 @@ export function EventCancelConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-400/15 px-4 py-3 text-sm font-semibold text-red-200 transition-colors active:bg-red-400/25 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-danger/15 px-4 py-3 text-sm font-semibold text-danger transition-colors active:bg-danger/25 disabled:opacity-60"
           >
             {isPending ? (
               <LoaderCircle className="size-4 animate-spin" />

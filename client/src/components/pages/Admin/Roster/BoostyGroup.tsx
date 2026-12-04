@@ -2,12 +2,13 @@
  * Группа подписчиков Boosty (17.11.2026): участникам выбранной группы WarpBuilder открывается сразу при вступлении
  * (бот WarpHub — администратор группы) и закрывается при выходе. Группу выбирает основной администратор.
  */
+import { LoadingBlock } from "@/components/ui/ds";
 import { getBoostyGroups, getBoostyMembers, selectBoostyGroup } from "@/apiUtils/roster";
 import { confirmAsk } from "@/features/roster/telegram";
 import { formatClub } from "@/utils/clubTime";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { LoaderCircle, Users } from "lucide-react";
+import { Users } from "lucide-react";
 
 const when = (value: string) => formatClub(value, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -40,9 +41,9 @@ export default function BoostyGroup({ isOwner }: { isOwner: boolean }) {
       </h2>
       <div className="rounded-2xl border border-white/10 bg-app-elevated p-4 text-sm">
         {groups.isLoading ? (
-          <LoaderCircle className="mx-auto size-6 animate-spin text-accent" />
+          <LoadingBlock rows={2} title={false} />
         ) : groups.isError ? (
-          <p className="text-red-200">Не удалось загрузить: {groups.error.message}</p>
+          <p className="text-danger">Не удалось загрузить: {groups.error.message}</p>
         ) : (
           <>
             <p className="text-fg-2">

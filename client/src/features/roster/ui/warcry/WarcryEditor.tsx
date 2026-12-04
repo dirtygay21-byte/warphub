@@ -1,3 +1,4 @@
+import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
 import { PhotoStrip, RosterPhotos } from '../common/UnitPhoto';
@@ -92,7 +93,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
         </div>
       </div>
     );
-  if (!own || !ready) return <div className="mx-auto mt-24 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  if (!own || !ready) return <LoadingScreen />;
   const L = WARCRY_LIMITS;
   const count = (role: WarcryRosterFighter['role']) => roster.fighters.filter((x) => x.role === role).length;
   const heroes = roster.fighters.filter((x) => fighterOf(data, x)?.runemarks.includes('hero')).length;
@@ -599,7 +600,7 @@ function AddSheet({
         </div>
         <SearchField value={q} onChange={setQ} placeholder="Поиск: имя или рунмарка" />
         {!src ? (
-          <div className="mx-auto my-8 size-6 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+          <LoadingBlock rows={2} title={false} className="my-6" />
         ) : !groups.length ? (
           <p className="text-sm text-fg-3">Нет бойцов, которых можно взять в эту варбанду.</p>
         ) : (
@@ -702,7 +703,7 @@ function ExportSheet({ open, onClose, roster, data, points }: { open: boolean; o
           { value: 'code', label: 'Код WC1.' },
         ]}
       />
-      <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-white/80">{text}</pre>
+      <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );
 }

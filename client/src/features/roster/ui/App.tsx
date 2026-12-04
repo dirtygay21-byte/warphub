@@ -1,3 +1,4 @@
+import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { loadAosIndex, loadIndex, loadKtIndex, loadWarcryIndex } from '../data';
 import {
@@ -266,7 +267,7 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
         <p className="font-display text-xl uppercase">Нет данных</p>
         <p className="mt-2 text-sm text-fg-3">{error}</p>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={onExit} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white/80">
+          <button type="button" onClick={onExit} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-fg">
             Назад
           </button>
           <button type="button" onClick={() => (setError(null), setAttempt((n) => n + 1))} className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-black">
@@ -308,9 +309,7 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
   }
   if ((system === '40k' ? !index : system === 'aos' ? !aosIndex : system === 'kt' ? !ktIndex : !wcIndex) || !rosters || !aosRosters || !ktRosters || !wcRosters) {
     return (
-      <Centered>
-        <div className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
-      </Centered>
+      <LoadingScreen />
     );
   }
 

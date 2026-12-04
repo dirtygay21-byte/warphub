@@ -1,5 +1,5 @@
+import { LoadingScreen } from "@/components/ui/ds";
 import { Navigate } from "react-router-dom";
-import { LoaderCircle } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function ProtectedRoute({
@@ -14,9 +14,7 @@ export default function ProtectedRoute({
   // иначе админа выбросит на главную при открытии /admin напрямую.
   if (!isAdmin && !authChecked) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-app-bg">
-        <LoaderCircle className="size-8 animate-spin text-accent" />
-      </div>
+      <LoadingScreen />
     );
   }
 

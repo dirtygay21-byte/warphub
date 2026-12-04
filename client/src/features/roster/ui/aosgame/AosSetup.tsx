@@ -416,7 +416,7 @@ export function TacticCards({ bp, ids, done }: { bp: AosBattlepack; ids: string[
             {c.setup && <p className="text-[12px] leading-snug text-fg-3">Подготовка: {c.setup}</p>}
             {c.tactics.map((t) => (
               <p key={t.tier} className={cx('mt-1 text-[12px] leading-snug', done?.(id, t.tier) ? 'text-fg-3 line-through' : 'text-fg-2')}>
-                <b className="text-white/85">{TIER_LABEL[t.tier]}</b> · {t.name}: {t.text}
+                <b className="text-fg">{TIER_LABEL[t.tier]}</b> · {t.name}: {t.text}
               </p>
             ))}
           </li>

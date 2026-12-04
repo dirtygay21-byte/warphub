@@ -426,6 +426,10 @@ body {
   [class^="af-"], [class*=" af-"] { animation: none !important; }
 }
 
+/* Яркие эффекты выключены или «уменьшить движение» (data-fx не full, 04.12.2026): рамки званий и поддержки — неподвижная
+   картинка (буря, туман, знамя постоянно перерисовываются и могут тормозить на слабых телефонах). */
+:root:not([data-fx="full"]) :is([class^="af-"], [class*=" af-"], [class^="sp-"], [class*=" sp-"]) { animation: none !important; }
+
 /* Рамки «Поддержка клуба» (30.10.2026) — анимации из макета; классы sp-, id af-sp- */
 @keyframes sp-sweep{to{transform:rotate(360deg)}}
 @keyframes sp-throb{0%,100%{opacity:.75}50%{opacity:1}}

@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadBattlefield, loadMissions, type BattlefieldData, type BfDeployment, type BfLayout, type MissionsData, type Pt } from '../data';
 import { matchupMission } from '../game';
@@ -263,7 +264,7 @@ export function Battlefield({ onBack, initialDisposition }: { onBack: () => void
   if (!data || !you || !foe) {
     return (
       <Shell onBack={onBack}>
-        <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+        <LoadingBlock rows={4} className="mt-6" />
       </Shell>
     );
   }
@@ -471,7 +472,7 @@ export function Legend() {
 /** Основная миссия каждой стороны для выбранной пары типов армий и вторичные карты колоды Chapter Approved. */
 function MissionsBlock({ data, missions, failed, you, foe, side, onSide }: { data: BattlefieldData; missions: MissionsData | null; failed: boolean; you: string; foe: string; side: 'you' | 'foe'; onSide: (s: 'you' | 'foe') => void }) {
   if (failed) return <p className="mt-4 text-center text-sm text-fg-3">{tx('Миссии не загрузились — проверьте связь.', 'Missions did not load — check the connection.')}</p>;
-  if (!missions) return <div className="mx-auto mt-6 size-6 animate-spin rounded-full border-2 border-white/15 border-t-accent" />;
+  if (!missions) return <LoadingBlock rows={2} title={false} className="mt-4" />;
   const dName = (id: string) => txName(data.dispositions.find((d) => d.id === id)) ?? id;
   const card = (a: string, b: string) => missions.cards.find((c) => c.id === matchupMission(data.matchups, a, b));
   const mine = card(you, foe);

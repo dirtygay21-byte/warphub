@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Gift, Sparkles, Trophy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ErrorNote, GameTopBar, RewardCodeCard, TierStrip } from "./common";
-import { DsButton, LimeHero, Skeleton } from "@/components/ui/ds";
+import { DsButton, LimeHero, Skeleton, SkeletonText } from "@/components/ui/ds";
 import { errorText, useMinigames, oswald } from "./helpers";
 import { PixelSprite } from "./pixel/PixelSprite";
 import { eggSprite } from "./eggScene";
@@ -59,7 +59,7 @@ export default function GamesHub() {
               <span className="block text-[15px] font-semibold">Мои награды</span>
               <span className="block truncate text-[12.5px] text-fg-2">
                 {rewards.isLoading
-                  ? "Загружаем…"
+                  ? <SkeletonText className="w-48" />
                   : activeRewards.length
                     ? `Активных: ${activeRewards.length} — покажите код администратору`
                     : "Пока нет активных наград"}
@@ -171,7 +171,7 @@ export function MyRewards() {
                 {points.data.history.slice(0, 5).map((h) => (
                   <li key={h.id} className="flex justify-between gap-2">
                     <span className="truncate">{h.note ?? (h.delta > 0 ? "Начисление" : "Списание")}</span>
-                    <span className={h.delta > 0 ? "text-accent" : "text-[#ff8a80]"}>
+                    <span className={h.delta > 0 ? "text-accent" : "text-danger"}>
                       {h.delta > 0 ? "+" : ""}
                       {h.delta}
                     </span>

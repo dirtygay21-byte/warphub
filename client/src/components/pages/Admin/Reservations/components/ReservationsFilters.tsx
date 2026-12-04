@@ -113,7 +113,7 @@ export function ReservationsFilters({
         <button
           type="button"
           onClick={onApply}
-          className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+          className="ds-press rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground"
         >
           Применить
         </button>

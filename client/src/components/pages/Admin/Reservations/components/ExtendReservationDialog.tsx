@@ -58,7 +58,7 @@ export function ExtendReservationDialog({
 
         <div className="space-y-4 px-5 py-4 text-sm">
           <div className="space-y-2">
-            <p className="font-medium text-white/90">{serviceTitle}</p>
+            <p className="font-medium text-fg">{serviceTitle}</p>
             <p className="text-fg-2">
               {dateLabel} · {timeLabel}
             </p>
@@ -81,14 +81,14 @@ export function ExtendReservationDialog({
 
           <p className="text-fg-2">
             Новое окончание:{" "}
-            <span className="font-medium text-white/90">
+            <span className="font-medium text-fg">
               {formatReservationDateTime(newEndsAt)}
             </span>
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mx-5 mb-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+          <div className="mx-5 mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {errorMessage}
           </div>
         )}

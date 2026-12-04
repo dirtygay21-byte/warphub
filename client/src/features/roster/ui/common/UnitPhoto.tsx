@@ -4,6 +4,7 @@
  * 16.11.2026: фото видно без раскрытия карточки — крупная миниатюра в строке юнита открывает просмотр, лента «Фото армии»
  * в редакторе и ряд фото на карточке ростера; просмотр листается по всем фото ростера.
  */
+import { Skeleton } from '@/components/ui/ds';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { removeUnitPhoto, saveUnitPhoto, unitPhotoUrl, useThumbLookup, useUnitThumb } from '../../photos';
@@ -301,7 +302,7 @@ function PhotoViewer({
         {url ? (
           <img src={url} alt={cur.name} className="max-h-full max-w-full select-none rounded-xl object-contain" draggable={false} />
         ) : (
-          <p className="text-sm text-fg-3">{missing ? t('Фото не найдено на устройстве.', 'Photo not found on this device.') : t('Загружаем…', 'Loading…')}</p>
+          missing ? <p className="text-sm text-fg-3">{t('Фото не найдено на устройстве.', 'Photo not found on this device.')}</p> : <Skeleton className="aspect-[3/4] w-2/3 max-w-xs rounded-xl" />
         )}
         {n > 1 && (
           <>

@@ -1,3 +1,4 @@
+import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { factionColor } from './common/factionColors';
 import { loadFaction } from '../data';
@@ -104,9 +105,7 @@ export function RosterEditor({
   }
   if (!L || !cr || !faction) {
     return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <div className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
-      </div>
+      <LoadingScreen />
     );
   }
   return <Editor roster={roster} L={L} cr={cr} index={index} onBack={onBack} onRules={onRules} onStartGame={onStartGame} onTestArmy={onTestArmy} onChange={onChange} onDuplicate={onDuplicate} onDelete={onDelete} viewOnly={viewOnly} />;
@@ -246,7 +245,7 @@ function Editor({
                 type="button"
                 onClick={() => (haptic.tap(), setProblems(true))}
                 className={cx(
-                  'flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition active:scale-95',
+                  'ds-press flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition',
                   cr.errors ? 'bg-danger text-accent-foreground' : cr.warnings ? 'bg-warn text-accent-foreground' : 'bg-accent text-accent-foreground',
                 )}
               >
@@ -287,7 +286,7 @@ function Editor({
                     .map(([k, v]) => (
                       <div key={k} className="flex items-baseline justify-between gap-3 border-b border-white/[0.05] py-1.5 last:border-0">
                         <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{k}</span>
-                        <span className="text-right text-[13.5px] font-semibold text-white/85">{v}</span>
+                        <span className="text-right text-[13.5px] font-semibold text-fg">{v}</span>
                       </div>
                     ))}
                 </div>
@@ -395,11 +394,11 @@ function Editor({
                       key={d.id}
                       type="button"
                       onClick={() => toggleDetInfo(d.id)}
-                      className="flex min-h-9 max-w-full shrink-0 items-center gap-1.5 rounded-xl border border-accent/25 bg-accent/10 px-3 py-1.5 text-left text-xs font-semibold text-accent transition active:scale-[0.98]"
+                      className="ds-press flex min-h-9 max-w-full shrink-0 items-center gap-1.5 rounded-xl border border-accent/25 bg-accent/10 px-3 py-1.5 text-left text-xs font-semibold text-accent transition"
                     >
                       <Icon name="book" className="size-3.5 shrink-0" />
                       {cr.detachments.length === 1 && <span className="text-accent/70">{t('Детачмент:', 'Detachment:')}</span>}
-                      <span className="truncate text-white/90">{d.name}</span>
+                      <span className="truncate text-fg">{d.name}</span>
                       <Icon name="down" className="size-3.5 shrink-0" />
                     </button>
                   ))}
@@ -516,7 +515,7 @@ function Editor({
                     }}
                     className={cx(
                       'flex w-full gap-3 rounded-xl border px-3 py-2.5 text-left text-sm',
-                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-red-100' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
+                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-fg-2' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
                     )}
                   >
                     <Icon name={i.level === 'error' ? 'alert' : 'info'} className={cx('mt-0.5 size-4 shrink-0', i.level === 'error' ? 'text-danger' : 'text-warn')} />
@@ -582,7 +581,7 @@ const dpOf = (d: Detachment, chapter: string | null) => (chapter && d.chapterDp[
 
 function Stat({ label, value, bad }: { label: string; value: string; bad?: boolean }) {
   return (
-    <div className={cx('flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1', bad ? 'bg-danger/15 text-danger' : 'bg-white/[0.06] text-white/85')}>
+    <div className={cx('flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1', bad ? 'bg-danger/15 text-danger' : 'bg-white/[0.06] text-fg')}>
       <span className="text-[13px] font-semibold leading-tight tabular-nums">{value}</span>
       <span className="text-[12px] font-semibold uppercase leading-tight tracking-wide opacity-55">{label}</span>
     </div>
@@ -733,7 +732,7 @@ function DetachmentSheet({ open, onClose, roster, L, cr, onPick }: { open: boole
                   })}
                   {L.faction.stratagems.some((st) => st.detachment === d.id && visibleStratagem(st, L.det)) && (
                     <div>
-                      <p className="font-semibold text-white/85">{t('Стратагемы', 'Stratagems')}</p>
+                      <p className="font-semibold text-fg">{t('Стратагемы', 'Stratagems')}</p>
                       <div className="mt-1 space-y-1.5">
                         {L.faction.stratagems
                           .filter((st) => st.detachment === d.id && visibleStratagem(st, L.det))
@@ -745,7 +744,7 @@ function DetachmentSheet({ open, onClose, roster, L, cr, onPick }: { open: boole
                   )}
                   {enh.length > 0 && (
                     <div>
-                      <p className="font-semibold text-white/85">{t('Улучшения', 'Enhancements')}</p>
+                      <p className="font-semibold text-fg">{t('Улучшения', 'Enhancements')}</p>
                       <ul className="mt-1 space-y-1 text-fg-2">
                         {enh.map((e) => (
                           <li key={e.id}>

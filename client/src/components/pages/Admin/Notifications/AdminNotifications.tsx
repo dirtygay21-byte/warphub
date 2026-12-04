@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import { uploadAdminFile } from "@/apiUtils/admin";
 import {
   audienceSize,
@@ -166,7 +167,7 @@ function audienceLabel(a: BroadcastAudience) {
 const STATUS: Record<Broadcast["status"], { label: string; cls: string }> = {
   draft: { label: "Черновик", cls: "bg-white/10 text-fg-2" },
   scheduled: { label: "Запланирована", cls: "bg-accent/20 text-accent" },
-  paused: { label: "На паузе", cls: "bg-yellow-400/15 text-yellow-200" },
+  paused: { label: "На паузе", cls: "bg-warn/15 text-warn" },
   done: { label: "Отправлена", cls: "bg-white/10 text-fg-2" },
 };
 
@@ -194,9 +195,9 @@ function BroadcastsTab({ canEdit }: { canEdit: boolean }) {
           <Plus className="size-4" /> Новая рассылка
         </button>
       )}
-      {list.isLoading && <p className="text-sm text-fg-3">Загружаем…</p>}
+      {list.isLoading && <LoadingBlock rows={3} title={false} />}
       {list.data?.length === 0 && <p className="text-sm text-fg-3">Рассылок пока нет.</p>}
-      {act.isError && <p className="text-sm text-red-300">{(act.error as Error).message}</p>}
+      {act.isError && <p className="text-sm text-danger">{(act.error as Error).message}</p>}
       {list.data?.map((b) => (
         <div key={b.id} className="rounded-2xl border border-white/10 bg-app-elevated p-3.5">
           <div className="flex items-start justify-between gap-2">
@@ -232,7 +233,7 @@ function BroadcastsTab({ canEdit }: { canEdit: boolean }) {
               )}
               <button
                 type="button"
-                className={clsx(btnGhost, "text-red-300")}
+                className={clsx(btnGhost, "text-danger")}
                 onClick={() => window.confirm(`Удалить рассылку «${b.title}»?`) && act.mutate({ id: b.id, action: "delete" })}
               >
                 <Trash2 className="size-4" />
@@ -310,7 +311,7 @@ function BroadcastEditor({ initial, onClose }: { initial: { id: number | null; i
         <span className="mb-1 block text-[13px] text-fg-3">Текст</span>
         <FormatBar target={textRef} onChange={(text) => set({ text })} />
         <textarea ref={textRef} className={clsx(input, "min-h-36")} value={form.text} onChange={(e) => set({ text: e.target.value })} />
-        <p className={clsx("mt-1 text-[12px]", long ? "text-yellow-200" : "text-fg-3")}>
+        <p className={clsx("mt-1 text-[12px]", long ? "text-warn" : "text-fg-3")}>
           {form.text.length} / {form.imageUrl ? "1024 с картинкой" : "4000"}
           {long ? " — картинка придёт отдельно, текст следом" : ""}
         </p>
@@ -465,7 +466,7 @@ function BroadcastEditor({ initial, onClose }: { initial: { id: number | null; i
         <Preview text={form.text} imageUrl={form.imageUrl} buttons={form.buttons} />
       </div>
 
-      {note && <p className={clsx("text-sm", note.ok ? "text-accent" : "text-red-300")}>{note.text}</p>}
+      {note && <p className={clsx("text-sm", note.ok ? "text-accent" : "text-danger")}>{note.text}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btnGhost} disabled={run.isPending} onClick={() => run.mutate("test")}>
           <Send className="size-4" /> Тест себе
@@ -520,7 +521,7 @@ const GROUPS: { id: NotificationGroup; title: string }[] = [
 
 function AutoTab({ catalog, loading }: { catalog?: NotificationCatalog; loading: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
-  if (loading || !catalog) return <p className="text-sm text-fg-3">Загружаем…</p>;
+  if (loading || !catalog) return <LoadingBlock rows={4} title={false} size="sm" />;
   return (
     <div className="space-y-5">
       {GROUPS.map((g) => (
@@ -614,7 +615,7 @@ function KindCard({ kind, canEdit, open, onToggle }: { kind: NotificationKindVie
             <Preview text={fill(text, kind.vars)} />
           </div>
           <CardPreview kind={kind.id} text={text} />
-          {note && <p className={clsx("text-sm", note.ok ? "text-accent" : "text-red-300")}>{note.text}</p>}
+          {note && <p className={clsx("text-sm", note.ok ? "text-accent" : "text-danger")}>{note.text}</p>}
           {canEdit && (
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btnPrimary} disabled={save.isPending} onClick={() => save.mutate({ text: text.trim() === kind.defaultText.trim() ? null : text })}>
@@ -645,7 +646,7 @@ function CardPreview({ kind, text }: { kind: string; text: string }) {
         {preview.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
         {preview.data ? "Обновить картинку" : "Показать картинку"}
       </button>
-      {preview.isError && <p className="mt-2 text-sm text-red-300">{(preview.error as Error).message}</p>}
+      {preview.isError && <p className="mt-2 text-sm text-danger">{(preview.error as Error).message}</p>}
       {preview.data && (
         <div className="mt-2 max-w-sm overflow-hidden rounded-2xl rounded-bl-md bg-[#2b5278]/40">
           {preview.data.format === "mp4" ? (
@@ -701,12 +702,12 @@ function LogTab({ catalog }: { catalog?: NotificationCatalog }) {
         </div>
       )}
       <p className="text-[12px] text-fg-3">«Доставлено / отправлено». В очереди — объявления, которые ждут утра или своей очереди.</p>
-      {log.isLoading && <p className="text-sm text-fg-3">Загружаем…</p>}
+      {log.isLoading && <LoadingBlock rows={4} title={false} size="sm" />}
       <ul className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-app-elevated">
         {log.data?.rows.map((r) => (
           <li key={r.id} className="px-3 py-2.5 text-[13px]">
             <span className="text-fg-3">{fmt(r.at)}</span> · <span className="font-semibold">{title(r.kind)}</span> · {r.telegramId}
-            <span className={clsx("block", r.ok ? "text-fg-2" : "text-red-300")}>{why(r)}</span>
+            <span className={clsx("block", r.ok ? "text-fg-2" : "text-danger")}>{why(r)}</span>
           </li>
         ))}
         {log.data?.rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-fg-3">Отправок пока нет.</li>}
@@ -725,7 +726,7 @@ function SettingsTab({ catalog }: { catalog?: NotificationCatalog }) {
     mutationFn: saveNotificationConfig,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notification-catalog"] }),
   });
-  if (!value) return <p className="text-sm text-fg-3">Загружаем…</p>;
+  if (!value) return <LoadingBlock rows={3} title={false} size="sm" />;
   const hours = Array.from({ length: 24 }, (_, h) => h);
   const canEdit = catalog?.canEdit ?? false;
   const images = value.images ?? true;
@@ -805,7 +806,7 @@ function SettingsTab({ catalog }: { catalog?: NotificationCatalog }) {
         </button>
       )}
       {save.isSuccess && !form && <p className="text-sm text-accent">Сохранено.</p>}
-      {save.isError && <p className="text-sm text-red-300">{(save.error as Error).message}</p>}
+      {save.isError && <p className="text-sm text-danger">{(save.error as Error).message}</p>}
     </div>
   );
 }

@@ -93,7 +93,7 @@ export function Tracker({ game, index }: { game: GameHook; index: DataIndex }) {
           return (
             <p key={s} className="mt-1 flex items-baseline gap-1.5 text-sm">
               <span className={cx('shrink-0 font-semibold', roleText(state.players[s].role))}>{state.players[s].name}:</span>
-              {c ? <CardLink id={c.id} seat={s} name={c.name} className="text-white/85" /> : '—'}
+              {c ? <CardLink id={c.id} seat={s} name={c.name} className="text-fg" /> : '—'}
             </p>
           );
         })}

@@ -242,7 +242,7 @@ export function CombatSheet({ attacker, target, distance, onClose, onRoll, melee
                       {m.expected.mortalCrits > 0 && `, ${tx('смертельных (Devastating)', 'mortal (Devastating)')} ${fix(m.expected.mortalCrits)}`}
                     </p>
                     {m.notes.length > 0 && <p className="text-fg-3">{m.notes.join(' · ')}</p>}
-                    {m.notCounted.length > 0 && <p className="text-amber-300/90">{tx('Не учтено', 'Not counted')}: {m.notCounted.join(', ')}</p>}
+                    {m.notCounted.length > 0 && <p className="text-warn/90">{tx('Не учтено', 'Not counted')}: {m.notCounted.join(', ')}</p>}
                   </div>
                 ))}
                 {tgt.notes.map((n) => (

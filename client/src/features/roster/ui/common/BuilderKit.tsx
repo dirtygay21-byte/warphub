@@ -160,7 +160,7 @@ export function BottomAction({ children, onClick }: { children: ReactNode; onCli
 /** Малый показатель в шапке редактора (значение и подпись). */
 export function HeaderStat({ label, value, bad }: { label: string; value: string; bad?: boolean }) {
   return (
-    <div className={cx('flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1', bad ? 'bg-danger/15 text-danger' : 'bg-white/[0.06] text-white/80')}>
+    <div className={cx('flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1', bad ? 'bg-danger/15 text-danger' : 'bg-white/[0.06] text-fg')}>
       <span className="font-display text-[15px] font-semibold leading-tight tabular-nums">{value}</span>
       <span className="text-[12px] font-semibold uppercase leading-tight opacity-60">{label}</span>
     </div>
@@ -247,7 +247,7 @@ export function EditorHeader({
             aria-label="Проверка состава"
             onClick={() => (haptic.tap(), setOpen(true))}
             className={cx(
-              'flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition active:scale-95',
+              'ds-press flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition',
               errors ? 'bg-danger text-accent-foreground' : warnings ? 'bg-warn text-accent-foreground' : 'bg-accent text-accent-foreground',
             )}
           >
@@ -325,7 +325,7 @@ export function PickTile({ title, sub, chips, active, busy, onClick }: { title: 
         active ? 'border-accent bg-accent/10' : 'border-white/10 bg-white/[0.03] active:bg-white/10',
       )}
     >
-      <span className={cx('block text-sm font-semibold', active ? 'text-accent' : 'text-white/90')}>{title}</span>
+      <span className={cx('block text-sm font-semibold', active ? 'text-accent' : 'text-fg')}>{title}</span>
       {sub && <span className={cx('mt-0.5 block text-[12px] font-medium', active ? 'text-accent/70' : 'text-fg-3')}>{sub}</span>}
       {chips && chips.length > 0 && (
         <span className="mt-1.5 flex flex-wrap gap-1">
@@ -413,7 +413,7 @@ export function RuleCard({ name, sub, badge, open, children }: { name: string; s
     <details open={open} className="group rounded-xl border border-white/10 bg-white/[0.03]">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2">
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-white/85">{name}</span>
+          <span className="block text-[13px] font-semibold text-fg">{name}</span>
           {sub && <span className="block text-[12px] text-fg-3">{sub}</span>}
         </span>
         {badge}
@@ -472,7 +472,7 @@ export function PickRow({ label, value, empty, warn, right, onClick }: { label: 
     >
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>
-        <span className={cx('block truncate text-[14px] font-semibold', value ? 'text-white/90' : warn ? 'text-accent' : 'text-fg-3')}>{value || empty}</span>
+        <span className={cx('block truncate text-[14px] font-semibold', value ? 'text-fg' : warn ? 'text-accent' : 'text-fg-3')}>{value || empty}</span>
       </span>
       {right}
       {onClick && <Icon name="chevron" className="size-4 shrink-0 text-fg-3" />}
@@ -590,7 +590,7 @@ export function UnitRowCard({
       {open && (
         <div className="space-y-3 border-t border-white/[0.06] px-3.5 pb-3.5 pt-3">
           {issues.map((i, n) => (
-            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-red-100' : 'bg-warn/10 text-amber-100')}>
+            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
               {i.message}
             </p>
           ))}
@@ -609,7 +609,7 @@ export function ControlRow({ label, value, action, reason, children }: { label: 
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</p>
-          {value != null && <p className="truncate text-[13px] font-semibold text-white/85">{value}</p>}
+          {value != null && <p className="truncate text-[13px] font-semibold text-fg">{value}</p>}
         </div>
         {action}
       </div>

@@ -175,7 +175,7 @@ export function RewardCodeCard({ reward }: { reward: Reward }) {
             "shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold",
             reward.status === "active" && "bg-accent text-accent-foreground",
             reward.status === "used" && "bg-white/15 text-fg-2",
-            reward.status === "expired" && "bg-[#b13e53]/30 text-[#ff9db0]",
+            reward.status === "expired" && "bg-[#b13e53]/30 text-danger",
           )}
         >
           {REWARD_STATUS_LABELS[reward.status]}

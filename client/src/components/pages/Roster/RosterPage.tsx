@@ -1,8 +1,8 @@
+import { LoadingScreen } from "@/components/ui/ds";
 import { getRosterAccess } from "@/apiUtils/roster";
 import { RosterBuilder } from "@/features/roster/ui/App";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { Component, useEffect, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
@@ -31,9 +31,7 @@ export default function RosterPage() {
 
   if (!authChecked || (isAuthenticated && access.isLoading)) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-app-bg">
-        <LoaderCircle className="size-8 animate-spin text-accent" />
-      </div>
+      <LoadingScreen />
     );
   }
 
@@ -41,7 +39,7 @@ export default function RosterPage() {
   if (access.isError) {
     return (
       <Message title="Не удалось открыть раздел" text={access.error.message}>
-        <button type="button" onClick={() => navigate(from)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white/80">
+        <button type="button" onClick={() => navigate(from)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-fg">
           Назад
         </button>
         <button type="button" onClick={() => access.refetch()} className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-black">
@@ -88,7 +86,7 @@ class RosterErrorBoundary extends Component<{ onExit: () => void; children: Reac
     if (this.state.error) {
       return (
         <Message title="Что-то пошло не так" text="Ростеры сохранены. Перезапустите раздел — если ошибка повторится, напишите администратору.">
-          <button type="button" onClick={this.props.onExit} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white/80">
+          <button type="button" onClick={this.props.onExit} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-fg">
             Выйти
           </button>
           <button

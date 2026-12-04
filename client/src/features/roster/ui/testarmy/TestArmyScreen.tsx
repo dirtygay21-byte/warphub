@@ -1,3 +1,4 @@
+import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadBattlefield, loadFaction, type BattlefieldData } from '../../data';
 import { computeRoster, makeLookup, type ComputedRoster, type DataLookup } from '../../engine/compute';
@@ -477,9 +478,5 @@ function Shell({ onBack, children }: { onBack: () => void; children: ReactNode }
 }
 
 function Spinner({ full }: { full?: boolean }) {
-  return (
-    <div className={cx(full && 'flex min-h-dvh items-center justify-center')}>
-      <div className={cx('mx-auto size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent', !full && 'mt-16')} />
-    </div>
-  );
+  return full ? <LoadingScreen /> : <LoadingBlock rows={4} className="mt-6" />;
 }

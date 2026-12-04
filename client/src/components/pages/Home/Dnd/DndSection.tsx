@@ -137,7 +137,7 @@ function DndHome({
         <button
           type="button"
           onClick={onTrial}
-          className="mt-4 w-full rounded-xl bg-accent px-4 py-3.5 text-base font-semibold text-accent-foreground transition-transform active:scale-95"
+          className="ds-press mt-4 w-full rounded-xl bg-accent px-4 py-3.5 text-base font-semibold text-accent-foreground"
         >
           Оставить заявку
         </button>
@@ -156,11 +156,11 @@ function DndHome({
             ))}
           </div>
         ) : gamesQuery.isError ? (
-          <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+          <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
             Не удалось загрузить игры. Попробуйте позже.
           </p>
         ) : games.length === 0 ? (
-          <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+          <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
             Ближайших игр пока нет. Оставьте заявку «Хочу попробовать» — мы
             сообщим, когда соберём группу.
           </p>
@@ -230,7 +230,7 @@ export function DndGameCard({
           </div>
         )}
 
-        <div className="mt-3 space-y-1.5 text-sm text-white/85">
+        <div className="mt-3 space-y-1.5 text-sm text-fg">
           <p className="flex items-center gap-2">
             <CalendarDays className="size-4 text-accent" />
             {formatGameDate(game)}
@@ -241,7 +241,7 @@ export function DndGameCard({
           </p>
           <p className="flex items-center gap-2">
             <UsersRound className="size-4 text-accent" />
-            <span className={game.isBookable ? "text-green-300" : "text-fg-3"}>
+            <span className={game.isBookable ? "text-accent" : "text-fg-3"}>
               {availabilityLabel(game)}
             </span>
           </p>
@@ -252,7 +252,7 @@ export function DndGameCard({
             type="button"
             disabled={!game.isBookable}
             onClick={onJoin}
-            className="mt-4 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:bg-white/10 disabled:text-white/40"
+            className="ds-press mt-4 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:bg-white/10 disabled:text-fg-3"
           >
             {game.isBookable ? "Записаться" : availabilityLabel(game)}
           </button>
@@ -280,7 +280,7 @@ export function DndGameCard({
 
 function ErrorBox({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+    <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
       {message}
     </div>
   );
@@ -321,7 +321,7 @@ function TrialForm({
       <BackLink onClick={onBack} />
       <h2 className="text-2xl font-semibold">Хочу попробовать D&D</h2>
 
-      <div className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-white/85">
+      <div className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-fg">
         Это заявка, а не запись на конкретную дату. Клуб свяжется с вами,
         соберёт участников и предложит подходящую игру.
       </div>
@@ -354,7 +354,7 @@ function TrialForm({
           />
         </Field>
 
-        <label className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-3 py-3 text-sm text-white/85">
+        <label className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-3 py-3 text-sm text-fg">
           <span>
             Хотим отдельную игру для своей компании
             <span className="mt-0.5 block text-xs text-fg-3">
@@ -386,7 +386,7 @@ function TrialForm({
           type="button"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate()}
-          className="w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-50"
+          className="ds-press w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground disabled:opacity-50"
         >
           {mutation.isPending ? "Отправляем…" : "Отправить заявку"}
         </button>
@@ -473,7 +473,7 @@ function JoinForm({
             setShowErrors(true);
             if (!validationError) mutation.mutate();
           }}
-          className="w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-50"
+          className="ds-press w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground disabled:opacity-50"
         >
           {mutation.isPending ? "Записываем…" : "Подтвердить запись"}
         </button>
@@ -495,7 +495,7 @@ function DndDone({ kind, game }: { kind: "trial" | "join"; game?: DndGame }) {
 
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center py-8 text-center">
-      <div className="mb-5 flex size-24 items-center justify-center rounded-full border border-green-400/70 bg-green-400/15 text-green-400 shadow-[0_0_36px_currentColor]">
+      <div className="mb-5 flex size-24 items-center justify-center rounded-full border border-accent/70 bg-accent/15 text-accent shadow-[0_0_36px_currentColor]">
         <CheckCircle2 className="size-14" />
       </div>
       <h2 className="text-2xl font-semibold">
@@ -517,7 +517,7 @@ function DndDone({ kind, game }: { kind: "trial" | "join"; game?: DndGame }) {
       <button
         type="button"
         onClick={() => finish("/reservations")}
-        className="mt-6 w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground transition-transform active:scale-95"
+        className="ds-press mt-6 w-full rounded-xl bg-accent px-4 py-4 text-base font-semibold text-accent-foreground"
       >
         Мои записи
       </button>

@@ -1,3 +1,4 @@
+import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useState } from 'react';
 import type { AosIndex, AosRoster } from '../../aos/types';
 import type { AosEventBody, AosSavedEntry } from '../../aosgame';
@@ -33,7 +34,7 @@ export function AosGameScreen({ onBack, rosters, index, initialRosterId }: { onB
   if (!bp) {
     return (
       <GameShell onBack={onBack} kicker="Age of Sigmar · GH 2026-27" title="Игра" className="pb-28">
-        <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+        <LoadingBlock rows={4} className="mt-6" />
       </GameShell>
     );
   }
@@ -47,7 +48,7 @@ export function AosGameScreen({ onBack, rosters, index, initialRosterId }: { onB
     >
       <OnlineBar game={game} system="aos" />
       {game.online && !state ? (
-        <div className="mx-auto mt-16 size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+        <LoadingBlock rows={4} className="mt-6" />
       ) : !state ? <StartCard game={game} onStart={start} onStartOnline={startOnline} /> : state.stage === 'setup' ? <AosSetup game={game} rosters={rosters} index={index} /> : <AosTracker game={game} />}
       {game.error && <GameErrorBar error={game.error} onClose={game.clearError} />}
       <p className="mt-6 text-[12px] leading-snug text-fg-3">

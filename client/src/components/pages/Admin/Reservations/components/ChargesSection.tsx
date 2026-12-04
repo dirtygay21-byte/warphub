@@ -91,7 +91,7 @@ export function ChargesSection({
     <section className="overflow-hidden rounded-xl border border-white/10" aria-label="Позиции счёта">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/3 px-4 py-3">
         <h3 className="text-sm font-semibold">
-          Что в счёте{pricing.chargesEdited && <span className="ml-2 rounded-md bg-yellow-400/15 px-2 py-0.5 text-xs font-semibold text-yellow-200">изменено вручную</span>}
+          Что в счёте{pricing.chargesEdited && <span className="ml-2 rounded-md bg-warn/15 px-2 py-0.5 text-xs font-semibold text-warn">изменено вручную</span>}
         </h3>
         {!editing && (
           <div className="flex gap-2">
@@ -187,7 +187,7 @@ export function ChargesSection({
                   type="button"
                   aria-label="Убрать позицию"
                   onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))}
-                  className="flex size-11 items-center justify-center rounded-xl text-fg-3 hover:text-red-300"
+                  className="flex size-11 items-center justify-center rounded-xl text-fg-3 hover:text-danger"
                 >
                   <Trash2 className="size-4" />
                 </button>

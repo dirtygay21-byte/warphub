@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   createAdminEvent,
   deleteAdminEvent,
@@ -316,7 +317,7 @@ export default function EventDetailsModal({
             onClick={handleClose}
             disabled={saveMutation.isPending || deleteMutation.isPending}
             aria-label="Закрыть"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-white/80 transition-colors active:bg-white/10 disabled:opacity-60"
+            className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/3 text-fg transition-colors active:bg-white/10 disabled:opacity-60"
           >
             <X className="size-4" />
           </button>
@@ -324,9 +325,7 @@ export default function EventDetailsModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!isCreate && eventQuery.isLoading && (
-            <div className="flex min-h-48 items-center justify-center py-10">
-              <LoaderCircle className="size-8 animate-spin text-accent" />
-            </div>
+            <LoadingBlock rows={3} className="py-4" />
           )}
 
           {!isCreate && eventQuery.isError && (
@@ -337,7 +336,7 @@ export default function EventDetailsModal({
               <button
                 type="button"
                 onClick={() => eventQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+                className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
               >
                 <RefreshCw className="size-4" />
                 Повторить
@@ -396,7 +395,7 @@ export default function EventDetailsModal({
                 <button
                   type="button"
                   onClick={() => setIsCropEditorOpen(true)}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-white/10"
                 >
                   <ImageIcon className="size-4" />
                   Настроить отображение
@@ -541,7 +540,7 @@ export default function EventDetailsModal({
                           Загрузка столов...
                         </div>
                       ) : emptyTablesQuery.isError ? (
-                        <p className="px-1 text-sm text-red-200">
+                        <p className="px-1 text-sm text-danger">
                           Не удалось загрузить столы
                         </p>
                       ) : emptyTablesQuery.data?.length ? (
@@ -597,7 +596,7 @@ export default function EventDetailsModal({
         {canShowForm && (
           <div className="shrink-0 space-y-3 border-t border-white/10 px-5 py-4">
             {saveError && (
-              <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {saveError}
               </div>
             )}
@@ -608,7 +607,7 @@ export default function EventDetailsModal({
                   type="button"
                   onClick={() => setIsEditing(true)}
                   disabled={deleteMutation.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-60"
+                  className="ds-press flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:opacity-60"
                 >
                   <Pencil className="size-4" />
                   Редактировать
@@ -620,7 +619,7 @@ export default function EventDetailsModal({
                     setIsDeleteConfirmOpen(true);
                   }}
                   disabled={deleteMutation.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm font-semibold text-red-200 transition-transform active:scale-95 disabled:opacity-60"
+                  className="ds-press flex w-full items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-semibold text-danger disabled:opacity-60"
                 >
                   <Trash2 className="size-4" />
                   Удалить
@@ -700,7 +699,7 @@ export default function EventDetailsModal({
                 type="button"
                 onClick={handleDeleteConfirm}
                 disabled={deleteMutation.isPending}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-400/15 px-4 py-3 text-sm font-semibold text-red-200 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-danger/15 px-4 py-3 text-sm font-semibold text-danger disabled:opacity-60"
               >
                 {deleteMutation.isPending ? (
                   <>

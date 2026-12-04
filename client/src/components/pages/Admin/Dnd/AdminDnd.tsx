@@ -21,7 +21,6 @@ import clsx from "clsx";
 import {
   ChevronDown,
   ChevronUp,
-  LoaderCircle,
   Lock,
   PencilLine,
   Plus,
@@ -32,7 +31,7 @@ import {
 import { useMemo, useState } from "react";
 import TableHoldSheet from "@/components/pages/Admin/TableHolds/TableHoldSheet";
 import UpcomingHolds from "@/components/pages/Admin/TableHolds/UpcomingHolds";
-import { DsButton } from "@/components/ui/ds";
+import { DsButton, LoadingBlock } from "@/components/ui/ds";
 import { GameEditorModal } from "./GameEditorModal";
 import { emptyGameDraft } from "./gameDraft";
 import { AnimatePresence } from "motion/react";
@@ -67,7 +66,7 @@ export default function AdminDnd() {
               "shrink-0 rounded-lg px-3 py-2 text-xs font-semibold sm:text-sm",
               tab === item.id
                 ? "bg-accent text-accent-foreground"
-                : "border border-white/10 bg-white/3 text-white/80 active:bg-white/10",
+                : "border border-white/10 bg-white/3 text-fg active:bg-white/10",
             )}
           >
             {item.label}
@@ -90,9 +89,9 @@ const notPast = (game: AdminDndGame, now: number) => !game.startsAt || new Date(
 
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-white/10 text-fg-2",
-  open: "bg-green-400/15 text-green-300",
-  closed: "bg-yellow-400/15 text-yellow-200",
-  cancelled: "bg-red-400/15 text-red-300",
+  open: "bg-accent/15 text-accent",
+  closed: "bg-warn/15 text-warn",
+  cancelled: "bg-danger/15 text-danger",
 };
 
 /** Брони столов из раздела D&D (30.10.2026): та же бронь, что в «Столах Warhammer», по умолчанию — «Игра D&D». */
@@ -137,7 +136,7 @@ function GamesTab() {
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground active:scale-95"
+          className="ds-press flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
         >
           <Plus className="size-4" />
           Новая игра
@@ -153,15 +152,13 @@ function GamesTab() {
       </div>
 
       {gamesQuery.isLoading ? (
-        <div className="flex justify-center py-12">
-          <LoaderCircle className="size-8 animate-spin text-accent" />
-        </div>
+        <LoadingBlock rows={3} />
       ) : gamesQuery.isError ? (
-        <p className="text-sm text-red-300">{gamesQuery.error.message}</p>
+        <p className="text-sm text-danger">{gamesQuery.error.message}</p>
       ) : (
         <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
           {upcoming.length === 0 && (
-            <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2 lg:col-span-2">
+            <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2 lg:col-span-2">
               Предстоящих игр нет. Нажмите «Новая игра», чтобы создать первую.
             </p>
           )}
@@ -284,7 +281,7 @@ function AdminGameCard({
             onClick={() => {
               if (window.confirm(`Удалить игру «${game.title}»?`)) deleteMutation.mutate();
             }}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-red-400/30 px-3 py-2 text-xs font-semibold text-red-200 active:bg-red-400/10"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-danger/30 px-3 py-2 text-xs font-semibold text-danger active:bg-danger/10"
           >
             <Trash2 className="size-3.5" />
             Удалить
@@ -300,13 +297,13 @@ function AdminGameCard({
         )}
       </AnimatePresence>
       {deleteMutation.isError && (
-        <p className="px-4 pb-3 text-xs text-red-300">{deleteMutation.error.message}</p>
+        <p className="px-4 pb-3 text-xs text-danger">{deleteMutation.error.message}</p>
       )}
 
       {expanded && (
         <div className="border-t border-white/10 px-4 py-3">
           {bookingsQuery.isLoading ? (
-            <LoaderCircle className="size-5 animate-spin text-accent" />
+            <LoadingBlock rows={2} title={false} size="sm" />
           ) : (bookingsQuery.data ?? []).length === 0 ? (
             <p className="text-sm text-fg-3">Пока никто не записался.</p>
           ) : (
@@ -417,7 +414,7 @@ function TrialsTab() {
               "rounded-lg px-3 py-1.5 text-xs font-semibold",
               filter === item.id
                 ? "bg-white text-black"
-                : "border border-white/10 bg-white/3 text-white/80",
+                : "border border-white/10 bg-white/3 text-fg",
             )}
           >
             {item.label}
@@ -426,7 +423,7 @@ function TrialsTab() {
       </div>
 
       {filter === "new" && (
-        <div className="mb-4 rounded-xl border border-white/10 bg-app-elevated p-3 text-sm">
+        <div className="mb-4 rounded-2xl border border-white/10 bg-app-elevated p-3 text-sm">
           <p className="text-fg-2">
             Отметьте заявки и объедините их в игру — участники получат
             приглашение в Telegram и смогут записаться.
@@ -435,7 +432,7 @@ function TrialsTab() {
             type="button"
             disabled={selected.length === 0}
             onClick={() => setGrouping(true)}
-            className="mt-3 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground disabled:bg-white/10 disabled:text-white/40"
+            className="mt-3 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground disabled:bg-white/10 disabled:text-fg-3"
           >
             Объединить в игру
             {selected.length > 0 ? ` (${selected.length} заявк., ${selectedPlayers} игрок.)` : ""}
@@ -444,11 +441,9 @@ function TrialsTab() {
       )}
 
       {trialsQuery.isLoading ? (
-        <div className="flex justify-center py-12">
-          <LoaderCircle className="size-8 animate-spin text-accent" />
-        </div>
+        <LoadingBlock rows={3} />
       ) : trials.length === 0 ? (
-        <p className="rounded-xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
+        <p className="rounded-2xl border border-white/10 bg-app-elevated px-4 py-5 text-sm text-fg-2">
           Заявок нет.
         </p>
       ) : (
@@ -503,7 +498,7 @@ function TrialsTab() {
               Или выберите существующую
             </p>
             {gamesQuery.isLoading ? (
-              <LoaderCircle className="size-5 animate-spin text-accent" />
+              <LoadingBlock rows={2} title={false} size="sm" />
             ) : upcomingGames.length === 0 ? (
               <p className="text-sm text-fg-3">Предстоящих игр нет.</p>
             ) : (
@@ -525,7 +520,7 @@ function TrialsTab() {
               </div>
             )}
             {groupMutation.isError && (
-              <p className="mt-3 text-sm text-red-300">{groupMutation.error.message}</p>
+              <p className="mt-3 text-sm text-danger">{groupMutation.error.message}</p>
             )}
             <button
               type="button"
@@ -626,7 +621,7 @@ function TrialCard({
             type="button"
             disabled={busy}
             onClick={() => onStatus("cancelled")}
-            className="rounded-lg border border-red-400/30 px-3 py-1.5 text-xs font-semibold text-red-200 disabled:opacity-60"
+            className="rounded-lg border border-danger/30 px-3 py-1.5 text-xs font-semibold text-danger disabled:opacity-60"
           >
             Отменить заявку
           </button>
@@ -636,7 +631,7 @@ function TrialCard({
             type="button"
             disabled={busy}
             onClick={() => onStatus("new")}
-            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 disabled:opacity-60"
+            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-fg disabled:opacity-60"
           >
             Вернуть в новые
           </button>

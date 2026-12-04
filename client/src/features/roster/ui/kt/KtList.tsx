@@ -166,7 +166,7 @@ function CreateSheet({ open, index, onClose, onCreate }: { open: boolean; index:
       tall
       footer={
         <Button variant="primary" className="h-12 w-full text-base" disabled={!picked || busy} onClick={() => void create()}>
-          {busy ? 'Загрузка…' : 'Создать'}
+          {busy ? 'Создаём…' : 'Создать'}
         </Button>
       }
     >

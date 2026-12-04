@@ -29,7 +29,7 @@ export function ArmyBar({ armies, onColor }: { armies: HudArmy[]; onColor?: (key
           <span className="size-3.5 shrink-0 rounded-full border-2 border-white/80" style={{ background: a.color }} />
           <span className="min-w-0 flex-1">
             <span className="font-display block truncate text-[13px] font-bold uppercase leading-tight tracking-wide text-white">{a.name}</span>
-            <span className="block text-[10.5px] leading-tight text-white/60">
+            <span className="block text-[10.5px] leading-tight text-fg-2">
               {t('на столе', 'on table')} {a.placed}/{a.total}
             </span>
           </span>
@@ -90,7 +90,7 @@ export function Banner({ banner, onDone }: { banner: BannerSpec | null; onDone: 
       <span className="font-display block px-3 pt-2 text-[30px] font-extrabold uppercase leading-none tracking-wide" style={{ color: edge }}>
         {banner.title}
       </span>
-      <span className="block px-3 pb-2.5 pt-1 text-[13px] text-white/80">{banner.sub ?? ''}</span>
+      <span className="block px-3 pb-2.5 pt-1 text-[13px] text-fg">{banner.sub ?? ''}</span>
     </button>
     </div>
   );

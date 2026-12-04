@@ -1,3 +1,4 @@
+import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { loadKtGame, loadKtTeam, loadWarcryFaction, loadWarcryGame } from '../../data';
 import { decodeKtRoster, type KtRoster } from '../../kt/roster';
@@ -10,7 +11,6 @@ import { pushOverlay, tg, openExternal } from '../../telegram';
 import { decodeWarcryRoster, neededFactions, type WarcryRoster } from '../../warcry/roster';
 import type { WarcryIndex } from '../../warcry/types';
 import { Button, IconButton, Segmented, Sheet, FullscreenButton } from '../kit';
-import { cx } from '../util';
 import { Board, type BoardArmy, type BoardField } from '../testarmy/Board';
 import { KtMapPanel, WarcryDeploymentPanel } from './SkirmishMaps';
 import { WarcryTerrainBackground, WarcryTerrainSetup as TerrainSetupView } from './WarcryTerrainSetup';
@@ -323,4 +323,4 @@ function InfoSheet({ title, onClose, lines, weapons }: { title: string; onClose:
 function Shell({ onBack, system, children }: { onBack: () => void; system: SkirmishSystem; children: ReactNode }) {
   return <div className="tg-safe-top mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-5"><header className="mb-4 flex items-end gap-3"><IconButton icon="back" label="Назад" onClick={onBack} className="mb-0.5 size-9" /><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">WarpBuilder · {system === 'kt' ? 'Kill Team' : 'Warcry'}</p><h1 className="font-display mt-1 text-3xl font-semibold uppercase leading-none">Test Army</h1></div><FullscreenButton className="mb-0.5 ml-auto" /></header>{children}</div>;
 }
-function Spinner({ full }: { full?: boolean }) { return <div className={cx(full && 'flex min-h-dvh items-center justify-center')}><div className={cx('mx-auto size-8 animate-spin rounded-full border-2 border-white/15 border-t-accent', !full && 'mt-16')} /></div>; }
+function Spinner({ full }: { full?: boolean }) { return full ? <LoadingScreen /> : <LoadingBlock rows={4} className="mt-6" />; }

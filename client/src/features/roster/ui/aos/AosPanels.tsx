@@ -18,8 +18,8 @@ import { aos } from '../../aos/aosTerms';
 const CAST_TONE: Record<CastInfo['kind'], string> = {
   spell: 'border-sky-300/40 bg-sky-300/10 text-sky-200',
   prayer: 'border-amber-300/40 bg-amber-300/10 text-amber-200',
-  command: 'border-white/20 bg-white/[0.06] text-white/80',
-  other: 'border-white/20 bg-white/[0.06] text-white/80',
+  command: 'border-white/20 bg-white/[0.06] text-fg',
+  other: 'border-white/20 bg-white/[0.06] text-fg',
 };
 
 /** Заметная метка значения: «КАСТ 7+», «МОЛИТВА 4+», «КОМАНДА 1 CP». */
@@ -193,7 +193,7 @@ function ManifestationCard({ entry, L }: { entry: ManifestationEntry; L: AosLook
     <details className="group rounded-xl border border-violet-300/20 bg-app-elevated" data-manifestation>
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5">
         <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold leading-snug text-white/90">{ws?.name ?? spell?.name ?? aos('Manifestation')}</span>
+          <span className="block text-[14px] font-semibold leading-snug text-fg">{ws?.name ?? spell?.name ?? aos('Manifestation')}</span>
           <span className="block text-[12px] text-violet-200/60">{[ws?.role, ws?.bases ? `подставка ${ws.bases}` : null].filter(Boolean).join(' · ') || aos('Manifestation')}</span>
         </span>
         {cast && <CastBadge value={spell!.value} />}
@@ -263,7 +263,7 @@ export function EnhancementsPanel({ roster, L, onUnit }: { roster: AosRoster; L:
                 <div key={tb.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02]">
                   <button type="button" onClick={() => setOpen(isOpen ? null : tb.id)} className="flex w-full items-start gap-2 px-3 py-2 text-left">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-semibold text-white/85">
+                      <span className="block text-[13px] font-semibold text-fg">
                         {tb.name}
                         {seasonLabel(tb.season) && (
                           <span className="ml-1.5 align-middle">

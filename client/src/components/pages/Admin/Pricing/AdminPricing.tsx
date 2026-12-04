@@ -1,3 +1,4 @@
+import { LoadingBlock } from "@/components/ui/ds";
 import {
   BILLING_MODE_LABELS,
   getAdminServicePrices,
@@ -192,7 +193,7 @@ function ServicePriceCard({ service }: { service: ServicePrice }) {
           Сохранить тариф
         </button>
       </div>
-      {save.isError && <p className="mt-3 text-sm text-red-200">{save.error.message}</p>}
+      {save.isError && <p className="mt-3 text-sm text-danger">{save.error.message}</p>}
     </form>
   );
 }
@@ -226,10 +227,10 @@ export default function AdminPricing() {
       </div>
 
       {query.isLoading && (
-        <div className="flex justify-center py-16"><LoaderCircle className="size-8 animate-spin text-accent" /></div>
+        <LoadingBlock rows={3} />
       )}
       {query.isError && (
-        <div className="rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">
+        <div className="rounded-2xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
           {query.error.message}
         </div>
       )}
