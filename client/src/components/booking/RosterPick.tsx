@@ -1,4 +1,4 @@
-import { LoadingBlock } from "@/components/ui/ds";
+import { Collapse, LoadingBlock } from "@/components/ui/ds";
 import { getRosterAccess } from "@/apiUtils/roster";
 import type { BookingRoster, BookingGame } from "@/features/roster/bookingRosters";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -47,8 +47,8 @@ export function RosterPick({ game, onPick }: { game: BookingGame; onPick: (r: Bo
         <span className="flex-1">Взять из WarpBuilder</span>
         <span className="text-[13px] font-normal text-fg-2">{open ? "Скрыть" : "мои ростеры"}</span>
       </button>
-      {open && (
-        <div className="ds-fade space-y-1 rounded-xl border border-white/10 bg-app-elevated p-1.5">
+      <Collapse open={open}>
+        <div className="space-y-1 rounded-xl border border-white/10 bg-app-elevated p-1.5">
           {error ? (
             <p className="px-1 py-1 text-sm text-danger">{error}</p>
           ) : !shown ? (
@@ -72,7 +72,7 @@ export function RosterPick({ game, onPick }: { game: BookingGame; onPick: (r: Bo
             ))
           )}
         </div>
-      )}
+      </Collapse>
     </div>
   );
 }

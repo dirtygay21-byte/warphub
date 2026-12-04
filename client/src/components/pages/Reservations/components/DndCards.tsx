@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DetailRow } from "./DetailRow";
-import { DateTile } from "@/components/ui/ds";
+import { Collapse, DateTile } from "@/components/ui/ds";
 
 function CancelButton({
   label,
@@ -112,8 +112,8 @@ export function DndBookingCard({
         <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
       </button>
 
-      {open && (
-      <div className="ds-fade border-t border-white/[0.06]">
+      <Collapse open={open}>
+      <div className="border-t border-white/[0.06]">
       <div className="space-y-3 px-4 py-4 text-sm">
         {booking.game.startsAt ? (
           <>
@@ -179,7 +179,7 @@ export function DndBookingCard({
         </div>
       )}
       </div>
-      )}
+      </Collapse>
     </article>
   );
 }

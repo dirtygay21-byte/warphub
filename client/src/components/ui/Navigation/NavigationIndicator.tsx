@@ -42,7 +42,7 @@ export default function NavigationIndicator({
 
   return (
     <div
-      className="nav-indicator absolute left-0 top-2 h-[5px] transition-[left] duration-300"
+      className="nav-indicator absolute left-0 top-2 h-[5px] transition-[left] duration-[260ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
       style={indicatorStyle}
     />
   );

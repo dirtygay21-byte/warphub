@@ -44,7 +44,8 @@ export default function Home() {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.22, ease: EASE_OUT_SOFT }}
+            // вперёд 260 ms, назад быстрее — 220 ms (анимации 2.0)
+            transition={{ duration: direction > 0 ? 0.26 : 0.22, ease: EASE_OUT_SOFT }}
           >
             <stage.Component />
           </motion.div>
