@@ -171,7 +171,7 @@ export function MyRewards() {
                 {points.data.history.slice(0, 5).map((h) => (
                   <li key={h.id} className="flex justify-between gap-2">
                     <span className="truncate">{h.note ?? (h.delta > 0 ? "Начисление" : "Списание")}</span>
-                    <span className={h.delta > 0 ? "text-accent" : "text-[#ff8a80]"}>
+                    <span className={h.delta > 0 ? "text-accent" : "text-danger"}>
                       {h.delta > 0 ? "+" : ""}
                       {h.delta}
                     </span>

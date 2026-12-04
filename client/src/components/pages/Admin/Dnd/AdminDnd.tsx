@@ -89,9 +89,9 @@ const notPast = (game: AdminDndGame, now: number) => !game.startsAt || new Date(
 
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-white/10 text-fg-2",
-  open: "bg-green-400/15 text-green-300",
-  closed: "bg-yellow-400/15 text-yellow-200",
-  cancelled: "bg-red-400/15 text-red-300",
+  open: "bg-accent/15 text-accent",
+  closed: "bg-warn/15 text-warn",
+  cancelled: "bg-danger/15 text-danger",
 };
 
 /** Брони столов из раздела D&D (30.10.2026): та же бронь, что в «Столах Warhammer», по умолчанию — «Игра D&D». */
@@ -136,7 +136,7 @@ function GamesTab() {
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground active:scale-95"
+          className="ds-press flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
         >
           <Plus className="size-4" />
           Новая игра
@@ -154,7 +154,7 @@ function GamesTab() {
       {gamesQuery.isLoading ? (
         <LoadingBlock rows={3} />
       ) : gamesQuery.isError ? (
-        <p className="text-sm text-red-300">{gamesQuery.error.message}</p>
+        <p className="text-sm text-danger">{gamesQuery.error.message}</p>
       ) : (
         <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
           {upcoming.length === 0 && (
@@ -281,7 +281,7 @@ function AdminGameCard({
             onClick={() => {
               if (window.confirm(`Удалить игру «${game.title}»?`)) deleteMutation.mutate();
             }}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-red-400/30 px-3 py-2 text-xs font-semibold text-red-200 active:bg-red-400/10"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-danger/30 px-3 py-2 text-xs font-semibold text-danger active:bg-danger/10"
           >
             <Trash2 className="size-3.5" />
             Удалить
@@ -297,7 +297,7 @@ function AdminGameCard({
         )}
       </AnimatePresence>
       {deleteMutation.isError && (
-        <p className="px-4 pb-3 text-xs text-red-300">{deleteMutation.error.message}</p>
+        <p className="px-4 pb-3 text-xs text-danger">{deleteMutation.error.message}</p>
       )}
 
       {expanded && (
@@ -520,7 +520,7 @@ function TrialsTab() {
               </div>
             )}
             {groupMutation.isError && (
-              <p className="mt-3 text-sm text-red-300">{groupMutation.error.message}</p>
+              <p className="mt-3 text-sm text-danger">{groupMutation.error.message}</p>
             )}
             <button
               type="button"
@@ -621,7 +621,7 @@ function TrialCard({
             type="button"
             disabled={busy}
             onClick={() => onStatus("cancelled")}
-            className="rounded-lg border border-red-400/30 px-3 py-1.5 text-xs font-semibold text-red-200 disabled:opacity-60"
+            className="rounded-lg border border-danger/30 px-3 py-1.5 text-xs font-semibold text-danger disabled:opacity-60"
           >
             Отменить заявку
           </button>

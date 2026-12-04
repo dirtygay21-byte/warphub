@@ -336,7 +336,7 @@ export default function EventDetailsModal({
               <button
                 type="button"
                 onClick={() => eventQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+                className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
               >
                 <RefreshCw className="size-4" />
                 Повторить
@@ -540,7 +540,7 @@ export default function EventDetailsModal({
                           Загрузка столов...
                         </div>
                       ) : emptyTablesQuery.isError ? (
-                        <p className="px-1 text-sm text-red-200">
+                        <p className="px-1 text-sm text-danger">
                           Не удалось загрузить столы
                         </p>
                       ) : emptyTablesQuery.data?.length ? (
@@ -596,7 +596,7 @@ export default function EventDetailsModal({
         {canShowForm && (
           <div className="shrink-0 space-y-3 border-t border-white/10 px-5 py-4">
             {saveError && (
-              <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {saveError}
               </div>
             )}
@@ -607,7 +607,7 @@ export default function EventDetailsModal({
                   type="button"
                   onClick={() => setIsEditing(true)}
                   disabled={deleteMutation.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-60"
+                  className="ds-press flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:opacity-60"
                 >
                   <Pencil className="size-4" />
                   Редактировать
@@ -619,7 +619,7 @@ export default function EventDetailsModal({
                     setIsDeleteConfirmOpen(true);
                   }}
                   disabled={deleteMutation.isPending}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm font-semibold text-red-200 transition-transform active:scale-95 disabled:opacity-60"
+                  className="ds-press flex w-full items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-semibold text-danger disabled:opacity-60"
                 >
                   <Trash2 className="size-4" />
                   Удалить
@@ -699,7 +699,7 @@ export default function EventDetailsModal({
                 type="button"
                 onClick={handleDeleteConfirm}
                 disabled={deleteMutation.isPending}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-400/15 px-4 py-3 text-sm font-semibold text-red-200 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-danger/15 px-4 py-3 text-sm font-semibold text-danger disabled:opacity-60"
               >
                 {deleteMutation.isPending ? (
                   <>

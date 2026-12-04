@@ -26,7 +26,7 @@ export function NotificationCheck() {
           type="button"
           disabled={test.isPending}
           onClick={() => test.mutate()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition-transform active:scale-95 disabled:opacity-60"
+          className="ds-press inline-flex shrink-0 items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent disabled:opacity-60"
         >
           {test.isPending && <LoaderCircle className="size-4 animate-spin" />}
           Проверить
@@ -42,16 +42,16 @@ export function NotificationCheck() {
         Диагностика: доходят ли уведомления
       </button>
       {diag.data && <Diagnostics data={diag.data} />}
-      {diag.isError && <p className="mt-2 text-sm text-red-300">Диагностика недоступна — сервер не ответил (возможно, на сервере старая версия).</p>}
+      {diag.isError && <p className="mt-2 text-sm text-danger">Диагностика недоступна — сервер не ответил (возможно, на сервере старая версия).</p>}
       {result && (
-        <p className={clsx("mt-2 text-sm", result.ok ? "text-accent" : "text-red-300")}>
+        <p className={clsx("mt-2 text-sm", result.ok ? "text-accent" : "text-danger")}>
           {result.ok ? "✅ " : "⚠️ "}
           {result.message}
           {result.detail && <span className="block text-xs text-fg-3">Ответ Telegram: {result.detail}</span>}
           <span className="block text-xs text-fg-3">Получателей уведомлений: {result.recipients}</span>
         </p>
       )}
-      {test.isError && <p className="mt-2 text-sm text-red-300">Не удалось выполнить проверку — сервер не ответил.</p>}
+      {test.isError && <p className="mt-2 text-sm text-danger">Не удалось выполнить проверку — сервер не ответил.</p>}
     </div>
   );
 }
@@ -80,13 +80,13 @@ function Diagnostics({ data }: { data: NotificationDiagnostics }) {
   const failed = data.recent.filter((e) => !e.ok).length;
   return (
     <div className="mt-2 space-y-2 rounded-xl border border-white/10 bg-black/20 p-3 text-[13px]">
-      <p className={data.enabled ? "text-accent" : "text-red-300"}>{data.enabled ? "✅ Уведомления включены на сервере" : "⚠️ Уведомления выключены на сервере (TELEGRAM_NOTIFICATIONS=off)"}</p>
+      <p className={data.enabled ? "text-accent" : "text-danger"}>{data.enabled ? "✅ Уведомления включены на сервере" : "⚠️ Уведомления выключены на сервере (TELEGRAM_NOTIFICATIONS=off)"}</p>
       {data.route && (
         <p className="text-fg-2">
           Маршрут к Telegram: {data.route.proxy ? `через прокси ${data.route.proxy}` : data.route.base === "https://api.telegram.org" ? "напрямую" : `через ${data.route.base}`}
         </p>
       )}
-      <p className={data.bot.ok ? "text-accent" : "text-red-300"}>
+      <p className={data.bot.ok ? "text-accent" : "text-danger"}>
         {data.bot.ok ? `✅ Telegram отвечает: бот @${data.bot.username ?? "?"}, ${data.bot.ms} мс` : `⚠️ ${data.bot.error} (${data.bot.ms} мс)`}
       </p>
       {!data.bot.ok && (
@@ -115,7 +115,7 @@ function Diagnostics({ data }: { data: NotificationDiagnostics }) {
         ) : (
           <ul className="mt-1 space-y-0.5">
             {data.recent.map((e, i) => (
-              <li key={`${e.at}-${i}`} className={e.ok ? "text-fg-2" : "text-red-300"}>
+              <li key={`${e.at}-${i}`} className={e.ok ? "text-fg-2" : "text-danger"}>
                 {time(e.at)} · {KIND[e.kind] ?? e.kind} · {e.chatId} — {why(e)}
               </li>
             ))}

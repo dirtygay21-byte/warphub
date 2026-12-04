@@ -124,7 +124,7 @@ export default function EventRegistrationModal({
               <button
                 type="button"
                 onClick={() => eventQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+                className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
               >
                 <RefreshCw className="size-4" />
                 Повторить
@@ -210,13 +210,13 @@ export default function EventRegistrationModal({
               <button
                 type="button"
                 onClick={() => (onClose(), navigate(`/tournament/${eventId}`))}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent/60 px-4 py-3 text-sm font-semibold text-accent active:scale-95"
+                className="ds-press flex w-full items-center justify-center gap-2 rounded-xl border border-accent/60 px-4 py-3 text-sm font-semibold text-accent"
               >
                 {tournament.status === "setup" ? "Турнир: участники" : tournament.status === "finished" ? "Турнир: итоги" : `Турнир: раунд ${tournament.currentRound} — пары и таблица`}
               </button>
             )}
             {errorMessage && (
-              <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {errorMessage}
               </div>
             )}
@@ -228,7 +228,7 @@ export default function EventRegistrationModal({
                 registerMutation.isPending || maxPartySize < 1 || partySize < 1
               }
               className={clsx(
-                "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-transform active:scale-95 disabled:opacity-40",
+                "ds-press flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-40",
                 "bg-accent text-accent-foreground"
               )}
             >

@@ -35,9 +35,9 @@ const STATUS_LABELS: Record<ReservationPricing["status"], string> = {
 
 const STATUS_STYLES: Record<ReservationPricing["status"], string> = {
   free: "bg-blue-400/15 text-blue-200",
-  unpaid: "bg-red-400/15 text-red-200",
-  partial: "bg-yellow-400/15 text-yellow-200",
-  paid: "bg-green-400/15 text-green-200",
+  unpaid: "bg-danger/15 text-danger",
+  partial: "bg-warn/15 text-warn",
+  paid: "bg-accent/15 text-accent",
 };
 
 const DISCOUNT_KIND_LABELS = {
@@ -226,7 +226,7 @@ export function ReservationPricingDialog({
             <LoadingBlock rows={3} />
           )}
           {query.isError && (
-            <div className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">
+            <div className="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
               {query.error.message}
               <button type="button" onClick={() => query.refetch()} className="mt-3 block min-h-11 font-semibold text-white underline">Повторить</button>
             </div>
@@ -256,7 +256,7 @@ export function ReservationPricingDialog({
                   </p>
                 )}
                 {(pricing.overpaidAmount ?? 0) > 0 && (
-                  <p className="mb-3 rounded-xl bg-yellow-400/10 px-3 py-2 text-xs leading-5 text-yellow-200">
+                  <p className="mb-3 rounded-xl bg-warn/10 px-3 py-2 text-xs leading-5 text-warn">
                     Переплата {money.format(pricing.overpaidAmount ?? 0)}: сумма счёта уменьшилась после оплаты (например, к столу присоединился второй игрок). Верните разницу игроку.
                   </p>
                 )}
@@ -279,8 +279,8 @@ export function ReservationPricingDialog({
               </section>
 
               {pricing.membershipRequestedAt && !pricing.discounts.some((d) => d.kind === "membership") && (
-                <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-yellow-400/25 bg-yellow-400/10 p-4">
-                  <p className="min-w-0 text-sm leading-5 text-yellow-100">Игрок отметил: «я член клуба». Проверьте и подтвердите скидку 10%.</p>
+                <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn/25 bg-warn/10 p-4">
+                  <p className="min-w-0 text-sm leading-5 text-warn">Игрок отметил: «я член клуба». Проверьте и подтвердите скидку 10%.</p>
                   <button
                     type="button"
                     onClick={() => mutation.mutate({ type: "membership10" })}
@@ -348,7 +348,7 @@ export function ReservationPricingDialog({
                             onClick={() => mutation.mutate({ type: "remove", discountId: discount.id })}
                             disabled={mutation.isPending}
                             aria-label={`Удалить скидку: ${discount.note}`}
-                            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-3 transition-colors hover:bg-red-400/10 hover:text-red-200 disabled:opacity-40"
+                            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-3 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
                           >
                             <Trash2 className="size-4" />
                           </button>
@@ -462,7 +462,7 @@ export function ReservationPricingDialog({
                     {pricing.payments.map((payment) => (
                       <div key={payment.id} className="px-4 py-3 text-sm">
                         <div className="flex items-center justify-between gap-3">
-                          <p className="font-semibold text-green-200">+{money.format(payment.amount)}</p>
+                          <p className="font-semibold text-accent">+{money.format(payment.amount)}</p>
                           <p className="text-xs text-fg-3">{PAYMENT_METHOD_LABELS[payment.method]}</p>
                         </div>
                         {payment.note && <p className="mt-0.5 text-fg-2">{payment.note}</p>}
@@ -516,7 +516,7 @@ export function ReservationPricingDialog({
                   <button
                     type="submit"
                     disabled={paymentInvalid || mutation.isPending || pricing.remainingAmount <= 0}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-400/15 px-4 py-2.5 text-sm font-semibold text-green-200 disabled:opacity-40"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent/15 px-4 py-2.5 text-sm font-semibold text-accent disabled:opacity-40"
                   >
                     {mutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <ReceiptRussianRuble className="size-4" />}
                     Добавить оплату{!paymentInvalid ? ` ${money.format(paymentValue)}` : ""}
@@ -527,7 +527,7 @@ export function ReservationPricingDialog({
           )}
 
           {mutation.isError && (
-            <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">
+            <p role="alert" className="rounded-xl border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
               {mutation.error.message}
             </p>
           )}

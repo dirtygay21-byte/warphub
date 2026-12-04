@@ -79,8 +79,8 @@ function NotificationsSection() {
         </button>
       </div>
       {denied && <p className="mt-2 text-[13px] text-fg-2">Разрешение не выдано. Его можно дать позже — здесь или кнопкой «Старт» в чате с ботом.</p>}
-      {result && <p className={result.ok ? "mt-2 text-[13px] text-accent" : "mt-2 text-[13px] text-red-300"}>{result.ok ? "✅ " : "⚠️ "}{result.message}</p>}
-      {test.isError && <p className="mt-2 text-[13px] text-red-300">Не удалось выполнить проверку — сервер не ответил.</p>}
+      {result && <p className={result.ok ? "mt-2 text-[13px] text-accent" : "mt-2 text-[13px] text-danger"}>{result.ok ? "✅ " : "⚠️ "}{result.message}</p>}
+      {test.isError && <p className="mt-2 text-[13px] text-danger">Не удалось выполнить проверку — сервер не ответил.</p>}
     </section>
   );
 }
@@ -137,7 +137,7 @@ function NotificationPrefsBlock() {
               <ToggleRow title="Ивенты и игры D&D" subtitle="Новые ивенты, свободные игры на выходных, мало мест" checked={p.events} onChange={(v) => set({ events: v })} />
               <ToggleRow title="Ранги и приглашения" subtitle="Новый ранг, «давно не заходили»" checked={p.promos} onChange={(v) => set({ promos: v })} />
               <p className="text-[12px] text-fg-3">О ваших записях (подтверждение, соперник, отмена, напоминание за 3 часа) бот пишет всегда. Ночью (23:00–10:00) объявления не приходят.</p>
-              {save.isError && <p className="text-[13px] text-red-300">Не сохранилось — попробуйте ещё раз.</p>}
+              {save.isError && <p className="text-[13px] text-danger">Не сохранилось — попробуйте ещё раз.</p>}
             </>
           )}
       </div>

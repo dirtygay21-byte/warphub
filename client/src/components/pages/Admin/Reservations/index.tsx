@@ -313,7 +313,7 @@ export default function AdminReservations() {
         <button
           type="button"
           onClick={() => reservationsQuery.refetch()}
-          className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95"
+          className="ds-press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground"
         >
           <RefreshCw className="size-4" />
           Повторить

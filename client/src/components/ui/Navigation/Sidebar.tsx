@@ -72,7 +72,7 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={onBook}
-            className="register-btn-glow flex w-full items-center justify-center gap-2.5 rounded-xl bg-accent px-4 py-3 text-base font-semibold text-accent-foreground transition-transform hover:brightness-105 active:scale-95"
+            className="ds-press register-btn-glow flex w-full items-center justify-center gap-2.5 rounded-xl bg-accent px-4 py-3 text-base font-semibold text-accent-foreground hover:brightness-105"
           >
             <Calendar className="size-5" />
             {inFlow ? "Продолжить запись" : "Записаться"}

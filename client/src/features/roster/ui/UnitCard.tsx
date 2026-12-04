@@ -162,7 +162,7 @@ export function UnitCard({
           {issues.length > 0 && (
             <ul className="space-y-1.5">
               {issues.map((i, n) => (
-                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-red-200' : 'bg-warn/10 text-amber-200')}>
+                <li key={n} className={cx('rounded-lg px-2.5 py-2 text-[13px]', i.level === 'error' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-amber-200')}>
                   {i.message}
                 </li>
               ))}

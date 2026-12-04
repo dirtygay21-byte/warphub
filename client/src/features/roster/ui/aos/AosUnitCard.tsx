@@ -52,7 +52,7 @@ export function AosUnitCard({
   const isGeneral = leader && roster.generalUid === unit.uid;
   if (!ws) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-red-100">
+      <div className="flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-fg-2">
         <span className="flex-1">Юнит {unit.warscrollId} не найден в данных</span>
         {!readOnly && (
           <Button variant="danger" className="h-9 px-3" onClick={actions.onRemove}>
@@ -95,7 +95,7 @@ export function AosUnitCard({
       {expanded && (
         <div className="space-y-3 border-t border-white/[0.06] px-3.5 pb-3.5 pt-3">
           {issues.map((i, n) => (
-            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-red-100' : 'bg-warn/10 text-amber-100')}>
+            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
               {i.message}
             </p>
           ))}

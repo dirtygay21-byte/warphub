@@ -144,7 +144,7 @@ export default function ImageCropEditor({
             type="button"
             disabled={!completedCrop}
             onClick={() => completedCrop && onApply(completedCrop)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-[0.99] disabled:opacity-40"
+            className="ds-press flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:opacity-40"
           >
             {!completedCrop && <LoaderCircle className="size-4 animate-spin" />}
             Применить

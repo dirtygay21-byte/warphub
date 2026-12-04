@@ -83,7 +83,7 @@ export function AccessCodeDialog({
               className={clsx(
                 "flex h-14 w-12 items-center justify-center rounded-xl border text-2xl font-semibold tabular-nums transition-colors",
                 redeem.isError
-                  ? "border-red-400/50 bg-red-400/10"
+                  ? "border-danger/50 bg-danger/10"
                   : i === code.length
                     ? "border-accent bg-accent/10"
                     : "border-white/10 bg-white/5",
@@ -114,7 +114,7 @@ export function AccessCodeDialog({
           {redeem.isPending ? (
             <LoaderCircle className="mx-auto size-5 animate-spin text-accent" />
           ) : redeem.isError ? (
-            <p className="text-red-300">{redeem.error.message}</p>
+            <p className="text-danger">{redeem.error.message}</p>
           ) : null}
         </div>
 

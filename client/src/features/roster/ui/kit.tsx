@@ -75,7 +75,7 @@ export function Button({
         onClick?.();
       }}
       className={cx(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40',
+        'ds-press inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:pointer-events-none disabled:opacity-40',
         variant === 'primary' && 'bg-accent text-accent-foreground hover:brightness-105',
         variant === 'ghost' && 'bg-white/[0.05] text-fg hover:bg-white/[0.09] active:bg-white/10',
         variant === 'outline' && 'border border-white/10 text-fg hover:bg-white/[0.04] active:bg-white/5',

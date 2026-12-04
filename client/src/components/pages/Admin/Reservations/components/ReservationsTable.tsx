@@ -158,7 +158,7 @@ function StatusPill({ status }: { status: string }) {
 function SeatsBadge({ occupied, seats }: { occupied: number; seats: number }) {
   const full = occupied >= seats;
   return (
-    <span className={clsx("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", full ? "bg-accent/20 text-accent" : "bg-yellow-400/15 text-yellow-200")}>
+    <span className={clsx("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", full ? "bg-accent/20 text-accent" : "bg-warn/15 text-warn")}>
       {occupied}/{seats} · {full ? "стол собран" : "ждёт соперника"}
     </span>
   );
@@ -184,7 +184,7 @@ function BookingRow({ row, onOpen }: { row: AdminReservationRow; onOpen: () => v
           <StatusPill status={row.status} />
         </span>
         {row.detailsLabel && (
-          <span className={clsx("mt-0.5 block truncate text-[12px]", row.needsHelp ? "text-yellow-200" : "text-fg-3")}>{row.detailsLabel}</span>
+          <span className={clsx("mt-0.5 block truncate text-[12px]", row.needsHelp ? "text-warn" : "text-fg-3")}>{row.detailsLabel}</span>
         )}
       </span>
       <ChevronRight className="size-5 shrink-0 text-fg-3" />
@@ -219,7 +219,7 @@ function Field({ label, children, warn }: { label: string; children: ReactNode; 
   return (
     <>
       <dt className="text-fg-3">{label}</dt>
-      <dd className={clsx("min-w-0 break-words", warn ? "text-yellow-200" : "text-fg")}>{children}</dd>
+      <dd className={clsx("min-w-0 break-words", warn ? "text-warn" : "text-fg")}>{children}</dd>
     </>
   );
 }

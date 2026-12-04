@@ -135,7 +135,7 @@ export function DndGameDetailsModal({
               </p>
               <p className="flex items-start gap-2.5">
                 <UsersRound className="mt-0.5 size-4 shrink-0 text-accent" />
-                <span className={game.isBookable ? "text-green-300" : "text-fg-3"}>
+                <span className={game.isBookable ? "text-accent" : "text-fg-3"}>
                   {availabilityLabel}
                 </span>
               </p>

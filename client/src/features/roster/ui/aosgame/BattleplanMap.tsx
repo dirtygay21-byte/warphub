@@ -77,7 +77,7 @@ export function BattleplanMap({ bp, map, attacker, onPick }: { bp: AosBattlepack
       <figcaption className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-fg-3">
         {types.map((t) => (
           <span key={t}>
-            <b className="text-amber-300/90">{OBJ_SHORT[t] ?? t}</b> {bp.objectiveTypes.find((x) => x.id === t)?.name ?? t}
+            <b className="text-warn/90">{OBJ_SHORT[t] ?? t}</b> {bp.objectiveTypes.find((x) => x.id === t)?.name ?? t}
           </span>
         ))}
         {[...new Set(map.terrain.map((t) => t.type))].map((t) => (

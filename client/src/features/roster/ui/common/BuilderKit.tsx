@@ -247,7 +247,7 @@ export function EditorHeader({
             aria-label="Проверка состава"
             onClick={() => (haptic.tap(), setOpen(true))}
             className={cx(
-              'flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition active:scale-95',
+              'ds-press flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition',
               errors ? 'bg-danger text-accent-foreground' : warnings ? 'bg-warn text-accent-foreground' : 'bg-accent text-accent-foreground',
             )}
           >
@@ -590,7 +590,7 @@ export function UnitRowCard({
       {open && (
         <div className="space-y-3 border-t border-white/[0.06] px-3.5 pb-3.5 pt-3">
           {issues.map((i, n) => (
-            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-red-100' : 'bg-warn/10 text-amber-100')}>
+            <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
               {i.message}
             </p>
           ))}

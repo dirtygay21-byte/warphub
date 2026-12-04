@@ -43,7 +43,7 @@ export default function BoostyGroup({ isOwner }: { isOwner: boolean }) {
         {groups.isLoading ? (
           <LoadingBlock rows={2} title={false} />
         ) : groups.isError ? (
-          <p className="text-red-200">Не удалось загрузить: {groups.error.message}</p>
+          <p className="text-danger">Не удалось загрузить: {groups.error.message}</p>
         ) : (
           <>
             <p className="text-fg-2">

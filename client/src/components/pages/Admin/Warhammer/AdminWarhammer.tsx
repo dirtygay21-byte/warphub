@@ -208,7 +208,7 @@ export default function AdminWarhammer() {
                       key={booking.reservationId}
                       className={clsx(
                         "rounded-xl border bg-app-elevated p-4 text-sm",
-                        details?.needsHelp ? "border-yellow-400/50" : "border-white/10",
+                        details?.needsHelp ? "border-warn/50" : "border-white/10",
                       )}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -223,7 +223,7 @@ export default function AdminWarhammer() {
                           </p>
                         </div>
                         {details?.needsHelp && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-400/15 px-2.5 py-1 text-xs font-semibold text-yellow-200">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warn/15 px-2.5 py-1 text-xs font-semibold text-warn">
                             <HelpCircle className="size-3.5" />
                             Нужна помощь
                           </span>
@@ -286,7 +286,7 @@ function SummaryTile({
     <div
       className={clsx(
         "rounded-xl border px-3 py-3",
-        highlight ? "border-yellow-400/40 bg-yellow-400/10" : "border-white/10 bg-app-elevated",
+        highlight ? "border-warn/40 bg-warn/10" : "border-white/10 bg-app-elevated",
       )}
     >
       <p className="text-xs text-fg-3">{label}</p>
@@ -320,7 +320,7 @@ function SessionAdminCard({
     <article
       className={clsx(
         "rounded-xl border bg-app-elevated p-4",
-        waitingForOpponent ? "border-yellow-400/50" : "border-white/10",
+        waitingForOpponent ? "border-warn/50" : "border-white/10",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -336,8 +336,8 @@ function SessionAdminCard({
           className={clsx(
             "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
             session.freeSeats <= 0
-              ? "bg-green-400/15 text-green-300"
-              : "bg-yellow-400/15 text-yellow-200",
+              ? "bg-accent/15 text-accent"
+              : "bg-warn/15 text-warn",
           )}
         >
           {session.occupied}/{session.capacity}
@@ -462,7 +462,7 @@ function PlayerRow({
             </button>
           </div>
           {moveMutation.isError && (
-            <p className="text-xs text-red-300">{moveMutation.error.message}</p>
+            <p className="text-xs text-danger">{moveMutation.error.message}</p>
           )}
         </div>
       )}

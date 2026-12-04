@@ -232,7 +232,7 @@ function Editor({
                 type="button"
                 onClick={() => (haptic.tap(), setSheet('problems'))}
                 className={cx(
-                  'flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition active:scale-95',
+                  'ds-press flex min-w-12 flex-col items-center justify-center rounded-lg px-2 py-1 transition',
                   cr.errors ? 'bg-danger text-accent-foreground' : cr.warnings ? 'bg-warn text-accent-foreground' : 'bg-accent text-accent-foreground',
                 )}
               >
@@ -462,7 +462,7 @@ function Editor({
                     }}
                     className={cx(
                       'flex w-full gap-3 rounded-xl border px-3 py-2.5 text-left text-sm',
-                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-red-100' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
+                      i.level === 'error' ? 'border-danger/25 bg-danger/[0.07] text-fg-2' : 'border-warn/25 bg-warn/[0.07] text-amber-100',
                     )}
                   >
                     <Icon name={i.level === 'error' ? 'alert' : 'info'} className={cx('mt-0.5 size-4 shrink-0', i.level === 'error' ? 'text-danger' : 'text-warn')} />

@@ -106,7 +106,7 @@ export default function AdminAdmins() {
           <button
             type="submit"
             disabled={!idOk || add.isPending}
-            className="flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-50"
+            className="ds-press flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground disabled:opacity-50"
           >
             {add.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <ShieldPlus className="size-4" />}
             Добавить администратора
@@ -123,14 +123,14 @@ export default function AdminAdmins() {
 
       {[add, remove, areasMutation].map((m, i) =>
         m.isError ? (
-          <div key={i} className="mb-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+          <div key={i} className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {m.error.message}
           </div>
         ) : null,
       )}
 
       {list.isLoading && <LoadingBlock rows={2} title={false} />}
-      {list.isError && <p className="text-sm text-red-300">Не удалось загрузить список администраторов.</p>}
+      {list.isError && <p className="text-sm text-danger">Не удалось загрузить список администраторов.</p>}
 
       <ul className="grid gap-2">
         {list.data?.admins.map((a) => (
@@ -156,7 +156,7 @@ export default function AdminAdmins() {
                 type="button"
                 disabled={remove.isPending}
                 onClick={() => void ask(a)}
-                className="flex items-center gap-1.5 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-semibold text-red-300 active:bg-red-400/10 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-semibold text-danger active:bg-danger/10 disabled:opacity-50"
               >
                 <UserX className="size-3.5" />
                 Убрать

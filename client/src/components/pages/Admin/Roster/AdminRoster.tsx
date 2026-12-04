@@ -25,7 +25,7 @@ const STATUS: Record<RosterCode["status"], { label: string; className: string }>
   active: { label: "Активен", className: "bg-accent text-accent-foreground" },
   used: { label: "Использован", className: "bg-white/10 text-fg-2" },
   expired: { label: "Истёк", className: "bg-white/5 text-fg-3" },
-  revoked: { label: "Отозван", className: "bg-red-400/10 text-red-300" },
+  revoked: { label: "Отозван", className: "bg-danger/10 text-danger" },
 };
 
 export default function AdminRoster() {
@@ -80,7 +80,7 @@ export default function AdminRoster() {
             type="button"
             onClick={() => create.mutate()}
             disabled={create.isPending}
-            className="flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 text-sm font-semibold text-accent-foreground transition-transform active:scale-95 disabled:opacity-60"
+            className="ds-press flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 text-sm font-semibold text-accent-foreground disabled:opacity-60"
           >
             {create.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
             Создать код доступа
@@ -102,7 +102,7 @@ export default function AdminRoster() {
 
       {[create, revokeCode, revokeAccess].map((m, i) =>
         m.isError ? (
-          <div key={i} className="mb-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+          <div key={i} className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {m.error.message}
           </div>
         ) : null,
@@ -170,7 +170,7 @@ export default function AdminRoster() {
                   onClick={async () => {
                     if (await confirmAsk(`Закрыть доступ к WarpBuilder для ${u.firstName}?`)) revokeAccess.mutate(u.userId);
                   }}
-                  className="flex items-center gap-1.5 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-semibold text-red-300 active:bg-red-400/10"
+                  className="flex items-center gap-1.5 rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-semibold text-danger active:bg-danger/10"
                 >
                   <UserX className="size-3.5" />
                   Закрыть
@@ -230,8 +230,8 @@ export default function AdminRoster() {
 
 function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-4 text-center text-sm">
-      <p className="text-red-200">Не удалось загрузить: {message}</p>
+    <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-4 text-center text-sm">
+      <p className="text-danger">Не удалось загрузить: {message}</p>
       <button type="button" onClick={onRetry} className="mt-2 font-semibold text-fg underline">
         Повторить
       </button>

@@ -78,7 +78,7 @@ export default function AdminRewards() {
 const STATUS_STYLE: Record<RewardStatus, string> = {
   active: "bg-accent/20 text-accent",
   used: "bg-white/10 text-fg-2",
-  expired: "bg-[#b13e53]/25 text-[#ff9db0]",
+  expired: "bg-[#b13e53]/25 text-danger",
 };
 
 function RewardRow({ reward }: { reward: AdminReward }) {
@@ -143,7 +143,7 @@ function RewardRow({ reward }: { reward: AdminReward }) {
             <CheckCircle2 className="size-4" /> Отметить использованной
           </button>
         ))}
-      {redeem.isError && <p className="mt-2 text-sm text-[#ff9db0]">{(redeem.error as Error).message}</p>}
+      {redeem.isError && <p className="mt-2 text-sm text-danger">{(redeem.error as Error).message}</p>}
     </div>
   );
 }
@@ -182,7 +182,7 @@ function CheckTab() {
       </form>
       <p className="text-xs text-fg-3">Можно вводить без «WH-», регистр не важен.</p>
       {query.isFetching && <LoadingBlock rows={2} title={false} />}
-      {query.isError && <p className="text-sm text-[#ff9db0]">{(query.error as Error).message}</p>}
+      {query.isError && <p className="text-sm text-danger">{(query.error as Error).message}</p>}
       {query.data && query.data.length === 0 && (
         <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-fg-2">
           Код не найден. Проверьте, нет ли опечатки.
@@ -286,7 +286,7 @@ function PromoTab() {
         ))}
       </div>
       {query.isLoading && <LoadingBlock rows={2} title={false} />}
-      {query.isError && <p className="text-sm text-[#ff9db0]">{query.error.message}</p>}
+      {query.isError && <p className="text-sm text-danger">{query.error.message}</p>}
       {query.data?.length === 0 && <p className="text-sm text-fg-3">Промокодов нет.</p>}
       {query.data?.map((reward) => <PromoRow key={reward.id} reward={reward} />)}
     </div>
@@ -559,7 +559,7 @@ function SettingsForm({ initial }: { initial: MinigameSettings }) {
         </div>
       </section>
 
-      {save.isError && <p className="text-sm text-[#ff9db0]">{(save.error as Error).message}</p>}
+      {save.isError && <p className="text-sm text-danger">{(save.error as Error).message}</p>}
       <button
         type="button"
         onClick={() => save.mutate(draft)}
@@ -655,7 +655,7 @@ function PlayerPoints({ player }: { player: AdminPlayerPoints }) {
           Начислить
         </button>
       </div>
-      {adjust.isError && <p className="mt-2 text-sm text-[#ff9db0]">{(adjust.error as Error).message}</p>}
+      {adjust.isError && <p className="mt-2 text-sm text-danger">{(adjust.error as Error).message}</p>}
       {history.data && history.data.history.length > 0 && (
         <ul className="mt-3 space-y-1 border-t border-white/10 pt-2 text-xs text-fg-2">
           {history.data.history.slice(0, 6).map((h) => (
@@ -663,7 +663,7 @@ function PlayerPoints({ player }: { player: AdminPlayerPoints }) {
               <span className="truncate">
                 {formatClub(h.createdAt, { day: "numeric", month: "short" })} · {h.note ?? h.reason}
               </span>
-              <span className={h.delta > 0 ? "text-accent" : "text-[#ff8a80]"}>
+              <span className={h.delta > 0 ? "text-accent" : "text-danger"}>
                 {h.delta > 0 ? "+" : ""}
                 {h.delta}
               </span>
