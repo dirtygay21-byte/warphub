@@ -2,7 +2,8 @@ import { AnimatePresence } from 'motion/react';
 import { LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
 import type { PhotoItem } from '../../photoList';
-import { PhotoStrip, RosterPhotos } from '../common/UnitPhoto';
+import { PhotoStrip, RosterPhotos, UnitPhotoBlock } from '../common/UnitPhoto';
+import { UnitPanel } from '../common/UnitPanel';
 import { useEffect, useMemo, useState } from 'react';
 import { loadKtTeam } from '../../data';
 import { uid } from '../../engine/roster';
@@ -13,7 +14,7 @@ import { confirmAsk, haptic, openExternal, shareText } from '../../telegram';
 import { Button, Empty, Icon, IconButton, Segmented, Sheet, Tag } from '../kit';
 import { cx } from '../util';
 import { kt } from '../../skirmish/ktTerms';
-import { AddRow, ArmyBlock, ControlRow, CostBadge, DatasheetBlock, EditorHeader, GroupHeading, HeaderStat, PickRow, RuleCard, RulesPanel, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
+import { AddRow, ArmyBlock, ControlRow, CostBadge, EditorHeader, GroupHeading, HeaderStat, PickRow, RuleCard, RulesPanel, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { Md } from './Md';
 import { RuleTrigger } from '../common/RulePopover';
 import { ktRuleIndex, ktWeaponRuleTokens } from '../../kt/weaponRules';
@@ -99,10 +100,7 @@ export function KtEditor({
   });
   const ploys = team.ploys.filter((p) => p.type !== 'rule');
   const teamRules = team.ploys.filter((p) => p.type === 'rule');
-  const scrollToOperative = (id: string) => {
-    setExpanded(id);
-    window.setTimeout(() => document.getElementById(`u-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-  };
+  const scrollToOperative = (id: string) => setExpanded(id);
 
   // фото команды (16.11.2026): оперативники по порядку
   const photoList: PhotoItem[] = roster.operatives.flatMap((x) => {
@@ -234,21 +232,7 @@ export function KtEditor({
                 return (
                   <ListItemMotion key={x.uid}>
                   {o ? (
-                  <OpCard
-                    key={x.uid}
-                    n={n + 1}
-                    x={x}
-                    o={o}
-                    team={team}
-                    isLeader={isLeaderOperative(team, o)}
-                    issues={issues.filter((i) => i.uids?.includes(x.uid))}
-                    open={expanded === x.uid}
-                    onToggle={() => setExpanded((e) => (e === x.uid ? null : x.uid))}
-                    onChange={(p) => onChange(updateOperative(roster, x.uid, p))}
-                    onRemove={() => onChange(removeOperative(roster, x.uid))}
-                    readOnly={view}
-                    findRule={findRule}
-                  />
+                  <OpCard key={x.uid} n={n + 1} x={x} o={o} isLeader={isLeaderOperative(team, o)} issues={issues.filter((i) => i.uids?.includes(x.uid))} onOpen={() => setExpanded(x.uid)} />
                 ) : (
                   <div key={x.uid} className="flex items-center justify-between rounded-2xl border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
                     Нет в данных: {x.opTypeId}
@@ -285,6 +269,7 @@ export function KtEditor({
           </div>
         </div>
         )}
+        <KtOpSheet uid={expanded} onOpen={setExpanded} roster={roster} team={team} issues={issues} onChange={onChange} readOnly={view} findRule={findRule} />
         <AddSheet open={adding} team={team} roster={roster} onClose={() => setAdding(false)} onAdd={(o) => (haptic.tap(), onChange(addOperative(roster, o)), setAdding(false))} />
         <ExportSheet open={exporting} onClose={() => setExporting(false)} roster={roster} team={team} />
         <Sheet open={equipOpen} onClose={() => setEquipOpen(false)} title={`Снаряжение · выбрано ${roster.equipment.length}`} tall>
@@ -348,81 +333,117 @@ const OP_STATS = (o: KtOperative) => [
 
 ];
 
-/** Оперативник (как юнит AoS): имя, характеристики строкой, выбранное оружие; раскрытый — оружие и имя, затем датакарта. */
-function OpCard({
-  n,
-  x,
-  o,
-  team,
-  isLeader,
-  issues,
-  open,
-  onToggle,
-  onChange,
-  onRemove,
-  readOnly,
-  findRule,
-}: {
-  n: number;
-  x: KtRosterOp;
-  o: KtOperative;
-  team: KtTeam;
-  isLeader: boolean;
-  issues: BuilderIssue[];
-  open: boolean;
-  onToggle: () => void;
-  onChange: (p: Partial<KtRosterOp>) => void;
-  onRemove: () => void;
-  readOnly: boolean;
-  findRule: FindRule;
-}) {
+/** Оперативник строкой списка: имя, характеристики, выбранное оружие; по нажатию — панель оперативника (05.12.2026). */
+function OpCard({ n, x, o, isLeader, issues, onOpen }: { n: number; x: KtRosterOp; o: KtOperative; isLeader: boolean; issues: BuilderIssue[]; onOpen: () => void }) {
   const chosen = o.weapons.filter((w) => x.weapons.includes(w.id));
-  const toggle = (w: KtWeapon) => (haptic.select(), onChange({ weapons: nextWeaponsForToggle(team, o, x.weapons, w) }));
-  const leader = isLeader;
-  const own = o.abilities.filter((a) => !a.factionRule);
   return (
     <UnitRowCard
       id={`u-${x.uid}`}
-      photo={{ key: photoKey('kt', o.id), readOnly }}
+      photo={{ key: photoKey('kt', o.id), readOnly: true }}
       title={x.name || o.name}
-      crown={leader}
-      meta={[leader ? 'Лидер' : null, x.name ? o.name : null, `APL ${o.stats.apl}`, `${o.stats.wounds} W`, `Sv ${o.stats.save}`]}
+      crown={isLeader}
+      meta={[isLeader ? 'Лидер' : null, x.name ? o.name : null, `APL ${o.stats.apl}`, `${o.stats.wounds} W`, `Sv ${o.stats.save}`]}
       accentLine={chosen.map((w) => w.name).join(' · ') || 'Оружие не выбрано'}
       value={n}
       valueLabel="№"
       issues={issues}
-      open={open}
-      onToggle={onToggle}
+      open={false}
+      panel
+      onToggle={onOpen}
+    />
+  );
+}
+
+type KtOpTab = 'profile' | 'abilities' | 'weapons' | 'info';
+
+/** Панель оперативника: «‹ N из M ›» по команде, вкладки профиль / способности / оружие / сведения. */
+function KtOpSheet({
+  uid: openUid,
+  onOpen,
+  roster,
+  team,
+  issues,
+  onChange,
+  readOnly,
+  findRule,
+}: {
+  uid: string | null;
+  onOpen: (uid: string | null) => void;
+  roster: KtRoster;
+  team: KtTeam;
+  issues: BuilderIssue[];
+  onChange: (r: KtRoster) => void;
+  readOnly: boolean;
+  findRule: FindRule;
+}) {
+  const [tab, setTab] = useState<KtOpTab>('profile');
+  const order = roster.operatives.filter((x) => team.operatives.some((o) => o.id === x.opTypeId));
+  const index = openUid ? order.findIndex((x) => x.uid === openUid) : -1;
+  const x = index >= 0 ? order[index] : null;
+  const o = x ? team.operatives.find((t) => t.id === x.opTypeId) : undefined;
+  if (!x || !o) return null;
+  const mine = issues.filter((i) => i.uids?.includes(x.uid));
+  const chosen = o.weapons.filter((w) => x.weapons.includes(w.id));
+  const own = o.abilities.filter((a) => !a.factionRule);
+  const isLeader = isLeaderOperative(team, o);
+  const dot = mine.some((i) => i.level === 'error') ? ('error' as const) : mine.length ? ('warn' as const) : undefined;
+  const change = (p: Partial<KtRosterOp>) => onChange(updateOperative(roster, x.uid, p));
+  const toggle = (w: KtWeapon) => (haptic.select(), change({ weapons: nextWeaponsForToggle(team, o, x.weapons, w) }));
+  const remove = () => {
+    const next = order[index + 1] ?? order[index - 1];
+    onChange(removeOperative(roster, x.uid));
+    haptic.tap();
+    onOpen(next ? next.uid : null);
+  };
+  const issueList = mine.map((i, n) => (
+    <p key={n} className={cx('rounded-lg px-2.5 py-2 text-[12.5px] leading-snug', i.level === 'error' ? 'bg-danger/10 text-fg-2' : 'bg-warn/10 text-amber-100')}>
+      {i.message}
+    </p>
+  ));
+  return (
+    <UnitPanel
+      open
+      onClose={() => onOpen(null)}
+      title={
+        <>
+          {isLeader && <Icon name="crown" className="-mt-1 mr-1 inline size-4 text-accent" />}
+          {x.name || o.name}
+        </>
+      }
+      sub={[isLeader ? 'Лидер' : null, x.name ? o.name : null, chosen.map((w) => w.name).join(' · ') || 'Оружие не выбрано'].filter(Boolean).join(' · ')}
+      index={index}
+      count={order.length}
+      onGo={(i) => onOpen(order[i].uid)}
+      tabs={[
+        { key: 'profile', label: 'Профиль', dot },
+        { key: 'abilities', label: 'Способности' },
+        { key: 'weapons', label: 'Оружие', dot },
+        { key: 'info', label: 'Инфо' },
+      ]}
+      tab={tab}
+      onTab={setTab}
+      contentKey={x.uid}
+      footer={
+        readOnly ? undefined : (
+          <Button variant="danger" className="w-full" onClick={remove}>
+            <Icon name="trash" className="size-4" /> Удалить оперативника
+          </Button>
+        )
+      }
     >
-      {!readOnly && (
-        <div className="space-y-2">
-          <ControlRow label="Оружие · отметьте выбранное" value={`${chosen.length} из ${o.weapons.length}`}>
-            <WeaponTable list={o.weapons} chosen={x.weapons} onToggle={readOnly ? undefined : toggle} op={o} findRule={findRule} />
-          </ControlRow>
-          <ControlRow label="Своё имя">
-            <input
-              value={x.name}
-              onChange={(e) => onChange({ name: e.target.value.slice(0, 40) })}
-              placeholder={o.name}
-              className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none placeholder:text-fg-3 focus:border-accent"
-            />
-          </ControlRow>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button variant="danger" className="h-9 px-3 text-xs" onClick={onRemove}>
-              <Icon name="trash" className="size-4" /> Удалить
-            </Button>
-          </div>
-        </div>
-      )}
-      <DatasheetBlock defaultOpen={readOnly}>
-        <StatTiles stats={OP_STATS(o)} />
-        <div>
-          <SectionTitle>Оружие</SectionTitle>
-          <WeaponTable list={readOnly ? chosen : o.weapons} chosen={readOnly ? undefined : x.weapons} empty="Оружие не выбрано" op={o} findRule={findRule} />
-        </div>
-        {own.length > 0 && (
+      {tab === 'profile' && (
+        <>
+          {issueList}
+          <StatTiles stats={OP_STATS(o)} />
           <div>
-            <SectionTitle>Способности</SectionTitle>
+            <SectionTitle>Оружие</SectionTitle>
+            <WeaponTable list={chosen} empty="Оружие не выбрано" op={o} findRule={findRule} />
+          </div>
+        </>
+      )}
+      {tab === 'abilities' && (
+        <>
+          {own.length > 0 && (
             <div className="space-y-1.5">
               {own.map((a) => (
                 <RuleCard key={a.id} name={a.name} badge={a.ap != null ? <CostBadge>{a.ap} AP</CostBadge> : undefined}>
@@ -430,28 +451,56 @@ function OpCard({
                 </RuleCard>
               ))}
             </div>
-          </div>
-        )}
-        {o.options.length > 0 && (
-          <div>
-            <SectionTitle>Опции</SectionTitle>
-            <div className="space-y-1.5">
-              {o.options.map((a) => (
-                <RuleCard key={a.id} name={a.name}>
-                  <Md text={a.text} className="text-[12.5px] leading-relaxed text-fg-2" />
-                </RuleCard>
-              ))}
+          )}
+          {o.options.length > 0 && (
+            <div>
+              <SectionTitle>Опции</SectionTitle>
+              <div className="space-y-1.5">
+                {o.options.map((a) => (
+                  <RuleCard key={a.id} name={a.name}>
+                    <Md text={a.text} className="text-[12.5px] leading-relaxed text-fg-2" />
+                  </RuleCard>
+                ))}
+              </div>
             </div>
+          )}
+          {!own.length && !o.options.length && <p className="text-sm text-fg-3">Своих способностей нет — правила фракции в панели «Правила команды».</p>}
+        </>
+      )}
+      {tab === 'weapons' && (
+        <>
+          {issueList}
+          {readOnly ? (
+            <WeaponTable list={chosen} empty="Оружие не выбрано" op={o} findRule={findRule} />
+          ) : (
+            <>
+              <ControlRow label="Оружие · отметьте выбранное" value={`${chosen.length} из ${o.weapons.length}`}>
+                <WeaponTable list={o.weapons} chosen={x.weapons} onToggle={toggle} op={o} findRule={findRule} />
+              </ControlRow>
+              <ControlRow label="Своё имя">
+                <input
+                  value={x.name}
+                  onChange={(e) => change({ name: e.target.value.slice(0, 40) })}
+                  placeholder={o.name}
+                  className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none placeholder:text-fg-3 focus:border-accent"
+                />
+              </ControlRow>
+            </>
+          )}
+        </>
+      )}
+      {tab === 'info' && (
+        <>
+          <div className="flex flex-wrap gap-1">
+            {o.keywords.map((k) => (
+              <Tag key={k}>{k}</Tag>
+            ))}
           </div>
-        )}
-        <div className="flex flex-wrap gap-1">
-          {o.keywords.map((k) => (
-            <Tag key={k}>{k}</Tag>
-          ))}
-        </div>
-        <p className="text-[12px] text-fg-3">Подставка: {o.baseMm ? `${o.baseMm} мм` : 'нет данных'}</p>
-      </DatasheetBlock>
-    </UnitRowCard>
+          <p className="text-[12px] text-fg-3">Подставка: {o.baseMm ? `${o.baseMm} мм` : 'нет данных'}</p>
+          <UnitPhotoBlock photoKey={photoKey('kt', o.id)} name={x.name || o.name} readOnly={readOnly} />
+        </>
+      )}
+    </UnitPanel>
   );
 }
 

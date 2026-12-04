@@ -31,7 +31,8 @@ export function UnitPanel<T extends string>({
   onClose: () => void;
   title: ReactNode;
   sub?: ReactNode;
-  points: number;
+  /** очки юнита; у команд без очков (Kill Team) — не задаются */
+  points?: number;
   /** позиция юнита в ростере (с 0) и сколько всего */
   index: number;
   count: number;
@@ -67,10 +68,12 @@ export function UnitPanel<T extends string>({
           <button type="button" className={nav} onClick={() => go(index + 1)} disabled={index >= count - 1} aria-label={t('Следующий юнит', 'Next unit')}>
             <Icon name="chevron" className="size-4" />
           </button>
-          <span className="ml-auto font-display text-[22px] font-semibold leading-none tabular-nums">
-            {fmtPts(points)}
-            <span className="ml-1 font-sans text-[12px] font-medium uppercase tracking-wide text-fg-3">{t('очк.', 'pts')}</span>
-          </span>
+          {points != null && (
+            <span className="ml-auto font-display text-[22px] font-semibold leading-none tabular-nums">
+              {fmtPts(points)}
+              <span className="ml-1 font-sans text-[12px] font-medium uppercase tracking-wide text-fg-3">{t('очк.', 'pts')}</span>
+            </span>
+          )}
         </div>
         <div role="tablist" className="mt-3 grid rounded-xl bg-white/[0.05] p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map((x) => (
