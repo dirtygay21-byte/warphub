@@ -20,7 +20,8 @@ import {
   UsersRound,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion } from "motion/react";
 import { haptic } from "@/utils/haptic";
 import { CopyNick, PlayerInfo } from "@/components/booking/PlayerInfo";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
@@ -77,6 +78,11 @@ export function ReservationCard({
   // 31.10.2026: карточка свёрнута; нажатие раскрывает все подробности на месте (без отдельного экрана)
   const [open, setOpen] = useState(false);
   const [billOpen, setBillOpen] = useState(false);
+  // свайп влево (анимации 2.0): под карточкой «Изменить» и «Отменить» — те же действия, что в раскрытой карточке
+  const swipeable = !isPast && !isInactive && !isServiceLoading;
+  const actionsWidth = canEdit ? 176 : 88;
+  const [revealed, setRevealed] = useState(false);
+  const dragged = useRef(false);
   const options = useBookingOptions();
   const mates = reservation.tablemates ?? [];
   const atTable = reservation.tableId != null;
@@ -106,9 +112,61 @@ export function ReservationCard({
           !isPast && !cancelled && "border-white/10",
         )}
       >
+        <div className="relative">
+        {swipeable && (
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 flex" style={{ width: actionsWidth }}>
+            {canEdit && (
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => (setRevealed(false), onEdit?.())}
+                className="flex flex-1 flex-col items-center justify-center gap-1 bg-field text-[12px] font-semibold text-fg"
+              >
+                <PencilLine className="size-5" />
+                Изменить
+              </button>
+            )}
+            <button
+              type="button"
+              tabIndex={-1}
+              disabled={isCancelling}
+              onClick={() => (setRevealed(false), onCancel())}
+              className="flex flex-1 flex-col items-center justify-center gap-1 border-l border-white/[0.06] bg-field text-[12px] font-semibold text-danger"
+            >
+              <XCircle className="size-5" />
+              Отменить
+            </button>
+          </div>
+        )}
+        <motion.div
+          className="relative bg-app-elevated"
+          drag={swipeable ? "x" : false}
+          dragDirectionLock
+          dragConstraints={{ left: -actionsWidth, right: 0 }}
+          dragElastic={0.08}
+          dragMomentum={false}
+          animate={{ x: revealed ? -actionsWidth : 0 }}
+          transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+          onDragStart={() => {
+            dragged.current = true;
+          }}
+          onDragEnd={(_, info) => {
+            const open = info.offset.x < -48 || (revealed && info.offset.x < 24);
+            if (open && !revealed) haptic.select();
+            setRevealed(open);
+          }}
+        >
         <button
           type="button"
           onClick={() => {
+            if (dragged.current) {
+              dragged.current = false;
+              return;
+            }
+            if (revealed) {
+              setRevealed(false);
+              return;
+            }
             haptic.tap();
             setOpen((value) => !value);
           }}
@@ -136,6 +194,8 @@ export function ReservationCard({
           </span>
           <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
         </button>
+        </motion.div>
+        </div>
 
         <Collapse open={open}>
         <div className="border-t border-white/[0.06]">

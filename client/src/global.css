@@ -364,6 +364,20 @@ body {
   .warp-glow { animation: none; }
 }
 
+/* блик по карточке новой награды (анимации 2.0); слой — .fx-strong-only */
+.reward-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--color-accent) / 0) 0%, rgb(var(--color-accent) / 0.22) 50%, rgb(var(--color-accent) / 0) 100%);
+  animation: reward-sheen 900ms 300ms var(--ease-out-soft) both;
+}
+@keyframes reward-sheen {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+
 /* лаймовый всплеск искр (успех записи, новая награда); слой — .fx-strong-only, задержка — style animation-delay */
 .spark {
   position: absolute;
