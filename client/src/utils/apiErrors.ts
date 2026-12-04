@@ -55,6 +55,7 @@ const PATTERNS: Array<[RegExp, string]> = [
     "Вместимость не может быть меньше уже занятых мест ($1)",
   ],
   [/^partySize cannot exceed (\d+)$/, "Не больше $1 мест в одной записи"],
+  [/^Too many upcoming bookings \(max (\d+)\)$/, "У вас уже $1 будущих записей — это максимум. Отмените одну, чтобы записаться снова"],
 ];
 
 export function translateApiError(message: string): string {

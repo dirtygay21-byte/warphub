@@ -41,7 +41,7 @@ const paintDetails = { faction: 'Orks', model: 'Boyz', paintSource: 'own', needs
 const trainingDetails = { game: 'kt', army: 'Pathfinders', experienceLevel: 'player' };
 
 const T: Record<string, string> = {};
-const IDS = { admin: 777, player: 8801, other: 8802, raceTraining: 8803, rent40: 8804, rentKt: 8805, rentCustom: 8806, manualTraining: 8807, paintClub: 8808, split1: 8809, split2: 8810, rentGame: 8811 };
+const IDS = { admin: 777, player: 8801, other: 8802, raceTraining: 8803, rent40: 8804, rentKt: 8805, rentCustom: 8806, manualTraining: 8807, paintClub: 8808, split1: 8809, split2: 8810, rentGame: 8811, limit: 8812 };
 let trainingServiceId = 0;
 let gameServiceId = 0;
 let paintingServiceId = 0;
@@ -330,6 +330,23 @@ describe('pricing: тарифы и создание записей', () => {
     const late = await api('DELETE', `/reservations/${first.json.id}/cancel`, T.split1);
     expect(late.status).toBe(400);
     expect(sql(`select status from reservations where id = '${first.json.id}'`)).not.toBe('cancelled');
+  });
+
+  test('лимит будущих записей игрока (04.12.2026; в CI BOOKING_MAX_FUTURE=10)', async () => {
+    if (!E2E) return;
+    const max = Number(process.env.BOOKING_MAX_FUTURE) || 5;
+    sql(`insert into reservations (user_id, service_id, party_size, starts_at, ends_at, status)
+      select u.id, ${paintingServiceId}, 1, now() + (g || ' days')::interval, now() + (g || ' days')::interval + interval '2 hours', 'confirmed'
+      from users u, generate_series(30, ${29 + max}) g where u.telegram_id = ${IDS.limit}`);
+    const blocked = await api('POST', '/reservations', T.limit, { serviceId: paintingServiceId, startsAt: local('16:00'), partySize: 1, details: paintDetails });
+    expect(blocked.status).toBe(409);
+    expect(String(blocked.json.error)).toContain('Too many upcoming bookings');
+    // админа лимит не касается
+    sql(`insert into reservations (user_id, service_id, party_size, starts_at, ends_at, status)
+      select u.id, ${paintingServiceId}, 1, now() + (g || ' days')::interval, now() + (g || ' days')::interval + interval '2 hours', 'confirmed'
+      from users u, generate_series(30, ${29 + max}) g where u.telegram_id = ${IDS.admin}`);
+    const admin = await api('POST', '/reservations', T.admin, { serviceId: paintingServiceId, startsAt: local('16:00'), partySize: 1, details: paintDetails });
+    expect(admin.status).toBe(200);
   });
 });
 

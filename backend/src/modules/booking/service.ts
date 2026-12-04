@@ -698,6 +698,7 @@ export async function getServiceAvailability(
 
 export type BookingErrorCode =
   | 'SERVICE_NOT_FOUND'
+  | 'TOO_MANY_BOOKINGS'
   | 'SERVICE_NOT_BOOKABLE'
   | 'TABLE_REQUIRED'
   | 'TABLE_NOT_ALLOWED'
@@ -738,7 +739,31 @@ export type CreateReservationInput = {
   buyArmyOptions?: boolean[];
   /** Данные игрока (WH) или формы покраски */
   details?: unknown;
+  /** Не проверять лимит будущих записей (администраторы) */
+  skipBookingLimit?: boolean;
 };
+
+/**
+ * Сколько будущих записей может держать один игрок одновременно (решение владельца 04.12.2026: 5; админов не касается).
+ * BOOKING_MAX_FUTURE переопределяет — только для e2e в CI, где тестовый игрок делает много записей подряд.
+ */
+export const MAX_FUTURE_BOOKINGS = Math.max(1, Number(process.env.BOOKING_MAX_FUTURE) || 5);
+
+async function assertBookingLimit(userId: string) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(reservationsTable)
+    .where(
+      and(
+        eq(reservationsTable.userId, userId),
+        inArray(reservationsTable.status, [...ACTIVE_RESERVATION_STATUSES]),
+        gt(reservationsTable.startsAt, new Date()),
+      ),
+    );
+  if ((row?.n ?? 0) >= MAX_FUTURE_BOOKINGS) {
+    throw new BookingError('TOO_MANY_BOOKINGS', `Too many upcoming bookings (max ${MAX_FUTURE_BOOKINGS})`);
+  }
+}
 
 export type Reservation = typeof reservationsTable.$inferSelect;
 
@@ -856,6 +881,8 @@ export async function createReservation(
       'This service cannot be booked online',
     );
   }
+
+  if (!input.skipBookingLimit) await assertBookingLimit(input.userId);
 
   if (input.startsAt === undefined) {
     throw new BookingError(

@@ -66,6 +66,7 @@ import { authMiddleware, findUserFromBearer } from '../../plugins/auth-middlewar
 import { db } from '../../db';
 import { disciplinesTable, servicesTable } from '../../db/schema';
 import { asc, eq } from 'drizzle-orm';
+import { isAdminUser } from '../../config/admin';
 
 function mapBookingError(error: BookingError) {
   switch (error.code) {
@@ -89,6 +90,7 @@ function mapBookingError(error: BookingError) {
       return status(404, { error: error.message });
     case 'RESERVATION_ALREADY_CANCELLED':
     case 'RESERVATION_ALREADY_CONFIRMED':
+    case 'TOO_MANY_BOOKINGS':
       return status(409, { error: error.message });
     case 'RESERVATION_NOT_PENDING':
     case 'INVALID_ENDS_AT':
@@ -693,6 +695,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       try {
         const reservation = await createReservation({
           userId: user.id,
+          skipBookingLimit: isAdminUser(user),
           serviceId: body.serviceId,
           startsAt:
             body.startsAt !== undefined
