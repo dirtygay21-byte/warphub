@@ -6,12 +6,12 @@
   "decision": "решение владельца 27.11.2026"
  },
  "stats": {
-  "fighters": 1345,
+  "fighters": 1337,
   "exact": 230,
   "base": 27,
-  "plural": 244,
+  "plural": 243,
   "problem": 0,
-  "none": 844
+  "none": 837
  },
  "fighters": {
   "20090195": {
@@ -44,14 +44,6 @@
    "from": "Gryph-hounds",
    "fromId": "000000123",
    "fromFaction": "Stormcast Eternals",
-   "match": "plural"
-  },
-  "37834833": {
-   "name": "Icefall Yhetee",
-   "base": "50mm",
-   "from": "Icefall Yhetees",
-   "fromId": "000000504",
-   "fromFaction": "Ogor Mawtribes",
    "match": "plural"
   },
   "66574123": {
@@ -2294,67 +2286,11 @@
    "fromFaction": "Kruleboyz",
    "match": "exact"
   },
-  "eb92f059": {
-   "name": "Gnoblar",
-   "base": "25mm",
-   "from": "Gnoblars",
-   "fromId": "000000503",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "plural"
-  },
-  "1e24e8d2": {
-   "name": "Frost Sabre",
-   "base": "60 × 35mm",
-   "from": "Frost Sabres",
-   "fromId": "000000501",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "plural"
-  },
-  "cf6687da": {
-   "name": "Leadbelcher",
-   "base": "40mm",
-   "from": "Leadbelchers",
-   "fromId": "000000506",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "plural"
-  },
-  "c4237531": {
-   "name": "Maneater",
+  "169a7a7d": {
+   "name": "Grell Firefist",
    "base": "50mm",
-   "from": "Maneaters",
-   "fromId": "000000507",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "plural"
-  },
-  "77988e63": {
-   "name": "Butcher",
-   "base": "50mm",
-   "from": "Butcher",
-   "fromId": "000000492",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "exact"
-  },
-  "f2cc1f80": {
-   "name": "Firebelly",
-   "base": "50mm",
-   "from": "Firebelly",
-   "fromId": "000000493",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "exact"
-  },
-  "25ae1b9a": {
-   "name": "Irongut",
-   "base": "40mm",
-   "from": "Ironguts",
-   "fromId": "000000505",
-   "fromFaction": "Ogor Mawtribes",
-   "match": "plural"
-  },
-  "79fc7799": {
-   "name": "Icebrow Hunter",
-   "base": "50mm",
-   "from": "Icebrow Hunter",
-   "fromId": "000000494",
+   "from": "Grell Firefist",
+   "fromId": "000003653",
    "fromFaction": "Ogor Mawtribes",
    "match": "exact"
   },
@@ -2366,6 +2302,14 @@
    "fromFaction": "Ogor Mawtribes",
    "match": "exact"
   },
+  "77988e63": {
+   "name": "Butcher",
+   "base": "50mm",
+   "from": "Butcher",
+   "fromId": "000000492",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "exact"
+  },
   "6be53983": {
    "name": "Bloodpelt Hunter",
    "base": "40mm",
@@ -2373,6 +2317,54 @@
    "fromId": "000001546",
    "fromFaction": "Ogor Mawtribes",
    "match": "exact"
+  },
+  "25ae1b9a": {
+   "name": "Irongut",
+   "base": "40mm",
+   "from": "Ironguts",
+   "fromId": "000000505",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "plural"
+  },
+  "91feab4e": {
+   "name": "Maulbeast Cavalry",
+   "base": "90 × 52mm",
+   "from": "Maulbeast Cavalry",
+   "fromId": "000003646",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "exact"
+  },
+  "4fde59db": {
+   "name": "Glutton",
+   "base": "40mm",
+   "from": "Gluttons",
+   "fromId": "000000489",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "plural"
+  },
+  "f963b181": {
+   "name": "Maulbeast Raider",
+   "base": "90 × 52mm",
+   "from": "Maulbeast Raiders",
+   "fromId": "000003649",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "plural"
+  },
+  "3696fe73": {
+   "name": "Cleaver",
+   "base": "40mm",
+   "from": "Cleavers",
+   "fromId": "000003651",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "plural"
+  },
+  "ed181f58": {
+   "name": "Gutseer",
+   "base": "40mm",
+   "from": "Gutseers",
+   "fromId": "000003652",
+   "fromFaction": "Ogor Mawtribes",
+   "match": "plural"
   },
   "e10c8d32": {
    "name": "Gorlok Blackpowder",

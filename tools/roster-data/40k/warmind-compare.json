@@ -2,14 +2,14 @@
  "schema": "warmind-compare/1",
  "snapshot": {
   "file": "40k/warmind-11e.json",
-  "fingerprint": "025b66c9966835189384327aba7b4aa6f74e690c23e0fffe3d26cbb903fc1304",
+  "fingerprint": "f0a3f0a53c52952a652c9ff5d6361037a9be1f88bfba873d16c6db61a5f9fd37",
   "source": {
    "site": "https://warmind.online/app/",
-   "bundle": "entry-06b46c18d4df7bf828532be35904d32f.js + data-11e-0a761ba4e0da869b77b158d17089e390.js",
+   "bundle": "entry-f5b279de1e179a36203a5d33217f8ff7.js + data-11e-91bad072dbf4a86fa8299ea8e74bb3b1.js",
    "dataSource": "BSData wh40k-11e-mfm · Munitorum Field Manual",
    "label": "11th Edition",
-   "extractedAt": "2026-11-28T05:40:00.000Z",
-   "note": "28.11.2026: обновлены 17 юнитов, изменившихся у Warmind после данных от 19.11.2026 (сверка по хешам всех юнитов; остальные совпадают). InvSv/base и детачменты Combat Patrol не снимались."
+   "extractedAt": "2026-12-04T17:30:00.000Z",
+   "note": "04.12.2026: новый файл данных Warmind (данные те же — 1.6 от 19.11.2026); сверка по хешам всех 2231 юнитов и детачментов: изменился один юнит — Ravenwing Command Squad (роль Character → Mounted, у Warmind убрано ключевое слово Character; цифры те же). 28.11.2026: обновлены 17 юнитов, изменившихся у Warmind после данных от 19.11.2026 (сверка по хешам всех юнитов; остальные совпадают). InvSv/base и детачменты Combat Patrol не снимались."
   }
  },
  "armies": [

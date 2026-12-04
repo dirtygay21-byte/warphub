@@ -2,9 +2,9 @@
 
 Источник: варскроллы AoS 4 (Wahapedia, выгрузка 2026-11-22 21:15:57), сопоставление по названию в том же альянсе. Генерирует `scripts/warcry-bases.mjs`.
 
-Бойцов: 1345. С базой: 501 (точно 230, без снаряжения 27, мн. число 244). Неоднозначно: 0. Нет данных: 844.
+Бойцов: 1337. С базой: 500 (точно 230, без снаряжения 27, мн. число 243). Неоднозначно: 0. Нет данных: 837.
 
-## Проверить: совпадение по множественному числу (244)
+## Проверить: совпадение по множественному числу (243)
 
 - chaos — Chaos Warhound → Chaos Warhounds (Beasts of Chaos): 60 × 35mm
 - Beasts of Chaos — Gor with Pair of Gor Blades → Gors (Beasts of Chaos): 32mm
@@ -136,12 +136,11 @@
 - Gloomspite Gitz — Spider Rider → Spider Riders (Gloomspite Gitz): 60 × 35mm
 - Gloomspite Gitz — Squig Hopper → Squig Hoppers (Gloomspite Gitz): 32mm
 - Gloomspite Gitz — Snarlfang Rider → Snarlfang Riders (Gloomspite Gitz): 60 × 35mm
-- Ogor Mawtribes — Gnoblar → Gnoblars (Ogor Mawtribes): 25mm
-- Ogor Mawtribes — Frost Sabre → Frost Sabres (Ogor Mawtribes): 60 × 35mm
-- Ogor Mawtribes — Leadbelcher → Leadbelchers (Ogor Mawtribes): 40mm
-- Ogor Mawtribes — Icefall Yhetee → Icefall Yhetees (Ogor Mawtribes): 50mm
-- Ogor Mawtribes — Maneater → Maneaters (Ogor Mawtribes): 50mm
 - Ogor Mawtribes — Irongut → Ironguts (Ogor Mawtribes): 40mm
+- Ogor Mawtribes — Glutton → Gluttons (Ogor Mawtribes): 40mm
+- Ogor Mawtribes — Maulbeast Raider → Maulbeast Raiders (Ogor Mawtribes): 90 × 52mm
+- Ogor Mawtribes — Cleaver → Cleavers (Ogor Mawtribes): 40mm
+- Ogor Mawtribes — Gutseer → Gutseers (Ogor Mawtribes): 40mm
 - Cities of Sigmar: Castelite Hosts — Flagellant → Flagellants (Cities of Sigmar): 25mm
 - Cities of Sigmar: Castelite Hosts — Freeguild Steelhelm → Freeguild Steelhelms (Cities of Sigmar): 25mm
 - Cities of Sigmar: Castelite Hosts — Freeguild Fusilier → Freeguild Fusiliers (Cities of Sigmar): 28.5mm
@@ -263,7 +262,7 @@
 ## Неоднозначно — база не задана (0)
 
 
-## Нет данных (844)
+## Нет данных (837)
 
 - **chaos** (1): Fury
 - **Beasts of Chaos** (14): Ungor Halfhorn, Ungor Raider Halfhorn, Foe-render, Gouge-horn, Gorehoof, Bloodkine with Bullgor Axe and Bullshield, Bloodkine with Bullgor Great Axe, Bloodkine with Paired Bullgor Axes, Korsh 'the Sneak', Murghoth Half-Horn, Gnarl, Ushkor, Draknar, Grashrak Fellhoof
@@ -309,7 +308,7 @@
 - **Ironjawz** (29): Orruk Ardboy with Ardboy Big Choppa [retired], Orruk Ardboy with Choppas [retired], Orruk Ardboy with Ardboy Choppa and Orruk-forged Shield [retired], Ardboy Boss with Ardboy Choppas [retired], Orruk Brute with pair of Brute Choppas, Orruk Brute with Jagged Gore-hacka, Orruk Weirdnob Shaman, Orruk Brute with Gore-Choppa, Orruk Warchanter, Brute Boss with Boss Choppa, Brute Boss with Boss Klaw and Brute Smasha, Orruk Megaboss, Orruk Gore-Grunta with Jagged Gore-Hacka, Orruk Gore-Grunta with Pig-iron Choppa, Gore-grunta Boss with Jagged Gore-hacka, Gore-Grunta Boss with Pig-iron Choppa, Basha, Hakka, Bonekutta, Gurzag Ironskull, Thugg, 'Ardskull, Morgok, Ardboy With Choppa, Ardboy With Stikka, Ardboy Boss With Choppa, Ardboy Boss With Stikka, Brute Rager, Brute Wrekka
 - **Kruleboyz** (22): Pot-grot, Stab-grot, Hobgrot Slitta, Gutrippa with Wicked Hacka, Gutrippa with Wicked Stikka, Hobgrot Boss, Man-skewer Boltboy, Gutrippa Boss with Mace and Sword, Gutrippa Boss with Wicked Stikka, Swampcalla Shaman, Boltboy Boss, Killaboss with Boss-Hacka and Skareshield, Killaboss with Boss-Hacka and Rusting Flail, Gikkit, Shank, Krookgrin, Torka Tuffskul, Mannok Da Kunnin', Daggok Finksteala, Jagz da Bleeda, Hurrk da Howla, Grakk da Hook
 - **Kruleboyz Monsta-killaz** (8): Klutcha-grot, Neckslicer with Smasha, Bawla Boy with Stabba, Bawla Boy with Flogga, Neckslicer with Beaststikka Harpoon, Neckslicer with Bonehakka, Gnarlwood Howla, Beastnob
-- **Ogor Mawtribes** (17): Ogor Glutton with Ironfist, Gorger, Ogor Glutton with Clubs, Thunderfist, Crusher, Gutlord, Mournfang Rider with Culling Club and Ironfist, Mournfang Rider with Gargant Hacker, Skalg, Peggz, Mange, Kagey, Shreek, Bushwakka, Quiv, Luggit & Thwak, Thrafnir
+- **Ogor Mawtribes** (10): Hunter, Sabrefang, Peggz, Mange, Kagey, Shreek, Bushwakka, Quiv, Luggit & Thwak, Thrafnir
 - **Blacktalons** (3): Hendrick, The Silver Wolf, Shakana Goldenblade, Rostus Oxenhammer
 - **Cities of Sigmar: Castelite Hosts** (18): Freeguild Command Corps Mascot Gargoylian, Freeguild Command Corps War Surgeon, Battle Priest, Freeguild Command Corps Soul Shepherd, Prophet, Sergeant at Arms, Freeguild Command Corps Great Herald, Freeguild Command Corps Arch-Knight, Fusil-Sergeant, Freeguild Marshal with Duelling Pistols, Freeguild Marshal with Shield, Freeguild Marshal with Heirloom Weapon, Freeguild Cavalier Arch-Knight, Pater Filius, Friar Galvic, Soror Tazat, Acolyte Arcus, Scorched Yakob
 - **Cities of Sigmar: Darkling Covens** (7): Lordling, Guardmaster, Black Ark Reaver, Captain of the Black Guard, Draich Master, Dark Rider Herald, Dread Knight
