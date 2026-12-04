@@ -15,7 +15,8 @@ import { Button, Empty, Field, Icon, IconButton, PointsBar, Segmented, Sheet, Ta
 import { cx, fmtPts } from './util';
 import { UnitCard } from './UnitCard';
 import { UnitSheet } from './UnitSheet';
-import { SectionChips, sectionId, useSections } from './common/SectionChips';
+import { SectionChips } from './common/SectionChips';
+import { sectionId, useSections } from './common/sections';
 import { sortRosterUnits } from '../engine/sort';
 import { UnitPicker } from './UnitPicker';
 import { BattleSheet } from './BattleSheet';

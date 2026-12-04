@@ -6,7 +6,8 @@ import { haptic } from '../telegram';
 import { UnitPanel, type PanelTab } from './common/UnitPanel';
 import { useEn, useT } from './common/i18n';
 import { Icon } from './kit';
-import { UnitActions, UnitDetails, unitMeta, type UnitTab } from './UnitCard';
+import { UnitActions, UnitDetails, type UnitTab } from './UnitCard';
+import { unitMeta } from './unitMeta';
 
 /**
  * Панель юнита 40K (05.12.2026): открывается по строке юнита в редакторе, листается «‹ ›» по ростеру
