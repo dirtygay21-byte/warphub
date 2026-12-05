@@ -39,6 +39,13 @@ export function downloadFile(url: string, fileName: string) {
   else window.open(url, "_blank", "noopener");
 }
 
+/** Открыть внешнюю ссылку (карты и т. п.): в Telegram — его браузером, иначе — новой вкладкой. */
+export function openExternalLink(url: string) {
+  const app = webApp();
+  if (app?.openLink) app.openLink(url);
+  else window.open(url, "_blank", "noopener");
+}
+
 /** Статус значка на главном экране: колбэк получает статус, или "unsupported". */
 export function checkHomeScreen(callback: (status: HomeScreenStatus) => void) {
   const app = webApp();
