@@ -12,6 +12,7 @@ import { DsButton, LimeHero, SkeletonText, SparkBurst } from "@/components/ui/ds
 import { useEffect } from "react";
 import { haptic } from "@/utils/haptic";
 import { ConfirmTicket } from "@/components/booking/ConfirmTicket";
+import { ClubLocation } from "@/components/booking/ClubLocation";
 import { s3Url } from "@/utils/s3utils";
 import { pluralizeRu } from "@/utils/plural";
 import { downloadFile, shareToChat } from "@/utils/telegramApp";
@@ -143,6 +144,9 @@ export default function ConfirmationStage({
           </p>
         </div>
       )}
+
+      {/* где клуб (05.12.2026): адрес, этаж и фото здания */}
+      {isSuccess && <ClubLocation className="cf-late" />}
 
       <div className="mt-3 flex flex-col gap-2.5">
         {isSuccess ? (

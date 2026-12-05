@@ -28,6 +28,7 @@ import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { BookingDetailsRows } from "./BookingDetailsRows";
 import { BillSheet } from "./BillSheet";
 import { Collapse, DateTile, DsButton } from "@/components/ui/ds";
+import { ClubLocation } from "@/components/booking/ClubLocation";
 import { detailsKindForSlug, gameLabelOf, isWhPlayerDetails, clubArmyLabel } from "@/apiUtils/booking";
 import type { Reservation } from "@/types";
 import { getSkeletonColors } from "@/theme/colors";
@@ -251,6 +252,13 @@ export function ReservationCard({
               <p className="rounded-xl border border-dashed border-white/15 px-3 py-2.5 text-sm text-fg-2">Пока никого — ждём соперника.</p>
             )}
           </section>
+        )}
+
+        {/* где клуб (05.12.2026) — у предстоящих записей */}
+        {!isPast && !cancelled && (
+          <div className="px-4 pb-3">
+            <ClubLocation />
+          </div>
         )}
 
         {/* счёт (21.11.2026): суммы — только после записи, в отдельном окне */}
