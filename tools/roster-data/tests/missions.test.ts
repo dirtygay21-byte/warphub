@@ -104,3 +104,12 @@ test('Determined Acquisition v1.4: 2 ПО за выполнение услови
   assert.equal(card.blocks[1].rows[0].vp, 3);
   assert.match(card.blocks[1].rows[0].text, /каждую цель.*кроме вашей домашней цели/);
 });
+
+test('Event Companion v1.4: разъяснения Punishment и Plunder видны в примечаниях карточек', () => {
+  const sources = read('tools', 'roster-data', '40k', 'missions-ru.json');
+  for (const [id, expected] of [['punishment', /AIRCRAFT/], ['plunder', /6″.*Strategic Reserves.*6″/]] as const) {
+    const card = missions.cards.find((c: { id: string }) => c.id === id);
+    assert.match(card.note, expected);
+    assert.equal(card.note, sources.cards[id].note);
+  }
+});
