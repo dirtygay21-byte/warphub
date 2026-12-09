@@ -94,3 +94,42 @@ Repentia Squad: общая таблица 70/140 заменена на 70/150 д
 ## Сверка русских текстов v1.7
 
 На пробной сборке проверен 71 русский оверлей для армейских правил, способностей инфолистов и детачментов. Все записи совпали с отпечатками обновлённых английских текстов. Проверены 128 новых ссылок на Strategic Commander. Они ведут к русскому тексту правила. Генератор теперь учитывает официальные переводы армейских правил при подсчёте покрытия, включая Strategic Commander, который раньше ошибочно попадал в список пробелов. Проверка относится к подготовленному набору v1.7.
+
+### Проверка декабрьских векторов Rapid Ingress
+
+В актуальной галерее Rapid Ingress опубликован набор из 45 векторных схем. Сопоставление выполнено по паре Force Dispositions и варианту A/B/C. На всех 26 изменённых страницах тип зоны совпал с кандидатом, полученным из цветовой маски PDF GW. На остальных 19 страницах тип совпал с текущим WarpHub. Для сравнения контуров использовались центры клеток 1″ на поле 60″ × 44″. Отражение по поперечной оси учитывалось при сопоставлении формы. Стороны атакующего и защитника, точки целей, геометрия террейна и размеры требуют отдельной проверки.
+
+На страницах 16 и 31 контуры Crucible of Battle отличаются от шаблона WarpHub в семи контрольных точках. На остальных 24 изменённых страницах множество точек внутри зон совпало. Это проверка с шагом 1″, поэтому совпадение не подтверждает точность отдельных вершин.
+
+- [Официальный Event Companion v1.4](https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf). Повторно скачанный PDF совпадает с SHA‑256 из снимка.
+- [Геометрия Rapid Ingress](https://rapidingress.com/terrain-data-11e.js), SHA‑256 `33bce3ee3f1ae3b6ceac41b8baa519efcad8aff6d0b736715f27535b6f43ace2`.
+- [Размеры Rapid Ingress](https://rapidingress.com/measurements-11e.js), SHA‑256 `93959777ac4c510a30cc193486bef1a915c9b82765c988e804c933a00687463b`.
+
+| Стр. GW | Карта WarpHub | Rapid Ingress | Тип деплоя | Различающихся точек | Линий размеров | Участков террейна | Целей |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| 10 | bm-take-vs-take-02 | TH-TH-B | search-and-destroy | 0 | 19 | 16 | 5 |
+| 11 | bm-take-vs-take-03 | TH-TH-C | dawn-of-war | 0 | 23 | 16 | 5 |
+| 12 | bm-take-vs-purge-01 | PF-TH-A | hammer-and-anvil | 0 | 19 | 16 | 6 |
+| 14 | bm-take-vs-purge-03 | PF-TH-C | sweeping-engagement | 0 | 22 | 16 | 6 |
+| 15 | bm-take-vs-disrupt-01 | DI-TH-A | hammer-and-anvil | 0 | 19 | 16 | 6 |
+| 16 | bm-take-vs-disrupt-02 | DI-TH-B | crucible-of-battle | 7 | 19 | 16 | 6 |
+| 17 | bm-take-vs-disrupt-03 | DI-TH-C | sweeping-engagement | 0 | 24 | 16 | 6 |
+| 19 | bm-take-vs-recon-02 | RE-TH-B | search-and-destroy | 0 | 21 | 16 | 5 |
+| 20 | bm-take-vs-recon-03 | RE-TH-C | dawn-of-war | 0 | 23 | 16 | 5 |
+| 23 | bm-take-vs-prio-03 | PA-TH-C | dawn-of-war | 0 | 21 | 16 | 6 |
+| 26 | bm-purge-vs-purge-03 | PF-PF-C | sweeping-engagement | 0 | 25 | 16 | 6 |
+| 27 | bm-purge-vs-disrupt-01 | DI-PF-A | search-and-destroy | 0 | 19 | 16 | 6 |
+| 31 | bm-purge-vs-recon-02 | PF-RE-B | crucible-of-battle | 7 | 19 | 16 | 6 |
+| 32 | bm-purge-vs-recon-03 | PF-RE-C | dawn-of-war | 0 | 20 | 16 | 6 |
+| 33 | bm-purge-vs-assets-01 | PA-PF-A | hammer-and-anvil | 0 | 19 | 16 | 6 |
+| 35 | bm-purge-vs-assets-03 | PA-PF-C | dawn-of-war | 0 | 23 | 16 | 6 |
+| 39 | bm-disrupt-vs-recon-01 | DI-RE-A | tipping-point | 0 | 25 | 16 | 6 |
+| 40 | bm-disrupt-vs-recon-02 | DI-RE-B | search-and-destroy | 0 | 15 | 16 | 6 |
+| 41 | bm-disrupt-vs-recon-03 | DI-RE-C | sweeping-engagement | 0 | 24 | 16 | 6 |
+| 42 | bm-disrupt-vs-assets-01 | DI-PA-A | search-and-destroy | 0 | 20 | 16 | 6 |
+| 43 | bm-disrupt-vs-assets-02 | DI-PA-B | tipping-point | 0 | 24 | 16 | 6 |
+| 44 | bm-disrupt-vs-assets-03 | DI-PA-C | sweeping-engagement | 0 | 25 | 16 | 6 |
+| 45 | bm-recon-vs-recon-01 | RE-RE-A | tipping-point | 0 | 23 | 16 | 6 |
+| 47 | bm-recon-vs-recon-03 | RE-RE-C | sweeping-engagement | 0 | 22 | 16 | 6 |
+| 51 | bm-assets-vs-assets-01 | PA-PA-A | tipping-point | 0 | 24 | 16 | 5 |
+| 53 | bm-assets-vs-assets-03 | PA-PA-C | sweeping-engagement | 0 | 26 | 16 | 5 |
