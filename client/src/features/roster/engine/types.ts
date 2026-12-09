@@ -314,6 +314,7 @@ export interface RosterUnit {
   /** выбранные замены снаряжения: ключ варианта → сколько моделей взяли каждый вариант (см. engine/wargear.ts) */
   picks?: Record<string, number[]> | null;
   enhancementId: string | null;
+  houndpackCharacter?: true;
   /** uid юнита-телохранителя, к которому присоединён этот персонаж */
   attachedTo: string | null;
   /** юнит переведён на другой инфолист при обновлении данных */

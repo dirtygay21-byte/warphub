@@ -191,7 +191,10 @@ export function UnitDetails({
   const meta = unitMeta(c, en);
   const all = tab === 'all';
   // доступные улучшения
-  const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id) && selectableEnhancement(e, c.unit.enhancementId, roster.legacyKept?.enhancements));
+  const houndpackSelected = c.houndpackEligible ? cr.units.filter((u) => u.houndpackEligible && u.unit.houndpackCharacter).length : 0;
+  const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id)
+    && (!c.houndpackEligible || c.unit.houndpackCharacter || e.upgrade || e.detachment !== '000001077')
+    && selectableEnhancement(e, c.unit.enhancementId, roster.legacyKept?.enhancements));
   const enhBlocked = ds.epicHero ? t('Epic Hero не может получить улучшение', 'An Epic Hero cannot take an Enhancement') : ds.group.startsWith('ally:') && !c.grant ? t('Союзники не получают улучшения', 'Allies cannot take Enhancements') : null;
   const usedBy = new Map<string, number>();
   for (const u of cr.units) if (u.unit.enhancementId && u.unit.uid !== c.unit.uid) usedBy.set(u.unit.enhancementId, (usedBy.get(u.unit.enhancementId) ?? 0) + 1);
@@ -256,6 +259,20 @@ export function UnitDetails({
                 )}
               </div>
             </Field>
+          )}
+
+          {c.houndpackEligible && (
+            <label className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[13.5px] font-semibold text-fg">
+              <input
+                type="checkbox"
+                checked={!!c.unit.houndpackCharacter}
+                disabled={!c.unit.houndpackCharacter && houndpackSelected >= 3}
+                onChange={(event) => onPatch({ houndpackCharacter: event.currentTarget.checked ? true : undefined })}
+                className="size-4 accent-accent"
+              />
+              <span className="flex-1">{t('Выбрать как CHARACTER', 'Select as CHARACTER')}</span>
+              <span className="text-fg-3">{houndpackSelected}/3</span>
+            </label>
           )}
 
           {ds.character && !ds.group.startsWith('ally:') && (
