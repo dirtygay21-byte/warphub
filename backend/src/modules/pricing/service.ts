@@ -159,6 +159,22 @@ async function sessionParties(executor: Executor, key: SessionKey) {
     ));
 }
 
+const EXTRA_HOUR_PRICE = 250;
+
+async function extensionCharge(executor: Executor, reservationId: string) {
+  const [reservation] = await executor.select().from(reservationsTable).where(eq(reservationsTable.id, reservationId)).limit(1);
+  if (!reservation?.extraHours) return null;
+  const party = Math.max(1, reservation.partySize ?? 1);
+  const parties = await sessionParties(executor, reservation);
+  const totalSeats = Math.max(party, parties.reduce((sum, row) => sum + Math.max(1, row.partySize ?? 1), 0));
+  return {
+    title: `Дополнительное время · ${reservation.extraHours} ч`,
+    unitPrice: reservation.extraHours * EXTRA_HOUR_PRICE,
+    share: party / totalSeats,
+    amount: roundMoney(reservation.extraHours * EXTRA_HOUR_PRICE * party / totalSeats),
+  };
+}
+
 function baseAmountFor(mode: PricingBillingMode, unitPrice: number, reservation: ReservationRow, tableGuests: number) {
   const party = Math.max(1, reservation.partySize ?? 1);
   if (mode === 'per_table' && reservation.tableId !== null && tableGuests > party) {
@@ -270,7 +286,7 @@ export async function createReservationPricing(tx: Tx, reservation: ReservationR
   }
   await recalculateReservationTotal(tx, reservation.id);
   // цена «за стол» делится между игроками — пересчитать всех за этим столом, включая новую запись
-  if (reservation.tableId !== null && billingMode === 'per_table') await refreshSessionPricing(tx, reservation);
+  if (reservation.tableId !== null && (billingMode === 'per_table' || reservation.extraHours)) await refreshSessionPricing(tx, reservation);
 }
 
 async function lockReservation(tx: Tx, reservationId: string) {
@@ -298,7 +314,8 @@ async function recalculateReservationTotal(tx: Tx, reservationId: string, option
   const [pricing] = await tx.select().from(reservationPricingTable).where(eq(reservationPricingTable.reservationId, reservationId)).limit(1).for('update');
   if (!pricing) throw new PricingError('PRICING_NOT_FOUND', 'Цена записи не найдена');
   const discounts = await tx.select().from(reservationDiscountsTable).where(eq(reservationDiscountsTable.reservationId, reservationId)).orderBy(asc(reservationDiscountsTable.createdAt), asc(reservationDiscountsTable.id));
-  const totalAmount = totalWithDiscounts(roundMoney(pricing.baseAmount + pricing.armyRentalAmount), discounts);
+  const extra = await extensionCharge(tx, reservationId);
+  const totalAmount = roundMoney(totalWithDiscounts(roundMoney(pricing.baseAmount + pricing.armyRentalAmount), discounts) + (extra?.amount ?? 0));
   if (!options.allowBelowPaid && totalAmount + 0.0001 < pricing.paidAmount) {
     throw new PricingError('DISCOUNT_BELOW_PAID', 'Скидка не может уменьшить сумму ниже уже внесённой оплаты');
   }
@@ -315,6 +332,7 @@ export async function getReservationPricing(reservationId: string, executor: Exe
     .where(eq(reservationsTable.id, reservationId))
     .limit(1);
   if (!reservation) throw new PricingError('RESERVATION_NOT_FOUND', 'Запись не найдена');
+  const extraTime = await extensionCharge(executor, reservationId);
   const [charges, discounts, payments, trainingGamesUsed] = await Promise.all([
     executor.select().from(reservationChargesTable).where(eq(reservationChargesTable.reservationId, reservationId)).orderBy(asc(reservationChargesTable.position)),
     executor.select().from(reservationDiscountsTable).where(eq(reservationDiscountsTable.reservationId, reservationId)).orderBy(asc(reservationDiscountsTable.createdAt), asc(reservationDiscountsTable.id)),
@@ -330,6 +348,7 @@ export async function getReservationPricing(reservationId: string, executor: Exe
     trainingGamesUsed,
     trainingGamesRemaining: Math.max(0, TRAINING_GAMES_LIMIT - trainingGamesUsed),
     charges,
+    extraTime,
     chargesEdited: charges.some((c) => !c.auto),
     discounts,
     payments,

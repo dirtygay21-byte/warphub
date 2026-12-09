@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { getDisciplines, getServiceById } from "@/apiUtils/disciplines";
 import { unregisterFromEvent } from "@/apiUtils/events";
 import { cancelReservation, getMyReservations } from "@/apiUtils/reservations";
@@ -36,7 +37,7 @@ import {
 } from "lucide-react";
 import TelegramOnly from "@/components/ui/TelegramOnly/TelegramOnly";
 import { isOutsideTelegram } from "@/utils/telegramEnv";
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { toast } from "@/stores/useToastStore";
 
@@ -81,6 +82,14 @@ export default function Reservation() {
     queryKey: ["reservations"],
     queryFn: getMyReservations,
   });
+
+  const [params] = useSearchParams();
+  const bookingId = params.get("booking");
+  useEffect(() => {
+    if (!bookingId || !reservationsQuery.data) return;
+    const frame = requestAnimationFrame(() => document.getElementById(`booking-${bookingId}`)?.scrollIntoView({ block: "nearest" }));
+    return () => cancelAnimationFrame(frame);
+  }, [bookingId, reservationsQuery.data]);
 
   const serviceIds = useMemo(
     () => [

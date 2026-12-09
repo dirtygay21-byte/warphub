@@ -1,3 +1,5 @@
+import { HOUR_MS } from "@/utils/slots";
+import { ExtraTimePlus } from "./ExtraTime";
 import type { AvailabilitySegment } from "@/apiUtils/booking";
 import { formatClubTime } from "@/utils/clubTime";
 import { haptic } from "@/utils/haptic";
@@ -91,11 +93,13 @@ export function DayBar({
   partySize,
   startsAt,
   endsAt,
+  extension,
 }: {
   segments: AvailabilitySegment[];
   partySize: number;
   startsAt: string | null;
   endsAt: string | null;
+  extension?: { baseEnd: string; hours: number; max: number; change: (hours: number) => void };
 }) {
   if (segments.length === 0) return null;
   const from = Math.min(...segments.map((s) => new Date(s.startsAt).getTime()));
@@ -109,7 +113,7 @@ export function DayBar({
 
   return (
     <div className="mt-3">
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
+      <div className={clsx("relative", extension && "my-2")}><div className="relative h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
         {busy.map((s) => {
           const a = new Date(s.startsAt).getTime();
           const b = new Date(s.endsAt).getTime();
@@ -128,6 +132,28 @@ export function DayBar({
           />
         )}
       </div>
+      {extension && endsAt && (
+        <button type="button" role="slider" aria-label="Дополнительные часы" aria-valuemin={0} aria-valuemax={extension.max}
+          aria-valuenow={extension.hours} aria-valuetext={`${extension.hours} ч`}
+          className="absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full border border-accent bg-app-elevated"
+          style={{ left: pct(new Date(endsAt).getTime()) }}
+          onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+          onPointerMove={(event) => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+            const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
+            if (!bounds?.width) return;
+            const t = from + (event.clientX - bounds.left) / bounds.width * span;
+            extension.change(Math.min(extension.max, Math.max(0, Math.round((t - new Date(extension.baseEnd).getTime()) / HOUR_MS))));
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            extension.change(Math.min(extension.max, Math.max(0, extension.hours + (event.key === "ArrowRight" ? 1 : -1))));
+          }}>
+          <ExtraTimePlus />
+        </button>
+      )}
+      </div>
       <div className="mt-1.5 flex justify-between text-[12px] tabular-nums text-fg-3">
         {marks.map((t) => (
           <span key={t}>{formatClubTime(new Date(Math.round(t / STEP) * STEP).toISOString())}</span>
@@ -143,6 +169,11 @@ export function DayBar({
             <span className="size-2.5 rounded-full bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.5)_0_2px,transparent_2px_4px)]" />
             Занято
           </span>
+        )}
+        {extension && extension.hours < extension.max && (
+          <button type="button" className="ml-auto min-h-8 font-semibold text-accent" onClick={() => extension.change(extension.hours + 1)}>
+            + Добавить час
+          </button>
         )}
       </div>
     </div>

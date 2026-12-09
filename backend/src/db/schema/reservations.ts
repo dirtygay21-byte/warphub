@@ -31,6 +31,7 @@ export const reservationsTable = pgTable(
     /** Данные игрока (армия, очки, опыт) или формы покраски */
     details: jsonb('details').$type<ReservationDetails>(),
     startsAt: timestamp('starts_at', { withTimezone: true }),
+    extraHours: integer('extra_hours').default(0).notNull(),
     endsAt: timestamp('ends_at', { withTimezone: true }),
     status: varchar('status', {
       enum: ['pending', 'confirmed', 'cancelled'],

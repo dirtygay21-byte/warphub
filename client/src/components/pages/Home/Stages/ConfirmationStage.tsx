@@ -1,3 +1,4 @@
+import { supportsExtraTime } from "@/utils/slots";
 import { getServiceById } from "@/apiUtils/disciplines";
 import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
 import { useReservationStore } from "@/stores/useReservationStore";
@@ -84,7 +85,7 @@ export default function ConfirmationStage({
 
   const handleMyRecordsClick = () => {
     resetRegistrationFlow();
-    navigate("/reservations");
+    navigate(lastBooking?.id ? `/reservations?booking=${encodeURIComponent(lastBooking.id)}` : "/reservations");
   };
 
   const handleHomeClick = () => {
@@ -159,6 +160,12 @@ export default function ConfirmationStage({
             <RotateCcw className="size-5" />
             Попробовать снова
           </DsButton>
+        )}
+        {isSuccess && supportsExtraTime(apiService?.slug) && (
+          <p className="text-[13px] text-fg-2">
+            Заигрались? Если после вас стол свободен, добавьте время прямо в{" "}
+            <button type="button" className="font-semibold text-accent underline underline-offset-2" onClick={handleMyRecordsClick}>«Моих записях»</button>.
+          </p>
         )}
         {/* этап 2 (15.11.2026): один за столом на двоих — позвать соперника в чат Telegram */}
         {isSuccess && !lastBooking?.joined && lastBooking?.startsAt && selectedSlot?.kind === "new" && selectedSlot.capacity > 1 && (lastBooking.partySize ?? 1) < selectedSlot.capacity && (

@@ -54,6 +54,7 @@ export type ReservationPricing = {
   priceVariant: PriceVariant;
   unitPrice: number;
   baseAmount: number;
+  extraTime?: { title: string; amount: number } | null;
   armyRentalPoints: number;
   armyRentalPricePer1000: number;
   armyRentalAmount: number;

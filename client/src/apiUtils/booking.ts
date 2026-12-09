@@ -193,6 +193,7 @@ export type SessionPlayer = {
 };
 
 export type TableSession = {
+  extraHours?: number;
   tableId: number;
   tableName: string;
   /** категория стола: wh — Full-scale Wargaming, small — Tactical Games */
@@ -262,6 +263,8 @@ export const getAvailability = async (
 // -------------------------- Запись --------------------------
 
 export type CreateBookingPayload = {
+  extraHours?: number;
+  expectedExtraHours?: number;
   serviceId: number;
   startsAt: string;
   tableId?: number;
@@ -314,3 +317,14 @@ export const joinWaitlist = (serviceId: number, date: string) =>
   apiRequest<WaitlistEntry & { waiting: boolean }>("/waitlist", { method: "POST", body: JSON.stringify({ serviceId, date }) });
 export const leaveWaitlist = (serviceId: number, date: string) =>
   apiRequest<WaitlistEntry & { waiting: boolean }>(`/waitlist?serviceId=${serviceId}&date=${encodeURIComponent(date)}`, { method: "DELETE" });
+
+export type BookingExtension = { endsAt: string; maxHours: number };
+
+export const getBookingExtension = (id: string) =>
+  apiRequest<BookingExtension>(`/reservations/${encodeURIComponent(id)}/extension`);
+
+export const extendBooking = (id: string, hours: number, expectedEnd: string) =>
+  apiRequest<BookingExtension>(`/reservations/${encodeURIComponent(id)}/extension`, {
+    method: "POST",
+    body: JSON.stringify({ hours, expectedEnd }),
+  });

@@ -285,6 +285,7 @@ export default function TableSelectionStage() {
                       setPartyCount(1);
                       setSelectedSlot({
                         kind: "join",
+                        extraHours: session.extraHours,
                         tableId: session.tableId,
                         category: session.tableCategory,
                         startsAt: session.startsAt,

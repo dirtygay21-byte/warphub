@@ -24,6 +24,7 @@ export type SelectedSlot =
     }
   | {
       kind: "join";
+      extraHours?: number;
       tableId: number;
       category?: "wh" | "small";
       startsAt: string;

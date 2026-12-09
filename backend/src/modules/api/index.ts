@@ -9,6 +9,7 @@ import {
   listOpenGamesCached,
   parseIsoDateTime,
   toReservationResponse,
+  playerExtension,
   updateReservationDetails,
 } from '../booking/service';
 import { bookingConfig, bookingOptions, killTeams } from '../../config/booking';
@@ -707,6 +708,17 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       },
     },
   )
+  .get('/reservations/:id/extension', async ({ user, params }) => {
+    try { return await playerExtension(user.id, params.id); }
+    catch (error) { if (error instanceof BookingError) return mapBookingError(error); throw error; }
+  }, { params: t.Object({ id: t.String({ format: 'uuid' }) }) })
+  .post('/reservations/:id/extension', async ({ user, params, body }) => {
+    try { return await playerExtension(user.id, params.id, body); }
+    catch (error) { if (error instanceof BookingError) return mapBookingError(error); throw error; }
+  }, {
+    params: t.Object({ id: t.String({ format: 'uuid' }) }),
+    body: t.Object({ hours: t.Integer({ minimum: 1, maximum: 3 }), expectedEnd: t.String() }),
+  })
   .post(
     '/reservations',
     async ({ user, body }) => {
@@ -715,6 +727,8 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
           userId: user.id,
           skipBookingLimit: isAdminUser(user),
           serviceId: body.serviceId,
+          extraHours: body.extraHours,
+          expectedExtraHours: body.expectedExtraHours,
           startsAt:
             body.startsAt !== undefined
               ? parseIsoDateTime(body.startsAt)

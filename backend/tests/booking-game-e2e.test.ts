@@ -146,4 +146,55 @@ describe('игра в записи на Warhammer', () => {
     const hostGame = hosts.json.reservations.find((r: { tableId: number | null }) => r.tableId === tableId);
     expect(hostGame.tablemates.map((p: { firstName: string }) => p.firstName)).toEqual(['right']);
   });
+
+  // Остальные e2e создают глобальные закрытия и покраску на ближайшие выходные.
+  const extensionDay = new Date(Date.parse(day) + 20 * 7 * 86400_000).toISOString().slice(0, 10);
+  const extensionStart = new Date(`${extensionDay}T12:00:00+05:00`);
+  const extensionTable = () => Number(sql("insert into tables (name, category) values ('E2E продление', 'wh') returning id"));
+  const bookExtension = (who: string, table: number, startsAt: Date, extraHours = 0) =>
+    api('POST', '/reservations', T[who], {
+      serviceId, tableId: table, startsAt: startsAt.toISOString(), partySize: 1, extraHours,
+      details: { game: '40k', army: 'Orks', points: 1000, experienceLevel: 'player' },
+    });
+
+  test('общее продление обновляет обе записи и делит дополнительный час пополам', async () => {
+    const table = extensionTable();
+    const host = await bookExtension('host', table, extensionStart);
+    const other = await bookExtension('right', table, extensionStart);
+    expect(host.status).toBe(200);
+    expect(other.status).toBe(200);
+    const path = `/reservations/${host.json.id}/extension`;
+    expect((await api('GET', path, T.wrong)).status).toBe(404);
+    const quote = await api('GET', path, T.host);
+    expect(quote.status).toBe(200);
+    expect(quote.json.maxHours).toBeGreaterThan(0);
+    const request = { hours: 1, expectedEnd: quote.json.endsAt };
+    const result = await api('POST', path, T.host, request);
+    expect(result.status).toBe(200);
+    expect(Date.parse(result.json.endsAt) - Date.parse(request.expectedEnd)).toBe(3600000);
+    expect((await api('POST', path, T.host, request)).status).toBe(409);
+    for (const [name, id] of [['host', host.json.id], ['right', other.json.id]]) {
+      const owned = await api('GET', '/reservations/my', T[name!]);
+      const updated = owned.json.reservations.find((r: { id: string }) => r.id === id);
+      expect(Date.parse(updated.endsAt)).toBe(Date.parse(result.json.endsAt));
+      const bill = await api('GET', `/reservations/${id}/bill`, T[name!]);
+      expect(bill.status).toBe(200);
+      expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 125 }));
+    }
+  });
+
+  test('при создании можно купить свободный час, соседняя бронь блокирует следующий', async () => {
+    const table = extensionTable();
+    const duration = Number(sql(`select coalesce(duration, 60) from services where id = ${serviceId}`));
+    const nextStart = new Date(extensionStart.getTime() + (duration + 60) * 60000);
+    expect((await bookExtension('wrong', table, nextStart)).status).toBe(200);
+    expect((await bookExtension('host', table, extensionStart, 2)).status).toBe(409);
+    const created = await bookExtension('host', table, extensionStart, 1);
+    expect(created.status).toBe(200);
+    expect(Date.parse(created.json.endsAt)).toBe(nextStart.getTime());
+    const quote = await api('GET', `/reservations/${created.json.id}/extension`, T.host);
+    expect(quote.json.maxHours).toBe(0);
+    const bill = await api('GET', `/reservations/${created.json.id}/bill`, T.host);
+    expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 250 }));
+  });
 });

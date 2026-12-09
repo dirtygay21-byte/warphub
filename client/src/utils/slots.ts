@@ -112,3 +112,7 @@ export const minFreeSeats = (segments: AvailabilitySegment[]) =>
 
 export const maxFreeSeats = (segments: AvailabilitySegment[]) =>
   segments.length === 0 ? 0 : Math.max(...segments.map((s) => s.freeSeats));
+
+export const HOUR_MS = 60 * 60 * 1000;
+export const supportsExtraTime = (slug: string | null | undefined) =>
+  slug === "wh_game" || slug === "wh_group_training" || slug === "wh_solo_training";
