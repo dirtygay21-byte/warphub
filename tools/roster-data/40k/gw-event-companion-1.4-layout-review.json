@@ -16,7 +16,18 @@
       "variant": 1,
       "page": 9,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "TH-TH-A",
+        "zoneSamples": 1074,
+        "zoneMatches": 1056,
+        "otherOrientationMatches": 886,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-take-02",
@@ -30,7 +41,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "search-and-destroy",
       "zoneColorMatch": 0.932,
-      "runnerUpMatch": 0.767
+      "runnerUpMatch": 0.767,
+      "rapidIngress": {
+        "id": "TH-TH-B",
+        "zoneSamples": 918,
+        "zoneMatches": 909,
+        "otherOrientationMatches": 3,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-take-03",
@@ -44,7 +66,18 @@
       "previousDeployment": "search-and-destroy",
       "candidateDeployment": "dawn-of-war",
       "zoneColorMatch": 0.94,
-      "runnerUpMatch": 0.815
+      "runnerUpMatch": 0.815,
+      "rapidIngress": {
+        "id": "TH-TH-C",
+        "zoneSamples": 1115,
+        "zoneMatches": 1108,
+        "otherOrientationMatches": 1108,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-purge-01",
@@ -58,7 +91,18 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "hammer-and-anvil",
       "zoneColorMatch": 0.946,
-      "runnerUpMatch": 0.785
+      "runnerUpMatch": 0.785,
+      "rapidIngress": {
+        "id": "PF-TH-A",
+        "zoneSamples": 1176,
+        "zoneMatches": 1103,
+        "otherOrientationMatches": 1103,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-purge-02",
@@ -69,7 +113,18 @@
       "variant": 2,
       "page": 13,
       "changed": false,
-      "previousDeployment": "search-and-destroy"
+      "previousDeployment": "search-and-destroy",
+      "rapidIngress": {
+        "id": "PF-TH-B",
+        "zoneSamples": 792,
+        "zoneMatches": 774,
+        "otherOrientationMatches": 15,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-purge-03",
@@ -83,7 +138,18 @@
       "previousDeployment": "hammer-and-anvil",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.929,
-      "runnerUpMatch": 0.832
+      "runnerUpMatch": 0.832,
+      "rapidIngress": {
+        "id": "PF-TH-C",
+        "zoneSamples": 1044,
+        "zoneMatches": 1035,
+        "otherOrientationMatches": 825,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-disrupt-01",
@@ -97,7 +163,18 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "hammer-and-anvil",
       "zoneColorMatch": 0.944,
-      "runnerUpMatch": 0.81
+      "runnerUpMatch": 0.81,
+      "rapidIngress": {
+        "id": "DI-TH-A",
+        "zoneSamples": 1095,
+        "zoneMatches": 1005,
+        "otherOrientationMatches": 1005,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-disrupt-02",
@@ -111,7 +188,18 @@
       "previousDeployment": "crucible-of-battle",
       "candidateDeployment": "crucible-of-battle",
       "zoneColorMatch": 0.929,
-      "runnerUpMatch": 0.842
+      "runnerUpMatch": 0.842,
+      "rapidIngress": {
+        "id": "DI-TH-B",
+        "zoneSamples": 876,
+        "zoneMatches": 743,
+        "otherOrientationMatches": 537,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-disrupt-03",
@@ -125,7 +213,18 @@
       "previousDeployment": "hammer-and-anvil",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.93,
-      "runnerUpMatch": 0.834
+      "runnerUpMatch": 0.834,
+      "rapidIngress": {
+        "id": "DI-TH-C",
+        "zoneSamples": 1046,
+        "zoneMatches": 1037,
+        "otherOrientationMatches": 811,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-recon-01",
@@ -136,7 +235,18 @@
       "variant": 1,
       "page": 18,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "RE-TH-A",
+        "zoneSamples": 1058,
+        "zoneMatches": 1044,
+        "otherOrientationMatches": 808,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-recon-02",
@@ -150,7 +260,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "search-and-destroy",
       "zoneColorMatch": 0.936,
-      "runnerUpMatch": 0.789
+      "runnerUpMatch": 0.789,
+      "rapidIngress": {
+        "id": "RE-TH-B",
+        "zoneSamples": 929,
+        "zoneMatches": 920,
+        "otherOrientationMatches": 4,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-recon-03",
@@ -164,7 +285,18 @@
       "previousDeployment": "search-and-destroy",
       "candidateDeployment": "dawn-of-war",
       "zoneColorMatch": 0.937,
-      "runnerUpMatch": 0.8
+      "runnerUpMatch": 0.8,
+      "rapidIngress": {
+        "id": "RE-TH-C",
+        "zoneSamples": 1111,
+        "zoneMatches": 1103,
+        "otherOrientationMatches": 1103,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-prio-01",
@@ -175,7 +307,18 @@
       "variant": 1,
       "page": 21,
       "changed": false,
-      "previousDeployment": "crucible-of-battle"
+      "previousDeployment": "crucible-of-battle",
+      "rapidIngress": {
+        "id": "PA-TH-A",
+        "zoneSamples": 950,
+        "zoneMatches": 871,
+        "otherOrientationMatches": 601,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-prio-02",
@@ -186,7 +329,18 @@
       "variant": 2,
       "page": 22,
       "changed": false,
-      "previousDeployment": "hammer-and-anvil"
+      "previousDeployment": "hammer-and-anvil",
+      "rapidIngress": {
+        "id": "PA-TH-B",
+        "zoneSamples": 1236,
+        "zoneMatches": 1218,
+        "otherOrientationMatches": 1218,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-take-vs-prio-03",
@@ -200,7 +354,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "dawn-of-war",
       "zoneColorMatch": 0.934,
-      "runnerUpMatch": 0.795
+      "runnerUpMatch": 0.795,
+      "rapidIngress": {
+        "id": "PA-TH-C",
+        "zoneSamples": 1136,
+        "zoneMatches": 1127,
+        "otherOrientationMatches": 1127,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-purge-01",
@@ -211,7 +376,18 @@
       "variant": 1,
       "page": 24,
       "changed": false,
-      "previousDeployment": "search-and-destroy"
+      "previousDeployment": "search-and-destroy",
+      "rapidIngress": {
+        "id": "PF-PF-A",
+        "zoneSamples": 790,
+        "zoneMatches": 758,
+        "otherOrientationMatches": 29,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-purge-02",
@@ -222,7 +398,18 @@
       "variant": 2,
       "page": 25,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "PF-PF-B",
+        "zoneSamples": 1139,
+        "zoneMatches": 1137,
+        "otherOrientationMatches": 864,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-purge-03",
@@ -236,7 +423,18 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.933,
-      "runnerUpMatch": 0.835
+      "runnerUpMatch": 0.835,
+      "rapidIngress": {
+        "id": "PF-PF-C",
+        "zoneSamples": 1013,
+        "zoneMatches": 1003,
+        "otherOrientationMatches": 787,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-disrupt-01",
@@ -250,7 +448,18 @@
       "previousDeployment": "search-and-destroy",
       "candidateDeployment": "search-and-destroy",
       "zoneColorMatch": 0.928,
-      "runnerUpMatch": 0.76
+      "runnerUpMatch": 0.76,
+      "rapidIngress": {
+        "id": "DI-PF-A",
+        "zoneSamples": 904,
+        "zoneMatches": 896,
+        "otherOrientationMatches": 4,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-disrupt-02",
@@ -261,7 +470,18 @@
       "variant": 2,
       "page": 28,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "DI-PF-B",
+        "zoneSamples": 1032,
+        "zoneMatches": 1016,
+        "otherOrientationMatches": 844,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-disrupt-03",
@@ -272,7 +492,18 @@
       "variant": 3,
       "page": 29,
       "changed": false,
-      "previousDeployment": "sweeping-engagement"
+      "previousDeployment": "sweeping-engagement",
+      "rapidIngress": {
+        "id": "DI-PF-C",
+        "zoneSamples": 479,
+        "zoneMatches": 469,
+        "otherOrientationMatches": 311,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-recon-01",
@@ -283,7 +514,18 @@
       "variant": 1,
       "page": 30,
       "changed": false,
-      "previousDeployment": "hammer-and-anvil"
+      "previousDeployment": "hammer-and-anvil",
+      "rapidIngress": {
+        "id": "PF-RE-A",
+        "zoneSamples": 1211,
+        "zoneMatches": 1204,
+        "otherOrientationMatches": 1204,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-recon-02",
@@ -297,7 +539,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "crucible-of-battle",
       "zoneColorMatch": 0.93,
-      "runnerUpMatch": 0.829
+      "runnerUpMatch": 0.829,
+      "rapidIngress": {
+        "id": "PF-RE-B",
+        "zoneSamples": 883,
+        "zoneMatches": 770,
+        "otherOrientationMatches": 507,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-recon-03",
@@ -311,7 +564,18 @@
       "previousDeployment": "crucible-of-battle",
       "candidateDeployment": "dawn-of-war",
       "zoneColorMatch": 0.938,
-      "runnerUpMatch": 0.795
+      "runnerUpMatch": 0.795,
+      "rapidIngress": {
+        "id": "PF-RE-C",
+        "zoneSamples": 1141,
+        "zoneMatches": 1130,
+        "otherOrientationMatches": 1130,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-assets-01",
@@ -325,7 +589,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "hammer-and-anvil",
       "zoneColorMatch": 0.944,
-      "runnerUpMatch": 0.805
+      "runnerUpMatch": 0.805,
+      "rapidIngress": {
+        "id": "PA-PF-A",
+        "zoneSamples": 1165,
+        "zoneMatches": 1074,
+        "otherOrientationMatches": 1074,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-assets-02",
@@ -336,7 +611,18 @@
       "variant": 2,
       "page": 34,
       "changed": false,
-      "previousDeployment": "search-and-destroy"
+      "previousDeployment": "search-and-destroy",
+      "rapidIngress": {
+        "id": "PA-PF-B",
+        "zoneSamples": 821,
+        "zoneMatches": 813,
+        "otherOrientationMatches": 3,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-purge-vs-assets-03",
@@ -350,7 +636,18 @@
       "previousDeployment": "hammer-and-anvil",
       "candidateDeployment": "dawn-of-war",
       "zoneColorMatch": 0.935,
-      "runnerUpMatch": 0.793
+      "runnerUpMatch": 0.793,
+      "rapidIngress": {
+        "id": "PA-PF-C",
+        "zoneSamples": 1139,
+        "zoneMatches": 1130,
+        "otherOrientationMatches": 1130,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-disrupt-01",
@@ -361,7 +658,18 @@
       "variant": 1,
       "page": 36,
       "changed": false,
-      "previousDeployment": "crucible-of-battle"
+      "previousDeployment": "crucible-of-battle",
+      "rapidIngress": {
+        "id": "DI-DI-A",
+        "zoneSamples": 972,
+        "zoneMatches": 906,
+        "otherOrientationMatches": 609,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-disrupt-02",
@@ -372,7 +680,18 @@
       "variant": 2,
       "page": 37,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "DI-DI-B",
+        "zoneSamples": 1032,
+        "zoneMatches": 1016,
+        "otherOrientationMatches": 794,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-disrupt-03",
@@ -383,7 +702,18 @@
       "variant": 3,
       "page": 38,
       "changed": false,
-      "previousDeployment": "sweeping-engagement"
+      "previousDeployment": "sweeping-engagement",
+      "rapidIngress": {
+        "id": "DI-DI-C",
+        "zoneSamples": 467,
+        "zoneMatches": 453,
+        "otherOrientationMatches": 317,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-recon-01",
@@ -397,7 +727,18 @@
       "previousDeployment": "tipping-point",
       "candidateDeployment": "tipping-point",
       "zoneColorMatch": 0.939,
-      "runnerUpMatch": 0.871
+      "runnerUpMatch": 0.871,
+      "rapidIngress": {
+        "id": "DI-RE-A",
+        "zoneSamples": 975,
+        "zoneMatches": 857,
+        "otherOrientationMatches": 756,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-recon-02",
@@ -411,7 +752,18 @@
       "previousDeployment": "dawn-of-war",
       "candidateDeployment": "search-and-destroy",
       "zoneColorMatch": 0.934,
-      "runnerUpMatch": 0.788
+      "runnerUpMatch": 0.788,
+      "rapidIngress": {
+        "id": "DI-RE-B",
+        "zoneSamples": 907,
+        "zoneMatches": 891,
+        "otherOrientationMatches": 8,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-recon-03",
@@ -425,7 +777,18 @@
       "previousDeployment": "search-and-destroy",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.929,
-      "runnerUpMatch": 0.83
+      "runnerUpMatch": 0.83,
+      "rapidIngress": {
+        "id": "DI-RE-C",
+        "zoneSamples": 1022,
+        "zoneMatches": 1015,
+        "otherOrientationMatches": 790,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-assets-01",
@@ -439,7 +802,18 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "search-and-destroy",
       "zoneColorMatch": 0.931,
-      "runnerUpMatch": 0.811
+      "runnerUpMatch": 0.811,
+      "rapidIngress": {
+        "id": "DI-PA-A",
+        "zoneSamples": 863,
+        "zoneMatches": 855,
+        "otherOrientationMatches": 2,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-assets-02",
@@ -453,7 +827,18 @@
       "previousDeployment": "tipping-point",
       "candidateDeployment": "tipping-point",
       "zoneColorMatch": 0.943,
-      "runnerUpMatch": 0.884
+      "runnerUpMatch": 0.884,
+      "rapidIngress": {
+        "id": "DI-PA-B",
+        "zoneSamples": 1011,
+        "zoneMatches": 905,
+        "otherOrientationMatches": 786,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-disrupt-vs-assets-03",
@@ -467,7 +852,18 @@
       "previousDeployment": "search-and-destroy",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.934,
-      "runnerUpMatch": 0.843
+      "runnerUpMatch": 0.843,
+      "rapidIngress": {
+        "id": "DI-PA-C",
+        "zoneSamples": 986,
+        "zoneMatches": 982,
+        "otherOrientationMatches": 800,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-recon-01",
@@ -481,7 +877,18 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "tipping-point",
       "zoneColorMatch": 0.941,
-      "runnerUpMatch": 0.903
+      "runnerUpMatch": 0.903,
+      "rapidIngress": {
+        "id": "RE-RE-A",
+        "zoneSamples": 969,
+        "zoneMatches": 893,
+        "otherOrientationMatches": 713,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-recon-02",
@@ -492,7 +899,18 @@
       "variant": 2,
       "page": 46,
       "changed": false,
-      "previousDeployment": "crucible-of-battle"
+      "previousDeployment": "crucible-of-battle",
+      "rapidIngress": {
+        "id": "RE-RE-B",
+        "zoneSamples": 963,
+        "zoneMatches": 895,
+        "otherOrientationMatches": 607,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-recon-03",
@@ -506,7 +924,18 @@
       "previousDeployment": "tipping-point",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.928,
-      "runnerUpMatch": 0.844
+      "runnerUpMatch": 0.844,
+      "rapidIngress": {
+        "id": "RE-RE-C",
+        "zoneSamples": 1009,
+        "zoneMatches": 1000,
+        "otherOrientationMatches": 798,
+        "objectiveCounts": {
+          "central": 2,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-assets-01",
@@ -517,7 +946,18 @@
       "variant": 1,
       "page": 48,
       "changed": false,
-      "previousDeployment": "crucible-of-battle"
+      "previousDeployment": "crucible-of-battle",
+      "rapidIngress": {
+        "id": "PA-RE-A",
+        "zoneSamples": 959,
+        "zoneMatches": 891,
+        "otherOrientationMatches": 655,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-assets-02",
@@ -528,7 +968,18 @@
       "variant": 2,
       "page": 49,
       "changed": false,
-      "previousDeployment": "tipping-point"
+      "previousDeployment": "tipping-point",
+      "rapidIngress": {
+        "id": "PA-RE-B",
+        "zoneSamples": 1075,
+        "zoneMatches": 1075,
+        "otherOrientationMatches": 851,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-recon-vs-assets-03",
@@ -539,7 +990,18 @@
       "variant": 3,
       "page": 50,
       "changed": false,
-      "previousDeployment": "sweeping-engagement"
+      "previousDeployment": "sweeping-engagement",
+      "rapidIngress": {
+        "id": "PA-RE-C",
+        "zoneSamples": 547,
+        "zoneMatches": 535,
+        "otherOrientationMatches": 352,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-assets-vs-assets-01",
@@ -553,7 +1015,17 @@
       "previousDeployment": "sweeping-engagement",
       "candidateDeployment": "tipping-point",
       "zoneColorMatch": 0.946,
-      "runnerUpMatch": 0.884
+      "runnerUpMatch": 0.884,
+      "rapidIngress": {
+        "id": "PA-PA-A",
+        "zoneSamples": 947,
+        "zoneMatches": 887,
+        "otherOrientationMatches": 695,
+        "objectiveCounts": {
+          "central": 3,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-assets-vs-assets-02",
@@ -564,7 +1036,18 @@
       "variant": 2,
       "page": 52,
       "changed": false,
-      "previousDeployment": "crucible-of-battle"
+      "previousDeployment": "crucible-of-battle",
+      "rapidIngress": {
+        "id": "PA-PA-B",
+        "zoneSamples": 969,
+        "zoneMatches": 885,
+        "otherOrientationMatches": 640,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     },
     {
       "id": "bm-assets-vs-assets-03",
@@ -578,8 +1061,33 @@
       "previousDeployment": "tipping-point",
       "candidateDeployment": "sweeping-engagement",
       "zoneColorMatch": 0.934,
-      "runnerUpMatch": 0.84
+      "runnerUpMatch": 0.84,
+      "rapidIngress": {
+        "id": "PA-PA-C",
+        "zoneSamples": 987,
+        "zoneMatches": 977,
+        "otherOrientationMatches": 799,
+        "objectiveCounts": {
+          "central": 1,
+          "expansion": 2,
+          "home": 2
+        }
+      }
     }
   ],
-  "method": "Page numbers and changed variants from official Event Companion pp. 7, 9\u201353. Candidate deployment types matched against WarpHub zone masks using the red/blue areas of the official PDF. Scores are diagnostic. Terrain, walls, objectives and guides still need confirmation in WarpHub coordinates."
+  "method": "Page numbers and changed variants from official Event Companion pp. 7, 9–53. Candidate deployment types matched against WarpHub zone masks using the red/blue areas of the official PDF. Scores are diagnostic. Terrain, walls, objectives and guides still need confirmation in WarpHub coordinates.",
+  "rapidIngress": {
+    "terrain": {
+      "url": "https://rapidingress.com/terrain-data-11e.js",
+      "sha256": "33bce3ee3f1ae3b6ceac41b8baa519efcad8aff6d0b736715f27535b6f43ace2"
+    },
+    "measurements": {
+      "url": "https://rapidingress.com/measurements-11e.js",
+      "sha256": "93959777ac4c510a30cc193486bef1a915c9b82765c988e804c933a00687463b"
+    },
+    "pdfAxes": {
+      "x": "top-to-bottom",
+      "y": "left-to-right"
+    }
+  }
 }
