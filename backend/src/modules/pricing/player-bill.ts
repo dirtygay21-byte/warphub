@@ -36,6 +36,7 @@ export async function getPlayerBill(userId: string, reservationId: string) {
   const lines = pricing.charges?.length
     ? pricing.charges.map((c) => ({ title: c.title, unitPrice: c.unitPrice, share: c.share, amount: c.amount, note: shareNote(c.kind, c.share) }))
     : [{ title: r.title ?? r.slug, unitPrice: pricing.unitPrice, share: 1, amount: pricing.baseAmount, note: pricing.baseAmount < pricing.unitPrice ? 'Стол делится между игроками — ваша доля' : null }];
+  if (pricing.extraTime) lines.push({ ...pricing.extraTime, note: shareNote('table', pricing.extraTime.share) });
   const applied = (kind: string) => pricing.discounts.some((d) => d.kind === kind);
   const rewards = (await listUserRewards(userId))
     .filter((w) => w.status === 'active' && (w.rewardType === 'percent_discount' || w.rewardType === 'fixed_discount'))
@@ -47,7 +48,7 @@ export async function getPlayerBill(userId: string, reservationId: string) {
     status: pricing.status,
     lines,
     army: pricing.armyRentalPoints > 0 ? { points: pricing.armyRentalPoints, amount: pricing.armyRentalAmount } : null,
-    subtotal: Math.round((pricing.baseAmount + pricing.armyRentalAmount) * 100) / 100,
+    subtotal: Math.round((pricing.baseAmount + pricing.armyRentalAmount + (pricing.extraTime?.amount ?? 0)) * 100) / 100,
     discounts: pricing.discounts.map((d) => ({ id: d.id, kind: d.kind, title: DISCOUNT_LABEL[d.kind] ?? 'Скидка', note: d.note, percent: d.percent, amount: d.amount })),
     totalAmount: pricing.totalAmount,
     paidAmount: pricing.paidAmount,

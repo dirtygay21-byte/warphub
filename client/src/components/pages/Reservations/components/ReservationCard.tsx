@@ -1,6 +1,8 @@
+import { ExtraTimePlus } from "@/components/booking/ExtraTime";
+import { ExtensionSheet } from "./ExtensionSheet";
 import { useNow } from "@/hooks/useNow";
 import { DetailRow } from "./DetailRow";
-import { hoursLabel } from "@/utils/slots";
+import { supportsExtraTime, hoursLabel } from "@/utils/slots";
 import { getSeatsLabel } from "@/utils/plural";
 import { isInactiveReservation } from "@/utils/reservation";
 import {
@@ -67,6 +69,9 @@ export function ReservationCard({
   const limitedMinutes = serviceDuration && bookedMinutes != null && bookedMinutes < serviceDuration ? bookedMinutes : null;
 
   const cancelled = isCancelledReservation(reservation);
+  const [extensionOpen, setExtensionOpen] = useState(false);
+  const canExtend = !isPast && reservation.status === "confirmed" && supportsExtraTime(reservation.serviceSlug) && !!reservation.startsAt;
+
   const clubArmyCount = reservation.seatClubArmyOptions.filter(Boolean).length;
   const isInactive = isInactiveReservation(reservation);
   const now = useNow();
@@ -113,7 +118,7 @@ export function ReservationCard({
           !isPast && !cancelled && "border-white/10",
         )}
       >
-        <div className="relative">
+        <div id={`booking-${reservation.id}`} className="relative">
         {swipeable && (
           <div aria-hidden="true" className="absolute inset-y-0 right-0 flex" style={{ width: actionsWidth }}>
             {canEdit && (
@@ -157,6 +162,7 @@ export function ReservationCard({
             setRevealed(open);
           }}
         >
+        <div className="relative flex w-full items-center gap-3 p-3 text-left">
         <button
           type="button"
           onClick={() => {
@@ -172,8 +178,9 @@ export function ReservationCard({
             setOpen((value) => !value);
           }}
           aria-expanded={open}
-          className="ds-press flex w-full items-center gap-3 p-3 text-left"
-        >
+          className="absolute inset-0 z-[1] rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          aria-label={open ? "Свернуть запись" : "Раскрыть запись"}
+        />
           {/* дата плиткой слева (15.11.2026): список читается по датам; цвет плитки = статус */}
           <DateTile
             date={reservation.startsAt}
@@ -184,7 +191,14 @@ export function ReservationCard({
               {isServiceLoading ? <Skeleton width={140} height={16} /> : serviceTitle ?? disciplineTitle ?? "Запись"}
             </span>
             <span className="mt-1 flex items-center gap-2">
-              <span className="whitespace-nowrap text-[14px] text-fg">{formatTimeRange(reservation.startsAt, reservation.endsAt)}</span>
+              {canExtend ? (
+                <button type="button" className="relative z-[2] inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded text-[14px] text-fg before:absolute before:-inset-y-2.5 before:inset-x-0"
+                  aria-label={`Продлить время игры, ${formatTimeRange(reservation.startsAt, reservation.endsAt)}`}
+                  onPointerDown={(event) => event.stopPropagation()} onClick={() => setExtensionOpen(true)}>
+                  {formatTimeRange(reservation.startsAt, reservation.endsAt)}
+                  <span className="grid size-5 place-items-center rounded-full border border-accent/70 bg-field"><ExtraTimePlus /></span>
+                </button>
+              ) : <span className="whitespace-nowrap text-[14px] text-fg">{formatTimeRange(reservation.startsAt, reservation.endsAt)}</span>}
               {!isServiceLoading && (
                 <span className={clsx("inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-[8px] px-2 text-[11.5px] font-semibold", getStatusStyle(reservation.status))}>
                   {getStatusLabel(reservation.status)}
@@ -194,7 +208,7 @@ export function ReservationCard({
             <span className="mt-0.5 block truncate text-[13px] text-fg-2">{summary || disciplineTitle || "Подробности"}</span>
           </span>
           <ChevronDown className={clsx("size-5 shrink-0 text-fg-3 transition-transform duration-200", open && "rotate-180")} />
-        </button>
+        </div>
         </motion.div>
         </div>
 
@@ -292,6 +306,7 @@ export function ReservationCard({
         )}
         </div>
         </Collapse>
+        {extensionOpen && reservation.startsAt && <ExtensionSheet id={reservation.id} startsAt={reservation.startsAt} onClose={() => setExtensionOpen(false)} />}
       </article>
     </SkeletonTheme>
   );

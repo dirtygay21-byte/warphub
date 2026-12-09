@@ -37,6 +37,7 @@ export default function OpenGamesBoard({ disciplines }: { disciplines: Disciplin
     setPartyCount(1);
     setSelectedSlot({
       kind: "join",
+      extraHours: g.extraHours,
       tableId: g.tableId,
       category: g.tableCategory,
       startsAt: g.startsAt,

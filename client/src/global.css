@@ -620,3 +620,17 @@ body {
 .tg-safe-top {
   padding-top: calc(1.25rem + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
+
+.booking-extension-plus {
+  animation: booking-extension-spin 4.8s ease-in-out 2;
+}
+
+@keyframes booking-extension-spin {
+  0%, 12%, 38%, 100% { transform: rotate(0); }
+  24% { transform: rotate(90deg); }
+  31% { transform: rotate(-12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-extension-plus { animation: none; }
+}

@@ -146,4 +146,47 @@ describe('игра в записи на Warhammer', () => {
     const hostGame = hosts.json.reservations.find((r: { tableId: number | null }) => r.tableId === tableId);
     expect(hostGame.tablemates.map((p: { firstName: string }) => p.firstName)).toEqual(['right']);
   });
+
+  test('общее продление обновляет обе записи и делит дополнительный час пополам', async () => {
+    const owned = async (name: string) => {
+      const result = await api('GET', '/reservations/my', T[name]);
+      return result.json.reservations.find((r: { tableId: number }) => r.tableId === tableId);
+    };
+    const host = await owned('host');
+    const other = await owned('right');
+    const path = `/reservations/${host.id}/extension`;
+    expect((await api('GET', path, T.wrong)).status).toBe(404);
+    const quote = await api('GET', path, T.host);
+    expect(quote.status).toBe(200);
+    expect(quote.json.maxHours).toBeGreaterThan(0);
+    const request = { hours: 1, expectedEnd: quote.json.endsAt };
+    const result = await api('POST', path, T.host, request);
+    expect(result.status).toBe(200);
+    expect(Date.parse(result.json.endsAt) - Date.parse(request.expectedEnd)).toBe(3600000);
+    expect((await api('POST', path, T.host, request)).status).toBe(409);
+    for (const [name, id] of [['host', host.id], ['right', other.id]]) {
+      expect(Date.parse((await owned(name!)).endsAt)).toBe(Date.parse(result.json.endsAt));
+      const bill = await api('GET', `/reservations/${id}/bill`, T[name!]);
+      expect(bill.status).toBe(200);
+      expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 125 }));
+    }
+  });
+
+  test('при создании можно купить свободный час, соседняя бронь блокирует следующий', async () => {
+    const targetTable = Number(sql("insert into tables (name, category) values ('E2E продление', 'small') returning id"));
+    const create = (user: string, start: string, extraHours: number) => api('POST', '/reservations', T[user], {
+      serviceId, tableId: targetTable, startsAt: local(start), partySize: 1, extraHours,
+      details: { game: 'kt', army: 'Pathfinders', experienceLevel: 'player' },
+    });
+    expect((await create('wrong', '23:00', 0)).status).toBe(200);
+    expect((await create('host', '18:00', 2)).status).toBe(409);
+    const created = await create('host', '18:00', 1);
+    expect(created.status).toBe(200);
+    expect(Date.parse(created.json.endsAt)).toBe(Date.parse(local('23:00')));
+    const quote = await api('GET', `/reservations/${created.json.id}/extension`, T.host);
+    expect(quote.json.maxHours).toBe(0);
+    const bill = await api('GET', `/reservations/${created.json.id}/bill`, T.host);
+    expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 250 }));
+  });
+
 });

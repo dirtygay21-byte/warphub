@@ -264,6 +264,7 @@ export function ReservationPricingDialog({
                   {[
                     { label: pricing.charges?.length ? "Услуги и стол" : "Услуга", value: pricing.baseAmount },
                     ...(pricing.armyRentalPoints > 0 ? [{ label: `Аренда · ${pricing.armyRentalPoints} оч.`, value: pricing.armyRentalAmount }] : []),
+                    ...(pricing.extraTime ? [{ label: pricing.extraTime.title, value: pricing.extraTime.amount }] : []),
                     { label: "Итого", value: pricing.totalAmount },
                     { label: "Оплачено", value: pricing.paidAmount },
                     { label: "Остаток", value: pricing.remainingAmount, highlight: true },

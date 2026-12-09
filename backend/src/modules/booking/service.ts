@@ -142,6 +142,7 @@ export type SessionPlayerView = {
 };
 
 export type SessionView = {
+  extraHours: number;
   tableId: number;
   tableName: string;
   startsAt: string;
@@ -389,7 +390,7 @@ async function getActiveTables(executor: Executor = db): Promise<ClubTable[]> {
     .orderBy(asc(tablesTable.id));
 }
 
-type BookingRow = TableBooking & { id: string; userId: string };
+type BookingRow = TableBooking & { id: string; userId: string; extraHours: number };
 
 async function getTableReservations(
   executor: Executor,
@@ -402,6 +403,7 @@ async function getTableReservations(
   const rows = await executor
     .select({
       id: reservationsTable.id,
+      extraHours: reservationsTable.extraHours,
       userId: reservationsTable.userId,
       tableId: reservationsTable.tableId,
       serviceId: reservationsTable.serviceId,
@@ -685,6 +687,7 @@ export async function getServiceAvailability(
     startsAt: formatLocalIso(session.startsAt),
     endsAt: formatLocalIso(session.endsAt),
     occupied: session.occupied,
+    extraHours: (session.bookings[0] as BookingRow | undefined)?.extraHours ?? 0,
     capacity: mode.seatsPerTable,
     freeSeats: Math.max(0, mode.seatsPerTable - session.occupied),
     players: session.bookings.map((booking) => {
@@ -741,6 +744,8 @@ export type CreateReservationInput = {
   details?: unknown;
   /** Не проверять лимит будущих записей (администраторы) */
   skipBookingLimit?: boolean;
+  extraHours?: number;
+  expectedExtraHours?: number;
 };
 
 /**
@@ -860,6 +865,13 @@ async function lockKey(tx: Tx, namespace: number, id: number) {
 const LOCK_TABLE = 1;
 const LOCK_POOL = 2;
 
+async function lockPaintingPool(tx: Tx) {
+  const pools = await tx.select({ id: servicesTable.id }).from(servicesTable)
+    .where(eq(servicesTable.slug, PAINTING_SLUG)).orderBy(servicesTable.id);
+  for (const pool of pools) await lockKey(tx, LOCK_POOL, pool.id);
+}
+
+
 export type CreateReservationResult = Reservation & {
   /** Игрок присоединился к уже начатой игре */
   joinedSession: boolean;
@@ -882,6 +894,11 @@ export async function createReservation(
     );
   }
 
+  const extraHours = input.extraHours ?? 0;
+  if (!Number.isInteger(extraHours) || extraHours < 0 || extraHours > 3 ||
+      (extraHours > 0 && (mode.mode !== 'table' || !canExtendService(service.slug)))) {
+    throw new BookingError('INVALID_DETAILS', 'Дополнительное время недоступно для этой записи');
+  }
   if (!input.skipBookingLimit) await assertBookingLimit(input.userId);
 
   if (input.startsAt === undefined) {
@@ -1043,12 +1060,20 @@ export async function createReservation(
     const session = bookings.find(
       (b) => b.tableId === tableId && b.serviceId === service.id && b.startsAt.getTime() === startsAt.getTime(),
     );
-    const endsAt =
+    if (input.expectedExtraHours !== undefined && (!session || input.expectedExtraHours !== session.extraHours)) {
+      throw new BookingError('SLOT_UNAVAILABLE', 'Условия записи изменились. Выберите время заново');
+    }
+    const baseEnd =
       session?.endsAt ??
       tableFitEnd({ tableId, startsAt, fullEnd: fullEndsAt, bookings, blocks: eventBlocks, minMinutes: bookingConfig.minShortenedMinutes });
-    if (!endsAt) {
+    if (!baseEnd) {
       throw new BookingError('SLOT_UNAVAILABLE', `Less than ${bookingConfig.minShortenedMinutes / 60} hours are free at this table from this time`);
     }
+    const endsAt = new Date(baseEnd.getTime() + extraHours * EXTRA_HOUR_MS);
+    if (extraHours && (session || baseEnd.getTime() !== fullEndsAt.getTime() || endsAt > closeAt)) {
+      throw new BookingError('SLOT_UNAVAILABLE', 'Дополнительное время уже недоступно');
+    }
+    if (table.category === 'small' && extraHours) await lockPaintingPool(tx);
     if (table.category === 'small' && (await paintingBookedDuring(tx, startsAt, endsAt))) {
       throw new BookingError('SLOT_UNAVAILABLE', 'Painting is booked at this time');
     }
@@ -1111,6 +1136,7 @@ export async function createReservation(
         details,
         startsAt,
         endsAt,
+        extraHours: session?.extraHours ?? extraHours,
         status: 'confirmed',
       })
       .returning();
@@ -1987,6 +2013,53 @@ export async function rejectReservation(
   void notifyWaitlist(updated!);
 
   return updated!;
+}
+
+const EXTRA_HOUR_MS = 60 * 60 * 1000;
+const canExtendService = (slug: string) => ['wh_game', 'wh_group_training', 'wh_solo_training'].includes(slug);
+
+export async function playerExtension(userId: string, id: string, request?: { hours: number; expectedEnd: string }) {
+  const target = await getReservationById(id);
+  if (!target || target.userId !== userId || !target.tableId) {
+    throw new BookingError('RESERVATION_NOT_FOUND', 'Запись не найдена');
+  }
+  const tableId = target.tableId;
+  return db.transaction(async (tx) => {
+    await lockKey(tx, LOCK_TABLE, tableId);
+    const [row] = await tx.select().from(reservationsTable).where(eq(reservationsTable.id, id)).limit(1);
+    const [service] = await tx.select().from(servicesTable).where(eq(servicesTable.id, target.serviceId)).limit(1);
+    if (!row || row.tableId !== tableId || row.status !== 'confirmed' || !row.startsAt || !row.endsAt ||
+        row.endsAt.getTime() <= Date.now() || !service || !canExtendService(service.slug)) {
+      throw new BookingError('SLOT_UNAVAILABLE', 'Эту запись уже нельзя продлить');
+    }
+    const currentEnd = row.endsAt;
+    const { openAt, closeAt } = getClubSessionBounds(toLocalDateParts(row.startsAt));
+    const bookings = await getTableReservations(tx, [tableId], openAt, closeAt);
+    const group = bookings.filter((b) => b.serviceId === row.serviceId && b.startsAt?.getTime() === row.startsAt!.getTime());
+    const others = bookings.filter((b) => !group.includes(b));
+    const [table] = await tx.select().from(tablesTable).where(eq(tablesTable.id, tableId)).limit(1);
+    if (!table?.isActive) throw new BookingError('SLOT_UNAVAILABLE', 'Стол недоступен');
+    if (request && table.category === 'small') await lockPaintingPool(tx);
+    const blocks = await getTableBlocks([tableId], openAt, closeAt);
+    let maxHours = 0;
+    for (let hours = 1; hours <= 3; hours++) {
+      const after = new Date(currentEnd.getTime() + hours * EXTRA_HOUR_MS);
+      if (after > closeAt || [...others, ...blocks].some((slot) => slot.startsAt < after && slot.endsAt > currentEnd) || (table?.category === 'small' && await paintingBookedDuring(tx, currentEnd, after))) break;
+      maxHours = hours;
+    }
+    if (!request) return { endsAt: currentEnd.toISOString(), maxHours };
+    if (request.expectedEnd !== currentEnd.toISOString() || !Number.isInteger(request.hours) ||
+        request.hours < 1 || request.hours > maxHours || !group.length ||
+        group.some((player) => player.endsAt.getTime() !== currentEnd.getTime() || player.extraHours !== row.extraHours)) {
+      throw new BookingError('SLOT_UNAVAILABLE', 'Время изменилось. Проверьте доступность ещё раз');
+    }
+    const endsAt = new Date(currentEnd.getTime() + request.hours * EXTRA_HOUR_MS);
+    await tx.update(reservationsTable).set({ endsAt, extraHours: row.extraHours + request.hours })
+      .where(inArray(reservationsTable.id, group.map((player) => player.id)));
+    await refreshSessionPricing(tx, row);
+    openGamesCache = null;
+    return { endsAt: endsAt.toISOString(), maxHours: 0 };
+  });
 }
 
 export async function extendReservation(

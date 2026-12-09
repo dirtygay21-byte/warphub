@@ -1,3 +1,4 @@
+import { ExtraTimeNotice } from "@/components/booking/ExtraTime";
 import { clubArmyLabel, createBooking, detailsKindForSlug, gameHasPoints } from "@/apiUtils/booking";
 import { getDisciplines, getServiceById } from "@/apiUtils/disciplines";
 import { FieldLabel, NumberChips } from "@/components/booking/FormControls";
@@ -21,7 +22,7 @@ import { useReservationStore } from "@/stores/useReservationStore";
 import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { formatSelectedDate } from "@/utils/date";
 import { s3Url } from "@/utils/s3utils";
-import { getSlotEnd, getStartTimeOptions, getWindowLimit, hoursLabel, minFreeSeats } from "@/utils/slots";
+import { HOUR_MS, supportsExtraTime, getSlotEnd, getStartTimeOptions, getWindowLimit, hoursLabel, minFreeSeats } from "@/utils/slots";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dice6, Swords } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -92,6 +93,7 @@ export default function ServiceDetailsStage() {
   }, [selectedSlot, durationMinutes, partyCount]);
 
   const [chosenStart, setChosenStart] = useState<string | null>(null);
+  const [extra, setExtra] = useState({ start: "", hours: 0 });
 
   // Присоединение — время игры фиксировано; иначе — время с барабана (B2), по умолчанию первое доступное
   const startsAt =
@@ -109,6 +111,23 @@ export default function ServiceDetailsStage() {
         : new Date(new Date(start).getTime() + durationMinutes * MINUTE).toISOString();
   const endsAt = startsAt ? endOf(startsAt) : null;
   const minutesOf = (start: string, end: string) => Math.round((new Date(end).getTime() - new Date(start).getTime()) / MINUTE);
+  let maxExtra = 0;
+  if (selectedSlot?.kind === "new" && supportsExtraTime(service?.slug) && startsAt && endsAt &&
+      minutesOf(startsAt, endsAt) === durationMinutes) {
+    const end = new Date(endsAt).getTime();
+    let freeUntil = end;
+    const capacity = selectedSlot.capacity;
+    for (const segment of selectedSlot.segments) {
+      const segmentStart = new Date(segment.startsAt).getTime();
+      const segmentEnd = new Date(segment.endsAt).getTime();
+      if (segmentEnd <= freeUntil) continue;
+      if (segmentStart > freeUntil || segment.freeSeats < capacity) break;
+      freeUntil = segmentEnd;
+    }
+    maxExtra = Math.min(3, Math.floor((freeUntil - end) / HOUR_MS));
+  }
+  const extraHours = extra.start === startsAt ? Math.min(extra.hours, maxExtra) : 0;
+  const displayEnd = endsAt && extraHours ? new Date(new Date(endsAt).getTime() + extraHours * HOUR_MS).toISOString() : endsAt;
   // до выбора начала — предупреждение по лучшему варианту окна
   const windowLimit =
     selectedSlot && selectedSlot.kind !== "join"
@@ -164,6 +183,8 @@ export default function ServiceDetailsStage() {
       return createBooking({
         serviceId,
         startsAt,
+        extraHours: extraHours || undefined,
+        expectedExtraHours: selectedSlot.kind === "join" ? selectedSlot.extraHours : undefined,
         tableId: selectedSlot.kind === "pool" ? undefined : selectedSlot.tableId,
         partySize: selectedSlot.kind === "pool" ? partyCount : 1,
         seatClubArmyOptions: detailsKind === "wh_player" ? [clubArmy] : undefined,
@@ -224,7 +245,7 @@ export default function ServiceDetailsStage() {
         >
           <TicketKicker>{[service?.title ?? discipline?.title, placeLabel].filter(Boolean).join(" · ")}</TicketKicker>
           <span className="mt-1 block text-base font-extrabold first-letter:uppercase">{formatSelectedDate(selectedDate)}</span>
-          {startsAt && <span className="mt-0.5 block text-sm tabular-nums text-fg-2">{formatClubTimeRange(startsAt, endsAt)}</span>}
+          {startsAt && <span className="mt-0.5 block text-sm tabular-nums text-fg-2">{formatClubTimeRange(startsAt, displayEnd)}</span>}
           {selectedSlot.kind === "pool" && !isClubVisit && (
             <span className="mt-0.5 block text-sm text-fg-2">
               Свободно мест: {minFreeSeats(selectedSlot.segments)} из {selectedSlot.capacity}
@@ -274,12 +295,13 @@ export default function ServiceDetailsStage() {
         </div>
       )}
 
+      {selectedSlot.kind === "join" && <ExtraTimeNotice hours={selectedSlot.extraHours ?? 0} />}
       {!isJoin && (
         <section>
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
             <FieldLabel>{isClubVisit ? "Время прихода" : "Время начала"}</FieldLabel>
             {startsAt && endsAt && (
-              <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{formatClubTimeRange(startsAt, endsAt)}</span>
+              <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{formatClubTimeRange(startsAt, displayEnd)}</span>
             )}
           </div>
           {timeOptions.length === 0 ? (
@@ -289,13 +311,18 @@ export default function ServiceDetailsStage() {
               <TimeChips
                 options={timeOptions}
                 value={startsAt}
-                onChange={setChosenStart}
+                onChange={(value) => { setChosenStart(value); setExtra({ start: value, hours: 0 }); }}
                 within={selectedSlot.window}
                 segments={selectedSlot.segments}
                 partySize={partySize}
                 short={(option) => minutesOf(option, endOf(option)) < durationMinutes}
               />
-              <DayBar segments={selectedSlot.segments} partySize={partySize} startsAt={startsAt} endsAt={endsAt} />
+              <DayBar segments={selectedSlot.segments} partySize={partySize} startsAt={startsAt} endsAt={displayEnd}
+                extension={maxExtra > 0 && startsAt && endsAt ? {
+                  baseEnd: endsAt, hours: extraHours, max: maxExtra,
+                  change: (hours) => setExtra({ start: startsAt, hours }),
+                } : undefined} />
+              <ExtraTimeNotice hours={extraHours} />
             </>
           )}
           {showErrors && timeError && <p className="mt-2 text-sm text-danger">{timeError}</p>}
