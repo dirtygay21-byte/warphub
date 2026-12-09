@@ -72,6 +72,18 @@ test('способности: TORRENT, SUSTAINED, LETHAL, DEVASTATING (не бо
   assert.ok(t({ keywords: 'hazardous', count: 3 }).notes.some((n) => n.startsWith('HAZARDOUS: бросков на опасность 3')));
 });
 
+test('декабрьский FAQ: точное совпадение ключевых слов, ANTI-non и критические попадания', () => {
+  assert.equal(keywordsMatch('commissar', ['Commissar Graves']), false);
+  const anti = W({ keywords: 'anti-non-monster/vehicle 4+', S: '1' });
+  for (const keywords of [['MONSTER'], ['VEHICLE']]) {
+    near(simulate([anti], { ...MEQ, keywords }, {}).weapons[0]!.pCritWound, 1 / 6);
+  }
+  near(simulate([anti], MEQ, {}).weapons[0]!.pCritWound, 3 / 6);
+  const weapon = W({ skill: '5' });
+  near(simulate([weapon], MEQ, { critHit: 4 }).weapons[0]!.pHit, 3 / 6);
+  near(simulate([weapon], MEQ, { critHit: 4, snap: true }).weapons[0]!.pHit, 1 / 6);
+});
+
 test('модификаторы обстановки (13.11.2026): навскидку, выданные способности, крит. ранение, урон пополам, PSYCHIC', () => {
   const t = (o: Partial<WeaponInput>, sit: Situation = {}, tg: Target = MEQ) => simulate([W(o)], tg, sit).weapons[0]!;
   // навскидку (Fire Overwatch): только немодифицированная 6, переброс и +1 не помогают
