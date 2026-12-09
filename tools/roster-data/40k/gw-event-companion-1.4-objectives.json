@@ -1,0 +1,321 @@
+{
+  "official": {
+    "version": "1.4",
+    "date": "2026-12-09",
+    "url": "https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf",
+    "sha256": "a71bb5889d3b254ce8e76aaee99f0a4fca9b1fe651d5fe8798ad505de135114c"
+  },
+  "board": {
+    "width": 60,
+    "height": 44
+  },
+  "coordinateSource": "PDF marker centres; estimated from the printed grid",
+  "layouts": [
+    {
+      "id": "bm-take-vs-take-02",
+      "page": 10,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 9.74, "y": 9.29},
+        {"number": 2, "role": "center", "owner": null, "x": 30.07, "y": 22.0},
+        {"number": 3, "role": "expansion", "owner": null, "x": 11.6, "y": 34.57},
+        {"number": 4, "role": "home", "owner": "defender", "x": 50.26, "y": 34.57},
+        {"number": 5, "role": "expansion", "owner": null, "x": 47.83, "y": 9.43}
+      ]
+    },
+    {
+      "id": "bm-take-vs-take-03",
+      "page": 11,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 30.14, "y": 35.97},
+        {"number": 2, "role": "expansion", "owner": null, "x": 9.76, "y": 23.22},
+        {"number": 3, "role": "center", "owner": null, "x": 30, "y": 22},
+        {"number": 4, "role": "expansion", "owner": null, "x": 50.81, "y": 20.78},
+        {"number": 5, "role": "home", "owner": "attacker", "x": 29.71, "y": 8.03}
+      ]
+    },
+    {
+      "id": "bm-take-vs-purge-01",
+      "page": 12,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 48.95, "y": 32.87},
+        {"number": 2, "role": "expansion", "owner": null, "x": 21.92, "y": 35.89},
+        {"number": 3, "role": "center", "owner": null, "x": 32.91, "y": 22.57},
+        {"number": 4, "role": "center", "owner": null, "x": 27.09, "y": 21.43},
+        {"number": 5, "role": "home", "owner": "attacker", "x": 11.05, "y": 11.0},
+        {"number": 6, "role": "expansion", "owner": null, "x": 37.45, "y": 8.11}
+      ]
+    },
+    {
+      "id": "bm-take-vs-purge-03",
+      "page": 14,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 49.23, "y": 35.11},
+        {"number": 2, "role": "expansion", "owner": null, "x": 10.62, "y": 30.81},
+        {"number": 3, "role": "center", "owner": null, "x": 32.15, "y": 19.21},
+        {"number": 4, "role": "center", "owner": null, "x": 27.99, "y": 25.08},
+        {"number": 5, "role": "home", "owner": "attacker", "x": 10.91, "y": 9.03},
+        {"number": 6, "role": "expansion", "owner": null, "x": 48.95, "y": 13.33}
+      ]
+    },
+    {
+      "id": "bm-take-vs-disrupt-01",
+      "page": 15,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 35.68, "y": 7.86},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 12.32, "y": 21.69},
+        {"number": 3, "role": "center", "owner": null, "x": 33.16, "y": 23.07},
+        {"number": 4, "role": "expansion", "owner": null, "x": 23.68, "y": 36.14},
+        {"number": 5, "role": "home", "owner": "defender", "x": 47.68, "y": 22.31},
+        {"number": 6, "role": "center", "owner": null, "x": 26.84, "y": 21.06}
+      ]
+    },
+    {
+      "id": "bm-take-vs-disrupt-02",
+      "page": 16,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 49.96, "y": 34.89},
+        {"number": 2, "role": "center", "owner": null, "x": 26.08, "y": 21.81},
+        {"number": 3, "role": "center", "owner": null, "x": 33.92, "y": 22.19},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 10.04, "y": 8.99},
+        {"number": 5, "role": "expansion", "owner": null, "x": 46.67, "y": 10.62},
+        {"number": 6, "role": "expansion", "owner": null, "x": 13.2, "y": 33.25}
+      ]
+    },
+    {
+      "id": "bm-take-vs-disrupt-03",
+      "page": 17,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 49.23, "y": 34.97},
+        {"number": 2, "role": "expansion", "owner": null, "x": 48.66, "y": 14.05},
+        {"number": 3, "role": "home", "owner": "attacker", "x": 10.91, "y": 9.03},
+        {"number": 4, "role": "expansion", "owner": null, "x": 10.91, "y": 30.1},
+        {"number": 5, "role": "center", "owner": null, "x": 32.15, "y": 18.06},
+        {"number": 6, "role": "center", "owner": null, "x": 27.85, "y": 26.08}
+      ]
+    },
+    {
+      "id": "bm-take-vs-recon-02",
+      "page": 19,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 47.4, "y": 10.14},
+        {"number": 2, "role": "home", "owner": "defender", "x": 47.11, "y": 35.0},
+        {"number": 3, "role": "center", "owner": null, "x": 30.07, "y": 22.0},
+        {"number": 4, "role": "expansion", "owner": null, "x": 12.03, "y": 33.86},
+        {"number": 5, "role": "home", "owner": "attacker", "x": 12.89, "y": 9.0}
+      ]
+    },
+    {
+      "id": "bm-take-vs-recon-03",
+      "page": 20,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 47.37, "y": 35.97},
+        {"number": 2, "role": "expansion", "owner": null, "x": 10.91, "y": 27.09},
+        {"number": 3, "role": "center", "owner": null, "x": 30.14, "y": 22.21},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 12.78, "y": 8.03},
+        {"number": 5, "role": "expansion", "owner": null, "x": 48.66, "y": 17.06}
+      ]
+    },
+    {
+      "id": "bm-take-vs-prio-03",
+      "page": 23,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 38.04, "y": 36.83},
+        {"number": 2, "role": "expansion", "owner": null, "x": 10.62, "y": 26.94},
+        {"number": 3, "role": "home", "owner": "attacker", "x": 22.11, "y": 7.31},
+        {"number": 4, "role": "expansion", "owner": null, "x": 48.95, "y": 17.2},
+        {"number": 5, "role": "center", "owner": null, "x": 33.16, "y": 22.07},
+        {"number": 6, "role": "center", "owner": null, "x": 26.99, "y": 22.07}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-purge-03",
+      "page": 26,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 10.91, "y": 9.03},
+        {"number": 2, "role": "center", "owner": null, "x": 24.26, "y": 23.79},
+        {"number": 3, "role": "home", "owner": "defender", "x": 49.23, "y": 34.97},
+        {"number": 4, "role": "expansion", "owner": null, "x": 52.82, "y": 14.33},
+        {"number": 5, "role": "expansion", "owner": null, "x": 7.32, "y": 29.81},
+        {"number": 6, "role": "center", "owner": null, "x": 35.89, "y": 20.35}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-disrupt-01",
+      "page": 27,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 49.12, "y": 35.0},
+        {"number": 2, "role": "center", "owner": null, "x": 24.92, "y": 23.86},
+        {"number": 3, "role": "center", "owner": null, "x": 35.08, "y": 20.29},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 10.88, "y": 9.0},
+        {"number": 5, "role": "expansion", "owner": null, "x": 45.68, "y": 10.14},
+        {"number": 6, "role": "expansion", "owner": null, "x": 13.75, "y": 33.86}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-recon-02",
+      "page": 31,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 50.97, "y": 30.86},
+        {"number": 2, "role": "expansion", "owner": null, "x": 15.35, "y": 32.62},
+        {"number": 3, "role": "center", "owner": null, "x": 27.09, "y": 22.44},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 9.03, "y": 13.01},
+        {"number": 5, "role": "expansion", "owner": null, "x": 45.16, "y": 11.25},
+        {"number": 6, "role": "center", "owner": null, "x": 32.91, "y": 21.69}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-recon-03",
+      "page": 32,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 48.95, "y": 17.34},
+        {"number": 2, "role": "home", "owner": "defender", "x": 39.33, "y": 36.12},
+        {"number": 3, "role": "center", "owner": null, "x": 37.75, "y": 22.93},
+        {"number": 4, "role": "expansion", "owner": null, "x": 10.62, "y": 26.8},
+        {"number": 5, "role": "home", "owner": "attacker", "x": 20.81, "y": 8.03},
+        {"number": 6, "role": "center", "owner": null, "x": 22.39, "y": 21.21}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-assets-01",
+      "page": 33,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 48.69, "y": 21.94},
+        {"number": 2, "role": "expansion", "owner": null, "x": 37.33, "y": 8.86},
+        {"number": 3, "role": "center", "owner": null, "x": 28.86, "y": 19.55},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 11.31, "y": 21.94},
+        {"number": 5, "role": "expansion", "owner": null, "x": 22.67, "y": 35.14},
+        {"number": 6, "role": "center", "owner": null, "x": 31.14, "y": 24.45}
+      ]
+    },
+    {
+      "id": "bm-purge-vs-assets-03",
+      "page": 35,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 43.06, "y": 36.83},
+        {"number": 2, "role": "expansion", "owner": null, "x": 9.9, "y": 27.09},
+        {"number": 3, "role": "center", "owner": null, "x": 26.12, "y": 22.07},
+        {"number": 4, "role": "home", "owner": "attacker", "x": 17.08, "y": 7.31},
+        {"number": 5, "role": "expansion", "owner": null, "x": 49.67, "y": 17.06},
+        {"number": 6, "role": "center", "owner": null, "x": 34.02, "y": 22.21}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-recon-01",
+      "page": 39,
+      "markers": [
+        {"number": 1, "role": "center", "owner": null, "x": 25.25, "y": 25.91},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 11.08, "y": 17.21},
+        {"number": 3, "role": "center", "owner": null, "x": 34.87, "y": 18.34},
+        {"number": 4, "role": "home", "owner": "defender", "x": 49.05, "y": 26.79},
+        {"number": 5, "role": "expansion", "owner": null, "x": 15.76, "y": 34.99},
+        {"number": 6, "role": "expansion", "owner": null, "x": 43.86, "y": 9.14}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-recon-02",
+      "page": 40,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 12.89, "y": 9.0},
+        {"number": 2, "role": "expansion", "owner": null, "x": 52.41, "y": 11.57},
+        {"number": 3, "role": "center", "owner": null, "x": 37.09, "y": 16.57},
+        {"number": 4, "role": "home", "owner": "defender", "x": 47.11, "y": 35.0},
+        {"number": 5, "role": "expansion", "owner": null, "x": 7.02, "y": 32.43},
+        {"number": 6, "role": "center", "owner": null, "x": 22.91, "y": 27.57}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-recon-03",
+      "page": 41,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 10.91, "y": 9.03},
+        {"number": 2, "role": "expansion", "owner": null, "x": 10.05, "y": 31.67},
+        {"number": 3, "role": "center", "owner": null, "x": 36.75, "y": 20.21},
+        {"number": 4, "role": "home", "owner": "defender", "x": 49.23, "y": 35.11},
+        {"number": 5, "role": "expansion", "owner": null, "x": 50.1, "y": 12.47},
+        {"number": 6, "role": "center", "owner": null, "x": 23.4, "y": 22.93}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-assets-01",
+      "page": 42,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 10.84, "y": 32.4},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 11.19, "y": 8.29},
+        {"number": 3, "role": "center", "owner": null, "x": 25.07, "y": 26.23},
+        {"number": 4, "role": "expansion", "owner": null, "x": 49.62, "y": 11.49},
+        {"number": 5, "role": "home", "owner": "defender", "x": 48.81, "y": 35.71},
+        {"number": 6, "role": "center", "owner": null, "x": 34.93, "y": 17.89}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-assets-02",
+      "page": 43,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 13.1, "y": 17.21},
+        {"number": 2, "role": "expansion", "owner": null, "x": 39.94, "y": 7.38},
+        {"number": 3, "role": "home", "owner": "defender", "x": 47.03, "y": 26.79},
+        {"number": 4, "role": "center", "owner": null, "x": 22.97, "y": 24.52},
+        {"number": 5, "role": "center", "owner": null, "x": 37.15, "y": 19.6},
+        {"number": 6, "role": "expansion", "owner": null, "x": 19.56, "y": 36.75}
+      ]
+    },
+    {
+      "id": "bm-disrupt-vs-assets-03",
+      "page": 44,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 9.44, "y": 30.04},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 10.6, "y": 8.95},
+        {"number": 3, "role": "center", "owner": null, "x": 34.92, "y": 16.02},
+        {"number": 4, "role": "center", "owner": null, "x": 25.08, "y": 28.21},
+        {"number": 5, "role": "expansion", "owner": null, "x": 49.98, "y": 13.96},
+        {"number": 6, "role": "home", "owner": "defender", "x": 49.52, "y": 35.05}
+      ]
+    },
+    {
+      "id": "bm-recon-vs-recon-01",
+      "page": 45,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 41.71, "y": 9.9},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 8.29, "y": 12.8},
+        {"number": 3, "role": "center", "owner": null, "x": 32.59, "y": 21.5},
+        {"number": 4, "role": "expansion", "owner": null, "x": 17.78, "y": 34.23},
+        {"number": 5, "role": "home", "owner": "defender", "x": 51.84, "y": 31.33},
+        {"number": 6, "role": "center", "owner": null, "x": 27.53, "y": 22.63}
+      ]
+    },
+    {
+      "id": "bm-recon-vs-recon-03",
+      "page": 47,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "attacker", "x": 10.91, "y": 9.03},
+        {"number": 2, "role": "expansion", "owner": null, "x": 9.33, "y": 27.95},
+        {"number": 3, "role": "center", "owner": null, "x": 27.99, "y": 24.94},
+        {"number": 4, "role": "center", "owner": null, "x": 32.15, "y": 19.21},
+        {"number": 5, "role": "home", "owner": "defender", "x": 49.23, "y": 34.97},
+        {"number": 6, "role": "expansion", "owner": null, "x": 51.24, "y": 16.05}
+      ]
+    },
+    {
+      "id": "bm-assets-vs-assets-01",
+      "page": 51,
+      "markers": [
+        {"number": 1, "role": "home", "owner": "defender", "x": 48.8, "y": 33.22},
+        {"number": 2, "role": "center", "owner": null, "x": 30, "y": 22},
+        {"number": 3, "role": "home", "owner": "attacker", "x": 11.33, "y": 10.78},
+        {"number": 4, "role": "center", "owner": null, "x": 40.32, "y": 7.38},
+        {"number": 5, "role": "center", "owner": null, "x": 19.81, "y": 36.75}
+      ]
+    },
+    {
+      "id": "bm-assets-vs-assets-03",
+      "page": 53,
+      "markers": [
+        {"number": 1, "role": "expansion", "owner": null, "x": 9.9, "y": 29.09},
+        {"number": 2, "role": "home", "owner": "attacker", "x": 9.9, "y": 9.03},
+        {"number": 3, "role": "home", "owner": "defender", "x": 50.24, "y": 35.11},
+        {"number": 4, "role": "center", "owner": null, "x": 30, "y": 22},
+        {"number": 5, "role": "expansion", "owner": null, "x": 49.67, "y": 15.05}
+      ]
+    }
+  ]
+}

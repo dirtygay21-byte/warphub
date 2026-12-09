@@ -94,9 +94,9 @@
       "runnerUpMatch": 0.785,
       "rapidIngress": {
         "id": "PF-TH-A",
-        "zoneSamples": 1176,
-        "zoneMatches": 1103,
-        "otherOrientationMatches": 1103,
+        "zoneSamples": 1305,
+        "zoneMatches": 1293,
+        "otherOrientationMatches": 1293,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -166,9 +166,9 @@
       "runnerUpMatch": 0.81,
       "rapidIngress": {
         "id": "DI-TH-A",
-        "zoneSamples": 1095,
-        "zoneMatches": 1005,
-        "otherOrientationMatches": 1005,
+        "zoneSamples": 1286,
+        "zoneMatches": 1278,
+        "otherOrientationMatches": 1278,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -191,9 +191,9 @@
       "runnerUpMatch": 0.842,
       "rapidIngress": {
         "id": "DI-TH-B",
-        "zoneSamples": 876,
-        "zoneMatches": 743,
-        "otherOrientationMatches": 537,
+        "zoneSamples": 1028,
+        "zoneMatches": 1017,
+        "otherOrientationMatches": 581,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -542,9 +542,9 @@
       "runnerUpMatch": 0.829,
       "rapidIngress": {
         "id": "PF-RE-B",
-        "zoneSamples": 883,
-        "zoneMatches": 770,
-        "otherOrientationMatches": 507,
+        "zoneSamples": 1037,
+        "zoneMatches": 1025,
+        "otherOrientationMatches": 531,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -592,9 +592,9 @@
       "runnerUpMatch": 0.805,
       "rapidIngress": {
         "id": "PA-PF-A",
-        "zoneSamples": 1165,
-        "zoneMatches": 1074,
-        "otherOrientationMatches": 1074,
+        "zoneSamples": 1284,
+        "zoneMatches": 1278,
+        "otherOrientationMatches": 1278,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -730,9 +730,9 @@
       "runnerUpMatch": 0.871,
       "rapidIngress": {
         "id": "DI-RE-A",
-        "zoneSamples": 975,
-        "zoneMatches": 857,
-        "otherOrientationMatches": 756,
+        "zoneSamples": 1107,
+        "zoneMatches": 1096,
+        "otherOrientationMatches": 882,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -830,9 +830,9 @@
       "runnerUpMatch": 0.884,
       "rapidIngress": {
         "id": "DI-PA-B",
-        "zoneSamples": 1011,
-        "zoneMatches": 905,
-        "otherOrientationMatches": 786,
+        "zoneSamples": 1136,
+        "zoneMatches": 1124,
+        "otherOrientationMatches": 896,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -880,9 +880,9 @@
       "runnerUpMatch": 0.903,
       "rapidIngress": {
         "id": "RE-RE-A",
-        "zoneSamples": 969,
-        "zoneMatches": 893,
-        "otherOrientationMatches": 713,
+        "zoneSamples": 1144,
+        "zoneMatches": 1132,
+        "otherOrientationMatches": 846,
         "objectiveCounts": {
           "central": 2,
           "expansion": 2,
@@ -1018,9 +1018,9 @@
       "runnerUpMatch": 0.884,
       "rapidIngress": {
         "id": "PA-PA-A",
-        "zoneSamples": 947,
-        "zoneMatches": 887,
-        "otherOrientationMatches": 695,
+        "zoneSamples": 1118,
+        "zoneMatches": 1107,
+        "otherOrientationMatches": 844,
         "objectiveCounts": {
           "central": 3,
           "home": 2
