@@ -339,6 +339,7 @@ export function MapPanel({ layout, dep, letter, className }: { layout: BfLayout;
   const [zoom, setZoom] = useState(false);
   const [showGuides, setShowGuides] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
+  const companion = layout.eventCompanion;
   useEffect(() => (zoom ? pushOverlay(() => (setZoom(false), setSelected(null))) : undefined), [zoom]);
 
   return (
@@ -358,6 +359,14 @@ export function MapPanel({ layout, dep, letter, className }: { layout: BfLayout;
         <br />
         {tx('Размеры — от края стола до отмеченной точки элемента · сетка 6″ · стол 44″ × 60″', 'Measurements — from the table edge to the marked point of the piece · 6″ grid · 44″ × 60″ table')}
       </p>
+      {companion?.geometryPending && (
+        <p className="mt-2 text-center text-xs text-warn">
+          {tx('На экране предыдущая версия раскладки.', 'The preview shows the previous layout.')}{' '}
+          <button type="button" className="font-semibold underline" onClick={() => openExternal(`${companion.url}#page=${companion.page}`)}>
+            {tx(`Карта GW v${companion.version}, стр. ${companion.page}`, `GW map v${companion.version}, p. ${companion.page}`)}
+          </button>
+        </p>
+      )}
       <Legend />
 
       {zoom && (

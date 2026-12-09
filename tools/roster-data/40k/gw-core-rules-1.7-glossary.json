@@ -1,0 +1,37 @@
+{
+  "baseDataVersion": 995,
+  "source": {
+    "site": "https://40k-rules.warhammer-community.com/en/core-rules",
+    "version": "1.7",
+    "date": "2026-12-09",
+    "contentSha256": "f63b018a98ab4b462e32adf8662e8d56e7b1c08470c07baddd2038375cbf1b8e"
+  },
+  "abilities": {
+    "IGNORES COVER": {
+      "num": "24.18",
+      "text": "Если у цели есть **Stealth**, эффект **[IGNORES COVER]** не применяется. В остальных случаях цель не получает **[gloss:benefit-of-cover:преимущество укрытия]** против этой атаки (13.08), в том числе от других правил.",
+      "en": {
+        "text": "**[IGNORES COVER]** has no effect against a target with **Stealth**. Otherwise, the target cannot gain the benefit of cover against that attack (13.08), even from other rules."
+      }
+    },
+    "SUPER-HEAVY WALKER": {
+      "num": "24.35",
+      "text": "При обычном манёвре, ускорении или отступлении модели юнита могут проходить сквозь вражеские модели, включая MONSTER и VEHICLE, кроме TITANIC. Они могут двигаться горизонтально сквозь участки террейна высотой до 4″ включительно. Перед манёвром можно дать всем моделям юнита MOBILE до конца манёвра. Если вы это сделали, после манёвра бросьте D6. На 1 юнит получает D3 смертельных ран.",
+      "en": {
+        "text": "During a normal, advance or fall-back move, models in the unit can pass through enemy models, including MONSTER and VEHICLE models, except TITANIC. They can move horizontally through sections of terrain up to 4″ high. Before moving, you can give every model in the unit MOBILE until the move ends. If you did, roll a D6 after moving. On a 1 the unit suffers D3 mortal wounds."
+      }
+    }
+  },
+  "terms": {
+    "emergency-disembark-move": {
+      "term": "Emergency Disembark Move",
+      "text": "Обязательная высадка после уничтожения TRANSPORT. Выставьте модели целиком в пределах 6″ от транспорта и, если возможно, в пределах 3″. Если без контакта с противником выставить модель нельзя, допускается выставить её в контакте с теми же условиями по дистанции. Невыставленные модели уничтожаются. Полный порядок — Core Rules §18.05.",
+      "textEn": "Mandatory disembark from a destroyed TRANSPORT. Set up models wholly within 6″ and within 3″ if possible. If a model cannot be set up unengaged, it may be set up engaged subject to the same distances. Any model that cannot be set up is destroyed. See Core Rules §18.05 for the full sequence."
+    },
+    "desperate-escape": {
+      "term": "Desperate Escape",
+      "text": "Режим отступления (09.07). Сделайте по одному hazard roll за каждую модель. Модели могут проходить сквозь врагов. После манёвра юнит делает battle-shock roll, если ещё не находится под боевым шоком. Если способность позволяет проходить сквозь модели всех типов, для прохода сквозь врагов этот режим не требуется (09.07.02).",
+      "textEn": "A Fall-Back mode (09.07). Make one hazard roll per model. The models may move through enemies. After the move, the unit makes a battle-shock roll if it is not already battle-shocked. A unit that can move through all types of models does not need this mode to pass through enemies (09.07.02)."
+    }
+  }
+}

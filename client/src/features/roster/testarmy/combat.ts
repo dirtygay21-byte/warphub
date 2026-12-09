@@ -110,8 +110,10 @@ export type Situation = {
   heavy?: boolean;
   /** отряд совершил атаку (charge) в этом ходу — LANCE */
   charged?: boolean;
-  /** цель получает преимущество укрытия (13.08) — только дальнобойные атаки, если нет IGNORES COVER */
+  /** Обычное укрытие цели (13.08). */
   cover?: boolean;
+  /** Stealth даёт укрытие против стрельбы, и IGNORES COVER на такую цель не действует (24.18). */
+  stealth?: boolean;
   /** непрямая стрельба (10.07) оружием INDIRECT FIRE; stationaryVisible — отряд стоял и цель видна дружественному */
   indirect?: boolean;
   indirectStationaryVisible?: boolean;
@@ -336,7 +338,7 @@ function weaponGroup(w: WeaponInput, target: Target, sit: Situation, start: Stat
 
   // попадание
   const indirect = !!(sit.indirect && kw.indirect && !w.melee);
-  const cover = !w.melee && !kw.ignoresCover && !psychic && (!!sit.cover || indirect);
+  const cover = !w.melee && !psychic && (!!sit.stealth || (!kw.ignoresCover && (!!sit.cover || indirect)));
   const base = num(w.skill);
   const torrent = kw.torrent || !Number.isFinite(base);
   const skillMod = psychic ? Math.min(0, sit.skillMod ?? 0) : (sit.skillMod ?? 0);

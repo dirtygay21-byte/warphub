@@ -55,3 +55,14 @@ test('территория атакующего содержит его зону
     assert.ok(inside([cx, cy]), d.id);
   }
 });
+
+test('Event Companion 1.4: все 45 страниц сопоставлены, 26 схем помечены для переноса геометрии', () => {
+  const entries = bf.layouts.map((layout: { eventCompanion: {
+    page: number; url: string; version: string; geometryPending: boolean;
+  } }) => layout.eventCompanion);
+  assert.deepEqual(entries.map((entry: { page: number }) => entry.page).sort((a: number, b: number) => a - b),
+    Array.from({ length: 45 }, (_, i) => i + 9));
+  assert.equal(entries.filter((entry: { geometryPending: boolean }) => entry.geometryPending).length, 26);
+  assert.ok(entries.every((entry: { url: string; version: string }) =>
+    entry.version === '1.4' && entry.url.startsWith('https://assets.warhammer-community.com/')));
+});

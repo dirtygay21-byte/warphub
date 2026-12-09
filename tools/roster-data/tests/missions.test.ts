@@ -96,3 +96,11 @@ test('«при взятии» в данных (onDraw, G3.3): у всех 10 к�
   assert.match(onDrawErrors('x', { ...ds, onDraw: { ...ds.onDraw, required: false } }).join(), /required не совпадает/);
   assert.match(onDrawErrors('x', { ...ds, onDraw: undefined }).join(), /нет onDraw/);
 });
+
+test('Determined Acquisition v1.4: 2 ПО за выполнение условия, домашняя цель исключена', () => {
+  const card = missions.cards.find((c: { id: string }) => c.id === 'determined-acquisition');
+  assert.equal(card.blocks[0].rows[0].vp, 2);
+  assert.match(card.blocks[0].rows[0].text, /хотя бы одну цель.*кроме вашей домашней цели/);
+  assert.equal(card.blocks[1].rows[0].vp, 3);
+  assert.match(card.blocks[1].rows[0].text, /каждую цель.*кроме вашей домашней цели/);
+});

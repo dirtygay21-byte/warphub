@@ -194,10 +194,26 @@ const layouts = layoutsRaw.map((l) => {
 
 layouts.sort((a, b) => a.pair.join().localeCompare(b.pair.join()) || a.variant - b.variant);
 
+const sourceVersion = JSON.parse(fs.readFileSync(path.join(SRC, 'tools', 'package.json'), 'utf8')).version;
+const review = JSON.parse(fs.readFileSync(path.join(here, '..', '40k', 'gw-event-companion-1.4-layout-review.json'), 'utf8')) as {
+  baseline: string;
+  official: { url: string; version: string };
+  entries: { id: string; page: number; changed: boolean }[];
+};
+const officialPages = new Map(review.entries.map((entry) => [entry.id, entry]));
+const datedLayouts = sourceVersion === review.baseline ? layouts.map((layout) => {
+  const entry = officialPages.get(layout.id);
+  if (!entry) throw new Error(`Нет страницы Event Companion для ${layout.id}`);
+  return {
+    ...layout,
+    eventCompanion: { url: review.official.url, page: entry.page, version: review.official.version, geometryPending: entry.changed },
+  };
+}) : layouts;
+
 const out = {
   source: {
     name: '40kdc-data',
-    version: JSON.parse(fs.readFileSync(path.join(SRC, 'tools', 'package.json'), 'utf8')).version,
+    version: sourceVersion,
     credit: 'Powered by 40kdc-data',
     url: 'https://40kdc.alpacasoft.dev',
     license: 'CC BY 4.0 — Alpaca Software и участники 40kdc; геометрия раскладок — Battlemaster',
@@ -208,7 +224,7 @@ const out = {
   missions: Object.fromEntries(missions.map((m) => [m.id, m.name])),
   matchups: matchups.map((m) => ({ you: m.disposition, foe: m.opponent_disposition, mission: m.mission_id })),
   deployments,
-  layouts,
+  layouts: datedLayouts,
 };
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

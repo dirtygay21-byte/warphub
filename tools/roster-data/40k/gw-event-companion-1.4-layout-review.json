@@ -1,0 +1,585 @@
+{
+  "baseline": "1.4.5",
+  "official": {
+    "version": "1.4",
+    "date": "2026-12-09",
+    "url": "https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf",
+    "sha256": "a71bb5889d3b254ce8e76aaee99f0a4fca9b1fe651d5fe8798ad505de135114c"
+  },
+  "entries": [
+    {
+      "id": "bm-take-vs-take-01",
+      "pair": [
+        "take-and-hold",
+        "take-and-hold"
+      ],
+      "variant": 1,
+      "page": 9,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-take-vs-take-02",
+      "pair": [
+        "take-and-hold",
+        "take-and-hold"
+      ],
+      "variant": 2,
+      "page": 10,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "search-and-destroy",
+      "zoneColorMatch": 0.932,
+      "runnerUpMatch": 0.767
+    },
+    {
+      "id": "bm-take-vs-take-03",
+      "pair": [
+        "take-and-hold",
+        "take-and-hold"
+      ],
+      "variant": 3,
+      "page": 11,
+      "changed": true,
+      "previousDeployment": "search-and-destroy",
+      "candidateDeployment": "dawn-of-war",
+      "zoneColorMatch": 0.94,
+      "runnerUpMatch": 0.815
+    },
+    {
+      "id": "bm-take-vs-purge-01",
+      "pair": [
+        "take-and-hold",
+        "purge-the-foe"
+      ],
+      "variant": 1,
+      "page": 12,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "hammer-and-anvil",
+      "zoneColorMatch": 0.946,
+      "runnerUpMatch": 0.785
+    },
+    {
+      "id": "bm-take-vs-purge-02",
+      "pair": [
+        "take-and-hold",
+        "purge-the-foe"
+      ],
+      "variant": 2,
+      "page": 13,
+      "changed": false,
+      "previousDeployment": "search-and-destroy"
+    },
+    {
+      "id": "bm-take-vs-purge-03",
+      "pair": [
+        "take-and-hold",
+        "purge-the-foe"
+      ],
+      "variant": 3,
+      "page": 14,
+      "changed": true,
+      "previousDeployment": "hammer-and-anvil",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.929,
+      "runnerUpMatch": 0.832
+    },
+    {
+      "id": "bm-take-vs-disrupt-01",
+      "pair": [
+        "take-and-hold",
+        "disruption"
+      ],
+      "variant": 1,
+      "page": 15,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "hammer-and-anvil",
+      "zoneColorMatch": 0.944,
+      "runnerUpMatch": 0.81
+    },
+    {
+      "id": "bm-take-vs-disrupt-02",
+      "pair": [
+        "take-and-hold",
+        "disruption"
+      ],
+      "variant": 2,
+      "page": 16,
+      "changed": true,
+      "previousDeployment": "crucible-of-battle",
+      "candidateDeployment": "crucible-of-battle",
+      "zoneColorMatch": 0.929,
+      "runnerUpMatch": 0.842
+    },
+    {
+      "id": "bm-take-vs-disrupt-03",
+      "pair": [
+        "take-and-hold",
+        "disruption"
+      ],
+      "variant": 3,
+      "page": 17,
+      "changed": true,
+      "previousDeployment": "hammer-and-anvil",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.93,
+      "runnerUpMatch": 0.834
+    },
+    {
+      "id": "bm-take-vs-recon-01",
+      "pair": [
+        "take-and-hold",
+        "reconnaissance"
+      ],
+      "variant": 1,
+      "page": 18,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-take-vs-recon-02",
+      "pair": [
+        "take-and-hold",
+        "reconnaissance"
+      ],
+      "variant": 2,
+      "page": 19,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "search-and-destroy",
+      "zoneColorMatch": 0.936,
+      "runnerUpMatch": 0.789
+    },
+    {
+      "id": "bm-take-vs-recon-03",
+      "pair": [
+        "take-and-hold",
+        "reconnaissance"
+      ],
+      "variant": 3,
+      "page": 20,
+      "changed": true,
+      "previousDeployment": "search-and-destroy",
+      "candidateDeployment": "dawn-of-war",
+      "zoneColorMatch": 0.937,
+      "runnerUpMatch": 0.8
+    },
+    {
+      "id": "bm-take-vs-prio-01",
+      "pair": [
+        "take-and-hold",
+        "priority-assets"
+      ],
+      "variant": 1,
+      "page": 21,
+      "changed": false,
+      "previousDeployment": "crucible-of-battle"
+    },
+    {
+      "id": "bm-take-vs-prio-02",
+      "pair": [
+        "take-and-hold",
+        "priority-assets"
+      ],
+      "variant": 2,
+      "page": 22,
+      "changed": false,
+      "previousDeployment": "hammer-and-anvil"
+    },
+    {
+      "id": "bm-take-vs-prio-03",
+      "pair": [
+        "take-and-hold",
+        "priority-assets"
+      ],
+      "variant": 3,
+      "page": 23,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "dawn-of-war",
+      "zoneColorMatch": 0.934,
+      "runnerUpMatch": 0.795
+    },
+    {
+      "id": "bm-purge-vs-purge-01",
+      "pair": [
+        "purge-the-foe",
+        "purge-the-foe"
+      ],
+      "variant": 1,
+      "page": 24,
+      "changed": false,
+      "previousDeployment": "search-and-destroy"
+    },
+    {
+      "id": "bm-purge-vs-purge-02",
+      "pair": [
+        "purge-the-foe",
+        "purge-the-foe"
+      ],
+      "variant": 2,
+      "page": 25,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-purge-vs-purge-03",
+      "pair": [
+        "purge-the-foe",
+        "purge-the-foe"
+      ],
+      "variant": 3,
+      "page": 26,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.933,
+      "runnerUpMatch": 0.835
+    },
+    {
+      "id": "bm-purge-vs-disrupt-01",
+      "pair": [
+        "purge-the-foe",
+        "disruption"
+      ],
+      "variant": 1,
+      "page": 27,
+      "changed": true,
+      "previousDeployment": "search-and-destroy",
+      "candidateDeployment": "search-and-destroy",
+      "zoneColorMatch": 0.928,
+      "runnerUpMatch": 0.76
+    },
+    {
+      "id": "bm-purge-vs-disrupt-02",
+      "pair": [
+        "purge-the-foe",
+        "disruption"
+      ],
+      "variant": 2,
+      "page": 28,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-purge-vs-disrupt-03",
+      "pair": [
+        "purge-the-foe",
+        "disruption"
+      ],
+      "variant": 3,
+      "page": 29,
+      "changed": false,
+      "previousDeployment": "sweeping-engagement"
+    },
+    {
+      "id": "bm-purge-vs-recon-01",
+      "pair": [
+        "purge-the-foe",
+        "reconnaissance"
+      ],
+      "variant": 1,
+      "page": 30,
+      "changed": false,
+      "previousDeployment": "hammer-and-anvil"
+    },
+    {
+      "id": "bm-purge-vs-recon-02",
+      "pair": [
+        "purge-the-foe",
+        "reconnaissance"
+      ],
+      "variant": 2,
+      "page": 31,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "crucible-of-battle",
+      "zoneColorMatch": 0.93,
+      "runnerUpMatch": 0.829
+    },
+    {
+      "id": "bm-purge-vs-recon-03",
+      "pair": [
+        "purge-the-foe",
+        "reconnaissance"
+      ],
+      "variant": 3,
+      "page": 32,
+      "changed": true,
+      "previousDeployment": "crucible-of-battle",
+      "candidateDeployment": "dawn-of-war",
+      "zoneColorMatch": 0.938,
+      "runnerUpMatch": 0.795
+    },
+    {
+      "id": "bm-purge-vs-assets-01",
+      "pair": [
+        "purge-the-foe",
+        "priority-assets"
+      ],
+      "variant": 1,
+      "page": 33,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "hammer-and-anvil",
+      "zoneColorMatch": 0.944,
+      "runnerUpMatch": 0.805
+    },
+    {
+      "id": "bm-purge-vs-assets-02",
+      "pair": [
+        "purge-the-foe",
+        "priority-assets"
+      ],
+      "variant": 2,
+      "page": 34,
+      "changed": false,
+      "previousDeployment": "search-and-destroy"
+    },
+    {
+      "id": "bm-purge-vs-assets-03",
+      "pair": [
+        "purge-the-foe",
+        "priority-assets"
+      ],
+      "variant": 3,
+      "page": 35,
+      "changed": true,
+      "previousDeployment": "hammer-and-anvil",
+      "candidateDeployment": "dawn-of-war",
+      "zoneColorMatch": 0.935,
+      "runnerUpMatch": 0.793
+    },
+    {
+      "id": "bm-disrupt-vs-disrupt-01",
+      "pair": [
+        "disruption",
+        "disruption"
+      ],
+      "variant": 1,
+      "page": 36,
+      "changed": false,
+      "previousDeployment": "crucible-of-battle"
+    },
+    {
+      "id": "bm-disrupt-vs-disrupt-02",
+      "pair": [
+        "disruption",
+        "disruption"
+      ],
+      "variant": 2,
+      "page": 37,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-disrupt-vs-disrupt-03",
+      "pair": [
+        "disruption",
+        "disruption"
+      ],
+      "variant": 3,
+      "page": 38,
+      "changed": false,
+      "previousDeployment": "sweeping-engagement"
+    },
+    {
+      "id": "bm-disrupt-vs-recon-01",
+      "pair": [
+        "disruption",
+        "reconnaissance"
+      ],
+      "variant": 1,
+      "page": 39,
+      "changed": true,
+      "previousDeployment": "tipping-point",
+      "candidateDeployment": "tipping-point",
+      "zoneColorMatch": 0.939,
+      "runnerUpMatch": 0.871
+    },
+    {
+      "id": "bm-disrupt-vs-recon-02",
+      "pair": [
+        "disruption",
+        "reconnaissance"
+      ],
+      "variant": 2,
+      "page": 40,
+      "changed": true,
+      "previousDeployment": "dawn-of-war",
+      "candidateDeployment": "search-and-destroy",
+      "zoneColorMatch": 0.934,
+      "runnerUpMatch": 0.788
+    },
+    {
+      "id": "bm-disrupt-vs-recon-03",
+      "pair": [
+        "disruption",
+        "reconnaissance"
+      ],
+      "variant": 3,
+      "page": 41,
+      "changed": true,
+      "previousDeployment": "search-and-destroy",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.929,
+      "runnerUpMatch": 0.83
+    },
+    {
+      "id": "bm-disrupt-vs-assets-01",
+      "pair": [
+        "disruption",
+        "priority-assets"
+      ],
+      "variant": 1,
+      "page": 42,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "search-and-destroy",
+      "zoneColorMatch": 0.931,
+      "runnerUpMatch": 0.811
+    },
+    {
+      "id": "bm-disrupt-vs-assets-02",
+      "pair": [
+        "disruption",
+        "priority-assets"
+      ],
+      "variant": 2,
+      "page": 43,
+      "changed": true,
+      "previousDeployment": "tipping-point",
+      "candidateDeployment": "tipping-point",
+      "zoneColorMatch": 0.943,
+      "runnerUpMatch": 0.884
+    },
+    {
+      "id": "bm-disrupt-vs-assets-03",
+      "pair": [
+        "disruption",
+        "priority-assets"
+      ],
+      "variant": 3,
+      "page": 44,
+      "changed": true,
+      "previousDeployment": "search-and-destroy",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.934,
+      "runnerUpMatch": 0.843
+    },
+    {
+      "id": "bm-recon-vs-recon-01",
+      "pair": [
+        "reconnaissance",
+        "reconnaissance"
+      ],
+      "variant": 1,
+      "page": 45,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "tipping-point",
+      "zoneColorMatch": 0.941,
+      "runnerUpMatch": 0.903
+    },
+    {
+      "id": "bm-recon-vs-recon-02",
+      "pair": [
+        "reconnaissance",
+        "reconnaissance"
+      ],
+      "variant": 2,
+      "page": 46,
+      "changed": false,
+      "previousDeployment": "crucible-of-battle"
+    },
+    {
+      "id": "bm-recon-vs-recon-03",
+      "pair": [
+        "reconnaissance",
+        "reconnaissance"
+      ],
+      "variant": 3,
+      "page": 47,
+      "changed": true,
+      "previousDeployment": "tipping-point",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.928,
+      "runnerUpMatch": 0.844
+    },
+    {
+      "id": "bm-recon-vs-assets-01",
+      "pair": [
+        "priority-assets",
+        "reconnaissance"
+      ],
+      "variant": 1,
+      "page": 48,
+      "changed": false,
+      "previousDeployment": "crucible-of-battle"
+    },
+    {
+      "id": "bm-recon-vs-assets-02",
+      "pair": [
+        "priority-assets",
+        "reconnaissance"
+      ],
+      "variant": 2,
+      "page": 49,
+      "changed": false,
+      "previousDeployment": "tipping-point"
+    },
+    {
+      "id": "bm-recon-vs-assets-03",
+      "pair": [
+        "priority-assets",
+        "reconnaissance"
+      ],
+      "variant": 3,
+      "page": 50,
+      "changed": false,
+      "previousDeployment": "sweeping-engagement"
+    },
+    {
+      "id": "bm-assets-vs-assets-01",
+      "pair": [
+        "priority-assets",
+        "priority-assets"
+      ],
+      "variant": 1,
+      "page": 51,
+      "changed": true,
+      "previousDeployment": "sweeping-engagement",
+      "candidateDeployment": "tipping-point",
+      "zoneColorMatch": 0.946,
+      "runnerUpMatch": 0.884
+    },
+    {
+      "id": "bm-assets-vs-assets-02",
+      "pair": [
+        "priority-assets",
+        "priority-assets"
+      ],
+      "variant": 2,
+      "page": 52,
+      "changed": false,
+      "previousDeployment": "crucible-of-battle"
+    },
+    {
+      "id": "bm-assets-vs-assets-03",
+      "pair": [
+        "priority-assets",
+        "priority-assets"
+      ],
+      "variant": 3,
+      "page": 53,
+      "changed": true,
+      "previousDeployment": "tipping-point",
+      "candidateDeployment": "sweeping-engagement",
+      "zoneColorMatch": 0.934,
+      "runnerUpMatch": 0.84
+    }
+  ],
+  "method": "Page numbers and changed variants from official Event Companion pp. 7, 9\u201353. Candidate deployment types matched against WarpHub zone masks using the red/blue areas of the official PDF. Scores are diagnostic. Terrain, walls, objectives and guides still need confirmation in WarpHub coordinates."
+}

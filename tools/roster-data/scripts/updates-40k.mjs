@@ -16,6 +16,7 @@
  * какие данные на какой версии источника. Без применённых обновлений index.json не меняется.
  */
 import crypto from 'node:crypto';
+import { applyOfficial40kUpdates } from './official-40k.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +98,12 @@ export function apply40kUpdates(files, index, curated, { appliers = APPLIERS, sn
       note: u.note ?? null,
       source: { site: snap.source.site, dataVersion: snap.source.dataVersion, mfm: snap.source.mfm, date: snap.source.date, snapshot: u.snapshot, fingerprint: snap.fingerprint },
     });
+  }
+  const official = applyOfficial40kUpdates(files, curated.officialUpdates, snapshotDir);
+  if (official) {
+    changed += official.changed;
+    lines.push(`GW MFM ${official.source.mfm}: ${official.changed} изменений`);
+    applied.push({ id: `gw-mfm-${official.source.mfm}`, kind: 'official', source: official.source });
   }
   if (applied.length) index.updates = applied;
   else delete index.updates;

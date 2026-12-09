@@ -30,9 +30,8 @@ export function CombatSheet({ attacker, target, distance, onClose, onRoll, melee
   const [pick, setPick] = useState<Record<string, boolean>>({});
   const isOn = (id: string, primary: boolean, reach: boolean) => pick[id] ?? (primary && reach);
   const tgt0 = useMemo(() => targetFrom(target.cr, target.uid), [target.cr, target.uid]);
-  // Stealth цели — укрытие включено сразу (можно выключить)
   // HEAVY и LANCE — по режиму «Игра», если он знает, как отряд двигался (можно переключить)
-  const [sit, setSit] = useState<Situation>(() => ({ ...(tgt0?.stealth || shot?.cover ? { cover: true } : {}), ...(shot?.notVisible ? { indirect: true } : {}), ...(shot?.heavy ? { heavy: true } : {}), ...(shot?.charged ? { charged: true } : {}) }));
+  const [sit, setSit] = useState<Situation>(() => ({ ...(tgt0?.stealth ? { stealth: true } : {}), ...(shot?.cover ? { cover: true } : {}), ...(shot?.notVisible ? { indirect: true } : {}), ...(shot?.heavy ? { heavy: true } : {}), ...(shot?.charged ? { charged: true } : {}) }));
   // правки цели (13.11.2026): модификаторы от правил цели и оставшиеся модели
   const [tm, setTm] = useState<{ hit: number; inv: number | null; fnp: number | null; models: number | null }>({ hit: 0, inv: null, fnp: null, models: null });
   const tgt = useMemo(() => {
@@ -119,6 +118,7 @@ export function CombatSheet({ attacker, target, distance, onClose, onRoll, melee
           <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{tx('Обстановка', 'Situation')}</p>
           <div className="flex flex-wrap gap-1.5">
             {!melee && <Chip on={!!sit.cover} onClick={() => toggle('cover')}>{tx('Цель в укрытии', 'Target has cover')}</Chip>}
+            {!melee && <Chip on={!!sit.stealth} onClick={() => toggle('stealth')}>Stealth</Chip>}
             {!melee && <Chip on={!!sit.heavy} onClick={() => toggle('heavy')}>{tx('Heavy: не в бою, никто не прошёл больше 3″', 'Heavy: not engaged, no model moved more than 3″')}</Chip>}
             {!melee && <Chip on={!!sit.snap} onClick={() => toggle('snap')}>{tx('Навскидку (Overwatch)', 'Snap shooting (Overwatch)')}</Chip>}
             {!melee && <Chip on={!!sit.indirect} onClick={() => toggle('indirect')}>{tx('Непрямая стрельба', 'Indirect fire')}</Chip>}

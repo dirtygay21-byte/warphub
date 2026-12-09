@@ -11,7 +11,7 @@
  *   abilities — раздел 24 основных правил по ключу (имя без скобок, ВЕРХНИЙ РЕГИСТР): num, name, type (weapon | unit), text, example;
  *   weapon    — особые способности оружия фракций по ключу: варианты текста (у некоторых их несколько);
  *   terms     — термины правил по id: term (англ. название), text; в текстах ссылки вида [gloss:id:текст] и **жирный**.
- * Ничего не дописывается вручную: всё — из снимка; источник, версия и fingerprint — в поле source.
+ * Правки GW v1.7 поверх wh-rules 995 хранятся отдельно с указанием источника.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -71,9 +71,18 @@ export function buildGlossary(snap, file) {
       .filter(([, g]) => g.ru)
       .map(([id, g]) => [id, { term: g.term, text: g.ru, ...(g.en ? { textEn: g.en } : {}) }]),
   );
+  const official = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-core-rules-1.7-glossary.json'), 'utf8'));
+  const useOfficial = Number(snap.source.dataVersion) === official.baseDataVersion;
+  if (useOfficial) {
+    for (const [key, correction] of Object.entries(official.abilities)) {
+      if (abilities[key]?.num !== correction.num) throw new Error(`Core Rules: несовпадение номера ${key}`);
+      abilities[key] = { ...abilities[key], ...correction };
+    }
+    Object.assign(terms, official.terms);
+  }
   return {
     schema: 'warphub-glossary/1',
-    source: { ...snap.source, snapshot: `tools/roster-data/40k/${file}`, fingerprint: snap.fingerprint, language: 'ru' },
+    source: { ...snap.source, snapshot: `tools/roster-data/40k/${file}`, fingerprint: snap.fingerprint, language: 'ru', ...(useOfficial ? { officialCoreRules: official.source } : {}) },
     abilities,
     weapon,
     weaponEn,

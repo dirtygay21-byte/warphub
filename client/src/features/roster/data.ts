@@ -69,6 +69,7 @@ export interface BfLayout {
   pair: [string, string];
   variant: number;
   deployment: string;
+  eventCompanion?: { url: string; page: number; version: string; geometryPending: boolean };
   pieces: BfPiece[];
   objectives: { x: number; y: number; role: 'home' | 'center' | 'expansion' | null }[];
   /** Размеры для расстановки: от края поля (edge — край в координатах поля 60×44) до точки `at` элемента `piece`. */

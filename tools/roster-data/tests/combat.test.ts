@@ -57,6 +57,8 @@ test('способности: TORRENT, SUSTAINED, LETHAL, DEVASTATING (не бо
   near(t({ keywords: 'heavy' }, { heavy: true }).pHit, 5 / 6);
   near(t({}, { cover: true }).pHit, 3 / 6, 1e-9, 'укрытие ухудшает BS на 1 (13.08)');
   near(t({ keywords: 'ignores cover' }, { cover: true }).pHit, 4 / 6);
+  near(t({ keywords: 'ignores cover' }, { stealth: true }).pHit, 3 / 6, 1e-9, '24.18: Ignores Cover не отменяет Stealth');
+  near(t({}, { stealth: true, cover: true }).pHit, 3 / 6, 1e-9, 'Stealth и укрытие не суммируются');
   near(t({ melee: true }, { cover: true }).pHit, 4 / 6, 1e-9, 'укрытие — только дальнобойные');
   // MELTA 2 на половине дальности: D1 → D3, по W3 одна непройденная рана убивает модель
   const melta = simulate([W({ keywords: 'melta 2', skill: '2', S: '9', AP: '-4', count: 1 })], { ...MEQ, W: 3 }, { halfRange: true });

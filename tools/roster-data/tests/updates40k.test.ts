@@ -138,3 +138,32 @@ test('импорт и repair применяют обновления одной 
   assert.match(imp, /repair40kData\(OUT, curated, \{ appliers: WHRULES_APPLIERS \}\)/);
   assert.match(fs.readFileSync(path.join(SCRIPTS, 'repair-40k-data.mjs'), 'utf8'), /repair40kData\(DIR, curated/);
 });
+
+test('GW MFM: пробное применение снимка, повторный запуск и проверка прежних значений', () => {
+  const snapshotDir = path.join(import.meta.dirname, '..', '40k');
+  const config = { ...curated.officialUpdates, enabled: true };
+  const snapshot = JSON.parse(fs.readFileSync(path.join(snapshotDir, config.snapshot), 'utf8'));
+  const loadFiles = () => Object.fromEntries(fs.readdirSync(path.join(DATA, 'f')).map(file => [
+    file, JSON.parse(fs.readFileSync(path.join(DATA, 'f', file), 'utf8')),
+  ]));
+  const files = loadFiles();
+  const index = {};
+  const run = () => apply40kUpdates(files, index, { officialUpdates: config }, { snapshotDir });
+  assert.equal(run().changed, snapshot.items.length);
+  assert.equal(run().changed, 0);
+  assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
+
+  const changedBase = loadFiles();
+  const last = snapshot.items.at(-1);
+  const target = last.path.slice(0, -1).reduce(
+    (object: Record<string, unknown>, key: string) => object[key],
+    changedBase[`${last.army}.json`],
+  );
+  target[last.path.at(-1)] = 'changed before';
+  const before = JSON.stringify(changedBase);
+  assert.throws(() => apply40kUpdates(changedBase, {}, { officialUpdates: config }, { snapshotDir }), /officialUpdates/);
+  assert.equal(JSON.stringify(changedBase), before);
+  assert.throws(() => apply40kUpdates(files, {}, {
+    officialUpdates: { ...config, fingerprint: 'invalid' },
+  }, { snapshotDir }), /SHA-256/);
+});

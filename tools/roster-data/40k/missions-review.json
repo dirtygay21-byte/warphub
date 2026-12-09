@@ -3,6 +3,7 @@
  "date": "2026-10-23",
  "task": "P2-T1",
  "sources": {
+    "eventCompanionV14": "GW Event Companion v1.4 (2026-12-09), p. 4: Determined Acquisition — 2 VP once if at least one new non-home objective is controlled, and subsequent per-objective scoring excludes your home objective.",
   "structure": "40kdc-data 1.4.5 (commit 709ecd9, 2026-09-22): data/core/mission-cards.json, missions.json, mission-matchups.json",
   "cards": "game-datamissions.com card images (front and back; attacker and defender secondaries)",
   "rules": "wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27 (wording conflicts and caps)",
