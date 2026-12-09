@@ -150,6 +150,9 @@ test('GW MFM: пробное применение снимка, повторны
   const index = {};
   const run = () => apply40kUpdates(files, index, { officialUpdates: config }, { snapshotDir });
   assert.equal(run().changed, snapshot.items.length);
+  const repentia = files['AS.json'].datasheets.find((unit: { name: string }) => unit.name === 'Repentia Squad');
+  assert.deepEqual(repentia.costs.map((band: { from: number; to: number | null; options: { cost: number }[] }) =>
+    [band.from, band.to, band.options.map((option) => option.cost)]), [[1, 2, [70, 150]], [3, null, [80, 160]]]);
   assert.equal(run().changed, 0);
   assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
 

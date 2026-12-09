@@ -1,10 +1,25 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
-const validValue = (field, value) => ['cost', 'dp'].includes(field)
-  ? Number.isSafeInteger(value) && value >= 0
-  : typeof value === 'string' && value.trim().length > 0;
+const isCost = (value) => Number.isSafeInteger(value) && value >= 0;
+const isPricedItem = (item) => typeof item?.label === 'string' && isCost(item.cost);
+const isCostTable = (bands) => Array.isArray(bands) && bands.length > 0 && bands.every((band, index) => {
+  const last = index === bands.length - 1;
+  return Number.isSafeInteger(band?.from) && band.from === (index === 0 ? 1 : bands[index - 1].to + 1) &&
+    (last ? band.to === null : Number.isSafeInteger(band.to) && band.to >= band.from) &&
+    Array.isArray(band.options) && band.options.length > 0 && band.options.every(isPricedItem) &&
+    Array.isArray(band.addons) && band.addons.every(isPricedItem) &&
+    Array.isArray(band.wargear) && band.wargear.every(isPricedItem);
+});
+const COST_FIELDS = ['cost', 'dp'];
+const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D'];
+function validValue(field, value) {
+  if (field === 'costs') return isCostTable(value);
+  if (COST_FIELDS.includes(field)) return isCost(value);
+  return TEXT_FIELDS.includes(field) && typeof value === 'string' && value.trim().length > 0;
+}
 
 export function applyOfficial40kUpdates(files, config, snapshotDir) {
   if (!config || config.enabled === false) return;
@@ -21,14 +36,17 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
 
   const pending = [];
   const seen = new Set();
+  const prefixes = new Set();
   for (const { army, path, anchors, previous, value, ref } of items) {
     const fail = () => new Error(`officialUpdates: ${army} /${path?.join('/')} · ${ref}`);
     if (!Object.hasOwn(files, `${army}.json`) || !ref?.startsWith(source.site) ||
-        !Array.isArray(path) || path.length < 2 || !['cost', 'dp', 'text', 'range', 'A', 'skill', 'S', 'AP', 'D'].includes(path.at(-1)) ||
+        !Array.isArray(path) || path.length < 2 ||
         !validValue(path.at(-1), previous) || !validValue(path.at(-1), value)) throw fail();
     const key = JSON.stringify([army, path]);
-    if (seen.has(key)) throw fail();
+    const ancestors = path.slice(1).map((_, index) => JSON.stringify([army, path.slice(0, index + 1)]));
+    if (seen.has(key) || prefixes.has(key) || ancestors.some((ancestor) => seen.has(ancestor))) throw fail();
     seen.add(key);
+    for (const ancestor of ancestors) prefixes.add(ancestor);
     let target = files[`${army}.json`];
     for (const [step, field] of path.slice(0, -1).entries()) {
       if (!target || !Object.hasOwn(target, field)) throw fail();
@@ -40,8 +58,8 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     }
     const field = path.at(-1);
     if (!target || !Object.hasOwn(target, field)) throw fail();
-    if (target[field] === value) continue;
-    if (target[field] !== previous) throw fail();
+    if (isDeepStrictEqual(target[field], value)) continue;
+    if (!isDeepStrictEqual(target[field], previous)) throw fail();
     pending.push({ target, field, value });
   }
   for (const { target, field, value } of pending) target[field] = value;

@@ -18,7 +18,7 @@
 
 ## Открытые пункты
 
-- 78 ценовых строк требуют отдельного сопоставления после устранения повторов общих цен и добавления подтверждённых цен по орденам. Среди причин есть дубли на страницах разных орденов, отличающиеся старые значения и несколько вариантов стоимости одного инфолиста.
+- одна строка цен для союзников требуют отдельного сопоставления после устранения повторов общих цен и добавления подтверждённых цен по орденам. Среди причин есть дубли на страницах разных орденов, отличающиеся старые значения и несколько вариантов стоимости одного инфолиста.
 - Довести таблицы правил армий, детачментов, обновлённых инфолистов, оружия, стратагем, улучшений и глоссария до состояния «прежнее значение → новое значение». FAQ вести отдельно от Errata. Возможные переименования и состав новых или убранных инфолистов подтвердить до применения.
 - Две формулировки Emergency Disembark §18.05 в журнале GW оставлены для сверки с актуальным текстом Core Rules.
 - После внесения новых текстов обновить русские оверлеи, проверить пробелы перевода и глоссарий, затем снова прогнать тесты данных, типы и ESLint.
@@ -68,86 +68,14 @@
 
 ## Сверка перед релизом — 10 декабря
 
-Пакет содержит 600 проверенных изменений полей. Поправка Determined Acquisition внесена в карточку миссии и её источник сборки по стр. 4 Event Companion v1.4. FAQ, обновление русских оверлеев новых фракционных правил и оцифровка 26 раскладок остаются открытыми. Семантика разъяснений в этот пакет автоматически не переносится.
+Пакет содержит 620 проверенных изменений полей. Поправка Determined Acquisition внесена в карточку миссии и её источник сборки по стр. 4 Event Companion v1.4. FAQ, обновление русских оверлеев новых фракционных правил и оцифровка 26 раскладок остаются открытыми. Семантика разъяснений в этот пакет автоматически не переносится.
 
 | Армия | Объект | Размер или опция | Ступень | Было GW | Стало GW |
 | --- | --- | --- | --- | ---: | ---: |
-| Adepta Sororitas | REPENTIA SQUAD | 10 models | YOUR 1ST TO 2ND UNITS COST | 140 | 150 |
-| Adeptus Custodes | CUSTODIAN WARDENS | 2 models | YOUR 1ST TO 2ND UNITS COST | 200 | 190 |
-| Adeptus Custodes | CUSTODIAN WARDENS | 3 models | YOUR 1ST TO 2ND UNITS COST | 295 | 285 |
-| Adeptus Custodes | GYRFALCON JETBIKE SODALITY | 2 models | YOUR 1ST TO 2ND UNITS COST | 260 | 250 |
-| Adeptus Custodes | PALLAS GRAV-ATTACK | 1 model | YOUR 1ST TO 2ND UNITS COST | 135 | 125 |
-| Adeptus Custodes | TELEMON HEAVY DREADNOUGHT | 1 model | YOUR 1ST TO 2ND UNITS COST | 280 | 290 |
-| Aeldari | FIRE PRISM | 1 model | YOUR 1ST TO 2ND UNITS COST | 150 | 140 |
-| Astra Militarum | TEMPESTUS SCIONS | 5 models | YOUR UNIT COSTS | 75 | 70 |
-| Black Templars | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Black Templars | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Black Templars | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Blood Angels | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Blood Angels | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Blood Angels | IMPULSOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 70 | 90 |
-| Blood Angels | IMPULSOR | 1 model | YOUR 4TH + UNIT COSTS | 80 | 100 |
-| Blood Angels | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Blood Angels | LIBRARIAN IN PHOBOS ARMOUR | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Blood Angels | REPULSOR | 1 model | YOUR 1ST TO 2ND UNITS COST | 190 | 200 |
-| Blood Angels | REPULSOR | 1 model | YOUR 3RD + UNIT COSTS | 210 | 220 |
-| Blood Angels | REPULSOR EXECUTIONER | 1 model | YOUR 1ST TO 2ND UNITS COST | 260 | 270 |
-| Blood Angels | REPULSOR EXECUTIONER | 1 model | YOUR 3RD + UNIT COSTS | 280 | 290 |
-| Dark Angels | RAVENWING COMMAND SQUAD | 3 models | YOUR 1ST UNIT COSTS | 115 | 135 |
-| Dark Angels | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Dark Angels | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Dark Angels | IMPULSOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 70 | 90 |
-| Dark Angels | IMPULSOR | 1 model | YOUR 4TH + UNIT COSTS | 80 | 100 |
-| Dark Angels | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Dark Angels | LIBRARIAN IN PHOBOS ARMOUR | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Dark Angels | REPULSOR | 1 model | YOUR 1ST TO 2ND UNITS COST | 190 | 200 |
-| Dark Angels | REPULSOR | 1 model | YOUR 3RD + UNIT COSTS | 210 | 220 |
-| Dark Angels | REPULSOR EXECUTIONER | 1 model | YOUR 1ST TO 2ND UNITS COST | 260 | 270 |
-| Dark Angels | REPULSOR EXECUTIONER | 1 model | YOUR 3RD + UNIT COSTS | 280 | 290 |
-| Death Guard | MALIGNANT PLAGUECASTER | 1 model | YOUR 1ST TO 2ND UNITS COST | 60 | 75 |
-| Death Guard | MYPHITIC BLIGHT-HAULERS | 1 model | YOUR 1ST TO 2ND UNITS COST | 95 | 105 |
-| Deathwatch | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Deathwatch | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Deathwatch | IMPULSOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 70 | 90 |
-| Deathwatch | IMPULSOR | 1 model | YOUR 4TH + UNIT COSTS | 80 | 100 |
-| Deathwatch | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Deathwatch | LIBRARIAN IN PHOBOS ARMOUR | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Deathwatch | REPULSOR | 1 model | YOUR 1ST TO 2ND UNITS COST | 190 | 200 |
-| Deathwatch | REPULSOR | 1 model | YOUR 3RD + UNIT COSTS | 210 | 220 |
-| Deathwatch | REPULSOR EXECUTIONER | 1 model | YOUR 1ST TO 2ND UNITS COST | 260 | 270 |
-| Deathwatch | REPULSOR EXECUTIONER | 1 model | YOUR 3RD + UNIT COSTS | 280 | 290 |
 | Imperial Agents | SISTERS OF BATTLE IMMOLATOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 105 | 115 |
-| Orks | GRETCHIN | 20 models | YOUR UNIT COSTS | 80 | 90 |
-| Space Marines | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Space Marines | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Space Marines | IMPULSOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 70 | 90 |
-| Space Marines | IMPULSOR | 1 model | YOUR 4TH + UNIT COSTS | 80 | 100 |
-| Space Marines | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Space Marines | LIBRARIAN IN PHOBOS ARMOUR | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Space Marines | REPULSOR | 1 model | YOUR 1ST TO 2ND UNITS COST | 190 | 200 |
-| Space Marines | REPULSOR | 1 model | YOUR 3RD + UNIT COSTS | 210 | 220 |
-| Space Marines | REPULSOR EXECUTIONER | 1 model | YOUR 1ST TO 2ND UNITS COST | 260 | 270 |
-| Space Marines | REPULSOR EXECUTIONER | 1 model | YOUR 3RD + UNIT COSTS | 280 | 290 |
-| Space Wolves | CHAPLAIN ON BIKE | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Space Wolves | COMPANY HEROES | 4 models | YOUR 1ST UNIT COSTS | 125 | 135 |
-| Space Wolves | IMPULSOR | 1 model | YOUR 1ST TO 3RD UNITS COST | 70 | 90 |
-| Space Wolves | IMPULSOR | 1 model | YOUR 4TH + UNIT COSTS | 80 | 100 |
-| Space Wolves | LAND SPEEDER | 1 model | YOUR 1ST TO 2ND UNITS COST | 105 | 115 |
-| Space Wolves | LIBRARIAN IN PHOBOS ARMOUR | 1 model | YOUR 1ST TO 2ND UNITS COST | 75 | 85 |
-| Space Wolves | REPULSOR | 1 model | YOUR 1ST TO 2ND UNITS COST | 190 | 200 |
-| Space Wolves | REPULSOR | 1 model | YOUR 3RD + UNIT COSTS | 210 | 220 |
-| Space Wolves | REPULSOR EXECUTIONER | 1 model | YOUR 1ST TO 2ND UNITS COST | 260 | 270 |
-| Space Wolves | REPULSOR EXECUTIONER | 1 model | YOUR 3RD + UNIT COSTS | 280 | 290 |
-| Thousand Sons | DAEMON PRINCE OF TZEENTCH WITH WINGS | 1 model | YOUR 1ST TO 2ND UNITS COST | 170 | 160 |
-| Black Templars | ASSAULT BRETHREN | Furious Assault (Upgrade) | ENHANCEMENTS | 10 | 15 |
-| Black Templars | ASSAULT BRETHREN | Imperium’s Sword | ENHANCEMENTS | 20 | 30 |
-| Blood Angels | ASSAULT BRETHREN | Furious Assault (Upgrade) | ENHANCEMENTS | 10 | 15 |
-| Blood Angels | ASSAULT BRETHREN | Imperium’s Sword | ENHANCEMENTS | 20 | 30 |
-| Dark Angels | ASSAULT BRETHREN | Furious Assault (Upgrade) | ENHANCEMENTS | 10 | 15 |
-| Dark Angels | ASSAULT BRETHREN | Imperium’s Sword | ENHANCEMENTS | 20 | 30 |
-| Deathwatch | ASSAULT BRETHREN | Furious Assault (Upgrade) | ENHANCEMENTS | 10 | 15 |
-| Deathwatch | ASSAULT BRETHREN | Imperium’s Sword | ENHANCEMENTS | 20 | 30 |
-| Space Wolves | ASSAULT BRETHREN | Furious Assault (Upgrade) | ENHANCEMENTS | 10 | 15 |
-| Space Wolves | ASSAULT BRETHREN | Imperium’s Sword | ENHANCEMENTS | 20 | 30 |
 
-Отдельный конфликт сопоставления Imperial Agents: две цены для одной ступени Sisters of Battle Immolator. Требуется проверить контекст обеих записей GW и тип выбора.
+GW разделяет две таблицы Sisters of Battle Immolator. За Imperial Agents применяется 100/110, эта таблица подготовлена. Для состава «Every model has the Imperium keyword» цены 115/125. В WarpHub требуется отдельная таблица стоимости для союзников. У Assault Brethren общие цены Furious Assault 15 и Imperium’s Sword 30 подтверждены на всех шести страницах и уже представлены общими записями.
+
+Repentia Squad: общая таблица 70/140 заменена на 70/150 для первых двух копий и 80/160 с третьей копии. Источник — страница очков Adepta Sororitas в MFM v1.7.
+
+Повторная сверка MFM v1.7 закрыла 65 строк цен с учётом общих инфолистов орденов. Полные таблицы сверены по размерам и ступеням. Цены дополнительных вариантов снаряжения требуют отдельного сопоставления с их опциями в приложении.
