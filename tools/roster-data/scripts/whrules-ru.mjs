@@ -167,16 +167,13 @@ const officialRu = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-v1.7-ru.json'),
 function applyOfficialRu(snap, faction, ru) {
   if (Number(snap.source.dataVersion) !== officialRu.baseDataVersion) return;
   for (const { army, kind, ids: [id, abilityId], en, text } of officialRu.items) {
-    if (army !== faction.id) continue;
-    const rule = kind === 'rules'
-      ? faction.rules?.[id]
-      : kind === 'datasheets'
-        ? faction.datasheets.find((d) => d.id === id)?.abilities.find((a) => a.name === abilityId)
-        : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);
+    if (army !== faction.id || kind === 'rules') continue;
+    const rule = kind === 'datasheets'
+      ? faction.datasheets.find((d) => d.id === id)?.abilities.find((a) => a.name === abilityId)
+      : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);
     if (!rule || enHash(rule.name, rule.text) !== en) continue;
     const translated = { text, src: 'warphub' };
-    if (kind === 'rules') ru.rules[id] = { ...ru.rules[id], ...translated };
-    else if (kind === 'datasheets') {
+    if (kind === 'datasheets') {
       const unit = (ru.datasheets[id] ??= {});
       const abilities = (unit.abilities ??= {});
       abilities[abilityId] = { ...abilities[abilityId], ...translated };
@@ -207,9 +204,19 @@ export function matchFaction(snap, faction) {
     armyRules.set(norm(x.en.armyRule.name), { name: x.faction.armyRuleNameRu ?? null, text: main });
     for (const sec of sections) if (!armyRules.has(norm(sec.en))) armyRules.set(norm(sec.en), { name: sec.ru, text: sec.text });
   }
+  const officialArmyRules = new Map(
+    Number(snap.source.dataVersion) === officialRu.baseDataVersion
+      ? officialRu.items.filter((item) => item.army === faction.id && item.kind === 'rules').map((item) => [item.ids[0], item])
+      : [],
+  );
   const ruleRu = (id) => {
     const r = faction.rules?.[id];
     const hit = r && armyRules.get(norm(r.name));
+    const official = officialArmyRules.get(id);
+    if (official && r && enHash(r.name, r.text) === official.en) {
+      ru.rules[id] = { ...hit, text: official.text, src: 'warphub' };
+      return true;
+    }
     if (hit) ru.rules[id] = hit;
     return !!hit;
   };
@@ -356,6 +363,7 @@ export function matchFaction(snap, faction) {
     count('armyRules', ok);
     if (!ok) out.missing.armyRules.push(faction.rules?.[id]?.name ?? id);
   }
+  for (const id of officialArmyRules.keys()) ruleRu(id);
   applyOfficialRu(snap, faction, ru);
   return out;
 }
