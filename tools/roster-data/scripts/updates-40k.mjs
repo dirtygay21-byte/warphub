@@ -136,6 +136,6 @@ export function repair40kData(dir, curated, { check = false, appliers, snapshotD
     if (!check) fs.writeFileSync(indexPath, indexAfter);
   }
   const lines = [...res.lines];
-  lines.push(res.applied.length ? `обновления 40K: ${res.applied.map((a) => `${a.id} (${a.source.site}, данные ${a.source.dataVersion}, MFM ${a.source.mfm}, ${a.source.date})`).join('; ')}` : 'обновления 40K (40k/curated.json → updates): не включены');
+  lines.push(res.applied.length ? `обновления 40K: ${res.applied.map((a) => `${a.id} (${a.source.site}, ${a.source.dataVersion ? `данные ${a.source.dataVersion}, ` : ''}MFM ${a.source.mfm}, ${a.source.date})`).join('; ')}` : 'обновления 40K (40k/curated.json → updates): не включены');
   return { changedFiles, lines };
 }

@@ -1,18 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { computeRoster, makeLookup } from '../../../client/src/features/roster/engine/compute';
 import { addUnit, duplicateUnit, newRoster, sanitizeRoster } from '../../../client/src/features/roster/engine/roster';
+// @ts-expect-error — .mjs без типов
+import { applyOfficial40kUpdates } from '../scripts/official-40k.mjs';
 import type { FactionData } from '../../../client/src/features/roster/engine/types';
 
 test('Marked Prey grants Warlord and Enhancement eligibility only to three selected War Dogs', () => {
-  const faction: FactionData = JSON.parse(readFileSync(new URL('../../../backend/roster-data/f/QT.json', import.meta.url), 'utf8'));
+  const factionsDir = new URL('../../../backend/roster-data/f/', import.meta.url);
+  const snapshotsDir = new URL('../40k/', import.meta.url);
+  const files: Record<string, FactionData> = Object.fromEntries(
+    readdirSync(factionsDir).filter((name) => name.endsWith('.json')).map(
+      (name) => [name, JSON.parse(readFileSync(new URL(name, factionsDir), 'utf8'))],
+    ),
+  );
+  const faction = structuredClone(files['QT.json']);
   const original = makeLookup(faction);
   const detachment = faction.detachments.find((d) => d.name === 'Houndpack Lance')!;
   const dog = faction.datasheets.find((d) => d.name === 'War Dog Brigand' && d.group === 'own')!;
   const enhancement = faction.enhancements.find((e) => e.detachment === detachment.id && e.name === 'Final Howl')!;
   const ref = 'gw:rule:strategic-commander';
-  const december = makeLookup({ ...faction, rules: { ...faction.rules, [ref]: { name: 'Strategic Commander', text: '' } } });
+  const { officialUpdates } = JSON.parse(readFileSync(new URL('curated.json', snapshotsDir), 'utf8'));
+  const config = { ...officialUpdates, enabled: true };
+  applyOfficial40kUpdates(files, config, fileURLToPath(snapshotsDir));
+  assert.equal(applyOfficial40kUpdates(files, config, fileURLToPath(snapshotsDir)).changed, 0);
+  assert(files['QT.json'].rules[ref]?.text);
+  const december = makeLookup(files['QT.json']);
   let roster = { ...newRoster(faction.id), detachmentIds: [detachment.id] };
   for (let i = 0; i < 4; i++) roster = addUnit(roster, dog);
   assert(!computeRoster(roster, original).issues.some((i) => i.code === 'houndpack-characters'));
