@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { computeRoster, makeLookup } from '../../../client/src/features/roster/engine/compute';
+import { nextPrices } from '../../../client/src/features/roster/engine/picker';
+import { addUnit, newRoster } from '../../../client/src/features/roster/engine/roster';
 // @ts-expect-error — .mjs без типов
 import { apply40kUpdates, checkWhrulesSnapshot, loadSnapshot, repair40kData } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — модуль .mjs без типов
@@ -153,6 +156,23 @@ test('GW MFM: пробное применение снимка, повторны
   const repentia = files['AS.json'].datasheets.find((unit: { name: string }) => unit.name === 'Repentia Squad');
   assert.deepEqual(repentia.costs.map((band: { from: number; to: number | null; options: { cost: number }[] }) =>
     [band.from, band.to, band.options.map((option) => option.cost)]), [[1, 2, [70, 150]], [3, null, [80, 160]]]);
+  const immolatorCosts = (army: string) => files[`${army}.json`].datasheets
+    .find((unit: { id: string }) => unit.id === '000003819').costs
+    .map((band: { options: { cost: number }[] }) => band.options[0].cost);
+  assert.deepEqual(immolatorCosts('AoI'), [100, 110]);
+  for (const army of ['AC', 'GK', 'AdM', 'AS', 'QI', 'TL', 'AM', 'SM']) {
+    assert.deepEqual(immolatorCosts(army), [115, 125], army);
+  }
+  for (const [army, first, fourth] of [['AoI', 100, 110], ['SM', 115, 125]] as const) {
+    const lookup = makeLookup(files[`${army}.json`]);
+    const transport = lookup.ds.get('000003819')!;
+    const roster = Array.from({ length: 4 }).reduce<ReturnType<typeof newRoster>>(
+      (current) => addUnit(current, transport), newRoster(army),
+    );
+    assert.deepEqual(computeRoster(roster, lookup).units.map((unit) => unit.base), [first, first, first, fourth]);
+    assert.equal(nextPrices(transport, 0, null)[0].cost, first);
+    assert.equal(nextPrices(transport, 3, null)[0].cost, fourth);
+  }
   assert.equal(run().changed, 0);
   assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
 
