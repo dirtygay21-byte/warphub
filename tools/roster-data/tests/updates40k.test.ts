@@ -185,6 +185,13 @@ test('GW MFM: пробное применение снимка, повторны
   assert.equal(translated.rules['whr:rule:cult-ambush'].src, 'warphub');
   const knights = matchFaction(russianSnapshot, files['QT.json']).ru;
   assert.match(knights.detachments['000000806'].rules['000000806:rule'].text, /все способности Dread/);
+  const markedPrey = knights.detachments['000001077'].rules['000001077:rule'].text;
+  assert.match(markedPrey, /до конца хода/);
+  assert.match(markedPrey, /выберите три юнита WAR DOG/);
+  const necrons = matchFaction(russianSnapshot, files['NEC.json']).ru;
+  for (const id of ['000000815', '000001128']) {
+    assert.match(necrons.detachments[id].rules[`${id}:rule`].text, /NEKROSOR AMMENTAR получают Strategic Commander/);
+  }
   const newer = { ...russianSnapshot, source: { ...russianSnapshot.source, dataVersion: 996 } };
   assert.notEqual(matchFaction(newer, files['GC.json']).ru.rules['whr:rule:cult-ambush']?.src, 'warphub');
   const sisters = files['AS.json'];
