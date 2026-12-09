@@ -187,6 +187,15 @@ test('GW MFM: пробное применение снимка, повторны
   assert.match(knights.detachments['000000806'].rules['000000806:rule'].text, /все способности Dread/);
   const newer = { ...russianSnapshot, source: { ...russianSnapshot.source, dataVersion: 996 } };
   assert.notEqual(matchFaction(newer, files['GC.json']).ru.rules['whr:rule:cult-ambush']?.src, 'warphub');
+  const sisters = files['AS.json'];
+  const canoness = sisters.datasheets.find((unit: { name: string }) => unit.name === 'Canoness');
+  const commander = 'gw:rule:strategic-commander';
+  assert.ok(canoness.abilities.some((ability: { ref?: string }) => ability.ref === commander));
+  assert.ok(sisters.armyRules.includes(commander));
+  assert.match(sisters.rules[commander].text, /WARLORD and has not been destroyed/);
+  assert.ok(!canoness.abilities.some((ability: { name: string }) => ability.name === 'Sacred Command'));
+  const leaderRu = matchFaction(russianSnapshot, sisters).ru.datasheets[canoness.id].abilities['Tactical Leader'];
+  assert.match(leaderRu.text, /Один раз за боевой раунд на армию.*1 CP/);
   assert.equal(run().changed, 0);
   assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
 

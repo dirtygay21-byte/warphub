@@ -170,11 +170,17 @@ function applyOfficialRu(snap, faction, ru) {
     if (army !== faction.id) continue;
     const rule = kind === 'rules'
       ? faction.rules?.[id]
-      : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);
+      : kind === 'datasheets'
+        ? faction.datasheets.find((d) => d.id === id)?.abilities.find((a) => a.name === abilityId)
+        : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);
     if (!rule || enHash(rule.name, rule.text) !== en) continue;
     const translated = { text, src: 'warphub' };
     if (kind === 'rules') ru.rules[id] = { ...ru.rules[id], ...translated };
-    else {
+    else if (kind === 'datasheets') {
+      const unit = (ru.datasheets[id] ??= {});
+      const abilities = (unit.abilities ??= {});
+      abilities[abilityId] = { ...abilities[abilityId], ...translated };
+    } else {
       const detachment = (ru.detachments[id] ??= {});
       const rules = (detachment.rules ??= {});
       rules[abilityId] = { ...rules[abilityId], ...translated };
