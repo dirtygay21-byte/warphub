@@ -1,0 +1,48 @@
+{
+  "baseDataVersion": 995,
+  "source": "https://40k-rules.warhammer-community.com/en/update-log",
+  "items": [
+    {
+      "army": "QT",
+      "kind": "detachments",
+      "ids": [
+        "000000806",
+        "000000806:rule"
+      ],
+      "en": "c9d8613d73",
+      "card": 203,
+      "text": "В начале первого боевого раунда все способности Dread становятся активными для вашей армии вместо выбора способностей по правилу Harbingers of Dread."
+    },
+    {
+      "army": "GC",
+      "kind": "detachments",
+      "ids": [
+        "000000886",
+        "000000886:rule"
+      ],
+      "en": "27bdd420f1",
+      "card": 264,
+      "text": "Добавьте 1 к броскам Charge дружественных юнитов ABERRANTS, BIOPHAGUS и PURESTRAIN GENESTEALERS. Когда такой юнит выбран для боя после Charge Move в этом ходу, его атаки ближнего боя получают [SUSTAINED HITS 1] до конца фазы."
+    },
+    {
+      "army": "GC",
+      "kind": "rules",
+      "ids": [
+        "whr:rule:cult-ambush"
+      ],
+      "en": "496113b303",
+      "card": 265,
+      "text": "Если фракция вашей армии — GENESTEALER CULTS, в начале битвы вы получаете очки Resurgence в зависимости от её масштаба:\n• Incursion — 6.\n• Strike Force — 10.\n• Onslaught — 14.\n\nКогда ваш юнит уничтожен и каждая его модель, кроме CHARACTER, имеет эту способность, вы можете потратить очки Resurgence по его Starting Strength (без присоединённых моделей CHARACTER):\n• Aberrants: 5 моделей — 3 очка, 10 — 6.\n• Acolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs: 5 моделей — 2 очка, 10 — 3.\n• Atalan Jackals: 5 моделей — 2 очка, 9 — 5, 10 — 5.\n• Neophyte Hybrids: 10 моделей — 2 очка, 20 — 5.\n• Purestrain Genestealers: 5 моделей — 2 очка, 10 — 5.\n\nЕсли вы потратили очки, добавьте в армию такой же новый юнит без моделей CHARACTER. Он находится в Cult Ambush, имеет полную численность Starting Strength и все раны, а его оружие [ONE SHOT] считается не использованным. Поставьте один маркер Cult Ambush в любом месте поля дальше 9″ по горизонтали от всех вражеских юнитов. Если такого места нет, маркер не выставляется."
+    },
+    {
+      "army": "GC",
+      "kind": "rules",
+      "ids": [
+        "whr:rule:units-in-cult-ambush"
+      ],
+      "en": "ce87532779",
+      "card": 266,
+      "text": "Cult Ambush — разновидность Strategic Reserves. Юниты в Cult Ambush нельзя выбирать целью стратагемы Rapid Ingress. Их можно выставить с помощью маркера Cult Ambush либо по правилам Strategic Reserves в последующий ход, включая ваш первый. В конце третьего боевого раунда они не уничтожаются автоматически."
+    }
+  ]
+}

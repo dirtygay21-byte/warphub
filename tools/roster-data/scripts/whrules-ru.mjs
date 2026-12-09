@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { CHAPTER_FACTIONS, slugify } from './whrules-map.mjs';
-import { mergeWarphub, readTranslation } from './ru-warphub-lib.mjs';
+import { enHash, mergeWarphub, readTranslation } from './ru-warphub-lib.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIR = path.join(ROOT, '40k');
@@ -161,6 +161,27 @@ export function stratagemText(s) {
  * Оверлей — по id приложения: rules (армейские правила и ссылки на них), datasheets (способности по английскому названию,
  * снаряжение, варианты, лидер, транспорт, повреждения), detachments (название и правила), stratagems, enhancements.
  */
+const officialRu = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-v1.7-ru.json'), 'utf8'));
+
+/** Перевод декабрьских правок для базы 995, только если в инфолисте уже стоит новый английский текст. */
+function applyOfficialRu(snap, faction, ru) {
+  if (Number(snap.source.dataVersion) !== officialRu.baseDataVersion) return;
+  for (const { army, kind, ids: [id, abilityId], en, text } of officialRu.items) {
+    if (army !== faction.id) continue;
+    const rule = kind === 'rules'
+      ? faction.rules?.[id]
+      : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);
+    if (!rule || enHash(rule.name, rule.text) !== en) continue;
+    const translated = { text, src: 'warphub' };
+    if (kind === 'rules') ru.rules[id] = { ...ru.rules[id], ...translated };
+    else {
+      const detachment = (ru.detachments[id] ??= {});
+      const rules = (detachment.rules ??= {});
+      rules[abilityId] = { ...rules[abilityId], ...translated };
+    }
+  }
+}
+
 export function matchFaction(snap, faction) {
   const site = (slug) => snap.factions[slug] ?? null;
   const own = site(slugify(faction.name));
@@ -329,6 +350,7 @@ export function matchFaction(snap, faction) {
     count('armyRules', ok);
     if (!ok) out.missing.armyRules.push(faction.rules?.[id]?.name ?? id);
   }
+  applyOfficialRu(snap, faction, ru);
   return out;
 }
 

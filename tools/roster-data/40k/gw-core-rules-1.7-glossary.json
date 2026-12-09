@@ -32,6 +32,16 @@
       "term": "Desperate Escape",
       "text": "Режим отступления (09.07). Сделайте по одному hazard roll за каждую модель. Модели могут проходить сквозь врагов. После манёвра юнит делает battle-shock roll, если ещё не находится под боевым шоком. Если способность позволяет проходить сквозь модели всех типов, для прохода сквозь врагов этот режим не требуется (09.07.02).",
       "textEn": "A Fall-Back mode (09.07). Make one hazard roll per model. The models may move through enemies. After the move, the unit makes a battle-shock roll if it is not already battle-shocked. A unit that can move through all types of models does not need this mode to pass through enemies (09.07.02)."
+    },
+    "ongoing-consolidation": {
+      "term": "Ongoing Consolidation",
+      "text": "Консолидация уже связанного боем юнита (§12.08). Выберите все вражеские юниты, с которыми он связан. Каждая модель, начавшая манёвр связанной с вражеским юнитом, должна сохранить связь с этим юнитом после манёвра.",
+      "textEn": "Consolidation for a unit already engaged (§12.08). Select every enemy unit it is engaged with. Each model that began the move engaged with an enemy unit must remain engaged with that enemy unit."
+    },
+    "engaging-consolidation": {
+      "term": "Engaging Consolidation",
+      "text": "Консолидация несвязанного боем юнита, если в пределах 3″ есть враги (§12.08). Выберите хотя бы один из этих отрядов. После манёвра ваш юнит должен быть связан со всеми выбранными отрядами. Противник по очереди выбирает каждый связанный с ним вражеский юнит, который ещё не выбирался для боя в этой фазе. При выборе такой юнит получает право сражаться и сражается (§12.04).",
+      "textEn": "Consolidation for an unengaged unit with enemy units within 3″ (§12.08). Select one or more of those enemy units. End the move engaged with all of them. The opponent selects each enemy unit engaged with yours that has not been selected to fight this phase, one at a time. When selected, each becomes eligible to fight and fights (§12.04)."
     }
   }
 }

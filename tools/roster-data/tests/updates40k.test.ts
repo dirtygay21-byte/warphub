@@ -14,6 +14,8 @@ import { addUnit, newRoster } from '../../../client/src/features/roster/engine/r
 import { apply40kUpdates, checkWhrulesSnapshot, loadSnapshot, repair40kData } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — модуль .mjs без типов
 import { WHRULES_APPLIERS } from '../scripts/whrules-points.mjs';
+// @ts-expect-error — модуль .mjs без типов
+import { latestRuSnapshot, matchFaction } from '../scripts/whrules-ru.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..', '..', '..');
 const DATA = path.join(ROOT, 'backend', 'roster-data');
@@ -152,6 +154,9 @@ test('GW MFM: пробное применение снимка, повторны
   const files = loadFiles();
   const index = {};
   const run = () => apply40kUpdates(files, index, { officialUpdates: config }, { snapshotDir });
+  const { snap: russianSnapshot } = latestRuSnapshot();
+  const previousRu = matchFaction(russianSnapshot, files['GC.json']).ru;
+  assert.notEqual(previousRu.rules['whr:rule:units-in-cult-ambush']?.src, 'warphub');
   assert.equal(run().changed, snapshot.items.length);
   const repentia = files['AS.json'].datasheets.find((unit: { name: string }) => unit.name === 'Repentia Squad');
   assert.deepEqual(repentia.costs.map((band: { from: number; to: number | null; options: { cost: number }[] }) =>
@@ -173,6 +178,15 @@ test('GW MFM: пробное применение снимка, повторны
     assert.equal(nextPrices(transport, 0, null)[0].cost, first);
     assert.equal(nextPrices(transport, 3, null)[0].cost, fourth);
   }
+  const translated = matchFaction(russianSnapshot, files['GC.json']).ru;
+  assert.match(translated.rules['whr:rule:units-in-cult-ambush'].text, /включая ваш первый/);
+  assert.match(translated.rules['whr:rule:cult-ambush'].text, /9 — 5, 10 — 5/);
+  assert.match(translated.detachments['000000886'].rules['000000886:rule'].text, /SUSTAINED HITS 1/);
+  assert.equal(translated.rules['whr:rule:cult-ambush'].src, 'warphub');
+  const knights = matchFaction(russianSnapshot, files['QT.json']).ru;
+  assert.match(knights.detachments['000000806'].rules['000000806:rule'].text, /все способности Dread/);
+  const newer = { ...russianSnapshot, source: { ...russianSnapshot.source, dataVersion: 996 } };
+  assert.notEqual(matchFaction(newer, files['GC.json']).ru.rules['whr:rule:cult-ambush']?.src, 'warphub');
   assert.equal(run().changed, 0);
   assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
 
