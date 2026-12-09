@@ -397,6 +397,7 @@ export function MapPanel({ layout, dep, letter, className }: { layout: BfLayout;
 
 /** Источник геометрии раскладок — под картой на обоих экранах. */
 export function MapCredit({ data }: { data: BattlefieldData }) {
+  const companion = data.source.eventCompanion;
   return (
     <p className="mt-6 text-center text-[12px] leading-relaxed text-fg-3">
       {tx('Раскладки Chapter Approved 2026–27 (Games Workshop), перерисованы по размерам.', 'Chapter Approved 2026–27 layouts (Games Workshop), redrawn to scale.')}
@@ -406,6 +407,15 @@ export function MapCredit({ data }: { data: BattlefieldData }) {
         {data.source.credit}
       </button>{' '}
       v{data.source.version} (CC BY 4.0)
+      {companion && (
+        <>
+          <br />
+          Event Companion v{companion.version} ·{' '}
+          <button type="button" className="font-semibold text-fg-3 underline" onClick={() => openExternal(companion.reference)}>
+            Rapid Ingress
+          </button>
+        </>
+      )}
     </p>
   );
 }

@@ -56,13 +56,31 @@ test('территория атакующего содержит его зону
   }
 });
 
-test('Event Companion 1.4: все 45 страниц сопоставлены, 26 схем помечены для переноса геометрии', () => {
+test('Event Companion 1.4: все 45 страниц сопоставлены, 26 схем используют декабрьскую геометрию', () => {
   const entries = bf.layouts.map((layout: { eventCompanion: {
     page: number; url: string; version: string; geometryPending: boolean;
   } }) => layout.eventCompanion);
   assert.deepEqual(entries.map((entry: { page: number }) => entry.page).sort((a: number, b: number) => a - b),
     Array.from({ length: 45 }, (_, i) => i + 9));
-  assert.equal(entries.filter((entry: { geometryPending: boolean }) => entry.geometryPending).length, 26);
+  assert.equal(entries.filter((entry: { geometryPending: boolean }) => entry.geometryPending).length, 0);
   assert.ok(entries.every((entry: { url: string; version: string }) =>
     entry.version === '1.4' && entry.url.startsWith('https://assets.warhammer-community.com/')));
+});
+
+
+test('декабрьские схемы сохраняют общий формат террейна, целей и направляющих', () => {
+  const layouts = bf.layouts.filter((layout: { deployment: string }) => layout.deployment.startsWith('ec14-'));
+  assert.equal(layouts.length, 26);
+  for (const layout of layouts) {
+    assert.equal(layout.deployment, `ec14-${layout.id}`);
+    assert.ok(dep(layout.deployment));
+    assert.equal(layout.pieces.filter((piece: { kind: string }) => piece.kind === 'area').length, 16, layout.id);
+    for (const piece of layout.pieces) {
+      assert.ok(piece.poly.length >= 3, layout.id);
+      for (const [x, y] of piece.poly as Pt[]) assert.ok(x >= 0 && x <= 60 && y >= 0 && y <= 44, layout.id);
+    }
+    assert.ok(layout.guides.length > 0, layout.id);
+    for (const guide of layout.guides) assert.equal(layout.pieces[guide.piece]?.kind, 'area', layout.id);
+    assert.equal(layout.objectives.filter((o: { role: string }) => o.role === 'home').length, 2, layout.id);
+  }
 });

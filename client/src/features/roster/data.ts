@@ -83,7 +83,7 @@ export interface BfDeployment {
   territories: { player: 'attacker' | 'defender'; poly: Pt[] }[];
 }
 export interface BattlefieldData {
-  source: { name: string; version: string; credit: string; url: string; license: string; changes: string };
+  source: { name: string; version: string; credit: string; url: string; license: string; changes: string; eventCompanion?: { version: string; reference: string } };
   board: { width: number; height: number };
   dispositions: { id: string; name: string; nameRu: string }[];
   missions: Record<string, string>;
