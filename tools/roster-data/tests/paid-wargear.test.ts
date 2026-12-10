@@ -16,8 +16,12 @@ import { loadSnapshot } from '../scripts/updates-40k.mjs';
 import { ARMIES, compareArmy, wargearKey } from '../scripts/whrules-compare.mjs';
 // @ts-expect-error — .mjs без типов
 import { loadRoster } from '../scripts/whrules-wargear.mjs';
+// @ts-expect-error — .mjs без типов
+import { beforeMfm17 } from '../scripts/baseline-40k.mjs';
 
 const dataDir = path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data', 'f');
+const index = JSON.parse(fs.readFileSync(path.join(dataDir, '..', 'index.json'), 'utf8'));
+const mfm17 = index.updates?.some((u: { id: string }) => u.id === 'gw-mfm-1.7');
 const load = (id: string): FactionData => JSON.parse(fs.readFileSync(path.join(dataDir, id + '.json'), 'utf8'));
 const F: Record<string, FactionData> = {};
 const fac = (id: string) => (F[id] ??= load(id));
@@ -35,8 +39,8 @@ const pick = (o: ParsedOption, to: string, n: number) => ({ [o.key]: o.choices.m
 const priceOf = (ds: Datasheet, label: string) => ds.costs[0]!.wargear.find((w) => w.label === label)!.cost;
 
 /** Ростер из copies копий инфолиста; patch — для последней копии. */
-function build(f: string, ds: Datasheet, patch: Partial<RosterUnit> = {}, copies = 1) {
-  const L = makeLookup(fac(f));
+function build(f: string, ds: Datasheet, patch: Partial<RosterUnit> = {}, copies = 1, faction = fac(f)) {
+  const L = makeLookup(faction);
   let r: Roster = newRoster(f);
   for (let i = 0; i < copies; i++) r = addUnit(r, ds);
   r = updateUnit(r, r.units[copies - 1]!.uid, patch);
@@ -65,11 +69,11 @@ test('Ravager: 3 dark lance — 110 + 15; две заменены на disintegr
   assert.equal(build('DRU', ds, { picks: pick(opt(ds, 'Disintegrator cannon'), 'Disintegrator cannon', 2) }).last.total, 115);
 });
 
-test('Shield-Captain: Praesidium Shield в стандартном снаряжении (+25 на каждой копии); Castellan Axe снимает щит и доплату', () => {
+test('Shield-Captain: Praesidium Shield в стандартном снаряжении (доплата по версии MFM); Castellan Axe снимает щит и доплату', () => {
   const ds = sheet('AC', 'Shield-Captain');
   const a = build('AC', ds);
   assert.equal(a.last.loadout['Praesidium Shield'], 1);
-  assert.equal(extra(a.last), 25);
+  assert.equal(extra(a.last), mfm17 ? 35 : 25);
   const b = build('AC', ds, { picks: pick(opt(ds, 'Castellan Axe'), 'Castellan Axe', 1) });
   assert.deepEqual(b.last.loadoutInfo.problems, [], 'щит есть в снаряжении — замена законна');
   assert.equal(extra(b.last), 0);
@@ -198,10 +202,10 @@ const itemsOf = (o: SiteOpt): [number, number][] => {
   if (Array.isArray(t[0]) && Array.isArray((t[0] as unknown[])[0])) t = t[0];
   return (t as [number, number?][]).map(([i, q]) => [i, q || 1]);
 };
-const pairs = () => {
+const pairs = (factionFor = fac) => {
   const out: { army: string; ds: Datasheet; unit: SiteUnit }[] = [];
   for (const [army, slugs] of Object.entries(ARMIES as Record<string, string[]>)) {
-    const f = fac(army);
+    const f = factionFor(army);
     for (const p of compareArmy(f, POINTS, slugs).pairs as { id: string; siteFaction: string; siteId: string }[]) {
       const unit = (ROSTER.factions[p.siteFaction]?.units as SiteUnit[] | undefined)?.find((u) => u.id === p.siteId);
       const ds = f.datasheets.find((d) => d.id === p.id && d.group === 'own' && d.faction === f.id);
@@ -211,11 +215,15 @@ const pairs = () => {
   return out;
 };
 
+const october = beforeMfm17();
+assert.ok(october, 'Missing the MFM 1.6 Git fixture');
+const historicalFaction = (id: string): FactionData => october.files[`${id}.json`];
+
 test('сверка с конструктором сайта: каждый вариант с очками даёт ту же доплату (цены предметов + paidDefaults)', () => {
   const name = (i: number) => ROSTER.items[i] as string;
   let checked = 0;
   const bad: string[] = [];
-  for (const { army, ds, unit } of pairs()) {
+  for (const { army, ds, unit } of pairs(historicalFaction)) {
     const priced = (unit.gear ?? []).some((g) => g.o.some((o) => o[1])) || !!unit.dw?.length;
     if (!priced) continue;
     assert.equal(!!ds.paidDefaults, !!unit.dw?.some(([, p]) => p > 0), `${army}/${ds.name}: paidDefaults`);
@@ -240,12 +248,12 @@ test('сверка с конструктором сайта: каждый вар
 test('сверка с конструктором сайта: стандартное снаряжение юнитов с paidDefaults стоит столько же (1-я копия)', () => {
   const bad: string[] = [];
   let n = 0;
-  for (const { army, ds, unit } of pairs()) {
+  for (const { army, ds, unit } of pairs(historicalFaction)) {
     if (!unit.dw?.length) continue;
     const size = unit.sizes.find((s) => s.default) ?? unit.sizes[0]!;
     const per = new Map((size.comp ?? [[0, size.per[0]!]]).map(([m, c]) => [m, c]));
     const site = unit.dw.reduce((s, [m, pts]) => s + pts * (per.get(m) ?? 0), 0);
-    const c = build(army, ds).last;
+    const c = build(army, ds, {}, 1, historicalFaction(army)).last;
     n++;
     if (c.extras !== site) bad.push(`${army}/${ds.name}: сайт +${site}, у нас +${c.extras}`);
   }

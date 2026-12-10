@@ -8,16 +8,16 @@ import { computeRoster, makeLookup } from '../../../client/src/features/roster/e
 import { addUnit, newRoster } from '../../../client/src/features/roster/engine/roster';
 import type { DataIndex, FactionData } from '../../../client/src/features/roster/engine/types';
 // @ts-expect-error — .mjs без типов
-import { BEFORE_POINTS, data40kAt } from '../scripts/baseline-40k.mjs';
+import { BEFORE_POINTS, beforeMfm17, data40kAt } from '../scripts/baseline-40k.mjs';
 // @ts-expect-error — .mjs без типов
 import { loadSnapshot } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — .mjs без типов
 import { placeWargear, planPoints, rebuildCosts, siteWargear } from '../scripts/whrules-points.mjs';
 
-const DATA = path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data');
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
-const NAMES = fs.readdirSync(path.join(DATA, 'f')).filter((f) => f.endsWith('.json')).sort();
-const NOW: Record<string, FactionData> = Object.fromEntries(NAMES.map((f) => [f, readJson(path.join(DATA, 'f', f))]));
+const october = beforeMfm17();
+assert.ok(october, 'Missing the MFM 1.6 Git fixture');
+const NOW: Record<string, FactionData> = october.files;
 const SNAP = loadSnapshot('whrules-995.json');
 const curated = readJson(path.join(import.meta.dirname, '..', '40k', 'curated.json'));
 const U = curated.updates.items.find((u: { id: string }) => u.id === 'whrules-995-points');
@@ -59,7 +59,7 @@ test('siteWargear: название предмета наше, если он т�
 
 // ---------- применённое обновление ----------
 
-test('обновление применено целиком: план по текущим данным пуст (Custodes — после полной конвертации P1-T4)', () => {
+test('обновление применено целиком: план по данным MFM 1.6 пуст (Custodes — после полной конвертации P1-T4)', () => {
   const plan = planPoints(structuredClone(NOW), SNAP, U);
   assert.deepEqual([plan.units.length, plan.detachments.length, plan.enhancements.length, plan.skipped.length], [0, 0, 0, 0]);
   assert.equal(U.only, undefined);
@@ -105,7 +105,7 @@ test('платное снаряжение у своих юнитов — во в
 TB('сохранённые ростеры не теряют выбор: подписи размеров прежние (кроме 8 юнитов Custodes — новый состав, предупреждение в ростере), снаряжение убрано только у известных предметов', () => {
   const lost: string[] = [];
   const removed = new Set<string>();
-  for (const f of NAMES) {
+  for (const f of Object.keys(NOW)) {
     const before = new Map(BEFORE.files[f].datasheets.map((d: { id: string; group: string }) => [`${d.group}|${d.id}`, d]));
     for (const d of NOW[f].datasheets) {
       const b = before.get(`${d.group}|${d.id}`) as { costs: Band[] } | undefined;
@@ -123,7 +123,7 @@ TB('сохранённые ростеры не теряют выбор: подп
 
 TB('итог ростера меняется ровно на изменение цены (Orks: 10 Boyz 90 → 85), выбранный размер сохраняется', () => {
   const lookupOf = (files: Record<string, FactionData>, idx: DataIndex) => makeLookup(files['ORK.json'], idx);
-  const idx = readJson(path.join(DATA, 'index.json')) as DataIndex;
+  const idx = october.index as DataIndex;
   const build = (files: Record<string, FactionData>) => {
     const L = lookupOf(files, idx);
     let r = newRoster('ORK', 'strike', 'test');

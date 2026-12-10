@@ -9,11 +9,10 @@ import path from 'node:path';
 import { checkWhrulesSnapshot, loadSnapshot } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — .mjs без типов
 // @ts-expect-error — .mjs без типов
-import { BEFORE_POINTS, data40kAt } from '../scripts/baseline-40k.mjs';
+import { BEFORE_POINTS, beforeMfm17, data40kAt } from '../scripts/baseline-40k.mjs';
 // @ts-expect-error — .mjs без типов
 import { ARMIES, bareSlug, buildReport, compareArmy, compareDetachments, compareWargear, costDiff, costKey, siteCosts, wargearKey } from '../scripts/whrules-compare.mjs';
 
-const DATA = path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data');
 const SNAP = loadSnapshot('whrules-995.json');
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
@@ -154,9 +153,9 @@ test('compareDetachments: DP, пропавшие (кроме помеченны�
 
 // ---------- отчёт по данным приложения ----------
 
-const index = readJson(path.join(DATA, 'index.json'));
-const files = Object.fromEntries(fs.readdirSync(path.join(DATA, 'f')).filter((f) => f.endsWith('.json')).map((f) => [f, readJson(path.join(DATA, 'f', f))]));
-const NOW = buildReport(files, index, SNAP, 'whrules-995.json');
+const october = beforeMfm17();
+assert.ok(october, 'Missing the MFM 1.6 Git fixture');
+const NOW = buildReport(october.files, october.index, SNAP, 'whrules-995.json');
 // отчёт P1-T2 — по данным до обновления whrules-995-points (история git); без git эти проверки пропускаются
 const BEFORE = data40kAt(BEFORE_POINTS.rev);
 const REP = BEFORE ? buildReport(BEFORE.files, BEFORE.index, SNAP, 'whrules-995.json') : null;
@@ -204,7 +203,7 @@ TB('отчёт свежести (до P1-T3): снаряжение — верс�
   assert.deepEqual(REP.armies.TAU.datasheets.addons, { same: 1, changed: [] });
 });
 
-test('отчёт свежести по текущим данным (после P1-T3 и P1-T4): в обновлённом объёме расхождений нет', () => {
+test('исторический отчёт свежести MFM 1.6 (после P1-T3 и P1-T4): в обновлённом объёме расхождений нет', () => {
   for (const [id, a] of Object.entries(NOW.armies) as [string, { summary: Record<string, Record<string, number>> }][]) {
     const s = a.summary;
     assert.equal(s.datasheets.points + s.datasheets.tiers + s.datasheets.sizes + s.datasheets.legends, 0, `${id}: цены отряда`);
