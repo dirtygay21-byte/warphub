@@ -38,3 +38,6 @@ export function data40kAt(rev, dir = BASELINE.dir) {
 }
 /** { files: { "<id>.json": данные }, index } или null. */
 export const baseline40k = () => data40kAt(BASELINE.rev);
+
+/** Последний набор до включения официального MFM 1.7. */
+export const beforeMfm17 = () => data40kAt('e92afe6414c795e6ae85e766825a587be739050d');

@@ -1,21 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { computeRoster, makeLookup } from '../../../client/src/features/roster/engine/compute';
 import { addUnit, duplicateUnit, newRoster, sanitizeRoster } from '../../../client/src/features/roster/engine/roster';
 // @ts-expect-error — .mjs без типов
 import { applyOfficial40kUpdates } from '../scripts/official-40k.mjs';
+// @ts-expect-error — модуль .mjs без типов
+import { beforeMfm17 } from '../scripts/baseline-40k.mjs';
 import type { FactionData } from '../../../client/src/features/roster/engine/types';
 
 test('Marked Prey grants Warlord and Enhancement eligibility only to three selected War Dogs', () => {
-  const factionsDir = new URL('../../../backend/roster-data/f/', import.meta.url);
   const snapshotsDir = new URL('../40k/', import.meta.url);
-  const files: Record<string, FactionData> = Object.fromEntries(
-    readdirSync(factionsDir).filter((name) => name.endsWith('.json')).map(
-      (name) => [name, JSON.parse(readFileSync(new URL(name, factionsDir), 'utf8'))],
-    ),
-  );
+  const baseline = beforeMfm17();
+  assert.ok(baseline, 'Missing the pre-MFM 1.7 Git fixture');
+  const files: Record<string, FactionData> = structuredClone(baseline.files);
   const faction = structuredClone(files['QT.json']);
   const original = makeLookup(faction);
   const detachment = faction.detachments.find((d) => d.name === 'Houndpack Lance')!;

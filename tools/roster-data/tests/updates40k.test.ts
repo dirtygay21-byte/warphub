@@ -16,6 +16,8 @@ import { apply40kUpdates, checkWhrulesSnapshot, loadSnapshot, repair40kData } fr
 import { WHRULES_APPLIERS } from '../scripts/whrules-points.mjs';
 // @ts-expect-error — модуль .mjs без типов
 import { latestRuSnapshot, matchFaction } from '../scripts/whrules-ru.mjs';
+// @ts-expect-error — модуль .mjs без типов
+import { beforeMfm17 } from '../scripts/baseline-40k.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..', '..', '..');
 const DATA = path.join(ROOT, 'backend', 'roster-data');
@@ -70,7 +72,12 @@ test('включённые обновления whrules-981, whrules-995-custode
     assert.deepEqual(res.changedFiles, []);
     assert.deepEqual(snapshotOf(dir), before);
     // все включённые обновления curated, по порядку (07.11.2026: + полные конвертации фракций из wh-rules 995)
-    assert.deepEqual(JSON.parse(before['index.json']).updates.map((u: { id: string }) => u.id), curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id));
+    const expected = curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id);
+    if (curated.officialUpdates?.enabled) {
+      const snapshot = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '40k', curated.officialUpdates.snapshot), 'utf8'));
+      expected.push(`gw-mfm-${snapshot.source.mfm}`);
+    }
+    assert.deepEqual(JSON.parse(before['index.json']).updates.map((u: { id: string }) => u.id), expected);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -148,9 +155,9 @@ test('GW MFM: пробное применение снимка, повторны
   const snapshotDir = path.join(import.meta.dirname, '..', '40k');
   const config = { ...curated.officialUpdates, enabled: true };
   const snapshot = JSON.parse(fs.readFileSync(path.join(snapshotDir, config.snapshot), 'utf8'));
-  const loadFiles = () => Object.fromEntries(fs.readdirSync(path.join(DATA, 'f')).map(file => [
-    file, JSON.parse(fs.readFileSync(path.join(DATA, 'f', file), 'utf8')),
-  ]));
+  const baseline = beforeMfm17();
+  assert.ok(baseline, 'Missing the pre-MFM 1.7 Git fixture');
+  const loadFiles = () => structuredClone(baseline.files);
   const files = loadFiles();
   const index = {};
   const run = () => apply40kUpdates(files, index, { officialUpdates: config }, { snapshotDir });
