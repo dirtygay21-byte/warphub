@@ -166,7 +166,7 @@ const officialRu = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-v1.7-ru.json'),
 /** Перевод декабрьских правок для базы 995, только если в инфолисте уже стоит новый английский текст. */
 function applyOfficialRu(snap, faction, ru) {
   if (Number(snap.source.dataVersion) !== officialRu.baseDataVersion) return;
-  for (const { army, kind, ids: [id, abilityId], en, text } of officialRu.items) {
+  for (const { army, kind, ids: [id, abilityId], en, text, name } of officialRu.items) {
     if (army !== faction.id || kind === 'rules') continue;
     if (kind === 'transport') {
       const unit = faction.datasheets.find((d) => d.id === id);
@@ -177,10 +177,10 @@ function applyOfficialRu(snap, faction, ru) {
       }
       continue;
     }
-    if (kind === 'enhancements') {
-      const enhancement = faction.enhancements.find((e) => e.id === id);
-      if (enhancement && enHash(enhancement.name, enhancement.text) === en) {
-        ru.enhancements[id] = { ...ru.enhancements[id], text, src: 'warphub' };
+    if (kind === 'enhancements' || kind === 'stratagems') {
+      const rule = faction[kind].find((item) => item.id === id);
+      if (rule && enHash(rule.name, rule.text) === en) {
+        ru[kind][id] = { ...ru[kind][id], ...(name ? { name } : {}), text, src: 'warphub' };
       }
       continue;
     }

@@ -4,7 +4,7 @@ import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { factionColor } from './common/factionColors';
 import { loadFaction } from '../data';
-import { availableDetachments, computeRoster, makeLookup, roleGroup, type ComputedRoster, type ComputedUnit, type DataLookup } from '../engine/compute';
+import { availableDetachments, chapterGrant, computeRoster, makeLookup, roleGroup, type ComputedRoster, type ComputedUnit, type DataLookup } from '../engine/compute';
 import { BATTLE_SIZES, BATTLE_SIZE_ORDER } from '../engine/rules';
 import { legacyIds, migrateRoster } from '../engine/migrate';
 import { addUnit, duplicateRoster, duplicateUnit, removeUnit, touch, updateUnit } from '../engine/roster';
@@ -181,7 +181,7 @@ function Editor({
   const grouped = GROUPS.map((g) => ({ ...g, list: topLevel.filter((c) => roleGroup(c) === g.key) })).filter((g) => g.list.length);
 
   const add = (ds: Datasheet) => {
-    const next = addUnit(roster, ds);
+    const next = addUnit(roster, ds, !chapterGrant(ds, cr.detachments)?.grant.noWarlord);
     onChange(next);
     haptic.ok();
     setFlash(ds.name);

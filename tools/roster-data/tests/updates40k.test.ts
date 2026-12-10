@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { computeRoster, makeLookup } from '../../../client/src/features/roster/engine/compute';
+import { inPhase, inTurn } from '../../../client/src/features/roster/engine/battlesheet';
 import { nextPrices } from '../../../client/src/features/roster/engine/picker';
 import { addUnit, newRoster } from '../../../client/src/features/roster/engine/roster';
 // @ts-expect-error — .mjs без типов
@@ -202,6 +203,40 @@ test('GW MFM: пробное применение снимка, повторны
   assert.deepEqual(ghostglaive.profiles.map((profile: { name: string; A: string }) => [profile.name, profile.A]),
     [['Titanic ghostglaive', '8']]);
   assert.deepEqual(findUnit('CSM', 'Knight Desecrator').weapons, findUnit('QT', 'Knight Desecrator').weapons);
+  const stratagem = (army: string, id: string) => files[`${army}.json`].stratagems
+    .find((st: { id: string }) => st.id === id);
+  const subs = stratagem('TYR', '000008422007');
+  assert.equal(subs.name, 'SUBDERMAL CYSTS');
+  assert.equal(subs.cp, '2');
+  assert.equal(inPhase(subs, 'Charge'), false);
+  assert.equal(inPhase(subs, 'Shooting') && inPhase(subs, 'Fight') && inTurn(subs, 'opp'), true);
+  assert.equal(stratagem('AE', '000009920005').cp, '1');
+  const dispersed = stratagem('LoV', '000010440007');
+  assert.equal(inTurn(dispersed, 'mine'), true);
+  assert.equal(inTurn(dispersed, 'opp'), false);
+  assert.ok(findUnit('LoV', 'Hekaton Land Fortress').stratagems.includes(dispersed.id));
+  assert.ok(!findUnit('LoV', 'Arkanyst Evaluator').stratagems.includes('000010452002'));
+  assert.ok(findUnit('LoV', 'Brôkhyr Iron-master').stratagems.includes('000010452003'));
+  const sm = makeLookup(files['SM.json']);
+  const support = 'whr:deathwatch:det:deathwatch-support';
+  const raven = sm.faction.detachments.find((d) => d.name === 'Shadowmark Talon')!;
+  const dw = { ...newRoster('SM'), detachmentIds: [raven.id, support] };
+  const shaan = findUnit('SM', 'Aethon Shaan');
+  const fortis = findUnit('SM', 'Fortis Kill Team');
+  const watch = findUnit('SM', 'Watch Master');
+  const roster = addUnit(addUnit(addUnit(dw, shaan), fortis), watch);
+  const supported = computeRoster(roster, sm);
+  assert.equal(supported.chapter, 'Raven Guard');
+  assert.equal(supported.units[1].grant?.detachment.id, support);
+  assert.equal(supported.units[2].grant?.detachment.id, support);
+  assert.ok(!supported.issues.some((issue) => ['chapter', 'det-chapter', 'grant-units'].includes(issue.code)));
+  const extra = addUnit(roster, findUnit('SM', 'Spectrus Kill Team'));
+  assert.ok(computeRoster(extra, sm).issues.some((issue) => issue.code === 'grant-units'));
+  assert.ok(computeRoster({ ...roster, warlordUid: roster.units[2].uid }, sm).issues.some((issue) => issue.code === 'warlord-grant'));
+  const senses = files['TYR.json'].enhancements.find((e: { name: string }) => e.name === 'Enhanced Senses');
+  assert.equal(senses.upgrade, true);
+  assert.ok(carnifex.enhancements.includes(senses.id));
+  assert.ok(!findUnit('TYR', 'Hive Tyrant').enhancements.includes(senses.id));
   const translated = matchFaction(russianSnapshot, files['GC.json']).ru;
   assert.match(translated.rules['whr:rule:units-in-cult-ambush'].text, /включая ваш первый/);
   assert.match(translated.rules['whr:rule:cult-ambush'].text, /9 — 5, 10 — 5/);

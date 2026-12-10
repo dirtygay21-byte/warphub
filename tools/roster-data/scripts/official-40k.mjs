@@ -14,7 +14,7 @@ const isCostTable = (bands) => Array.isArray(bands) && bands.length > 0 && bands
     Array.isArray(band.wargear) && band.wargear.every(isPricedItem);
 });
 const COST_FIELDS = ['cost', 'dp'];
-const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D', 'inv', 'transport', 'restriction'];
+const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D', 'inv', 'transport', 'restriction', 'name', 'phase', 'turn', 'cp', 'tag'];
 function validValue(field, value) {
   if (field === 'costs') return isCostTable(value);
   if (field === 'abilities') return Array.isArray(value) && value.every((ability) =>
@@ -26,7 +26,16 @@ function validValue(field, value) {
   if (field === 'profiles') return Array.isArray(value) && value.length > 0 &&
     value.every((profile) => ['name', 'range', 'A', 'skill', 'S', 'AP', 'D', 'keywords'].every((key) =>
       validValue(key === 'name' ? 'text' : key, profile?.[key])) && ['Melee', 'Ranged'].includes(profile.type));
-  if (field === 'armyRules') return Array.isArray(value) &&
+  if (field === 'chapter') return value === null || validValue('text', value);
+  if (field === 'upgrade') return typeof value === 'boolean';
+  if (field === 'grants') return Array.isArray(value) && value.every((grant) =>
+    Array.isArray(grant.names) && Array.isArray(grant.keywords) && Array.isArray(grant.exclude) &&
+    (grant.caps === null || (Array.isArray(grant.caps) && grant.caps.length === 3 && grant.caps.every(isCost))) &&
+    (grant.noWarlord === null || validValue('text', grant.noWarlord)) &&
+    (grant.warlordMust === null || validValue('text', grant.warlordMust)) &&
+    (grant.maxUnits === undefined || (Number.isSafeInteger(grant.maxUnits) && grant.maxUnits > 0)) &&
+    (grant.chapterException === undefined || typeof grant.chapterException === 'boolean'));
+  if (field === 'armyRules' || field === 'stratagems' || field === 'enhancements') return Array.isArray(value) &&
     value.every((id) => typeof id === 'string' && id.length > 0) && new Set(value).size === value.length;
   if (COST_FIELDS.includes(field)) return isCost(value);
   return TEXT_FIELDS.includes(field) && typeof value === 'string' && value.trim().length > 0;

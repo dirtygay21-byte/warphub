@@ -20,7 +20,7 @@ test('December translations match the staged English texts and resolve army-rule
 
   const { snap } = latestRuSnapshot();
   const overlays = new Map();
-  for (const { army, kind, ids: [id, ability], text } of items) {
+  for (const { army, kind, ids: [id, ability], text, name } of items) {
     const faction = files[`${army}.json`];
     if (!overlays.has(army)) overlays.set(army, matchFaction(snap, faction));
     const { ru, missing } = overlays.get(army);
@@ -30,11 +30,12 @@ test('December translations match the staged English texts and resolve army-rule
       continue;
     }
     const entry = kind === 'rules' ? ru.rules[id]
-      : kind === 'enhancements' ? ru.enhancements[id]
+      : kind === 'enhancements' || kind === 'stratagems' ? ru[kind][id]
       : kind === 'detachments' ? ru.detachments[id]?.rules?.[ability]
       : ru.datasheets[id]?.abilities?.[ability];
     assert.equal(entry?.text, text, [army, id, ability].join('/'));
     assert.equal(entry?.src, 'warphub');
+    if (name) assert.equal(entry?.name, name);
     if (kind === 'rules') assert(!missing.armyRules.includes(faction.rules[id].name));
   }
 });
