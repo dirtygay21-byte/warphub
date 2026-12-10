@@ -131,6 +131,8 @@ export interface UnitMatcher {
 export interface DetachmentGrant extends UnitMatcher {
   /** лимит очков [Incursion, Strike Force, Onslaught] */
   caps: number[] | null;
+  maxUnits?: number;
+  chapterException?: boolean;
   /** модели с этим ключевым словом не могут быть Warlord */
   noWarlord: string | null;
   /** Warlord должен иметь это ключевое слово */

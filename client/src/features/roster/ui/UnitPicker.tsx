@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { bandFor, battlelineGrants, copyKey, copyLimit, isBattleline, type ComputedRoster, type DataLookup } from '../engine/compute';
+import { bandFor, battlelineGrants, chapterGrant, copyKey, copyLimit, isBattleline, type ComputedRoster, type DataLookup } from '../engine/compute';
 import { dsLabel, outdatedNote } from '../engine/source';
 import { compareUnits, typeLabel, typeRank, unitType, type UnitType } from '../engine/sort';
 import type { Datasheet, Roster } from '../engine/types';
@@ -145,13 +145,13 @@ export function UnitPicker({
         // для Space Marines — скрываем юниты чужих орденов
         if (chapter && chapters.length) {
           const ch = ds.factionKeywords.find((k) => chapters.includes(k));
-          if (ch && ch !== chapter) return false;
+          if (ch && ch !== chapter && !chapterGrant(ds, cr.detachments)) return false;
         }
         if (fitsOn && !fitsPoints(ds, counts.get(copyKey(ds)) ?? 0, chapter, remaining!)) return false;
         return pickerMatch(ds, q, ru);
       })
       .sort((a, b) => compareUnits(a, b, isBattleline(a, grants), isBattleline(b, grants)));
-  }, [L, q, ru, roster.showLegends, roster.detachmentIds, grants, chapter, chapters, disabledAllies, fitsOn, remaining, counts]);
+  }, [L, q, ru, roster.showLegends, roster.detachmentIds, grants, chapter, chapters, cr.detachments, disabledAllies, fitsOn, remaining, counts]);
 
   // секции: свои юниты по типу → юниты из детачментов → союзники → Legends
   const sections = useMemo(() => {

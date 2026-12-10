@@ -91,6 +91,14 @@ export function matchesUnit(ds: Datasheet, m: UnitMatcher, fuzzy = false): boole
   return [...m.names, ...m.keywords.map((k) => k.join(' '))].some(subseq);
 }
 
+export function chapterGrant(ds: Datasheet, detachments: Detachment[]) {
+  for (const detachment of detachments) {
+    const grant = detachment.grants.find((g) => g.chapterException && matchesUnit(ds, g));
+    if (grant) return { detachment, grant };
+  }
+  return null;
+}
+
 /**
  * Стандартное снаряжение юнита по инфолисту: «все модели», «один (сержант)», «остальные», «N моделей»,
  * строки для типов моделей («Every Nob» — только Nob), модели-добавки (+1 Invader ATV).
@@ -249,7 +257,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   for (const u of roster.units) {
     const ds = L.ds.get(u.datasheetId);
     const ch = ds && ds.group === 'own' ? unitChapter(ds, chapters) : null;
-    if (ch) unitChapters.add(ch);
+    if (ch && ds && !chapterGrant(ds, detachments)) unitChapters.add(ch);
   }
   const detChapters = new Set(detachments.map((d) => d.chapter).filter((c): c is string => !!c));
   const chapter = roster.chapter ?? [...detChapters][0] ?? [...unitChapters][0] ?? null;
@@ -354,7 +362,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   if (chapters.length) {
     const allowed = chapter ? new Set([chapter]) : new Set<string>();
     if (unitChapters.size > 1 || (chapter && [...unitChapters].some((c) => !allowed.has(c)))) {
-      const bad = units.filter((c) => c.ds && c.ds.group === 'own' && unitChapter(c.ds, chapters) && unitChapter(c.ds, chapters) !== chapter);
+      const bad = units.filter((c) => c.ds && c.ds.group === 'own' && unitChapter(c.ds, chapters) && unitChapter(c.ds, chapters) !== chapter && !chapterGrant(c.ds, detachments));
       err('chapter', tr(`В армии могут быть юниты только одного ордена${chapter ? ` (${chapter})` : ''}.`, `The army can only include units from one Chapter${chapter ? ` (${chapter})` : ''}.`), bad.map((c) => c.unit.uid));
     }
   }
@@ -365,7 +373,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   const findGrant = (ds: Datasheet, only?: string) => {
     for (const d of detachments) {
       if (only && d.id !== only) continue;
-      for (const g of d.grants) if (matchesUnit(ds, { ...g, exclude: [] })) return { detachment: d, grant: g };
+      for (const g of d.grants) if (!g.chapterException && matchesUnit(ds, { ...g, exclude: [] })) return { detachment: d, grant: g };
     }
     return null;
   };
@@ -395,11 +403,14 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
         warn('wargear-auto', tr(`«${ds.name}»: ${label} теперь считается по снаряжению (${n} шт.), а не по ручному счётчику (${unit.wargear[label]} шт.) — проверьте замены в «Снаряжении».`, `“${ds.name}”: ${label} is now counted from the wargear (${n}), not the manual counter (${unit.wargear[label]}) — check the swaps in Wargear.`), [unit.uid]);
     if (unit.weapons && !unit.picks) warn('loadout-legacy', tr(`«${ds.name}»: снаряжение было задано вручную в старой версии — оно не проверено. Откройте «Снаряжение» и нажмите «Вернуть стандартное», затем выберите замены заново.`, `“${ds.name}”: the wargear was set manually in an old version and is not validated. Open Wargear, tap “Reset to default” and choose the swaps again.`), [unit.uid]);
 
+    const chapterAlly = chapterGrant(ds, detachments);
     if (ds.group.startsWith('det:')) {
       const detId = ds.group.slice(4);
       if (!roster.detachmentIds.includes(detId)) {
         err('det-unit', tr(`«${ds.name}» можно взять только с детачментом ${L.det.get(detId)?.name ?? '?'}.`, `“${ds.name}” can only be taken with the ${L.det.get(detId)?.name ?? '?'} Detachment.`), [unit.uid]);
       } else c.grant = findGrant(ds, detId) ?? findGrant(ds);
+    } else if (chapterAlly) {
+      c.grant = chapterAlly;
     } else if (ds.group.startsWith('ally:')) {
       c.grant = findGrant(ds);
       const ally = L.faction.allies.find((a) => 'ally:' + a.key === ds.group);
@@ -417,6 +428,10 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   for (const d of detachments) {
     for (const g of d.grants) {
       const list = units.filter((c) => c.grant?.grant === g);
+      if (g.maxUnits !== undefined && list.length > g.maxUnits) {
+        const what = g.keywords.map((set) => set.join(' ')).join(' / ');
+        err('grant-units', tr(`${d.name}: максимум ${g.maxUnits} юнитов ${what}.`, `${d.name}: at most ${g.maxUnits} ${what} units.`), list.map((c) => c.unit.uid));
+      }
       if (g.caps && list.length) {
         const pts = list.reduce((x, c) => x + c.total, 0);
         if (pts > g.caps[si0]) err('grant-cap', tr(`${d.name}: разрешённые детачментом юниты стоят ${fmt(pts)} очков, максимум ${fmt(g.caps[si0])}.`, `${d.name}: units allowed by the Detachment cost ${fmt(pts)} points, maximum ${fmt(g.caps[si0])}.`), list.map((c) => c.unit.uid));
@@ -462,7 +477,10 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     if (!roster.detachmentIds.includes(e.detachment)) err('enh-det', tr(`Улучшение «${e.name}» из невыбранного детачмента.`, `Enhancement “${e.name}” is from a Detachment that is not selected.`), [c.unit.uid]);
     if (c.ds?.epicHero) err('enh-epic', tr(`«${name}» — Epic Hero и не может получить улучшение.`, `“${name}” is an Epic Hero and cannot take an Enhancement.`), [c.unit.uid]);
     if (c.ds?.group.startsWith('ally:') && !c.grant) err('enh-ally', tr(`Союзный юнит «${name}» не может получить улучшение.`, `Allied unit “${name}” cannot take an Enhancement.`), [c.unit.uid]);
-    if (c.ds && c.ds.enhancements.length && !c.ds.enhancements.includes(e.id)) err('enh-elig', tr(`«${name}» не может взять «${e.name}».`, `“${name}” cannot take “${e.name}”.`), [c.unit.uid]);
+    if (c.grant?.grant.chapterException && c.grant.detachment.id !== e.detachment) {
+      err('enh-grant', tr(`«${name}» может брать улучшения только из ${c.grant.detachment.name}.`, `“${name}” can only take Enhancements from ${c.grant.detachment.name}.`), [c.unit.uid]);
+    }
+    if (c.ds && (c.ds.enhancements.length || e.upgrade) && !c.ds.enhancements.includes(e.id)) err('enh-elig', tr(`«${name}» не может взять «${e.name}».`, `“${name}” cannot take “${e.name}”.`), [c.unit.uid]);
     if (c.houndpackEligible && e.detachment === houndpackId && !e.upgrade && !c.unit.houndpackCharacter) {
       err('houndpack-enhancement', tr(`«${name}» должен быть выбран как CHARACTER, чтобы получить улучшение.`, `“${name}” must be selected as a CHARACTER to take an Enhancement.`), [c.unit.uid]);
     }

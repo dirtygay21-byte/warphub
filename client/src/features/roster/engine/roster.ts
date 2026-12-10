@@ -35,10 +35,10 @@ export function newUnit(ds: Datasheet): RosterUnit {
 }
 
 /** Добавить юнит (сразу после последнего юнита того же инфолиста, чтобы копии шли подряд). */
-export function addUnit(r: Roster, ds: Datasheet): Roster {
+export function addUnit(r: Roster, ds: Datasheet, canBeWarlord = true): Roster {
   const u = newUnit(ds);
   const units = [...r.units, u];
-  const warlordUid = !r.warlordUid && ds.character && !ds.group.startsWith('ally:') ? u.uid : r.warlordUid;
+  const warlordUid = !r.warlordUid && canBeWarlord && ds.character && !ds.group.startsWith('ally:') ? u.uid : r.warlordUid;
   return touch({ ...r, units, warlordUid });
 }
 

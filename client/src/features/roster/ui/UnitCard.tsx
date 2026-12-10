@@ -193,6 +193,7 @@ export function UnitDetails({
   // доступные улучшения
   const houndpackSelected = c.houndpackEligible ? cr.units.filter((u) => u.houndpackEligible && u.unit.houndpackCharacter).length : 0;
   const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id)
+    && (!c.grant?.grant.chapterException || c.grant.detachment.id === e.detachment)
     && (!c.houndpackEligible || c.unit.houndpackCharacter || e.upgrade || e.detachment !== '000001077')
     && selectableEnhancement(e, c.unit.enhancementId, roster.legacyKept?.enhancements));
   const enhBlocked = ds.epicHero ? t('Epic Hero не может получить улучшение', 'An Epic Hero cannot take an Enhancement') : ds.group.startsWith('ally:') && !c.grant ? t('Союзники не получают улучшения', 'Allies cannot take Enhancements') : null;
@@ -275,7 +276,7 @@ export function UnitDetails({
             </label>
           )}
 
-          {ds.character && !ds.group.startsWith('ally:') && (
+          {ds.character && !ds.group.startsWith('ally:') && !c.grant?.grant.noWarlord && (
             <button
               type="button"
               onClick={onWarlord}
