@@ -24,7 +24,13 @@ test('December translations match the staged English texts and resolve army-rule
     const faction = files[`${army}.json`];
     if (!overlays.has(army)) overlays.set(army, matchFaction(snap, faction));
     const { ru, missing } = overlays.get(army);
+    if (kind === 'transport') {
+      assert.equal(ru.datasheets[id]?.transport, text, [army, id].join('/'));
+      assert.ok(ru.datasheets[id]?.warphub.includes('transport'));
+      continue;
+    }
     const entry = kind === 'rules' ? ru.rules[id]
+      : kind === 'enhancements' ? ru.enhancements[id]
       : kind === 'detachments' ? ru.detachments[id]?.rules?.[ability]
       : ru.datasheets[id]?.abilities?.[ability];
     assert.equal(entry?.text, text, [army, id, ability].join('/'));

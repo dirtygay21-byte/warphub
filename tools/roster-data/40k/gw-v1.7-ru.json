@@ -760,6 +760,34 @@
       "en": "81eb5c9a82",
       "card": 153,
       "text": "Дружественные SCOUT SENTINEL и ASTRA MILITARUM INFANTRY SMOKE получают следующие способности.\n\nSignal Flares: в вашей фазе стрельбы юнит может выбрать один видимый вражеский юнит в пределах 24″ и обозначить его. Дальность обнаружения обозначенного юнита увеличивается на 3″.\n\nEnemy Position Identified (один раз за фазу на армию): в вашей фазе стрельбы вы можете выбрать один видимый вражеский юнит в пределах 18″ от этого юнита. Дальнобойные атаки дружественных ASTRA MILITARUM по выбранному юниту имеют [IGNORES COVER]."
+    },
+    {
+      "army": "AE",
+      "kind": "transport",
+      "ids": [
+        "000000599"
+      ],
+      "en": "276990c9a3",
+      "text": "Эта модель может перевозить 12 моделей AELDARI INFANTRY. Она не может перевозить модели JUMP PACK и модели YNNARI, кроме моделей ASURYANI, YVRAINE и THE VISARCH. Каждая модель WRAITH CONSTRUCT занимает два места."
+    },
+    {
+      "army": "SM",
+      "kind": "enhancements",
+      "ids": [
+        "000010269002"
+      ],
+      "en": "8c4af55404",
+      "text": "Только модель ADEPTUS ASTARTES INFANTRY. Эта модель имеет:\n• WULFEN.\n• +2” **[gloss:move-characteristic:M]**."
+    },
+    {
+      "army": "SM",
+      "kind": "datasheets",
+      "ids": [
+        "000000238",
+        "Icon of Old Caliban"
+      ],
+      "en": "6db46913dc",
+      "text": "Пока дружественный юнит ADEPTUS ASTARTES находится в пределах 6″ от этого юнита, он имеет Stealth."
     }
   ]
 }

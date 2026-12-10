@@ -554,10 +554,11 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
             </thead>
             {ds.stats.map((m, i) => (
               <tbody key={i} className="border-t border-white/[0.05]">
-                {ds.stats.length > 1 && (
+                {(ds.stats.length > 1 || !!m.keywords?.length) && (
                   <tr>
-                    <td colSpan={6} className="truncate pt-1.5 text-left text-xs text-fg-2">
+                    <td colSpan={6} className="pt-1.5 text-left text-xs text-fg-2">
                       {m.name}
+                      {!!m.keywords?.length && <span className="block text-fg-3">{m.keywords.join(', ')}</span>}
                     </td>
                   </tr>
                 )}
