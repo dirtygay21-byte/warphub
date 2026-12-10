@@ -640,6 +640,49 @@
     "snapshot": "warmind-11e.json",
     "fingerprint": "f0a3f0a53c52952a652c9ff5d6361037a9be1f88bfba873d16c6db61a5f9fd37"
    }
+  },
+  {
+   "id": "gw-mfm-1.7",
+   "kind": "official",
+   "scope": [
+    "AC",
+    "AE",
+    "AM",
+    "AS",
+    "AdM",
+    "AoI",
+    "CD",
+    "CSM",
+    "DG",
+    "DRU",
+    "EC",
+    "GC",
+    "GK",
+    "LoV",
+    "NEC",
+    "ORK",
+    "QI",
+    "QT",
+    "SM",
+    "TAU",
+    "TL",
+    "TS",
+    "TYR",
+    "WE"
+   ],
+   "source": {
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09",
+    "updateLog": "https://40k-rules.warhammer-community.com/en/update-log",
+    "sha256": {
+     "updateLog": "c8477f06b83d4bfaa2882609df89e16c9bcc1b96aa8fae6c354283eff0aa5714",
+     "factionUpdates": "fdce323644d98f27b530a2b225c7e7d00b8cdd3242c923ab5096ddd0631e190c",
+     "points": "d2a52b01de4bc0e01bdcfee2f1b485e7aa8f1eb150935117e95fe1ca2726cbc5"
+    },
+    "fingerprint": "962ab533eaf3ebd570221154dbc5ae3594865c338c90a05c2c8a1691bfa17d2f",
+    "snapshot": "gw-mfm-1.7-staged.json"
+   }
   }
  ]
 }

@@ -575,7 +575,7 @@
     ]
   },
   "officialUpdates": {
-    "enabled": false,
+    "enabled": true,
     "snapshot": "gw-mfm-1.7-staged.json",
     "fingerprint": "962ab533eaf3ebd570221154dbc5ae3594865c338c90a05c2c8a1691bfa17d2f"
   }
