@@ -211,7 +211,9 @@ test('GW MFM: пробное применение снимка, повторны
   const leaderRu = matchFaction(russianSnapshot, sisters).ru.datasheets[canoness.id].abilities['Tactical Leader'];
   assert.match(leaderRu.text, /Один раз за боевой раунд на армию.*1 CP/);
   assert.equal(run().changed, 0);
-  assert.equal(run().applied[0].source.fingerprint, config.fingerprint);
+  const applied = run().applied[0];
+  assert.equal(applied.source.fingerprint, config.fingerprint);
+  assert.deepEqual(applied.scope, [...new Set(snapshot.items.map((item: { army: string }) => item.army))].sort());
 
   const changedBase = loadFiles();
   const last = snapshot.items.at(-1);

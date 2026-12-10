@@ -230,7 +230,7 @@ export interface FactionData {
 }
 export interface DataSource {
   site: string;
-  dataVersion: number | string;
+  dataVersion?: number | string;
   mfm?: string | null;
   /** дата данных источника, YYYY-MM-DD */
   date: string;

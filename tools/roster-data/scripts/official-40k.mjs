@@ -74,5 +74,5 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     pending.push({ target, field, value });
   }
   for (const { target, field, value } of pending) target[field] = value;
-  return { source: { ...source, fingerprint, snapshot: config.snapshot }, changed: pending.length };
+  return { source: { ...source, fingerprint, snapshot: config.snapshot }, scope: [...new Set(items.map((item) => item.army))].sort(), changed: pending.length };
 }
