@@ -168,6 +168,22 @@ function applyOfficialRu(snap, faction, ru) {
   if (Number(snap.source.dataVersion) !== officialRu.baseDataVersion) return;
   for (const { army, kind, ids: [id, abilityId], en, text } of officialRu.items) {
     if (army !== faction.id || kind === 'rules') continue;
+    if (kind === 'transport') {
+      const unit = faction.datasheets.find((d) => d.id === id);
+      if (unit?.transport && enHash(unit.transport) === en) {
+        const entry = (ru.datasheets[id] ??= {});
+        entry.transport = text;
+        (entry.warphub ??= []).push('transport');
+      }
+      continue;
+    }
+    if (kind === 'enhancements') {
+      const enhancement = faction.enhancements.find((e) => e.id === id);
+      if (enhancement && enHash(enhancement.name, enhancement.text) === en) {
+        ru.enhancements[id] = { ...ru.enhancements[id], text, src: 'warphub' };
+      }
+      continue;
+    }
     const rule = kind === 'datasheets'
       ? faction.datasheets.find((d) => d.id === id)?.abilities.find((a) => a.name === abilityId)
       : faction.detachments.find((d) => d.id === id)?.abilities.find((a) => a.id === abilityId);

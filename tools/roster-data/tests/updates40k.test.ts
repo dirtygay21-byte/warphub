@@ -185,6 +185,23 @@ test('GW MFM: пробное применение снимка, повторны
     assert.equal(nextPrices(transport, 0, null)[0].cost, first);
     assert.equal(nextPrices(transport, 3, null)[0].cost, fourth);
   }
+  const findUnit = (army: string, name: string) => files[`${army}.json`].datasheets.find((unit: { name: string }) => unit.name === name);
+  const carnifex = findUnit('TYR', 'Carnifexes');
+  const profile = (name: string) => carnifex.weapons.find((weapon: { name: string }) => weapon.name === name).profiles[0];
+  const heavyVenomCannon = profile('Heavy venom cannon');
+  assert.deepEqual([heavyVenomCannon.A, heavyVenomCannon.S, heavyVenomCannon.AP, heavyVenomCannon.D, heavyVenomCannon.keywords],
+    ['2', '12', '-3', 'D3+3', '']);
+  const stranglethorn = profile('Stranglethorn cannon');
+  assert.deepEqual([stranglethorn.A, stranglethorn.keywords], ['4', 'blast 2']);
+  assert.equal(profile('Carnifex scything talons').skill, '3');
+  assert.equal(findUnit('SM', "Lion El'Jonson").stats[0].inv, '4');
+  assert.deepEqual(findUnit('SM', 'Talonstrike Kill Team').stats.map((model: { keywords?: string[] }) => model.keywords),
+    [undefined, ['TACTICUS'], ['GRAVIS']]);
+  const ghostglaive = findUnit('AE', 'Wraithknight with Ghostglaive').weapons
+    .find((weapon: { name: string }) => weapon.name === 'Titanic ghostglaive');
+  assert.deepEqual(ghostglaive.profiles.map((profile: { name: string; A: string }) => [profile.name, profile.A]),
+    [['Titanic ghostglaive', '8']]);
+  assert.deepEqual(findUnit('CSM', 'Knight Desecrator').weapons, findUnit('QT', 'Knight Desecrator').weapons);
   const translated = matchFaction(russianSnapshot, files['GC.json']).ru;
   assert.match(translated.rules['whr:rule:units-in-cult-ambush'].text, /включая ваш первый/);
   assert.match(translated.rules['whr:rule:cult-ambush'].text, /9 — 5, 10 — 5/);

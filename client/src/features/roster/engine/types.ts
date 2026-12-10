@@ -21,6 +21,7 @@ export interface CostBand {
 }
 export interface ModelStats {
   name: string;
+  keywords?: string[];
   M: string;
   T: string;
   Sv: string;

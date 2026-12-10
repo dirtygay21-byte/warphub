@@ -14,12 +14,18 @@ const isCostTable = (bands) => Array.isArray(bands) && bands.length > 0 && bands
     Array.isArray(band.wargear) && band.wargear.every(isPricedItem);
 });
 const COST_FIELDS = ['cost', 'dp'];
-const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D'];
+const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D', 'inv', 'transport', 'restriction'];
 function validValue(field, value) {
   if (field === 'costs') return isCostTable(value);
   if (field === 'abilities') return Array.isArray(value) && value.every((ability) =>
     ['core', 'faction', 'datasheet', 'wargear'].includes(ability?.type) &&
     typeof ability.name === 'string' && typeof ability.text === 'string');
+  if (field === 'keywords') return typeof value === 'string';
+  if (field === 'composition') return Array.isArray(value) && value.length > 0 &&
+    value.every((line) => validValue('text', line));
+  if (field === 'profiles') return Array.isArray(value) && value.length > 0 &&
+    value.every((profile) => ['name', 'range', 'A', 'skill', 'S', 'AP', 'D', 'keywords'].every((key) =>
+      validValue(key === 'name' ? 'text' : key, profile?.[key])) && ['Melee', 'Ranged'].includes(profile.type));
   if (field === 'armyRules') return Array.isArray(value) &&
     value.every((id) => typeof id === 'string' && id.length > 0) && new Set(value).size === value.length;
   if (COST_FIELDS.includes(field)) return isCost(value);
@@ -46,7 +52,12 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     const fail = () => new Error(`officialUpdates: ${army} /${path?.join('/')} · ${ref}`);
     const newRule = Array.isArray(path) && path.length === 2 &&
       path[0] === 'rules' && path[1] === 'gw:rule:strategic-commander';
-    const validPatch = newRule
+    const modelKeywords = Array.isArray(path) && path.length === 5 &&
+      path[0] === 'datasheets' && path[2] === 'stats' && path[4] === 'keywords';
+    const validPatch = modelKeywords
+      ? previous === null && Array.isArray(value) && value.length > 0 &&
+        value.every((keyword) => validValue('text', keyword)) && new Set(value).size === value.length
+      : newRule
       ? previous === null && value?.name === 'Strategic Commander' && validValue('text', value.text)
       : validValue(path?.at(-1), previous) && validValue(path?.at(-1), value);
     if (!Object.hasOwn(files, `${army}.json`) || !ref?.startsWith(source.site) ||
@@ -67,8 +78,9 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
       }
     }
     const field = path.at(-1);
-    if (!target || (!newRule && !Object.hasOwn(target, field))) throw fail();
-    const current = newRule && !Object.hasOwn(target, field) ? null : target[field];
+    const hasField = target && Object.hasOwn(target, field);
+    if (!target || (!newRule && !modelKeywords && !hasField)) throw fail();
+    const current = hasField ? target[field] : null;
     if (isDeepStrictEqual(current, value)) continue;
     if (!isDeepStrictEqual(current, previous)) throw fail();
     pending.push({ target, field, value });
