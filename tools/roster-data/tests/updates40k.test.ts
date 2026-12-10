@@ -7,10 +7,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { computeRoster, makeLookup } from '../../../client/src/features/roster/engine/compute';
+import { nextPrices } from '../../../client/src/features/roster/engine/picker';
+import { addUnit, newRoster } from '../../../client/src/features/roster/engine/roster';
 // @ts-expect-error — .mjs без типов
 import { apply40kUpdates, checkWhrulesSnapshot, loadSnapshot, repair40kData } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — модуль .mjs без типов
 import { WHRULES_APPLIERS } from '../scripts/whrules-points.mjs';
+// @ts-expect-error — модуль .mjs без типов
+import { latestRuSnapshot, matchFaction } from '../scripts/whrules-ru.mjs';
+// @ts-expect-error — модуль .mjs без типов
+import { beforeMfm17 } from '../scripts/baseline-40k.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..', '..', '..');
 const DATA = path.join(ROOT, 'backend', 'roster-data');
@@ -65,7 +72,12 @@ test('включённые обновления whrules-981, whrules-995-custode
     assert.deepEqual(res.changedFiles, []);
     assert.deepEqual(snapshotOf(dir), before);
     // все включённые обновления curated, по порядку (07.11.2026: + полные конвертации фракций из wh-rules 995)
-    assert.deepEqual(JSON.parse(before['index.json']).updates.map((u: { id: string }) => u.id), curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id));
+    const expected = curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id);
+    if (curated.officialUpdates?.enabled) {
+      const snapshot = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '40k', curated.officialUpdates.snapshot), 'utf8'));
+      expected.push(`gw-mfm-${snapshot.source.mfm}`);
+    }
+    assert.deepEqual(JSON.parse(before['index.json']).updates.map((u: { id: string }) => u.id), expected);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -137,4 +149,83 @@ test('импорт и repair применяют обновления одной 
   assert.match(imp, /import \{ repair40kData \} from '\.\/updates-40k\.mjs'/);
   assert.match(imp, /repair40kData\(OUT, curated, \{ appliers: WHRULES_APPLIERS \}\)/);
   assert.match(fs.readFileSync(path.join(SCRIPTS, 'repair-40k-data.mjs'), 'utf8'), /repair40kData\(DIR, curated/);
+});
+
+test('GW MFM: пробное применение снимка, повторный запуск и проверка прежних значений', () => {
+  const snapshotDir = path.join(import.meta.dirname, '..', '40k');
+  const config = { ...curated.officialUpdates, enabled: true };
+  const snapshot = JSON.parse(fs.readFileSync(path.join(snapshotDir, config.snapshot), 'utf8'));
+  const baseline = beforeMfm17();
+  assert.ok(baseline, 'Missing the pre-MFM 1.7 Git fixture');
+  const loadFiles = () => structuredClone(baseline.files);
+  const files = loadFiles();
+  const index = {};
+  const run = () => apply40kUpdates(files, index, { officialUpdates: config }, { snapshotDir });
+  const { snap: russianSnapshot } = latestRuSnapshot();
+  const previousRu = matchFaction(russianSnapshot, files['GC.json']).ru;
+  assert.notEqual(previousRu.rules['whr:rule:units-in-cult-ambush']?.src, 'warphub');
+  assert.equal(run().changed, snapshot.items.length);
+  const repentia = files['AS.json'].datasheets.find((unit: { name: string }) => unit.name === 'Repentia Squad');
+  assert.deepEqual(repentia.costs.map((band: { from: number; to: number | null; options: { cost: number }[] }) =>
+    [band.from, band.to, band.options.map((option) => option.cost)]), [[1, 2, [70, 150]], [3, null, [80, 160]]]);
+  const immolatorCosts = (army: string) => files[`${army}.json`].datasheets
+    .find((unit: { id: string }) => unit.id === '000003819').costs
+    .map((band: { options: { cost: number }[] }) => band.options[0].cost);
+  assert.deepEqual(immolatorCosts('AoI'), [100, 110]);
+  for (const army of ['AC', 'GK', 'AdM', 'AS', 'QI', 'TL', 'AM', 'SM']) {
+    assert.deepEqual(immolatorCosts(army), [115, 125], army);
+  }
+  for (const [army, first, fourth] of [['AoI', 100, 110], ['SM', 115, 125]] as const) {
+    const lookup = makeLookup(files[`${army}.json`]);
+    const transport = lookup.ds.get('000003819')!;
+    const roster = Array.from({ length: 4 }).reduce<ReturnType<typeof newRoster>>(
+      (current) => addUnit(current, transport), newRoster(army),
+    );
+    assert.deepEqual(computeRoster(roster, lookup).units.map((unit) => unit.base), [first, first, first, fourth]);
+    assert.equal(nextPrices(transport, 0, null)[0].cost, first);
+    assert.equal(nextPrices(transport, 3, null)[0].cost, fourth);
+  }
+  const translated = matchFaction(russianSnapshot, files['GC.json']).ru;
+  assert.match(translated.rules['whr:rule:units-in-cult-ambush'].text, /включая ваш первый/);
+  assert.match(translated.rules['whr:rule:cult-ambush'].text, /9 — 5, 10 — 5/);
+  assert.match(translated.detachments['000000886'].rules['000000886:rule'].text, /SUSTAINED HITS 1/);
+  assert.equal(translated.rules['whr:rule:cult-ambush'].src, 'warphub');
+  const knights = matchFaction(russianSnapshot, files['QT.json']).ru;
+  assert.match(knights.detachments['000000806'].rules['000000806:rule'].text, /все способности Dread/);
+  const markedPrey = knights.detachments['000001077'].rules['000001077:rule'].text;
+  assert.match(markedPrey, /до конца хода/);
+  assert.match(markedPrey, /выберите три юнита WAR DOG/);
+  const necrons = matchFaction(russianSnapshot, files['NEC.json']).ru;
+  for (const id of ['000000815', '000001128']) {
+    assert.match(necrons.detachments[id].rules[`${id}:rule`].text, /NEKROSOR AMMENTAR получают Strategic Commander/);
+  }
+  const newer = { ...russianSnapshot, source: { ...russianSnapshot.source, dataVersion: 996 } };
+  assert.notEqual(matchFaction(newer, files['GC.json']).ru.rules['whr:rule:cult-ambush']?.src, 'warphub');
+  const sisters = files['AS.json'];
+  const canoness = sisters.datasheets.find((unit: { name: string }) => unit.name === 'Canoness');
+  const commander = 'gw:rule:strategic-commander';
+  assert.ok(canoness.abilities.some((ability: { ref?: string }) => ability.ref === commander));
+  assert.ok(sisters.armyRules.includes(commander));
+  assert.match(sisters.rules[commander].text, /WARLORD and has not been destroyed/);
+  assert.ok(!canoness.abilities.some((ability: { name: string }) => ability.name === 'Sacred Command'));
+  const leaderRu = matchFaction(russianSnapshot, sisters).ru.datasheets[canoness.id].abilities['Tactical Leader'];
+  assert.match(leaderRu.text, /Один раз за боевой раунд на армию.*1 CP/);
+  assert.equal(run().changed, 0);
+  const applied = run().applied[0];
+  assert.equal(applied.source.fingerprint, config.fingerprint);
+  assert.deepEqual(applied.scope, [...new Set(snapshot.items.map((item: { army: string }) => item.army))].sort());
+
+  const changedBase = loadFiles();
+  const last = snapshot.items.at(-1);
+  const target = last.path.slice(0, -1).reduce(
+    (object: Record<string, unknown>, key: string) => object[key],
+    changedBase[`${last.army}.json`],
+  );
+  target[last.path.at(-1)] = 'changed before';
+  const before = JSON.stringify(changedBase);
+  assert.throws(() => apply40kUpdates(changedBase, {}, { officialUpdates: config }, { snapshotDir }), /officialUpdates/);
+  assert.equal(JSON.stringify(changedBase), before);
+  assert.throws(() => apply40kUpdates(files, {}, {
+    officialUpdates: { ...config, fingerprint: 'invalid' },
+  }, { snapshotDir }), /SHA-256/);
 });

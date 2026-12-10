@@ -37,7 +37,7 @@ TB('изменённые файлы совпадают с одобренным �
 TB('index.json: добавлены только записи updates — 981 из одобренного отчёта, 995-custodes, 995-points и 995-wargear', () => {
   const { updates, ...rest } = disk('index.json');
   assert.deepEqual(rest, BASE.index);
-  assert.deepEqual(updates.map((u: { id: string }) => u.id), curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id));
+  assert.deepEqual(updates.filter((u: { kind: string }) => u.kind !== 'official').map((u: { id: string }) => u.id), curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id));
   assert.deepEqual(updates[0], R.scope.indexUpdate);
   assert.deepEqual(updates, EXPECT_INDEX!.updates);
   const snap = loadSnapshot(POINTS.snapshot);

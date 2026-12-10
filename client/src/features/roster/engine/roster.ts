@@ -61,6 +61,7 @@ export function duplicateUnit(r: Roster, uidv: string): Roster {
   const copy: RosterUnit = {
     ...src,
     uid: uid(),
+    houndpackCharacter: undefined,
     enhancementId: null,
     attachedTo: null,
     addons: { ...src.addons },
@@ -178,6 +179,7 @@ export function sanitizeRoster(raw: unknown): Roster | null {
             weapons: isObj(u.weapons) ? counts(u.weapons) : null,
             picks: isObj(u.picks) ? picksOf(u.picks) : null,
             enhancementId: strOrNull(u.enhancementId),
+            ...(u.houndpackCharacter === true ? { houndpackCharacter: true as const } : {}),
             attachedTo: strOrNull(u.attachedTo),
             ...(migration ? { migration } : {}),
           },

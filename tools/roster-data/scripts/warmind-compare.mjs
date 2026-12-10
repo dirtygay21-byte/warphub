@@ -45,8 +45,7 @@ function weaponKey(w) {
 }
 const ourWeaponKey = (p) => [num(p.type === 'Melee' ? 'melee' : p.range), num(p.A), sk(p.skill), num(p.S), num(p.AP), num(p.D)].join('/');
 
-function compareArmy(army, slugs, wm) {
-  const F = JSON.parse(fs.readFileSync(path.join(DATA, 'f', `${army}.json`), 'utf8'));
+export function compareArmy(army, slugs, wm, F = JSON.parse(fs.readFileSync(path.join(DATA, 'f', `${army}.json`), 'utf8'))) {
   const byId = new Map(F.datasheets.map((d) => [d.id, d]));
   const units = new Map();
   for (const s of slugs) for (const u of wm.factions.find((f) => f.id === s)?.units ?? []) if (!units.has(`${s}|${norm(u.name)}`)) units.set(`${s}|${norm(u.name)}`, u);

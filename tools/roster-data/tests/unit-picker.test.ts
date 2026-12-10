@@ -10,6 +10,8 @@ import type { RuOverlay } from '../../../client/src/features/roster/ru';
 const DATA = path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data');
 const fac = (id: string): FactionData => JSON.parse(fs.readFileSync(path.join(DATA, 'f', `${id}.json`), 'utf8'));
 const ru = (id: string): RuOverlay => JSON.parse(fs.readFileSync(path.join(DATA, 'ru', `${id}.json`), 'utf8'));
+const index = JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8'));
+const mfm17 = index.updates?.some((u: { id: string }) => u.id === 'gw-mfm-1.7');
 const NEC = fac('NEC');
 const own = NEC.datasheets.filter((d) => d.group === 'own' && !d.outdated);
 const sheet = (n: string) => own.find((d) => d.name === n)!;
@@ -34,12 +36,13 @@ test('поиск: часть названия, часть ключевого с�
   assert.deepEqual(names('zzzzqqq'), []);
 });
 
-test('«Помещается» и цена следующей копии: Necron Warriors 85 (10) / 190 (20)', () => {
+test('«Помещается» и цена следующей копии: Necron Warriors учитывает версию MFM', () => {
   const w = sheet('Necron Warriors');
-  assert.equal(cheapest(w, 0, null), 85);
-  assert.equal(fitsPoints(w, 0, null, 85), true);
-  assert.equal(fitsPoints(w, 0, null, 84), false);
-  assert.equal(sizePriceLine(w, 0, null), '10: 85 · 20: 190');
+  const [small, large] = mfm17 ? [80, 180] : [85, 190];
+  assert.equal(cheapest(w, 0, null), small);
+  assert.equal(fitsPoints(w, 0, null, small), true);
+  assert.equal(fitsPoints(w, 0, null, small - 1), false);
+  assert.equal(sizePriceLine(w, 0, null), `10: ${small} · 20: ${large}`);
   // один размер — строки цен нет (цена справа)
   assert.equal(sizePriceLine(sheet('Overlord'), 0, null), '');
 });

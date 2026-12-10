@@ -9,6 +9,8 @@ import { checkFull, fullFileName, loadFull, mapFaction } from '../scripts/whrule
 import { loadSnapshot } from '../scripts/updates-40k.mjs';
 // @ts-expect-error — .mjs без типов
 import { BEFORE_CONVERT_AC, data40kAt } from '../scripts/baseline-40k.mjs';
+// @ts-expect-error — .mjs без типов
+import { beforeMfm17 } from '../scripts/baseline-40k.mjs';
 
 const DIR = path.join(import.meta.dirname, '..', '40k');
 const FULL_FILE = 'whrules-995-full-adeptus-custodes.json';
@@ -98,7 +100,9 @@ TP('сухой прогон Custodes: все проверки пройдены, 
 
 // ---------- P1-T4d: конвертация применена ----------
 test('Custodes на wh-rules 995: 36 своих инфолистов, отчёт свежести без расхождений, migrations — список 981 + 995', () => {
-  const ac = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data', 'f', 'AC.json'), 'utf8'));
+  const october = beforeMfm17();
+  assert.ok(october, 'Missing the MFM 1.6 Git fixture');
+  const ac = october.files['AC.json'];
   assert.equal(ac.datasheets.filter((d: { group: string }) => d.group === 'own').length, 36);
   assert.deepEqual(ac.source, { site: 'https://wh-rules.ru', dataVersion: 995, mfm: '1.6', date: '2026-10-16' });
   assert.deepEqual(ac.migrations.map((m: { source: string }) => m.source), ['wh-rules 981 (MFM 1.6, 2026-10-14)', 'wh-rules 995 (MFM 1.6, 2026-10-16)']);

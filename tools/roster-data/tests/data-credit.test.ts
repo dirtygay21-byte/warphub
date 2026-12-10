@@ -10,7 +10,8 @@ import { newRoster } from '../../../client/src/features/roster/engine/roster';
 import type { DataIndex, FactionData } from '../../../client/src/features/roster/engine/types';
 
 const DATA = path.join(import.meta.dirname, '..', '..', '..', 'backend', 'roster-data');
-const index = JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8')) as DataIndex;
+const currentIndex = JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8')) as DataIndex;
+const index = { ...currentIndex, updates: currentIndex.updates?.filter((u) => u.kind !== 'official') };
 const fac = (id: string) => JSON.parse(fs.readFileSync(path.join(DATA, 'f', id + '.json'), 'utf8')) as FactionData;
 
 test('армия только с обновлением очков: очки — wh-rules.ru 995 и MFM, правила — выгрузка Wahapedia', () => {
@@ -53,4 +54,18 @@ test('экспорт в формате GW: версия очков и прави
   const r = newRoster('ORK', 'strike', index.lastUpdate);
   const text = exportGw(r, L, computeRoster(r, L), index.lastUpdate, factionCredit({ ...F, source: undefined }, index, 'en'));
   assert.match(text, /\(data: points: MFM 1\.6 · wh-rules\.ru 995 · 16\.10\.2026; rules: Wahapedia · 28\.09\.2026\)$/);
+});
+
+
+test('официальное обновление показывает MFM, дату и затронутые армии без номера данных сайта', () => {
+  const update = {
+    id: 'gw-mfm-1.7', kind: 'official', scope: ['NEC'],
+    source: { site: 'https://40k-rules.warhammer-community.com/en', mfm: '1.7', date: '2026-12-09' },
+  };
+  const applied = { ...index, updates: [...(index.updates ?? []), update] };
+  assert.match(indexCredit(applied), /^Очки: MFM 1\.7 · .* · 09\.12\.2026$/);
+  assert.doesNotMatch(factionCredit(fac('NEC'), applied), /undefined/);
+  assert.equal(pointsUpdateFor(applied, 'NEC')?.id, update.id);
+  assert.notEqual(pointsUpdateFor(applied, 'ORK')?.id, update.id);
+  assert.match(indexCreditDetails(applied).at(-1)!.text, /Официальные изменения.*Армии: Necrons\./);
 });

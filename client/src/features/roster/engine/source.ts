@@ -58,9 +58,10 @@ export const sourceLabel = (s: DataSource): string => `${s.site.replace(/^https?
 type IndexInfo = Pick<DataIndex, 'lastUpdate' | 'updates' | 'factions'>;
 type Update = NonNullable<DataIndex['updates']>[number];
 const site = (s: DataSource) => s.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const siteVersion = (s: DataSource) => [site(s), s.dataVersion].filter((part) => part != null).join(' ');
 const sameSource = (a: DataSource, b: DataSource) => site(a) === site(b) && String(a.dataVersion) === String(b.dataVersion);
 /** «MFM 1.6 · wh-rules.ru 995 · 16.10.2026» — версия очков. */
-export const pointsLabel = (s: DataSource): string => `${s.mfm ? `MFM ${s.mfm} · ` : ''}${site(s)} ${s.dataVersion} · ${ruDate(s.date)}`;
+export const pointsLabel = (s: DataSource): string => `${s.mfm ? `MFM ${s.mfm} · ` : ''}${siteVersion(s)} · ${ruDate(s.date)}`;
 const wahapedia = (index: Pick<DataIndex, 'lastUpdate'>) => `Wahapedia${index.lastUpdate ? ` · ${ruDate(index.lastUpdate.slice(0, 10))}` : ''}`;
 
 /** Обновления, которые не меняют очки и правила (сверка связей Leader с Warmind, 07.11.2026) — в подпись источника не идут. */
@@ -86,7 +87,7 @@ export const factionCredit = (faction: Pick<FactionData, 'id' | 'source'> | null
   const pts = faction ? pointsUpdateFor(index, faction.id)?.source ?? rules : null;
   if (!pts) return `powered by ${wahapedia(index)}`;
   if (rules && sameSource(rules, pts)) return `${t.both}: ${pointsLabel(pts)}`;
-  return `${t.points}: ${pointsLabel(pts)}${t.sep}${t.rules}: ${rules ? `${site(rules)} ${rules.dataVersion} · ${ruDate(rules.date)}` : wahapedia(index)}`;
+  return `${t.points}: ${pointsLabel(pts)}${t.sep}${t.rules}: ${rules ? `${siteVersion(rules)} · ${ruDate(rules.date)}` : wahapedia(index)}`;
 };
 
 /** Короткая подпись для списка ростеров: самая новая версия очков (или выгрузка Wahapedia, если обновлений нет). */
@@ -97,6 +98,7 @@ export const indexCredit = (index: IndexInfo, lang: 'ru' | 'en' = 'ru'): string 
 
 /** Что меняет обновление данных — по его виду (scripts/updates-40k.mjs), для игроков. */
 const UPDATE_KIND_EN: Record<string, string> = {
+  official: 'Published changes to points, weapon profiles and rules',
   'whrules-faction': 'Datasheets, Detachments and army rules in full',
   'whrules-faction-convert': 'Datasheets, Detachments and army rules in full (new Codex)',
   'whrules-points': 'Unit points, per-copy price steps, Detachment DP, Enhancement points, paid wargear',
@@ -104,6 +106,7 @@ const UPDATE_KIND_EN: Record<string, string> = {
   'warmind-leaders': 'Which units Characters can lead (Leader) — completed from the Warmind check',
 };
 const UPDATE_KIND: Record<string, string> = {
+  official: 'Официальные изменения очков, профилей оружия и правил',
   'whrules-faction': 'Инфолисты, детачменты и правила армии целиком',
   'whrules-faction-convert': 'Инфолисты, детачменты и правила армии целиком (новый кодекс)',
   'whrules-points': 'Очки отрядов, ступени цены за копии, DP детачментов, очки улучшений, платное снаряжение',

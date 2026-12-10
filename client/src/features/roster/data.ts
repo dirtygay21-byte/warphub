@@ -69,6 +69,7 @@ export interface BfLayout {
   pair: [string, string];
   variant: number;
   deployment: string;
+  eventCompanion?: { url: string; page: number; version: string; geometryPending: boolean };
   pieces: BfPiece[];
   objectives: { x: number; y: number; role: 'home' | 'center' | 'expansion' | null }[];
   /** Размеры для расстановки: от края поля (edge — край в координатах поля 60×44) до точки `at` элемента `piece`. */
@@ -82,7 +83,7 @@ export interface BfDeployment {
   territories: { player: 'attacker' | 'defender'; poly: Pt[] }[];
 }
 export interface BattlefieldData {
-  source: { name: string; version: string; credit: string; url: string; license: string; changes: string };
+  source: { name: string; version: string; credit: string; url: string; license: string; changes: string; eventCompanion?: { version: string; reference: string } };
   board: { width: number; height: number };
   dispositions: { id: string; name: string; nameRu: string }[];
   missions: Record<string, string>;

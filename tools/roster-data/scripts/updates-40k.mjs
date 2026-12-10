@@ -16,6 +16,7 @@
  * какие данные на какой версии источника. Без применённых обновлений index.json не меняется.
  */
 import crypto from 'node:crypto';
+import { applyOfficial40kUpdates } from './official-40k.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,6 +99,12 @@ export function apply40kUpdates(files, index, curated, { appliers = APPLIERS, sn
       source: { site: snap.source.site, dataVersion: snap.source.dataVersion, mfm: snap.source.mfm, date: snap.source.date, snapshot: u.snapshot, fingerprint: snap.fingerprint },
     });
   }
+  const official = applyOfficial40kUpdates(files, curated.officialUpdates, snapshotDir);
+  if (official) {
+    changed += official.changed;
+    lines.push(`GW MFM ${official.source.mfm}: ${official.changed} изменений`);
+    applied.push({ id: `gw-mfm-${official.source.mfm}`, kind: 'official', scope: official.scope, source: official.source });
+  }
   if (applied.length) index.updates = applied;
   else delete index.updates;
   return { changed, lines, applied };
@@ -129,6 +136,6 @@ export function repair40kData(dir, curated, { check = false, appliers, snapshotD
     if (!check) fs.writeFileSync(indexPath, indexAfter);
   }
   const lines = [...res.lines];
-  lines.push(res.applied.length ? `обновления 40K: ${res.applied.map((a) => `${a.id} (${a.source.site}, данные ${a.source.dataVersion}, MFM ${a.source.mfm}, ${a.source.date})`).join('; ')}` : 'обновления 40K (40k/curated.json → updates): не включены');
+  lines.push(res.applied.length ? `обновления 40K: ${res.applied.map((a) => `${a.id} (${a.source.site}, ${a.source.dataVersion ? `данные ${a.source.dataVersion}, ` : ''}MFM ${a.source.mfm}, ${a.source.date})`).join('; ')}` : 'обновления 40K (40k/curated.json → updates): не включены');
   return { changedFiles, lines };
 }

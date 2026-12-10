@@ -1,0 +1,78 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+
+const isCost = (value) => Number.isSafeInteger(value) && value >= 0;
+const isPricedItem = (item) => typeof item?.label === 'string' && isCost(item.cost);
+const isCostTable = (bands) => Array.isArray(bands) && bands.length > 0 && bands.every((band, index) => {
+  const last = index === bands.length - 1;
+  return Number.isSafeInteger(band?.from) && band.from === (index === 0 ? 1 : bands[index - 1].to + 1) &&
+    (last ? band.to === null : Number.isSafeInteger(band.to) && band.to >= band.from) &&
+    Array.isArray(band.options) && band.options.length > 0 && band.options.every(isPricedItem) &&
+    Array.isArray(band.addons) && band.addons.every(isPricedItem) &&
+    Array.isArray(band.wargear) && band.wargear.every(isPricedItem);
+});
+const COST_FIELDS = ['cost', 'dp'];
+const TEXT_FIELDS = ['text', 'range', 'A', 'skill', 'S', 'AP', 'D'];
+function validValue(field, value) {
+  if (field === 'costs') return isCostTable(value);
+  if (field === 'abilities') return Array.isArray(value) && value.every((ability) =>
+    ['core', 'faction', 'datasheet', 'wargear'].includes(ability?.type) &&
+    typeof ability.name === 'string' && typeof ability.text === 'string');
+  if (field === 'armyRules') return Array.isArray(value) &&
+    value.every((id) => typeof id === 'string' && id.length > 0) && new Set(value).size === value.length;
+  if (COST_FIELDS.includes(field)) return isCost(value);
+  return TEXT_FIELDS.includes(field) && typeof value === 'string' && value.trim().length > 0;
+}
+
+export function applyOfficial40kUpdates(files, config, snapshotDir) {
+  if (!config || config.enabled === false) return;
+  if (!config.snapshot || basename(config.snapshot) !== config.snapshot) {
+    throw new Error('officialUpdates: ожидается имя файла снимка');
+  }
+  const bytes = readFileSync(join(snapshotDir, config.snapshot));
+  const fingerprint = createHash('sha256').update(bytes).digest('hex');
+  if (fingerprint !== config.fingerprint) throw new Error('officialUpdates: неверный SHA-256');
+  const { source, items } = JSON.parse(bytes);
+  if (!source?.site || !source.mfm || !source.date || !Array.isArray(items) || !items.length) {
+    throw new Error('officialUpdates: нет источника или правок');
+  }
+
+  const pending = [];
+  const seen = new Set();
+  const prefixes = new Set();
+  for (const { army, path, anchors, previous, value, ref } of items) {
+    const fail = () => new Error(`officialUpdates: ${army} /${path?.join('/')} · ${ref}`);
+    const newRule = Array.isArray(path) && path.length === 2 &&
+      path[0] === 'rules' && path[1] === 'gw:rule:strategic-commander';
+    const validPatch = newRule
+      ? previous === null && value?.name === 'Strategic Commander' && validValue('text', value.text)
+      : validValue(path?.at(-1), previous) && validValue(path?.at(-1), value);
+    if (!Object.hasOwn(files, `${army}.json`) || !ref?.startsWith(source.site) ||
+        !Array.isArray(path) || path.length < 1 || (path.length === 1 && path[0] !== 'armyRules') ||
+        !validPatch) throw fail();
+    const key = JSON.stringify([army, path]);
+    const ancestors = path.slice(1).map((_, index) => JSON.stringify([army, path.slice(0, index + 1)]));
+    if (seen.has(key) || prefixes.has(key) || ancestors.some((ancestor) => seen.has(ancestor))) throw fail();
+    seen.add(key);
+    for (const ancestor of ancestors) prefixes.add(ancestor);
+    let target = files[`${army}.json`];
+    for (const [step, field] of path.slice(0, -1).entries()) {
+      if (!target || !Object.hasOwn(target, field)) throw fail();
+      target = target[field];
+      if (typeof field === 'number') {
+        const expected = Object.entries(anchors?.[step] ?? {});
+        if (!expected.length || expected.some(([name, expectedValue]) => target?.[name] !== expectedValue)) throw fail();
+      }
+    }
+    const field = path.at(-1);
+    if (!target || (!newRule && !Object.hasOwn(target, field))) throw fail();
+    const current = newRule && !Object.hasOwn(target, field) ? null : target[field];
+    if (isDeepStrictEqual(current, value)) continue;
+    if (!isDeepStrictEqual(current, previous)) throw fail();
+    pending.push({ target, field, value });
+  }
+  for (const { target, field, value } of pending) target[field] = value;
+  return { source: { ...source, fingerprint, snapshot: config.snapshot }, scope: [...new Set(items.map((item) => item.army))].sort(), changed: pending.length };
+}

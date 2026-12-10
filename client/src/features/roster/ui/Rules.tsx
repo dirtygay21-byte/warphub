@@ -1,5 +1,5 @@
 import { LoadingBlock } from '@/components/ui/ds';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadFaction } from '../data';
 import type { DataIndex, Detachment, FactionData, Stratagem } from '../engine/types';
 import { openExternal } from '../telegram';
@@ -14,6 +14,8 @@ import { useGlossary } from './common/useGlossary';
 import { useRu } from './common/useRu';
 import { useEn, useT } from './common/i18n';
 import { LangSwitch } from './common/LangSwitch';
+
+const DecemberFaq = lazy(() => import('./DecemberFaq'));
 
 const PART_EN: Record<string, string> = {
   'Базовые правила': 'Basics',
@@ -108,7 +110,7 @@ export function Rules({
 }) {
   const t = useT();
   const en = useEn();
-  const [tab, setTab] = useState<'strats' | 'terms' | 'core'>('strats');
+  const [tab, setTab] = useState<'strats' | 'terms' | 'core' | 'faq'>('strats');
   const [fid, setFid] = useState(factionId ?? '');
   const [loaded, setLoaded] = useState<{ id: string; faction?: FactionData; error?: string } | null>(null);
   const [det, setDet] = useState<string>(detachmentIds?.length ? 'mine' : 'all');
@@ -170,10 +172,15 @@ export function Rules({
           { value: 'strats', label: t('Стратагемы', 'Stratagems') },
           { value: 'terms', label: t('Термины', 'Terms') },
           { value: 'core', label: 'Core Rules' },
+          { value: 'faq', label: 'FAQ' },
         ]}
       />
 
-      {tab === 'terms' ? (
+      {tab === 'faq' ? (
+        <Suspense fallback={<LoadingBlock rows={3} title={false} className="mt-6" />}>
+          <DecemberFaq />
+        </Suspense>
+      ) : tab === 'terms' ? (
         <GlossaryTab g={gloss} />
       ) : tab === 'core' ? (
         <div className="mt-4 space-y-5">

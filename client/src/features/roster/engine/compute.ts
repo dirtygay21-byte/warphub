@@ -14,6 +14,7 @@ export interface Issue {
 }
 
 export interface ComputedUnit {
+  houndpackEligible: boolean;
   unit: RosterUnit;
   ds: Datasheet | undefined;
   /** порядковый номер копии этого инфолиста в ростере (1, 2, 3…) */
@@ -233,6 +234,14 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
 
   const detachments = roster.detachmentIds.map((id) => L.det.get(id)).filter((d): d is Detachment => !!d);
   const blGrants = battlelineGrants(detachments);
+  const houndpackId = '000001077';
+  const commanderRef = 'gw:rule:strategic-commander';
+  // This army rule is present in the December data, alongside the revised Marked Prey.
+  const houndpack = detachments.some((d) => d.id === houndpackId) && !!L.faction.rules[commanderRef];
+  const houndpackEnhancements = houndpack ? L.faction.enhancements.filter(
+    (e) => e.detachment === houndpackId && !e.upgrade && /^war dog model only\.?$/i.test(e.restriction.trim()),
+  ).map((e) => e.id) : [];
+
 
   // ---------- орден (Space Marines) ----------
   const chapters = L.faction.chapters;
@@ -249,7 +258,15 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   // копии считаются по названию (copyKey): одноимённые инфолисты разных версий делят лимит и ступени цены
   const copies = new Map<string, number>();
   const units: ComputedUnit[] = roster.units.map((unit) => {
-    const ds = L.ds.get(unit.datasheetId);
+    const original = L.ds.get(unit.datasheetId);
+    const houndpackEligible = !!(houndpack && original?.group === 'own' && original.keywords.some((k) => k.toUpperCase() === 'WAR DOG'));
+    const ds: Datasheet | undefined = original && houndpackEligible && unit.houndpackCharacter ? {
+      ...original,
+      character: true,
+      keywords: [...original.keywords, 'Character'],
+      enhancements: [...new Set([...original.enhancements, ...houndpackEnhancements])],
+      abilities: [...original.abilities, { type: 'faction', name: 'Strategic Commander', param: '', text: '', ref: commanderRef }],
+    } : original;
     const key = ds ? copyKey(ds) : unit.datasheetId;
     const copy = (copies.get(key) ?? 0) + 1;
     copies.set(key, copy);
@@ -271,6 +288,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     return {
       unit,
       ds,
+      houndpackEligible,
       copy,
       band,
       base,
@@ -288,6 +306,13 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
       attached: [],
     };
   });
+  if (houndpack) {
+    const selected = units.filter((c) => c.houndpackEligible && c.unit.houndpackCharacter);
+    if (selected.length !== 3) err('houndpack-characters', tr(
+      `Houndpack Lance: выберите три юнита WAR DOG для роли CHARACTER (выбрано ${selected.length}).`,
+      `Houndpack Lance: select three WAR DOG units to become CHARACTER units (${selected.length} selected).`,
+    ));
+  }
   const byUid = new Map(units.map((c) => [c.unit.uid, c]));
   for (const c of units) {
     if (c.unit.attachedTo) byUid.get(c.unit.attachedTo)?.attached.push(c.unit);
@@ -438,6 +463,9 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     if (c.ds?.epicHero) err('enh-epic', tr(`«${name}» — Epic Hero и не может получить улучшение.`, `“${name}” is an Epic Hero and cannot take an Enhancement.`), [c.unit.uid]);
     if (c.ds?.group.startsWith('ally:') && !c.grant) err('enh-ally', tr(`Союзный юнит «${name}» не может получить улучшение.`, `Allied unit “${name}” cannot take an Enhancement.`), [c.unit.uid]);
     if (c.ds && c.ds.enhancements.length && !c.ds.enhancements.includes(e.id)) err('enh-elig', tr(`«${name}» не может взять «${e.name}».`, `“${name}” cannot take “${e.name}”.`), [c.unit.uid]);
+    if (c.houndpackEligible && e.detachment === houndpackId && !e.upgrade && !c.unit.houndpackCharacter) {
+      err('houndpack-enhancement', tr(`«${name}» должен быть выбран как CHARACTER, чтобы получить улучшение.`, `“${name}” must be selected as a CHARACTER to take an Enhancement.`), [c.unit.uid]);
+    }
     if (e.upgrade && c.ds?.character) err('upg-char', tr(`Upgrade «${e.name}» нельзя дать персонажу (${name}).`, `Upgrade “${e.name}” cannot be given to a Character (${name}).`), [c.unit.uid]);
   }
   for (const [, list] of enhUse) {
