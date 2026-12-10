@@ -42,6 +42,31 @@
       "term": "Engaging Consolidation",
       "text": "Консолидация несвязанного боем юнита, если в пределах 3″ есть враги (§12.08). Выберите хотя бы один из этих отрядов. После манёвра ваш юнит должен быть связан со всеми выбранными отрядами. Противник по очереди выбирает каждый связанный с ним вражеский юнит, который ещё не выбирался для боя в этой фазе. При выборе такой юнит получает право сражаться и сражается (§12.04).",
       "textEn": "Consolidation for an unengaged unit with enemy units within 3″ (§12.08). Select one or more of those enemy units. End the move engaged with all of them. The opponent selects each enemy unit engaged with yours that has not been selected to fight this phase, one at a time. When selected, each becomes eligible to fight and fights (§12.04)."
+    },
+    "splitting-units": {
+      "term": "Splitting Units",
+      "text": "§01.02.06. Если правило делит юнит, разделите его на два отряда с максимально равным числом моделей и запишите состав обоих. Если правило задаёт размеры отрядов и их можно соблюсти, используйте эти размеры. При разделении до битвы стартовый состав каждого отряда равен фактическому числу моделей. Модели, уже разделённые таким образом, повторно делить нельзя.",
+      "textEn": "§01.02.06. When a rule splits a unit, make two groups as equal in size as possible and record which models are in each. Use any sizes specified by the rule if they are possible. For a split before the battle, each new unit starts with a strength equal to its model count. Models already split this way cannot be subdivided again."
+    },
+    "replacing-a-model": {
+      "term": "Replacing One Model with Another",
+      "text": "§01.02.12. Отметьте центр базы заменяемой модели или её центральную ось при FRAME. Совместите центр базы или центральную ось новой модели с отметкой. Если это привело бы к наложению на другую модель или выступу за край поля, поставьте новую модель как можно ближе к отметке.",
+      "textEn": "§01.02.12. Mark the old model’s base centre or central axis if it has FRAME. Align the new model’s base centre or central axis with that point. If it would overlap another model or overhang the battlefield, place it as close to the point as possible."
+    },
+    "drawing-a-line": {
+      "term": "Drawing a Line",
+      "text": "§01.04.06. Если правило не указывает иное, линия прямая и не имеет толщины.",
+      "textEn": "§01.04.06. Unless a rule says otherwise, draw a straight line with no width."
+    },
+    "moving-monsters-and-vehicles": {
+      "term": "Moving Monsters and Vehicles",
+      "text": "§17.01. При обычном манёвре или ускорении модели MONSTER/VEHICLE могут проходить через дружественные и вражеские модели, кроме вражеских MONSTER/VEHICLE.",
+      "textEn": "§17.01. During a Normal or Advance move, MONSTER/VEHICLE models can pass through friendly and enemy models, except enemy MONSTER/VEHICLE models."
+    },
+    "shooting-at-engaged-monsters-and-vehicles": {
+      "term": "Shooting at Engaged Monsters and Vehicles",
+      "text": "§17.03–17.03.01. В свою фазу стрельбы можно выбрать целью вражеский MONSTER/VEHICLE, связанный боем. Атаки [BLAST] по нему запрещены. Применяется −1 к попаданию, кроме атак [CLOSE-QUARTERS] от моделей юнита, связанного боем с этой целью. Сам по себе бой с MONSTER/VEHICLE не даёт юниту права стрелять.",
+      "textEn": "§17.03–17.03.01. In your Shooting phase, you may target an engaged enemy MONSTER/VEHICLE. BLAST attacks cannot target it. Apply −1 to hit unless the attack uses CLOSE-QUARTERS and the attacking model belongs to a unit engaged with the target. Being engaged with a MONSTER/VEHICLE does not grant eligibility to shoot."
     }
   }
 }
