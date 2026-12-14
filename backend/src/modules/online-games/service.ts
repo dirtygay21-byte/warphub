@@ -1,10 +1,11 @@
 /**
  * Игра на двух телефонах (T1, 24.10.2026, вариант A владельца): сервер хранит журнал событий игры и задаёт порядок
  * (seq). Телефон отправляет событие с ожидаемым номером; если журнал ушёл вперёд — конфликт, телефон берёт свежий
- * журнал, проигрывает его движком и повторяет. Содержимое событий сервер не разбирает — правила проверяет движок
+ * журнал, проигрывает его движком и повторяет. Сервер проверяет очередь подготовки Warcry. Игровые правила проверяет движок
  * на каждом телефоне. Ограничение варианта A: тайный выбор и seed лежат в журнале, их можно увидеть в сырых данных.
  */
-import { and, asc, desc, eq, gt, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, or, lte, isNull } from 'drizzle-orm';
+import { checkWarcryAppend, checkWarcryTurn } from './warcry';
 import { db } from '../../db';
 import { gameEventsTable, gameSessionsTable, usersTable } from '../../db/schema';
 import type { User } from '../users/service';
@@ -66,9 +67,14 @@ export async function joinOnlineGame(user: User, rawCode: unknown) {
   const [joined] = await db
     .update(gameSessionsTable)
     .set({ p2UserId: user.id, updatedAt: new Date() })
-    .where(and(eq(gameSessionsTable.id, s.id), eq(gameSessionsTable.p1UserId, s.p1UserId)))
+    .where(and(eq(gameSessionsTable.id, s.id), eq(gameSessionsTable.p1UserId, s.p1UserId), isNull(gameSessionsTable.p2UserId)))
     .returning();
-  return view(joined!, user);
+  if (!joined) {
+    const [current] = await db.select().from(gameSessionsTable).where(eq(gameSessionsTable.id, s.id)).limit(1);
+    if (current && seatOf(current, user)) return view(current, user);
+    throw new OnlineGameError('FULL_GAME', 'В этой игре уже два игрока');
+  }
+  return view(joined, user);
 }
 
 async function memberSession(user: User, id: string) {
@@ -98,6 +104,28 @@ export async function appendOnlineEvent(user: User, id: string, expectedSeq: num
     if (!seat) throw new OnlineGameError('FORBIDDEN', 'Вы не участник этой игры');
     const err = checkAppend({ lastSeq: s.lastSeq, expectedSeq, authorSeat: seat, event });
     if (err) throw new OnlineGameError(err.code, err.message, s.lastSeq);
+    const prefix = s.lastSeq === 0 ? [] : await tx.select({ event: gameEventsTable.event })
+      .from(gameEventsTable)
+      .where(and(eq(gameEventsTable.gameId, id), lte(gameEventsTable.seq, s.lastSeq === 2 ? 2 : 1)))
+      .orderBy(asc(gameEventsTable.seq));
+    const header = prefix[0]?.event as { game?: string; cooperative?: boolean } | undefined;
+    const host = prefix[1]?.event as { roster?: { color?: string } } | undefined;
+    const issue = checkWarcryAppend({ ...header, color: host?.roster?.color }, seat, event as Record<string, unknown>);
+    if (issue) throw new OnlineGameError(issue.code, issue.message, s.lastSeq);
+    if (header?.game === 'warcry' && header.cooperative === true && s.lastSeq >= 4) {
+      // Read via Drizzle's JSON decoder, including on older Bun SQL versions.
+      for (let cursor = s.lastSeq; cursor >= 4; cursor -= 12) {
+        const recent = await tx.select({ event: gameEventsTable.event }).from(gameEventsTable)
+          .where(and(eq(gameEventsTable.gameId, id), lte(gameEventsTable.seq, cursor), gt(gameEventsTable.seq, Math.max(3, cursor - 12))))
+          .orderBy(desc(gameEventsTable.seq));
+        const boundary = recent.map(r => r.event as Record<string, unknown>)
+          .find(e => ['initiative-roll', 'phase-advanced', 'activate', 'pass', 'end-round', 'finish'].includes(String(e.type)));
+        if (!boundary) continue;
+        const turnError = checkWarcryTurn(boundary, seat, event as Record<string, unknown>);
+        if (turnError) throw new OnlineGameError(turnError.code, turnError.message, s.lastSeq);
+        break;
+      }
+    }
     const seq = s.lastSeq + 1;
     const e = event as { seat?: Seat | null };
     await tx.insert(gameEventsTable).values({ gameId: id, seq, authorUserId: user.id, seat: e.seat ?? null, event: event as object });

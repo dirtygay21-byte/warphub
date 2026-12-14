@@ -3,6 +3,8 @@ import { makeRng, pickIndex, rollOff } from '../game/rng';
 import { wc } from '../skirmish/wcTerms';
 
 export const WARCRY_GAME_SCHEMA = 2;
+// Older clients must reject the new room before they see a warband-ready event.
+export const WARCRY_COOP_SCHEMA = 3;
 export type Seat = 'p1' | 'p2';
 export const SEATS: Seat[] = ['p1', 'p2'];
 export const other = (s: Seat): Seat => (s === 'p1' ? 'p2' : 'p1');
@@ -37,7 +39,10 @@ export interface WcPlayer {
   reactions: string[];
   reserves: string[];
 }
+export type WcPlan = { deploymentId: string; victoryId: string; twistId?: string | null; matchedPlay: boolean; attacker: Seat };
+
 export interface WcState {
+  cooperative?: boolean;
   system: 'warcry';
   stage: Stage;
   phase: 'initiative' | 'reserve' | 'combat';
@@ -65,8 +70,10 @@ export interface WcState {
   winner: Seat | 'draw' | null;
 }
 export type WcEventBody =
-  | { type: 'game-created'; schema: number; seed: string; game?: 'warcry'; names: Record<Seat, string> }
-  | { type: 'setup'; deploymentId: string; victoryId: string; twistId?: string | null; matchedPlay: boolean; attacker: Seat; rosters: Record<Seat, WcRosterSetup> }
+  | { type: 'game-created'; schema: number; seed: string; game?: 'warcry'; cooperative?: boolean; names: Record<Seat, string> }
+  | ({ type: 'setup'; rosters: Record<Seat, WcRosterSetup> } & WcPlan)
+  | { type: 'warband-ready'; seat: 'p1'; roster: WcRosterSetup; plan: WcPlan }
+  | { type: 'warband-ready'; seat: 'p2'; roster: WcRosterSetup }
   | { type: 'player-set'; seat: Seat; roster: WcRosterSetup }
   | {
       type: 'initiative-roll';
@@ -125,8 +132,8 @@ const setRoster = (p: WcPlayer, roster: WcRosterSetup, deployment: WarcryGameDat
 const rollDice = (state: WcState): Record<Seat, number[]> => Object.fromEntries(SEATS.map((seat) => [seat, Array.from({ length: 6 }, (_, i) => pickIndex(makeRng(state.seed, 'warcry-initiative', state.round, seat, i), 6) + 1)])) as Record<Seat, number[]>;
 
 export function createWarcryState(ev: Extract<WcEventBody, { type: 'game-created' }>): WcState | null {
-  if (ev.schema !== WARCRY_GAME_SCHEMA || (ev.game && ev.game !== 'warcry')) return null;
-  return { system: 'warcry', stage: 'setup', phase: 'initiative', seed: ev.seed, players: { p1: player(ev.names.p1), p2: player(ev.names.p2) }, deploymentId: '', victoryId: '', twistId: null, matchedPlay: true, attacker: 'p1', round: 1, endRound: null, initiative: 'p1', initiativeDice: null, baseSingles: null, baseTie: false, wildDeclared: { p1: false, p2: false }, turn: null, sequenced: false, passes: 0, activationSerial: 0, lastActivation: null, winner: null };
+  if (ev.schema !== (ev.cooperative ? WARCRY_COOP_SCHEMA : WARCRY_GAME_SCHEMA) || (ev.game && ev.game !== 'warcry')) return null;
+  return { system: 'warcry', ...(ev.cooperative ? { cooperative: true } : {}), stage: 'setup', phase: 'initiative', seed: ev.seed, players: { p1: player(ev.names.p1), p2: player(ev.names.p2) }, deploymentId: '', victoryId: '', twistId: null, matchedPlay: true, attacker: 'p1', round: 1, endRound: null, initiative: 'p1', initiativeDice: null, baseSingles: null, baseTie: false, wildDeclared: { p1: false, p2: false }, turn: null, sequenced: false, passes: 0, activationSerial: 0, lastActivation: null, winner: null };
 }
 
 export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: WarcryGameData): ApplyResult {
@@ -138,7 +145,32 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
   const s = structuredClone(current);
   if (ev.type === 'event-reverted') return fail(s, 'Отмена обрабатывается при проигрывании журнала');
   switch (ev.type) {
+    case 'warband-ready': {
+      if (s.stage !== 'setup' || !s.cooperative) return fail(s, 'Подготовка по очереди недоступна');
+      const expected = s.players.p1.rosterId ? 'p2' : 'p1';
+      if (ev.seat !== expected) return fail(s, 'Сейчас варбанду подтверждает другой игрок');
+      const error = validateRoster(ev.roster);
+      if (error) return fail(s, error);
+      if (ev.seat === 'p1') {
+        const { deploymentId, victoryId, matchedPlay, twistId, attacker } = ev.plan;
+        const map = deploymentOf(data, deploymentId);
+        const victory = victoryOf(data, victoryId);
+        if (!map || !victory || !SEATS.includes(attacker)) return fail(s, 'Проверьте карту и миссию');
+        if (matchedPlay && (map.table !== 'tableA' || !data.victories.tableA.includes(victory))) return fail(s, 'Нужна таблица A');
+        if (!matchedPlay && !data.twists.some(t => t.id === twistId)) return fail(s, 'Выберите поворот сюжета');
+        Object.assign(s, { deploymentId, victoryId, matchedPlay, twistId: matchedPlay ? null : twistId, attacker, endRound: victory.endRound });
+        setRoster(s.players.p1, ev.roster, map);
+        s.players.p2.color = ev.roster.color === 'red' ? 'blue' : 'red';
+      } else {
+        const map = deploymentOf(data, s.deploymentId);
+        if (!map || ev.roster.color !== s.players.p2.color) return fail(s, 'Неверная сторона расстановки');
+        setRoster(s.players.p2, ev.roster, map);
+        s.stage = 'battle';
+      }
+      return { ok: true, state: s };
+    }
     case 'setup': {
+      if (s.cooperative) return fail(s, 'Каждый игрок подтверждает свою варбанду');
       if (s.stage !== 'setup') return fail(s, 'Подготовка уже завершена');
       const victory = victoryOf(data, ev.victoryId);
       const deployment = deploymentOf(data, ev.deploymentId);
@@ -154,6 +186,7 @@ export function applyWarcryEvent(current: WcState | null, ev: WcEvent, data: War
       return { ok: true, state: s };
     }
     case 'player-set': {
+      if (s.cooperative) return fail(s, 'Составы уже подтверждены');
       if (s.stage !== 'battle' || s.round !== 1 || s.phase !== 'initiative' || s.initiativeDice) return fail(s, 'Ростер меняется только до первой инициативы');
       const error = validateRoster(ev.roster);
       if (error) return fail(s, error);
@@ -389,6 +422,7 @@ export function replayWarcry(events: WcEvent[], data: WarcryGameData): { ok: tru
   const undo: { state: WcState | null }[] = [];
   for (const ev of events) {
     if (ev.type === 'event-reverted') {
+      if (state?.cooperative) return { ok: false, error: 'Общий журнал нельзя отменить в одиночку', seq: ev.seq };
       const previous = undo.pop();
       if (!previous) return { ok: false, error: 'Нет действия для отмены', seq: ev.seq };
       state = previous.state;

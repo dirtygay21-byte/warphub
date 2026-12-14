@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ACTION_LABEL, applyWarcryEvent, createWarcryState, GROUP_LABEL, replayWarcry, WARCRY_GAME_SCHEMA, warcryUndoTarget, type Color, type Group, type Seat, type WcAction, type WcEvent, type WcEventBody, type WcRosterSetup, type WcState } from '../../warcrygame';
+import { ACTION_LABEL, applyWarcryEvent, createWarcryState, GROUP_LABEL, replayWarcry, WARCRY_COOP_SCHEMA, WARCRY_GAME_SCHEMA, warcryUndoTarget, type Color, type Group, type Seat, type WcAction, type WcEvent, type WcEventBody, type WcRosterSetup, type WcState } from '../../warcrygame';
 import { buildWarcryRosterSetup, warcryAbilityCatalog } from '../../warcrygame/fighters';
 import { readWarcryLibrary, readWarcryLocal, rememberWarcryOnline, removeWarcrySaved, saveWarcryLocal, type WcSavedEntry } from '../../warcrygame/library';
 import { newSeed } from '../../game/rng';
@@ -12,7 +12,7 @@ import type { WarcryAbility, WarcryFaction, WarcryIndex } from '../../warcry/typ
 import { haptic, openExternal } from '../../telegram';
 import { Button, Icon, Segmented, HeroWorm } from '../kit';
 import { cx } from '../util';
-import { useSkirmishOnline } from '../skirmish/useSkirmishOnline';
+import { useWarcryOnline } from './useWarcryOnline';
 import { OnlineBar, OnlineStart } from '../game/Online';
 import { SkirmishRuleText } from '../skirmish/SkirmishLayout';
 import { SavedGamesFrame } from '../common/SavedGamesFrame';
@@ -41,7 +41,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
   const [error, setError] = useState<string | null>(null);
   const [library, setLibrary] = useState<WcSavedEntry[]>(readWarcryLibrary);
   const [factions, setFactions] = useState<Map<string, WarcryFaction>>(new Map());
-  const onlineGame = useSkirmishOnline({ events, setEvents, replay: (list) => (data ? replayWarcry(list, data) : { ok: false as const, error: 'Данные ещё загружаются' }) });
+  const onlineGame = useWarcryOnline(data, setEvents);
   const replay = useMemo(() => (data ? replayWarcry(events, data) : null), [events, data]);
   const state = replay?.ok ? replay.state : null;
   const catalog = useMemo(() => warcryAbilityCatalog(factions, index.universal), [factions, index.universal]);
@@ -98,8 +98,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
 
   const persist = (list: WcEvent[], nextState: WcState) => {
     if (!data) return;
-    if (onlineGame.online) rememberWarcryOnline({ gameId: onlineGame.online.id, seat: onlineGame.online.seat, code: onlineGame.online.code }, nextState);
-    else saveWarcryLocal(list, nextState);
+    saveWarcryLocal(list, nextState);
     refreshLibrary();
   };
   const dispatch = (body: WcEventBody) => {
@@ -110,10 +109,10 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
     const result = applyWarcryEvent(current, event, data);
     if (!result.ok) { setError(result.error); haptic.error(); return false; }
     const next = [...events, event];
-    setEvents(next);
     setError(null);
+    if (onlineGame.online) return onlineGame.send(event);
+    setEvents(next);
     persist(next, result.state);
-    if (onlineGame.online) onlineGame.send(event);
     return true;
   };
   const newGame = () => {
@@ -126,7 +125,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
     refreshLibrary();
   };
   const startOnline = async () => {
-    const event = { type: 'game-created', schema: WARCRY_GAME_SCHEMA, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
+    const event = { type: 'game-created', schema: WARCRY_COOP_SCHEMA, cooperative: true, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
     if (await onlineGame.start(event)) { setView('game'); setError(null); }
   };
   const joinAndOpen = async (code: string) => {
@@ -144,23 +143,26 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
     }
     if (entry.online) await joinAndOpen(entry.online.code);
   };
-  const closeGame = () => { refreshLibrary(); setView('start'); };
-  const errorText = loadError ?? error ?? (replay && !replay.ok ? replay.error : null);
+  const closeGame = () => { onlineGame.leave(); refreshLibrary(); setView('start'); };
+  const errorText = loadError ?? onlineGame.error ?? error ?? (replay && !replay.ok ? replay.error : null);
   const onlineLike = { online: onlineGame.online, state, sync: onlineGame.sync, joinOnline: joinAndOpen, closeGame };
   if (!data) return <Shell onBack={onBack}>{loadError ? <p className="text-sm text-danger">{loadError}</p> : <Spinner />}</Shell>;
 
   return (
-    <Shell onBack={view === 'game' ? closeGame : onBack} undo={view === 'game' && state && warcryUndoTarget(events) ? () => dispatch({ type: 'event-reverted' }) : undefined}>
+    <Shell onBack={view === 'game' ? closeGame : onBack} undo={view === 'game' && state && !onlineGame.online && warcryUndoTarget(events) ? () => dispatch({ type: 'event-reverted' }) : undefined}>
       {errorText && <p className="mb-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{errorText}</p>}
       {onlineGame.online && <OnlineBar game={onlineLike} system="warcry" />}
+      {onlineGame.sync.checking && <p className="mb-2 text-sm text-fg-2" role="status">Сверяем журнал…</p>}
+      {onlineGame.online && onlineGame.sync.offline && <Button onClick={() => void onlineGame.refresh(true)}>Сверить журнал</Button>}
+      <fieldset className="m-0 min-w-0 border-0 p-0" disabled={onlineGame.sync.sending || onlineGame.sync.checking || onlineGame.sync.offline}>
       {view === 'start' && <StartCard library={library} game={onlineLike} onNew={newGame} onOnline={startOnline} onList={() => setView('saved')} />}
       {view === 'saved' && <WarcrySavedList entries={library} onClose={closeGame} onOpen={openSaved} onRemove={(key) => { removeWarcrySaved(key); refreshLibrary(); }} />}
       {view === 'game' && !state && <Spinner />}
-      {view === 'game' && state && state.stage === 'setup' && <Setup rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} ensureFactions={ensureFactions} onSetup={(body) => dispatch(body)} />}
+      {view === 'game' && state && state.stage === 'setup' && <Setup key={onlineGame.online?.id ?? 'local'} room={state.cooperative ? onlineGame.online : null} state={state} rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} ensureFactions={ensureFactions} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && deployment && victory && (
         <>
           <RoundDots round={state.round} rounds={state.endRound ?? 4} finished={state.stage === 'finished'} />
-          {onlineGame.online && state.stage === 'battle' && state.round === 1 && !state.initiativeDice && <OnlinePlayerSetup rosters={rosters} index={index} seat={onlineGame.online.seat} player={state.players[onlineGame.online.seat]} ensureFactions={ensureFactions} universal={index.universal} onRoster={(roster) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, roster })} />}
+          {onlineGame.online && !state.cooperative && state.stage === 'battle' && state.round === 1 && !state.initiativeDice && <OnlinePlayerSetup rosters={rosters} index={index} seat={onlineGame.online.seat} player={state.players[onlineGame.online.seat]} ensureFactions={ensureFactions} universal={index.universal} onRoster={(roster) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, roster })} />}
           <BattleHeader state={state} deploymentName={deployment.name} victoryName={victory.name} dispatch={dispatch} onlineSeat={onlineGame.online?.seat ?? null} />
           <ScoreboardGrid className="mb-3 text-center">
             {SEATS.map((seat) => {
@@ -201,11 +203,12 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
               </div>
             )}
             <div className="mt-3">
-              <WarcryDeploymentPanel deployment={deployment} color={state.players.p1.color} />
+              <WarcryDeploymentPanel deployment={deployment} color={state.players[onlineGame.online?.seat ?? 'p1'].color} />
             </div>
           </details>
         </>
       )}
+      </fieldset>
       {data && <button type="button" onClick={() => openExternal(data.source.url)} className="mt-5 w-full rounded-xl px-2 py-2 text-left text-[12px] text-fg-3">Источник правил и карт: {data.source.name} · {data.source.checked}</button>}
     </Shell>
   );
@@ -262,7 +265,14 @@ type WcData = import('../../skirmish/types').WarcryGameData;
 const rosterChoices = (rosters: WarcryRoster[], index: WarcryIndex): Choice<string>[] =>
   rosters.map((r) => ({ value: r.id, label: r.name, sub: `${index.factions.find((f) => f.id === r.factionId)?.name ?? r.factionId} · ${r.fighters.length} бойц.` }));
 
-function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup }: { rosters: WarcryRoster[]; index: WarcryIndex; initialRosterId?: string; data: WcData; ensureFactions: EnsureFactions; onSetup: (body: WcEventBody) => boolean }) {
+// Only fill gaps in a saved or imported warband. The editor may already have assigned groups.
+function prepareWarband(roster: WarcryRoster) {
+  if (roster.fighters.every((fighter) => fighter.group)) return roster;
+  const defaults = autoGroups(roster);
+  return { ...roster, fighters: roster.fighters.map((fighter, i) => fighter.group ? fighter : defaults.fighters[i]!) };
+}
+
+function Setup({ room, state, rosters, index, initialRosterId, data, ensureFactions, onSetup }: { room: ReturnType<typeof useWarcryOnline>['online']; state: WcState; rosters: WarcryRoster[]; index: WarcryIndex; initialRosterId?: string; data: WcData; ensureFactions: EnsureFactions; onSetup: (body: WcEventBody) => boolean }) {
   const [deploymentId, setDeployment] = useState(data.deployments.find((item) => item.table === 'tableA')!.id);
   const [victoryId, setVictory] = useState(data.victories.tableA[0]!.id);
   const [twistId, setTwist] = useState(data.twists[0]!.id);
@@ -271,11 +281,16 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
   const [colors, setColors] = useState<Record<Seat, Color>>({ p1: 'red', p2: 'blue' });
   const [selected, setSelected] = useState<Record<Seat, WarcryRoster | null>>(() => {
     const initial = initialRosterId ? rosters.find((item) => item.id === initialRosterId) : null;
-    return { p1: initial ? autoGroups(initial) : null, p2: null };
+    const own = initial ? prepareWarband(initial) : null;
+    return room?.seat === 'p2' ? { p1: null, p2: own } : { p1: own, p2: null };
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = !!selected.p1 && !!selected.p2;
+  const hostReady = !!state.players.p1.rosterId;
+  const choosing: Seat = hostReady ? 'p2' : 'p1';
+  const visibleSeats: Seat[] = room ? [room.seat] : SEATS;
+  const ready = room ? !!selected[room.seat] && room.seat === choosing : !!selected.p1 && !!selected.p2;
+  const side = (seat: Seat) => hostReady ? state.players[seat].color : colors[seat];
   const deployment = data.deployments.find((item) => item.id === deploymentId)!;
   const tables = matchedPlay ? ['tableA'] : ['tableA', 'tableB'];
   const chooseFormat = (matched: boolean) => {
@@ -284,10 +299,22 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
     setVictory(data.victories.tableA[0]!.id);
   };
   const start = async () => {
-    if (!selected.p1 || !selected.p2) return;
+    if (!ready || busy) return;
     setBusy(true);
     setError(null);
     try {
+      if (room) {
+        const seat = room.seat;
+        const source = selected[seat]!;
+        const factionData = await ensureFactions(neededFactions(source));
+        const roster = buildWarcryRosterSetup(source, side(seat), factionData, index.universal);
+        if (seat === 'p1') {
+          onSetup({ type: 'warband-ready', seat, roster, plan: { deploymentId, victoryId, matchedPlay, attacker, twistId: matchedPlay ? null : twistId } });
+        } else {
+          onSetup({ type: 'warband-ready', seat, roster });
+        }
+        return;
+      }
       const setupRosters = {} as Record<Seat, WcRosterSetup>;
       for (const seat of SEATS) {
         const roster = selected[seat]!;
@@ -301,11 +328,30 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
       setBusy(false);
     }
   };
+  const lockedMap = data.deployments.find(item => item.id === state.deploymentId);
+  const lockedVictory = [...data.victories.tableA, ...data.victories.tableB].find(item => item.id === state.victoryId);
+  const summary = lockedMap && lockedVictory && (
+    <div className="space-y-2 rounded-2xl bg-app-elevated p-3 text-sm">
+      <p className="font-semibold">{lockedMap.name} · {lockedVictory.name}</p>
+      <p>Атакующий — {seatName(state.attacker)} · {state.matchedPlay ? wc('Matched play') : data.twists.find(t => t.id === state.twistId)?.name}</p>
+      <p>Игрок 1 подтвердил состав · бойцов: {state.players.p1.fighters.length}</p>
+      <WarcryDeploymentPanel deployment={lockedMap} color={side(room?.seat ?? 'p1')} />
+    </div>
+  );
+  if (room && room.seat !== choosing) return (
+    <section className="space-y-3">
+      <p className="rounded-2xl bg-accent/10 p-4 text-sm" role="status">
+        {hostReady ? 'Ваша варбанда готова. Ждём подтверждения игрока 2.' : 'Игрок 1 выбирает карту и свой состав. Затем вы сможете собрать свою варбанду.'}
+      </p>
+      {summary}
+    </section>
+  );
   const tableTag = (table: string) => (table === 'tableA' ? wc('Table A') : wc('Table B'));
   return (
     <section className="space-y-3">
       {error && <p className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{error}</p>}
-      <SetupStep n={1} title={`${wc('Battleplan')} и официальная карта`} done={!!deploymentId && !!victoryId}>
+      {room && <p className="text-sm text-accent">Ваш ход · {seatName(room.seat)}. Подтвердите свою варбанду и распределение групп.</p>}
+      {hostReady ? summary : <SetupStep n={1} title={`${wc('Battleplan')} и официальная карта`} done={!!deploymentId && !!victoryId}>
         <ChoiceField
           label="Формат"
           value={matchedPlay ? 'matched' : 'standard'}
@@ -331,20 +377,22 @@ function Setup({ rosters, index, initialRosterId, data, ensureFactions, onSetup 
         />
         {!matchedPlay && <ChoiceField label={wc('Twist')} value={twistId} onChange={setTwist} inlineMax={0} options={data.twists.map((twist) => ({ value: twist.id, label: twist.name }))} />}
         <WarcryDeploymentPanel deployment={deployment} color={colors.p1} />
-      </SetupStep>
-      <SetupStep n={2} title="Игроки, варбанды и стороны" done={ready}>
-        {SEATS.map((seat) => (
-          <RosterChoice key={seat} seat={seat} rosters={rosters} index={index} selected={selected[seat]?.id ?? ''} color={colors[seat]} onSelect={(roster) => setSelected((current) => ({ ...current, [seat]: roster ? autoGroups(roster) : null }))} />
+      </SetupStep>}
+      <SetupStep n={2} title={room ? 'Ваша варбанда' : 'Игроки, варбанды и стороны'} done={ready}>
+        {visibleSeats.map((seat) => (
+          <RosterChoice key={seat} seat={seat} rosters={rosters} index={index} selected={selected[seat]?.id ?? ''} color={side(seat)} onSelect={(roster) => setSelected((current) => ({ ...current, [seat]: roster ? prepareWarband(roster) : null }))} />
         ))}
+        {!hostReady && <>
         <ChoiceField label="Атакующий" value={attacker} onChange={setAttacker} options={SEAT_CHOICES} />
         <Button className="w-full" onClick={() => setColors((current) => ({ p1: current.p2, p2: current.p1 }))}>
           Сменить цвета: {colors.p1} ⇄ {colors.p2}
         </Button>
+        </>}
       </SetupStep>
       <SetupStep n={3} title={`${wc('Dagger')}, ${wc('Shield')} и ${wc('Hammer')}`} done={ready}>
-        {SEATS.map((seat) => selected[seat] && <GroupEditor key={seat} seat={seat} roster={selected[seat]!} onChange={(roster) => setSelected((current) => ({ ...current, [seat]: roster }))} />)}
+        {visibleSeats.map((seat) => selected[seat] && <GroupEditor key={seat} seat={seat} roster={selected[seat]!} onChange={(roster) => setSelected((current) => ({ ...current, [seat]: roster }))} />)}
         <Button variant="primary" className="h-12 w-full" disabled={!ready || busy} onClick={() => void start()}>
-          {busy ? 'Загрузка данных…' : 'Начать битву'}
+          {busy ? 'Загрузка данных…' : room ? (hostReady ? 'Подтвердить и начать битву' : 'Подтвердить и передать выбор') : 'Начать битву'}
         </Button>
       </SetupStep>
     </section>
@@ -502,7 +550,8 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
       )}
       {state.phase === 'initiative' && state.initiativeDice && wildSeat && (!onlineSeat || onlineSeat === wildSeat) && <WildPanel key={`${state.round}-${wildSeat}`} state={state} seat={wildSeat} onDeclare={(body) => dispatch(body)} />}
       {state.stage === 'battle' && state.phase === 'initiative' && state.initiativeDice && onlineSeat && wildSeat && onlineSeat !== wildSeat && <p className="mt-2 text-[12px] text-fg-3">Соперник объявляет {wc('Wild dice')}.</p>}
-      {state.phase === 'reserve' && state.initiativeDice && (
+      {state.phase === 'reserve' && state.initiativeDice && onlineSeat && onlineSeat !== state.initiative && <p className="mt-2 text-sm">Соперник выбирает первого игрока.</p>}
+      {state.phase === 'reserve' && state.initiativeDice && (!onlineSeat || onlineSeat === state.initiative) && (
         <div className="mt-3 space-y-2 rounded-xl bg-black/25 p-3">
           <p className="text-[12px] text-fg-3">Инициативный игрок выбирает, кто активируется первым.</p>
           <ChoiceField label="Первым активируется" value={first} onChange={setFirst} options={SEAT_CHOICES} />
