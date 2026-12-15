@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ACTION_LABEL, applyWarcryEvent, createWarcryState, GROUP_LABEL, replayWarcry, WARCRY_COOP_SCHEMA, WARCRY_GAME_SCHEMA, warcryUndoTarget, type Color, type Group, type Seat, type WcAction, type WcEvent, type WcEventBody, type WcRosterSetup, type WcState } from '../../warcrygame';
+import { ACTION_LABEL, applyWarcryEvent, createWarcryState, GROUP_LABEL, replayWarcry, WARCRY_BATTLE_SCHEMA, nextReserve, isPoints, WARCRY_GAME_SCHEMA, warcryUndoTarget, type Color, type Group, type Seat, type WcAction, type WcEvent, type WcEventBody, type WcRosterSetup, type WcState } from '../../warcrygame';
 import { buildWarcryRosterSetup, warcryAbilityCatalog } from '../../warcrygame/fighters';
 import { readWarcryLibrary, readWarcryLocal, rememberWarcryOnline, removeWarcrySaved, saveWarcryLocal, type WcSavedEntry } from '../../warcrygame/library';
 import { newSeed } from '../../game/rng';
@@ -12,6 +12,7 @@ import type { WarcryAbility, WarcryFaction, WarcryIndex } from '../../warcry/typ
 import { haptic, openExternal } from '../../telegram';
 import { Button, Icon, Segmented, HeroWorm } from '../kit';
 import { cx } from '../util';
+import { BattleFlow, DeploymentFlow, MissionHint } from './BattleFlow';
 import { useWarcryOnline } from './useWarcryOnline';
 import { OnlineBar, OnlineStart } from '../game/Online';
 import { SkirmishRuleText } from '../skirmish/SkirmishLayout';
@@ -106,6 +107,12 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
     if (onlineGame.online && 'seat' in body && body.seat && body.seat !== onlineGame.online.seat) { setError('Это действие доступно только месту ' + onlineGame.online.seat); return false; }
     const current = body.type === 'game-created' ? null : state;
     const event = { ...body, id: crypto.randomUUID(), seq: events.length + 1, at: new Date().toISOString() } as WcEvent;
+    if (body.type === 'event-reverted' && !onlineGame.online) {
+      const undone = replayWarcry([...events, event], data);
+      if (!undone.ok || !undone.state) return false;
+      setEvents([...events, event]); persist([...events, event], undone.state); setError(null);
+      return true;
+    }
     const result = applyWarcryEvent(current, event, data);
     if (!result.ok) { setError(result.error); haptic.error(); return false; }
     const next = [...events, event];
@@ -117,7 +124,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
   };
   const newGame = () => {
     onlineGame.leave();
-    const event = { type: 'game-created', schema: WARCRY_GAME_SCHEMA, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
+    const event = { type: 'game-created', schema: WARCRY_BATTLE_SCHEMA, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
     setEvents([event]);
     setView('game');
     setError(null);
@@ -125,7 +132,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
     refreshLibrary();
   };
   const startOnline = async () => {
-    const event = { type: 'game-created', schema: WARCRY_COOP_SCHEMA, cooperative: true, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
+    const event = { type: 'game-created', schema: WARCRY_BATTLE_SCHEMA, cooperative: true, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
     if (await onlineGame.start(event)) { setView('game'); setError(null); }
   };
   const joinAndOpen = async (code: string) => {
@@ -163,34 +170,41 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
         <>
           <RoundDots round={state.round} rounds={state.endRound ?? 4} finished={state.stage === 'finished'} />
           {onlineGame.online && !state.cooperative && state.stage === 'battle' && state.round === 1 && !state.initiativeDice && <OnlinePlayerSetup rosters={rosters} index={index} seat={onlineGame.online.seat} player={state.players[onlineGame.online.seat]} ensureFactions={ensureFactions} universal={index.universal} onRoster={(roster) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, roster })} />}
-          <BattleHeader state={state} deploymentName={deployment.name} victoryName={victory.name} dispatch={dispatch} onlineSeat={onlineGame.online?.seat ?? null} />
+          {state.battle && state.phase!=='combat' && <MissionHint id={state.victoryId} />}
+          {state.battle && state.phase==='combat' && <details className="mb-2 rounded-xl bg-app-elevated p-3 text-sm" open={state.passes===2}>
+            <summary className="cursor-pointer">Как победить · {victory.name}</summary><MissionHint id={state.victoryId} />
+          </details>}
+          {state.battle && state.stage === 'battle' && state.phase !== 'combat' && <DeploymentFlow s={state} data={data} me={onlineGame.online?.seat ?? null} send={dispatch} catalog={catalog} />}
+          {(!state.battle || state.stage === 'battle' && (state.victoryId !== 'isolated'||state.battle.isolated)) && <BattleHeader waiting={!!state.battle&&state.phase==='reserve'&&!!nextReserve(state,data)} state={state} deploymentName={deployment.name} victoryName={victory.name} dispatch={dispatch} onlineSeat={onlineGame.online?.seat ?? null} />}
           <ScoreboardGrid className="mb-3 text-center">
             {SEATS.map((seat) => {
               const p = state.players[seat];
-              const turn = state.stage === 'battle' && state.phase === 'combat' && state.turn === seat;
+              const turn = state.stage === 'battle' && state.phase === 'combat' && state.passes<2 && (state.battle?.pending?.seat??state.turn) === seat;
               return (
                 <div key={seat} className={cx('rounded-2xl border py-2', turn ? 'border-accent bg-accent/10' : 'border-white/10 bg-white/[0.03]')}>
                   <p className="truncate px-2 text-[12px] font-semibold uppercase tracking-wider text-fg-3">
                     {p.name}
-                    {turn ? ' · ходит' : ''}
+                    {turn ? state.battle?.pending ? ' · реакция' : ' · ходит' : ''}
                   </p>
                   <p className="font-display text-[30px] font-semibold leading-none tabular-nums">
-                    <span key={p.score} className="fx-strong fx-bump">
-                      {p.score}
+                    <span key={state.battle && !isPoints(state) ? '—' : p.score} className="fx-strong fx-bump">
+                      {state.battle && !isPoints(state) ? '—' : p.score}
                     </span>
                   </p>
                   <p className="mt-0.5 text-[12px] capitalize text-fg-3">
-                    {p.color} · активаций {p.activations.length}
+                    {p.color==='red'?'Красные':'Синие'} · {state.battle?'завершили ход':'активаций'} {p.activations.length}
                   </p>
                 </div>
               );
             })}
           </ScoreboardGrid>
+          {state.battle ? <BattleFlow factions={factions} s={state} data={data} me={onlineGame.online?.seat ?? null} send={dispatch} catalog={catalog} /> : <>
           <div className="space-y-3">
             {SEATS.map((seat) => <Player key={seat} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} deployment={deployment} canAct={!onlineGame.online || onlineGame.online.seat === seat} catalog={catalog} dispatch={dispatch} />)}
           </div>
           {state.stage === 'battle' && state.phase === 'combat' && state.passes >= 2 && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'end-round' })}>Завершить {wc('Battle round')} {state.round}</Button>}
           {state.stage === 'battle' && (state.endRound ? state.round > state.endRound : state.phase === 'combat') && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'finish' })}>Завершить битву</Button>}
+          </>}
           {state.stage === 'finished' && <Result state={state} />}
           <details className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <summary className="cursor-pointer text-sm font-semibold">{wc('Victory condition')}, {wc('Twist')} и официальная карта</summary>
@@ -335,6 +349,7 @@ function Setup({ room, state, rosters, index, initialRosterId, data, ensureFacti
       <p className="font-semibold">{lockedMap.name} · {lockedVictory.name}</p>
       <p>Атакующий — {seatName(state.attacker)} · {state.matchedPlay ? wc('Matched play') : data.twists.find(t => t.id === state.twistId)?.name}</p>
       <p>Игрок 1 подтвердил состав · бойцов: {state.players.p1.fighters.length}</p>
+      <MissionHint id={lockedVictory.id} />
       <WarcryDeploymentPanel deployment={lockedMap} color={side(room?.seat ?? 'p1')} />
     </div>
   );
@@ -375,6 +390,7 @@ function Setup({ room, state, rosters, index, initialRosterId, data, ensureFacti
           inlineMax={0}
           options={tables.flatMap((table) => data.victories[table as 'tableA' | 'tableB'].map((item) => ({ value: item.id, label: item.name, sub: tableTag(table) })))}
         />
+        <MissionHint id={victoryId} />
         {!matchedPlay && <ChoiceField label={wc('Twist')} value={twistId} onChange={setTwist} inlineMax={0} options={data.twists.map((twist) => ({ value: twist.id, label: twist.name }))} />}
         <WarcryDeploymentPanel deployment={deployment} color={colors.p1} />
       </SetupStep>}
@@ -517,7 +533,7 @@ function OnlinePlayerSetup({ rosters, index, seat, player, ensureFactions, unive
   );
 }
 
-function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat }: { state: WcState; deploymentName: string; victoryName: string; dispatch: (body: WcEventBody) => boolean; onlineSeat: Seat | null }) {
+function BattleHeader({ waiting, state, deploymentName, victoryName, dispatch, onlineSeat }: { waiting: boolean; state: WcState; deploymentName: string; victoryName: string; dispatch: (body: WcEventBody) => boolean; onlineSeat: Seat | null }) {
   const [first, setFirst] = useState<Seat>(state.initiative);
   useEffect(() => setFirst(state.initiative), [state.initiative, state.round]);
   const wildSeat = state.wildDeclared.p1 || state.wildDeclared.p2 ? (state.wildDeclared.p1 && state.wildDeclared.p2 ? null : state.initiative === 'p1' ? 'p2' : 'p1') : state.initiative;
@@ -530,11 +546,11 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
         {deploymentName} · {victoryName}
       </p>
       <p className="mt-1 text-[12px] text-fg-3">
-        Атакующий: {seatName(state.attacker)} · Инициатива: {seatName(state.initiative)}
+        Атакующий · {seatName(state.attacker)} · Инициатива · {state.initiativeDice ? seatName(state.initiative) : "ожидается"}
       </p>
       {state.stage === 'battle' && !state.initiativeDice && <InitiativeRoll dispatch={dispatch} />}
       {state.abilityDiceManual && state.stage === 'battle' && <p className="mt-1 text-[12px] text-fg-3">Инициатива записана итогом — {wc('Ability dice')} отслеживаете сами.</p>}
-      {state.initiativeDice && (
+      {state.initiativeDice && !state.abilityDiceManual && (
         <div className="mt-2 space-y-1">
           {SEATS.map((seat) => (
             <div key={seat} className="rounded-xl bg-black/25 px-3 py-2 text-[12px] text-fg-3">
@@ -550,8 +566,8 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
       )}
       {state.phase === 'initiative' && state.initiativeDice && wildSeat && (!onlineSeat || onlineSeat === wildSeat) && <WildPanel key={`${state.round}-${wildSeat}`} state={state} seat={wildSeat} onDeclare={(body) => dispatch(body)} />}
       {state.stage === 'battle' && state.phase === 'initiative' && state.initiativeDice && onlineSeat && wildSeat && onlineSeat !== wildSeat && <p className="mt-2 text-[12px] text-fg-3">Соперник объявляет {wc('Wild dice')}.</p>}
-      {state.phase === 'reserve' && state.initiativeDice && onlineSeat && onlineSeat !== state.initiative && <p className="mt-2 text-sm">Соперник выбирает первого игрока.</p>}
-      {state.phase === 'reserve' && state.initiativeDice && (!onlineSeat || onlineSeat === state.initiative) && (
+      {!waiting && state.phase === 'reserve' && state.initiativeDice && onlineSeat && onlineSeat !== state.initiative && <p className="mt-2 text-sm">Соперник выбирает первого игрока.</p>}
+      {!waiting && state.phase === 'reserve' && state.initiativeDice && (!onlineSeat || onlineSeat === state.initiative) && (
         <div className="mt-3 space-y-2 rounded-xl bg-black/25 p-3">
           <p className="text-[12px] text-fg-3">Инициативный игрок выбирает, кто активируется первым.</p>
           <ChoiceField label="Первым активируется" value={first} onChange={setFirst} options={SEAT_CHOICES} />
@@ -562,7 +578,7 @@ function BattleHeader({ state, deploymentName, victoryName, dispatch, onlineSeat
       )}
       {state.phase === 'combat' && (
         <p className="mt-2 text-[12px] text-fg-3">
-          Очередь: {state.turn === 'p1' || state.turn === 'p2' ? seatName(state.turn) : 'по свободному журналу'} · пасы {state.passes} / 2
+          {state.passes===2?'Ходы завершены':state.battle?.pending?'Реакция · '+seatName(state.battle.pending.seat):'Очередь · '+(state.turn?seatName(state.turn):'свободный журнал')} · пасы {state.passes} / 2
         </p>
       )}
     </div>
@@ -879,9 +895,7 @@ function Result({ state }: { state: WcState }) {
   return (
     <section className="my-3 rounded-2xl border border-accent/40 bg-accent/10 p-4 text-center">
       <p className="font-display text-2xl font-semibold uppercase">{state.winner === 'draw' ? 'Ничья' : `Победа: ${seatName(state.winner as Seat)}`}</p>
-      <p className="mt-1 text-lg">
-        {state.players.p1.score} : {state.players.p2.score}
-      </p>
+      {(!state.battle || isPoints(state)) && <p className="mt-1 text-lg">{state.players.p1.score} : {state.players.p2.score}</p>}
     </section>
   );
 }

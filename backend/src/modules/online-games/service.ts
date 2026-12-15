@@ -1,11 +1,14 @@
 /**
  * Игра на двух телефонах (T1, 24.10.2026, вариант A владельца): сервер хранит журнал событий игры и задаёт порядок
  * (seq). Телефон отправляет событие с ожидаемым номером; если журнал ушёл вперёд — конфликт, телефон берёт свежий
- * журнал, проигрывает его движком и повторяет. Сервер проверяет очередь подготовки Warcry. Игровые правила проверяет движок
- * на каждом телефоне. Ограничение варианта A: тайный выбор и seed лежат в журнале, их можно увидеть в сырых данных.
+ * журнал, проигрывает его движком и сверяет действие. Для Warcry v4 сервер повторно проверяет ход общим движком. Ограничение варианта A: тайный выбор и seed лежат в журнале, их можно увидеть в сырых данных.
  */
 import { and, asc, desc, eq, gt, or, lte, isNull } from 'drizzle-orm';
-import { checkWarcryAppend, checkWarcryTurn } from './warcry';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { rosterDataDir } from '../roster/data';
+import { WARCRY_BATTLE_SCHEMA, type WcEvent, type WarcryGameData } from '../../warcry/engine';
+import { checkBattle, checkWarcryAppend, checkWarcryTurn } from './warcry';
 import { db } from '../../db';
 import { gameEventsTable, gameSessionsTable, usersTable } from '../../db/schema';
 import type { User } from '../users/service';
@@ -108,11 +111,18 @@ export async function appendOnlineEvent(user: User, id: string, expectedSeq: num
       .from(gameEventsTable)
       .where(and(eq(gameEventsTable.gameId, id), lte(gameEventsTable.seq, s.lastSeq === 2 ? 2 : 1)))
       .orderBy(asc(gameEventsTable.seq));
-    const header = prefix[0]?.event as { game?: string; cooperative?: boolean } | undefined;
+    const header = prefix[0]?.event as { game?: string; cooperative?: boolean; schema?: number } | undefined;
     const host = prefix[1]?.event as { roster?: { color?: string } } | undefined;
     const issue = checkWarcryAppend({ ...header, color: host?.roster?.color }, seat, event as Record<string, unknown>);
     if (issue) throw new OnlineGameError(issue.code, issue.message, s.lastSeq);
-    if (header?.game === 'warcry' && header.cooperative === true && s.lastSeq >= 4) {
+    if (header?.game === 'warcry' && header.cooperative === true && header.schema === WARCRY_BATTLE_SCHEMA) {
+      // Validate against the same snapshot used for the optimistic sequence check, under the room lock.
+      const rows = s.lastSeq <= 2 ? prefix : await tx.select({ event: gameEventsTable.event }).from(gameEventsTable)
+        .where(eq(gameEventsTable.gameId, id)).orderBy(asc(gameEventsTable.seq));
+      const data = JSON.parse(readFileSync(join(rosterDataDir(), 'warcry/game.json'), 'utf8')) as WarcryGameData;
+      const invalid = checkBattle(rows.map(r => r.event as WcEvent), seat, event as WcEvent, data);
+      if (invalid) throw new OnlineGameError(invalid.code, invalid.message, s.lastSeq);
+    } else if (header?.game === 'warcry' && header.cooperative === true && s.lastSeq >= 4) {
       // Read via Drizzle's JSON decoder, including on older Bun SQL versions.
       for (let cursor = s.lastSeq; cursor >= 4; cursor -= 12) {
         const recent = await tx.select({ event: gameEventsTable.event }).from(gameEventsTable)

@@ -1,7 +1,8 @@
+import { applyWarcryEvent, replayWarcry, WARCRY_BATTLE_SCHEMA, type WcEvent, type WarcryGameData } from '../../warcry/engine';
 import type { AppendError, Seat } from './rules';
 
 type Entry = Record<string, unknown>;
-export type WarcryHeader = { game?: string; cooperative?: boolean; color?: string };
+export type WarcryHeader = { schema?: number; game?: string; cooperative?: boolean; color?: string };
 
 const record = (v: unknown): v is Entry => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
@@ -13,12 +14,19 @@ function validRoster(roster: Entry) {
   if (!text(roster.id) || (roster.color !== 'red' && roster.color !== 'blue')) return false;
   if (!Array.isArray(fighters) || !fighters.length || new Set(fighters).size !== fighters.length) return false;
   if (!record(groups) || !record(fighterData) || Object.keys(fighterData).length !== fighters.length) return false;
-  return fighters.every(id => {
-    if (!text(id) || !Object.hasOwn(groups, id) || !Object.hasOwn(fighterData, id)) return false;
+  return fighters.every((id) => {
+    if (!text(id) || !Object.prototype.hasOwnProperty.call(groups, id) || !Object.prototype.hasOwnProperty.call(fighterData, id)) return false;
     const info = fighterData[id];
-    return typeof groups[id] === 'string' && ['dagger', 'shield', 'hammer'].includes(groups[id] as string) && record(info) && text(info.name)
-      && text(info.factionId) && text(info.fighterId) && Array.isArray(info.abilities)
-      && info.abilities.every(a => record(a) && text(a.id) && text(a.cost));
+    return (
+      typeof groups[id] === 'string' &&
+      ['dagger', 'shield', 'hammer'].includes(groups[id] as string) &&
+      record(info) &&
+      text(info.name) &&
+      text(info.factionId) &&
+      text(info.fighterId) &&
+      Array.isArray(info.abilities) &&
+      info.abilities.every((a) => record(a) && text(a.id) && text(a.cost))
+    );
   });
 }
 
@@ -29,8 +37,13 @@ export function checkWarcryAppend(header: WarcryHeader | undefined, author: Seat
     if (event.game !== 'warcry') return null;
     if (author !== 'p1') return wrongSeat;
     if (event.cooperative !== true) return bad('Для новой игры Warcry обновите приложение');
-    return event.schema === 3 && text(event.seed) && record(event.names) && text(event.names.p1) && text(event.names.p2)
-      ? null : bad('Неверные данные новой партии');
+    return (event.schema === 3 || event.schema === WARCRY_BATTLE_SCHEMA) &&
+      text(event.seed) &&
+      record(event.names) &&
+      text(event.names.p1) &&
+      text(event.names.p2)
+      ? null
+      : bad('Неверные данные новой партии');
   }
   if (header?.game !== 'warcry' || header.cooperative !== true) return null;
   if (event.seq === 2 || event.seq === 3) {
@@ -43,23 +56,36 @@ export function checkWarcryAppend(header: WarcryHeader | undefined, author: Seat
       return null;
     }
     const p = event.plan;
-    if (!record(p) || !text(p.deploymentId) || !text(p.victoryId) || typeof p.matchedPlay !== 'boolean'
-      || (p.attacker !== 'p1' && p.attacker !== 'p2') || (!p.matchedPlay && !text(p.twistId))) return bad('Не заполнены условия битвы');
+    if (
+      !record(p) ||
+      !text(p.deploymentId) ||
+      !text(p.victoryId) ||
+      typeof p.matchedPlay !== 'boolean' ||
+      (p.attacker !== 'p1' && p.attacker !== 'p2') ||
+      (!p.matchedPlay && !text(p.twistId))
+    )
+      return bad('Не заполнены условия битвы');
     return null;
+  }
+  if (header.schema === WARCRY_BATTLE_SCHEMA) {
+    return ['initiative-roll', 'phase-advanced', 'end-round'].includes(String(event.type)) || event.seat === author ? null : wrongSeat;
   }
   const personal = ['wild-set', 'activate', 'ability', 'reaction', 'pass', 'reserve', 'score'];
   if (personal.includes(String(event.type)) && event.seat !== author) return wrongSeat;
   if (event.seq === 4 && event.type !== 'initiative-roll') return bad('Сначала определите инициативу');
-  if (event.type === 'score' && (typeof event.points !== 'number' || !Number.isInteger(event.points) || event.points < 0 || event.points > 100)) return bad('Некорректный счёт');
+  if (event.type === 'score' && (typeof event.points !== 'number' || !Number.isInteger(event.points) || event.points < 0 || event.points > 100))
+    return bad('Некорректный счёт');
   if (personal.includes(String(event.type))) return null;
   switch (event.type) {
-    case 'initiative-roll': case 'phase-advanced': case 'end-round': case 'finish':
+    case 'initiative-roll':
+    case 'phase-advanced':
+    case 'end-round':
+    case 'finish':
       return null;
     default:
       return bad('Составы уже подтверждены или действие недоступно');
   }
 }
-
 
 // Look back only to the last turn boundary. Points and reactions never transfer the turn.
 export function checkWarcryTurn(previous: Entry, author: Seat, event: Entry): AppendError | null {
@@ -81,4 +107,35 @@ export function checkWarcryTurn(previous: Entry, author: Seat, event: Entry): Ap
     if (turn !== author) return { code: 'SEAT', message: 'Сейчас очередь соперника' };
   }
   return null;
+}
+
+export function checkBattle(log: WcEvent[], author: Seat, event: WcEvent, data: WarcryGameData): AppendError | null {
+  try {
+    if (!text(event.id) || log.some((e) => e.id === event.id)) return bad('Повтор действия');
+    if (event.type === 'event-reverted' || event.type === 'game-created') return bad('Недоступная команда');
+    if (
+      event.type === 'warband-ready' &&
+      event.roster.fighters.some((id) => {
+        const f = event.roster.fighterData?.[id];
+        return (
+          !f ||
+          !(Number.isInteger(f.points) && f.points! >= 0) ||
+          !Array.isArray(f.marks) ||
+          !f.marks.every(text) ||
+          Object.prototype.hasOwnProperty.call(Object.prototype, id) ||
+          (id.includes(':') && /^(red|blue):/.test(id))
+        );
+      })
+    )
+      return bad('Некорректные данные бойца');
+    if (event.type === 'wild-set' && (!Array.isArray(event.improve) || !event.improve.every((i) => [1, 2, 3].includes(i.from))))
+      return bad('Проверьте дикие кубики');
+    const result = replayWarcry(log, data);
+    if (!result.ok || !result.state) return bad('Невозможно восстановить партию');
+    if (event.type === 'phase-advanced' && result.state.initiative !== author) return wrongSeat;
+    const applied = applyWarcryEvent(result.state, event, data);
+    return applied.ok ? null : bad(applied.error);
+  } catch {
+    return bad('Проверьте данные действия');
+  }
 }
