@@ -7,6 +7,9 @@ import { UnitPanel } from '../common/UnitPanel';
 import { SectionNav } from '../common/SectionChips';
 import { sectionId } from '../common/sections';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { byBudget } from '../../engine/budget';
+import { BudgetToggle, BudgetHint } from '../common/BudgetOrder';
+import { useBudgetOrder } from '../common/useBudgetOrder';
 import { loadWarcryFaction } from '../../data';
 import { uid } from '../../engine/roster';
 import {
@@ -637,6 +640,19 @@ function AddSheet({
     const order = (k: string) => (k === 'Герои' ? 0 : k === 'Бойцы' ? 1 : 2);
     return [...m].sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b));
   }, [src, own, q]);
+  const budget = useBudgetOrder('warcry', WARCRY_LIMITS.points, warcryPoints(roster, data));
+  const restrictions = new Set<string>();
+  if (budget.active && open) {
+    for (const [, rows] of groups) {
+      for (const { f, roles } of rows) {
+        if (roles.every(role => !!addBlockReason(roster, data, srcId, f, role, true))) restrictions.add(f.id);
+      }
+    }
+  }
+  const displayed: typeof groups = budget.active && open && groups.length
+    ? [['Бойцы', byBudget(groups.flatMap(([, rows]) => rows), budget.remaining!, ({ f }) =>
+        ({ price: f.points, blocked: restrictions.has(f.id) }))]]
+    : groups;
   return (
     <Sheet open={open} onClose={onClose} title="Боец" tall>
       <div className="space-y-3">
@@ -662,12 +678,13 @@ function AddSheet({
           ))}
         </div>
         <SearchField value={q} onChange={setQ} placeholder="Поиск: имя или рунмарка" />
+        <BudgetToggle budget={budget} />
         {!src ? (
           <LoadingBlock rows={2} title={false} className="my-6" />
         ) : !groups.length ? (
           <p className="text-sm text-fg-3">Нет бойцов, которых можно взять в эту варбанду.</p>
         ) : (
-          groups.map(([group, list]) => (
+          displayed.map(([group, list]) => (
             <div key={group}>
               <SectionTitle>{group}</SectionTitle>
               <ul className="space-y-1.5">
@@ -680,6 +697,7 @@ function AddSheet({
                         {taken > 0 && <Tag tone="accent">×{taken}</Tag>}
                         <span className="font-display text-[17px] font-semibold tabular-nums">{f.points}</span>
                       </div>
+                      {budget.active && <BudgetHint budget={budget} price={f.points} blocked={restrictions.has(f.id)} />}
                       <div className="mt-1.5 grid grid-cols-3 gap-1 text-center">
                         {FIGHTER_STATS(f)
                           .slice(0, 3)

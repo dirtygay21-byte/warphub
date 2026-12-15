@@ -1,5 +1,9 @@
 import { useState, type ReactNode } from 'react';
+import { byBudget } from '../../engine/budget';
+import { BudgetToggle, BudgetHint } from '../common/BudgetOrder';
+import { useBudgetOrder } from '../common/useBudgetOrder';
 import {
+  pointsOf,
   auxiliaryFit,
   enhancementFit,
   findUnit,
@@ -37,6 +41,7 @@ interface Choice {
   fit: Fit;
   /** выбранный вариант можно «взять» повторно только если он законен (полк славы с изменённым составом) */
   strict?: boolean;
+  hint?: ReactNode;
   tags?: string[];
   body?: ReactNode;
 }
@@ -63,6 +68,7 @@ function ChoiceList({ choices, selected, onPick, onClear, clearLabel }: { choice
                   {c.title}
                   {c.body && <Icon name="down" className={cx('ml-1 inline size-3.5 text-fg-3 transition', open === c.id && 'rotate-180')} />}
                 </p>
+                {c.hint}
                 {c.sub && <p className="mt-0.5 text-[12px] leading-snug text-fg-3">{c.sub}</p>}
                 {!!c.tags?.length && (
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -201,16 +207,21 @@ export function TerrainSheet({ open, onClose, roster, L, onPick, onGuide }: { op
 
 export function RorSheet({ open, onClose, roster, L, onPick }: { open: boolean; onClose: () => void; roster: AosRoster; L: AosLookup; onPick: (v: { id: string; picked: string[] } | null) => void }) {
   const [picks, setPicks] = useState<Record<string, string[]>>({});
+  const totals = pointsOf(roster, L);
+  const budget = useBudgetOrder('aos-ror', roster.pointsLimit, totals.total - totals.ror);
   const pickedOf = (r: AosRor) => picks[r.id] ?? (roster.ror?.id === r.id ? roster.ror.picked : r.built ? [] : []);
   const choices: Choice[] = L.faction.rors.map((r) => {
     const picked = pickedOf(r);
     const fit = rorFit(r, roster, L, picked);
+    const priced = r.built ? picked.length > 0 && r.units.every(u => (u.optional && !picked.includes(u.id)) || u.points != null) : r.cost != null;
+    const points = priced ? rorPrice(r, picked) : null;
     return {
       id: r.id,
       strict: true,
       title: r.name,
       sub: [r.built ? 'собирается из героев' : null, r.source].filter(Boolean).join(' · ') || undefined,
-      points: rorPrice(r, picked),
+      points,
+      hint: budget.active && <BudgetHint budget={budget} price={points} blocked={!fit.ok && !fit.overBudget} />,
       fit,
       tags: [legendsLabel(r), ...r.units.filter((u) => !u.optional).map((u) => `${u.count > 1 ? u.count + '× ' : ''}${L.ws.get(u.id)?.name ?? '?'}`)].filter((t): t is string => !!t),
       body: (
@@ -254,7 +265,9 @@ export function RorSheet({ open, onClose, roster, L, onPick }: { open: boolean; 
       <p className="mb-3 text-[12.5px] text-fg-3">
         Regiment of Renown — готовый отряд союзников, не больше одного, сверх 5 полков. Его юниты не могут быть генералом и не получают улучшения и правила вашей фракции.
       </p>
-      <ChoiceList choices={choices} selected={roster.ror?.id ?? null} onPick={(id) => onPick({ id, picked: pickedOf(L.ror.get(id)!) })} onClear={() => onPick(null)} clearLabel="Без полка славы" />
+      <div className="mb-3"><BudgetToggle budget={budget} /></div>
+      {budget.active && totals.ror > 0 && <p className="mb-2 text-xs text-fg-3">При замене возвращается {totals.ror} очк.</p>}
+      <ChoiceList choices={budget.active ? byBudget(choices, budget.remaining!, c => ({ price: c.points, blocked: !c.fit.ok && !c.fit.overBudget })) : choices} selected={roster.ror?.id ?? null} onPick={(id) => onPick({ id, picked: pickedOf(L.ror.get(id)!) })} onClear={() => onPick(null)} clearLabel="Без полка славы" />
     </Sheet>
   );
 }

@@ -30,7 +30,7 @@ export interface AosIssue {
 }
 
 /** Результат проверки «можно ли»: ok или причина на русском. */
-export type Fit = { ok: true } | { ok: false; reason: string };
+export type Fit = { ok: true } | { ok: false; reason: string; overBudget?: true };
 const OK: Fit = { ok: true };
 const no = (reason: string): Fit => ({ ok: false, reason });
 
@@ -210,7 +210,7 @@ export function armyFit(ws: AosWarscroll, r: AosRoster, L: AosLookup, ignoreUid?
 /** Хватит ли очков на добавку. */
 export function pointsFit(add: number, r: AosRoster, L: AosLookup): Fit {
   const total = pointsOf(r, L).total;
-  if (add > 0 && total + add > r.pointsLimit) return no(`Не хватает очков: ${total} + ${add} > ${r.pointsLimit}.`);
+  if (add > 0 && total + add > r.pointsLimit) return { ok: false, overBudget: true, reason: `Не хватает очков: ${total} + ${add} > ${r.pointsLimit}.` };
   return OK;
 }
 
@@ -364,6 +364,23 @@ export function regimentFit(reg: AosRegiment, ws: AosWarscroll, r: AosRoster, L:
   return costFit(ws, r, L);
 }
 
+/** Цена автоматически добавляемых спутников, как в addRegiment. */
+function requiredPoints(ws: AosWarscroll, L: AosLookup): number | null {
+  let total = 0;
+  for (const o of ws.options) {
+    if (!o.required || o.ids.length !== 1) continue;
+    const cost = L.ws.get(o.ids[0]!)?.cost;
+    if (cost == null || !Number.isFinite(cost)) return null;
+    total += cost;
+  }
+  return total;
+}
+
+export function additionPrice(ws: AosWarscroll, kind: 'leader' | 'regiment' | 'aux', r: AosRoster, L: AosLookup): number | null {
+  const extra = kind === 'leader' ? requiredPoints(ws, L) : kind === 'aux' ? nextAuxiliarySurcharge(r.auxiliaries.length) : 0;
+  return ws.cost == null || !Number.isFinite(ws.cost) || extra == null ? null : ws.cost + extra;
+}
+
 /** Может ли герой возглавить новый полк. */
 export function leaderFit(ws: AosWarscroll, r: AosRoster, L: AosLookup): Fit {
   if (!ws.hero) return no('Полк возглавляет только HERO.');
@@ -380,7 +397,8 @@ export function leaderFit(ws: AosWarscroll, r: AosRoster, L: AosLookup): Fit {
     if (!old.ok) return no(`«${ws.name}» — WARMASTER и станет генералом. ${old.reason}`);
   }
   // обязательные юниты полка (Neave’s Companions и т. п.) входят в цену
-  const required = ws.options.filter((o) => o.required && o.ids.length === 1).reduce((s, o) => s + (L.ws.get(o.ids[0]!)?.cost ?? 0), 0);
+  const required = requiredPoints(ws, L);
+  if (required == null) return no('Не указана стоимость обязательного юнита.');
   return costFit(ws, r, L, required);
 }
 
