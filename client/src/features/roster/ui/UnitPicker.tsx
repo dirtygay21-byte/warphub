@@ -1,3 +1,4 @@
+import { isCalgar, withRosterRole } from '../engine/attachments';
 import { useMemo, useState } from 'react';
 import { bandFor, battlelineGrants, chapterGrant, copyKey, copyLimit, isBattleline, type ComputedRoster, type DataLookup } from '../engine/compute';
 import { dsLabel, outdatedNote } from '../engine/source';
@@ -127,6 +128,7 @@ export function UnitPicker({
     return m;
   }, [roster.units, L]);
 
+  const calgar = cr.units.some(u => isCalgar(u.ds));
   const chapter = cr.chapter;
   // союзные правила, которые выбранный детачмент отключает (Reaper’s Wager → Corsairs)
   const disabledAllies = useMemo(() => {
@@ -275,7 +277,7 @@ export function UnitPicker({
                 {sec.items.map((ds) => (
                   <PickerRow
                     key={ds.id}
-                    ds={ds}
+                    ds={withRosterRole(ds, calgar)}
                     count={counts.get(copyKey(ds)) ?? 0}
                     limit={copyLimit(ds, roster.battleSize, isBattleline(ds, grants))}
                     chapter={cr.chapter}
