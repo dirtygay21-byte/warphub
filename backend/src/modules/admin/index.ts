@@ -536,6 +536,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
         const reservation = await extendReservation(
           params.id,
           parseIsoDateTime(body.endsAt),
+          body.expectedEnd,
         );
         return toReservationResponse(reservation);
       } catch (error) {
@@ -549,6 +550,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
         id: t.String({ format: 'uuid', description: 'ID бронирования' }),
       }),
       body: t.Object({
+        expectedEnd: t.Optional(t.String()),
         endsAt: t.String({
           description:
             'Новое время окончания (ISO 8601), не позже закрытия клуба',
@@ -557,7 +559,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
       detail: {
         summary: 'Продлить бронирование',
         description:
-          'Изменяет reservations.endsAt. Новое время должно быть позже startsAt и не позже закрытия клуба (10:00 след. дня UTC+5).',
+          'У стола Warhammer требуется expectedEnd. Время и доплата 250 ₽/ч меняются для всей игры. Оплата отдельно.',
       },
     },
   )

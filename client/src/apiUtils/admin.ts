@@ -210,10 +210,10 @@ export const rejectAdminReservation = (id: string) =>
     method: "PATCH",
   });
 
-export const extendAdminReservation = (id: string, endsAt: string) =>
+export const extendAdminReservation = (id: string, endsAt: string, expectedEnd: string) =>
   apiRequest<void>(`/admin/reservations/${id}/extend`, {
     method: "PATCH",
-    body: JSON.stringify({ endsAt }),
+    body: JSON.stringify({ endsAt, expectedEnd }),
   });
 
 type EventApi = {

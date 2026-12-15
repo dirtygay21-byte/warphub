@@ -28,7 +28,12 @@ export function BillSheet({ reservationId, title, onClose }: { reservationId: st
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const key = ["my-bill", reservationId];
-  const bill = useQuery({ queryKey: key, queryFn: () => getMyBill(reservationId) });
+  const bill = useQuery({
+    queryKey: key,
+    queryFn: () => getMyBill(reservationId),
+    refetchOnMount: "always",
+    refetchInterval: 15_000,
+  });
   const [code, setCode] = useState("");
   const act = useMutation({
     meta: { success: "Счёт обновлён" },

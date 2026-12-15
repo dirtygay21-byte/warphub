@@ -4,7 +4,7 @@
  */
 import { runDueBroadcasts } from './broadcasts';
 import { installCardImages, installSendObserver, processOutbox } from './hub';
-import { runScheduledJobs } from './jobs';
+import { notifyBookingEnds, runScheduledJobs } from './jobs';
 
 let started = false;
 
@@ -15,6 +15,9 @@ export function startNotificationWorker(): void {
   started = true;
   const safe = (name: string, fn: () => Promise<unknown>) => () =>
     void fn().catch((error) => console.warn(`[notify-worker] ${name} failed:`, (error as Error).message));
+  const endings = safe('booking-end', notifyBookingEnds);
+  endings();
+  setInterval(endings, 15_000);
   setInterval(safe('outbox', () => processOutbox()), 15_000);
   setInterval(safe('broadcasts', () => runDueBroadcasts()), 60_000);
   setInterval(safe('jobs', () => runScheduledJobs()), 5 * 60_000);

@@ -10,6 +10,7 @@ import {
   parseIsoDateTime,
   toReservationResponse,
   playerExtension,
+  finishBooking,
   updateReservationDetails,
 } from '../booking/service';
 import { bookingConfig, bookingOptions, killTeams } from '../../config/booking';
@@ -708,6 +709,13 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       },
     },
   )
+  .post('/reservations/:id/finish', async ({ user, params, body }) => {
+    try { return await finishBooking(user.id, params.id, body.expectedEnd); }
+    catch (error) { if (error instanceof BookingError) return mapBookingError(error); throw error; }
+  }, {
+    params: t.Object({ id: t.String({ format: 'uuid' }) }),
+    body: t.Object({ expectedEnd: t.String() }),
+  })
   .get('/reservations/:id/extension', async ({ user, params }) => {
     try { return await playerExtension(user.id, params.id); }
     catch (error) { if (error instanceof BookingError) return mapBookingError(error); throw error; }

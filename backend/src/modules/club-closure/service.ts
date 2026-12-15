@@ -22,10 +22,10 @@ export { closuresAsPoolBookings, closuresAsTableBlocks, type ClubClosure } from 
 const CLOSING_GAME_STATUSES = ['open', 'closed'] as const;
 
 /** Закрытия клуба, пересекающие интервал rangeStart–rangeEnd (с учётом часа после игры). */
-export async function getClubClosures(rangeStart: Date, rangeEnd: Date): Promise<ClubClosure[]> {
+export async function getClubClosures(rangeStart: Date, rangeEnd: Date, executor: Pick<typeof db, 'select'> = db): Promise<ClubClosure[]> {
   const from = closureSearchFrom(rangeStart);
   const [games, holds] = await Promise.all([
-    db
+    executor
       .select({ id: dndGamesTable.id, title: dndGamesTable.title, startsAt: dndGamesTable.startsAt, endsAt: dndGamesTable.endsAt })
       .from(dndGamesTable)
       .where(
@@ -37,7 +37,7 @@ export async function getClubClosures(rangeStart: Date, rangeEnd: Date): Promise
           gt(dndGamesTable.endsAt, from),
         ),
       ),
-    db
+    executor
       .select({ id: tableHoldsTable.id, title: tableHoldsTable.title, startsAt: tableHoldsTable.startsAt, endsAt: tableHoldsTable.endsAt })
       .from(tableHoldsTable)
       .where(and(eq(tableHoldsTable.purpose, 'dnd'), lt(tableHoldsTable.startsAt, rangeEnd), gt(tableHoldsTable.endsAt, from))),

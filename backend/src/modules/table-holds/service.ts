@@ -35,15 +35,15 @@ export type TableHoldView = {
 const creatorColumns = { firstName: usersTable.firstName, lastName: usersTable.lastName, username: usersTable.username };
 
 /** Занятость столов для записи игроков: столы ивентов + брони администратора + закрытие клуба на D&D (с часом после). */
-export async function getTableBlocks(tableIds: number[], rangeStart: Date, rangeEnd: Date): Promise<EventTableBlock[]> {
+export async function getTableBlocks(tableIds: number[], rangeStart: Date, rangeEnd: Date, executor: Pick<typeof db, 'select'> = db): Promise<EventTableBlock[]> {
   if (tableIds.length === 0) return [];
   const [events, holds, closures] = await Promise.all([
-    getEventTableBlocks(tableIds, rangeStart, rangeEnd),
-    db
+    getEventTableBlocks(tableIds, rangeStart, rangeEnd, executor),
+    executor
       .select({ tableId: tableHoldsTable.tableId, startsAt: tableHoldsTable.startsAt, endsAt: tableHoldsTable.endsAt })
       .from(tableHoldsTable)
       .where(and(inArray(tableHoldsTable.tableId, tableIds), lt(tableHoldsTable.startsAt, rangeEnd), gt(tableHoldsTable.endsAt, rangeStart))),
-    getClubClosures(rangeStart, rangeEnd),
+    getClubClosures(rangeStart, rangeEnd, executor),
   ]);
   return [...events, ...holds, ...closuresAsTableBlocks(tableIds, closures)];
 }

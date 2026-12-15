@@ -28,6 +28,8 @@ import {
 import { db } from '../../db';
 import {
   disciplinesTable,
+  notificationMarksTable,
+  reservationPricingTable,
   reservationsTable,
   servicesTable,
   tablesTable,
@@ -1055,7 +1057,7 @@ export async function createReservation(
     }
 
     const bookings = await getTableReservations(tx, [tableId], openAt, closeAt);
-    const eventBlocks = await getTableBlocks([tableId], openAt, closeAt);
+    const eventBlocks = await getTableBlocks([tableId], openAt, closeAt, tx);
     // B1: присоединение — время уже идущей сессии; новая игра — полная длительность или до следующей занятости стола
     const session = bookings.find(
       (b) => b.tableId === tableId && b.serviceId === service.id && b.startsAt.getTime() === startsAt.getTime(),
@@ -1445,7 +1447,8 @@ export type UserReservationView = {
 export type ReservationWithTablemates = UserReservationView & { tablemates: SessionPlayerView[] };
 
 export type UserMyReservationsView = {
-  reservations: ReservationWithTablemates[];
+  serverNow: string;
+  reservations: (ReservationWithTablemates & { replyUntil?: string })[];
   event: UserUpcomingEventView | null;
 };
 
@@ -1664,7 +1667,25 @@ export async function getUserReservations(
     getNearestUpcomingEventForUser(userId),
   ]);
 
-  return { reservations: await withTablemates(userId, reservations), event };
+  const items = await withTablemates(userId, reservations);
+  const now = Date.now();
+  const result = [];
+  for (const r of items) {
+    const end = Date.parse(r.endsAt ?? '');
+    if (r.status === 'confirmed' && r.tableId && canExtendService(r.serviceSlug) && end <= now && now < end + END_REPLY_MS) {
+      try {
+        const offer = await playerExtension(userId, r.id);
+        if (offer.maxHours && offer.endsAt === r.endsAt) {
+          result.push({ ...r, replyUntil: new Date(end + END_REPLY_MS).toISOString() });
+          continue;
+        }
+      } catch (error) {
+        if (!(error instanceof BookingError)) throw error;
+      }
+    }
+    result.push(r);
+  }
+  return { reservations: result, serverNow: new Date(now).toISOString(), event };
 }
 
 /** Соперники за тем же столом в той же игре — как сессии в доступности (groupSessions: стол + начало + услуга). */
@@ -2016,60 +2037,113 @@ export async function rejectReservation(
 }
 
 const EXTRA_HOUR_MS = 60 * 60 * 1000;
-const canExtendService = (slug: string) => ['wh_game', 'wh_group_training', 'wh_solo_training'].includes(slug);
+export const END_REPLY_MS = 5 * 60_000;
+export const extensionServices = ['wh_game', 'wh_group_training', 'wh_solo_training'] as const;
+const canExtendService = (slug: string) => extensionServices.some((s) => s === slug);
 
-export async function playerExtension(userId: string, id: string, request?: { hours: number; expectedEnd: string }) {
+type ExtensionAction =
+  | { kind: 'quote' }
+  | { kind: 'finish'; expectedEnd: string }
+  | { kind: 'extend'; expectedEnd: string; hours: number; admin?: boolean };
+
+const finishKey = (id: string, end: Date) => 'booking-finished:' + id + ':' + end.getTime();
+const changed = () => new BookingError('SLOT_UNAVAILABLE', 'Время или доступность стола изменились. Обновите запись.');
+
+/** Все решения за столом сериализуются с бронированием и переносом. Ожидание ответа стол не занимает. */
+async function resolveExtension(target: Reservation, action: ExtensionAction) {
+  const tableId = target.tableId;
+  if (!tableId || !target.startsAt) throw changed();
+  const startsAt = target.startsAt;
+  return db.transaction(async (tx) => {
+    await lockKey(tx, LOCK_TABLE, tableId);
+    const group = await tx.select().from(reservationsTable).where(and(
+      eq(reservationsTable.tableId, tableId), eq(reservationsTable.serviceId, target.serviceId),
+      eq(reservationsTable.startsAt, startsAt), inArray(reservationsTable.status, [...ACTIVE_RESERVATION_STATUSES]),
+    )).orderBy(asc(reservationsTable.id)).for('update');
+    const row = group.find((r) => r.id === target.id && r.userId === target.userId);
+    const service = await loadService(tx, target.serviceId);
+    if (!row?.endsAt || row.status !== 'confirmed' || row.attendance === 'no_show' ||
+        !service || !canExtendService(service.slug)) throw changed();
+    const end = row.endsAt;
+    const ids = group.map((r) => r.id);
+    const keys = ids.map((id) => finishKey(id, end));
+    const [finished] = await tx.select().from(notificationMarksTable).where(inArray(notificationMarksTable.key, keys)).limit(1);
+    const deadline = end.getTime() + END_REPLY_MS;
+    if (finished || Date.now() >= deadline || (action.kind !== 'quote' && action.expectedEnd !== end.toISOString())) throw changed();
+    if (group.some((r) => r.endsAt?.getTime() !== end.getTime() || r.extraHours !== row.extraHours)) throw changed();
+
+    if (action.kind === 'finish') {
+      if (Date.now() < end.getTime()) throw changed();
+      await tx.insert(notificationMarksTable).values(keys.map((key) => ({ key }))).onConflictDoNothing();
+      return { endsAt: end.toISOString(), maxHours: 0, updated: [] };
+    }
+
+    const [table] = await tx.select().from(tablesTable).where(eq(tablesTable.id, tableId));
+    if (!table?.isActive) throw changed();
+    if (action.kind === 'extend' && table.category === 'small') await lockPaintingPool(tx);
+    const { openAt, closeAt } = getClubSessionBounds(toLocalDateParts(startsAt));
+    const bookings = await getTableReservations(tx, [tableId], openAt, closeAt);
+    const others = bookings.filter((b) => !ids.includes(b.id));
+    const blocks = await getTableBlocks([tableId], openAt, closeAt, tx);
+    const prices = await tx.select({ id: reservationPricingTable.reservationId }).from(reservationPricingTable)
+      .where(inArray(reservationPricingTable.reservationId, ids)).orderBy(asc(reservationPricingTable.reservationId)).for('update');
+    const complete = service.isActive && service.disciplineActive && startsAt >= openAt &&
+      isDateAllowed(toLocalDateParts(startsAt), service.scheduleWeekdays) && prices.length === ids.length && group.every((r) => r.status === 'confirmed' && r.attendance !== 'no_show');
+    const limit = action.kind === 'extend' && action.admin ? 6 : 3;
+    let maxHours = 0;
+    for (let hours = 1; complete && hours <= limit; hours++) {
+      const after = new Date(end.getTime() + hours * EXTRA_HOUR_MS);
+      if (after > closeAt || [...others, ...blocks].some((slot) => slot.startsAt < after && slot.endsAt > end) ||
+          (table.category === 'small' && await paintingBookedDuring(tx, end, after))) break;
+      maxHours = hours;
+    }
+    const now = Date.now();
+    if (now >= deadline) throw changed();
+    if (now >= end.getTime()) maxHours = Math.min(1, maxHours);
+    if (action.kind === 'quote') return { endsAt: end.toISOString(), maxHours, updated: [] };
+    if (!Number.isInteger(action.hours) || action.hours < 1 || action.hours > maxHours) throw changed();
+    const endsAt = new Date(end.getTime() + action.hours * EXTRA_HOUR_MS);
+    const updated = await tx.update(reservationsTable).set({ endsAt, extraHours: row.extraHours + action.hours })
+      .where(inArray(reservationsTable.id, ids)).returning();
+    await refreshSessionPricing(tx, row);
+    return { endsAt: endsAt.toISOString(), maxHours: 0, updated };
+  });
+}
+
+async function ownBooking(userId: string, id: string) {
   const target = await getReservationById(id);
   if (!target || target.userId !== userId || !target.tableId) {
     throw new BookingError('RESERVATION_NOT_FOUND', 'Запись не найдена');
   }
-  const tableId = target.tableId;
-  return db.transaction(async (tx) => {
-    await lockKey(tx, LOCK_TABLE, tableId);
-    const [row] = await tx.select().from(reservationsTable).where(eq(reservationsTable.id, id)).limit(1);
-    const [service] = await tx.select().from(servicesTable).where(eq(servicesTable.id, target.serviceId)).limit(1);
-    if (!row || row.tableId !== tableId || row.status !== 'confirmed' || !row.startsAt || !row.endsAt ||
-        row.endsAt.getTime() <= Date.now() || !service || !canExtendService(service.slug)) {
-      throw new BookingError('SLOT_UNAVAILABLE', 'Эту запись уже нельзя продлить');
-    }
-    const currentEnd = row.endsAt;
-    const { openAt, closeAt } = getClubSessionBounds(toLocalDateParts(row.startsAt));
-    const bookings = await getTableReservations(tx, [tableId], openAt, closeAt);
-    const group = bookings.filter((b) => b.serviceId === row.serviceId && b.startsAt?.getTime() === row.startsAt!.getTime());
-    const others = bookings.filter((b) => !group.includes(b));
-    const [table] = await tx.select().from(tablesTable).where(eq(tablesTable.id, tableId)).limit(1);
-    if (!table?.isActive) throw new BookingError('SLOT_UNAVAILABLE', 'Стол недоступен');
-    if (request && table.category === 'small') await lockPaintingPool(tx);
-    const blocks = await getTableBlocks([tableId], openAt, closeAt);
-    let maxHours = 0;
-    for (let hours = 1; hours <= 3; hours++) {
-      const after = new Date(currentEnd.getTime() + hours * EXTRA_HOUR_MS);
-      if (after > closeAt || [...others, ...blocks].some((slot) => slot.startsAt < after && slot.endsAt > currentEnd) || (table?.category === 'small' && await paintingBookedDuring(tx, currentEnd, after))) break;
-      maxHours = hours;
-    }
-    if (!request) return { endsAt: currentEnd.toISOString(), maxHours };
-    if (request.expectedEnd !== currentEnd.toISOString() || !Number.isInteger(request.hours) ||
-        request.hours < 1 || request.hours > maxHours || !group.length ||
-        group.some((player) => player.endsAt.getTime() !== currentEnd.getTime() || player.extraHours !== row.extraHours)) {
-      throw new BookingError('SLOT_UNAVAILABLE', 'Время изменилось. Проверьте доступность ещё раз');
-    }
-    const endsAt = new Date(currentEnd.getTime() + request.hours * EXTRA_HOUR_MS);
-    await tx.update(reservationsTable).set({ endsAt, extraHours: row.extraHours + request.hours })
-      .where(inArray(reservationsTable.id, group.map((player) => player.id)));
-    await refreshSessionPricing(tx, row);
-    openGamesCache = null;
-    return { endsAt: endsAt.toISOString(), maxHours: 0 };
-  });
+  return target;
 }
 
-export async function extendReservation(
-  reservationId: string,
-  endsAt: Date,
-): Promise<Reservation> {
-  const reservation = await getReservationById(reservationId);
+export async function playerExtension(userId: string, id: string, request?: { hours: number; expectedEnd: string }) {
+  const target = await ownBooking(userId, id);
+  const { endsAt, maxHours, updated } = await resolveExtension(target, request ? { kind: 'extend', hours: request.hours, expectedEnd: request.expectedEnd } : { kind: 'quote' });
+  if (updated.length) openGamesCache = null;
+  return { endsAt, maxHours };
+}
 
-  if (!reservation) {
-    throw new BookingError('RESERVATION_NOT_FOUND', 'Reservation not found');
+export async function finishBooking(userId: string, id: string, expectedEnd: string) {
+  await resolveExtension(await ownBooking(userId, id), { kind: 'finish', expectedEnd });
+  return { finished: true };
+}
+
+export async function extendReservation(reservationId: string, endsAt: Date, expectedEnd?: string): Promise<Reservation> {
+  const reservation = await getReservationById(reservationId);
+  if (!reservation) throw new BookingError('RESERVATION_NOT_FOUND', 'Reservation not found');
+  const service = await loadService(db, reservation.serviceId);
+  if (service && canExtendService(service.slug) && reservation.tableId) {
+    // Старое окно администратора не должно незаметно изменить стоимость или продлить повторно.
+    if (!expectedEnd || !reservation.endsAt || Date.parse(expectedEnd) !== reservation.endsAt.getTime()) throw changed();
+    const { updated } = await resolveExtension(reservation, {
+      kind: 'extend', admin: true, expectedEnd: reservation.endsAt.toISOString(),
+      hours: (endsAt.getTime() - reservation.endsAt.getTime()) / EXTRA_HOUR_MS,
+    });
+    openGamesCache = null;
+    for (const player of updated) void notifyPlayerOf(player, 'booking_time_changed');
+    return updated.find((r) => r.id === reservationId)!;
   }
 
   if (reservation.status === 'cancelled') {
@@ -2409,7 +2483,7 @@ export async function moveReservationToTable(
     const bookings = (
       await getTableReservations(tx, [targetTableId], openAt, closeAt)
     ).filter((booking) => booking.id !== reservation.id);
-    const blocks = await getTableBlocks([targetTableId], openAt, closeAt);
+    const blocks = await getTableBlocks([targetTableId], openAt, closeAt, tx);
     const check = checkTableSession({
       tableId: targetTableId,
       serviceId: reservation.serviceId,

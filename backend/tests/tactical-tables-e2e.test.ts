@@ -71,7 +71,7 @@ const W40 = { game: '40k', army: 'Orks', points: 1000, experienceLevel: 'player'
 beforeAll(async () => {
   if (!E2E) return;
   const disc = sql(`select id from disciplines where slug = 'wh' limit 1`) || sql(`insert into disciplines (slug, title) values ('wh', 'E2E WH') returning id`);
-  wh40Service = Number(sql(`select id from services where slug = 'wh_game' limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, seats_per_table) values (${disc}, 'wh_game', 'E2E игра', 240, 2) returning id`));
+  wh40Service = Number(sql(`select id from services where slug = 'wh_game' and duration = 240 and seats_per_table = 2 limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, seats_per_table) values (${disc}, 'wh_game', 'E2E игра', 240, 2) returning id`));
   painting = Number(sql(`select id from services where slug = 'wh_painting' limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, pool_capacity) values (${disc}, 'wh_painting', 'E2E покраска', 120, 6) returning id`));
   whTable = Number(sql(`insert into tables (name, category) values ('E2E стол 40K', 'wh') returning id`));
   smallTable = Number(sql(`insert into tables (name, category) values ('E2E стол Tactical', 'small') returning id`));

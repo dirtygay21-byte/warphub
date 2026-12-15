@@ -129,6 +129,8 @@ export type TelegramAuthResponse = {
 // -------------------------- Записи --------------------------
 
 export type Reservation = {
+  replyUntil?: string;
+  serverOffsetMs?: number;
   id: string;
   serviceSlug?: string;
   serviceTitle?: string | null;

@@ -678,10 +678,11 @@ export async function getEventTableBlocks(
   tableIds: number[],
   rangeStart: Date,
   rangeEnd: Date,
+  executor: Pick<typeof db, 'select'> = db,
 ): Promise<EventTableBlock[]> {
   if (tableIds.length === 0) return [];
 
-  const rows = await db
+  const rows = await executor
     .select({
       tableId: eventsTablesTable.tableId,
       startsAt: eventsTable.startsAt,

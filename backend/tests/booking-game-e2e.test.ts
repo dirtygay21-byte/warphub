@@ -4,7 +4,7 @@
  * только к той же игре, что у первого игрока; в списке сессий видна игра; ники видны только вошедшим;
  * в «Мои записи» — соперники за тем же столом (31.10.2026).
  */
-import { beforeAll, describe as baseDescribe, expect, test } from 'bun:test';
+import { beforeAll, describe as baseDescribe, expect, setSystemTime, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
 
 const E2E = process.env.WARPHUB_E2E === '1' && !!process.env.POSTGRES_URI;
@@ -56,7 +56,7 @@ const book = (who: string, details: Record<string, unknown>) =>
 
 beforeAll(async () => {
   if (!E2E) return;
-  const existing = sql(`select id from services where slug = 'wh_game' limit 1`);
+  const existing = sql(`select id from services where slug = 'wh_game' and duration = 240 and seats_per_table = 2 limit 1`);
   if (existing) serviceId = Number(existing);
   else {
     const disc = sql(`select id from disciplines where slug = 'wh' limit 1`) || sql(`insert into disciplines (slug, title) values ('wh', 'E2E WH') returning id`);
@@ -196,5 +196,156 @@ describe('игра в записи на Warhammer', () => {
     expect(quote.json.maxHours).toBe(0);
     const bill = await api('GET', `/reservations/${created.json.id}/bill`, T.host);
     expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 250 }));
+  });
+});
+
+// An isolated future club day and the real booking service. Only the local process clock is moved.
+describe('окончание брони', () => {
+  const hour = 3600000;
+  const start = Date.parse(day) + 32 * 7 * 86400000 + 7 * hour; // 12:00 Екатеринбург
+  const at = (hours: number) => new Date(start + hours * hour);
+  const end = at(4).toISOString();
+  const newTable = () => Number(sql("insert into tables (name,category) values ('E2E ответ','wh') returning id"));
+  const user = (tg: number) => sql('select id from users where telegram_id=' + tg);
+  function add(table: number, userId: string, from = 0, to = 4, extra = 0, price = true) {
+    const id = sql(`insert into reservations(user_id, service_id, table_id, party_size, starts_at, ends_at, extra_hours, status)
+      values ('${userId}', ${serviceId}, ${table}, 1, '${at(from).toISOString()}', '${at(to).toISOString()}', ${extra}, 'confirmed') returning id`);
+    if (price) sql(`insert into reservation_pricing(reservation_id,billing_mode,unit_price,base_amount,total_amount,paid_amount)
+      values ('${id}','per_table',1000,1000,1000,100)`);
+    return id;
+  }
+  const clock = async (ms: number, check: () => Promise<void>) => {
+    setSystemTime(new Date(at(4).getTime() + ms));
+    try { await check(); } finally { setSystemTime(); }
+  };
+  const submit = { hours: 1, expectedEnd: end };
+  test('5 минут от фактического конца, затем история без начисления', async () => {
+    const { getUserReservations, playerExtension, finishBooking } = await import('../src/modules/booking/service');
+    const me = user(4301), id = add(newTable(), me);
+    const item = async () => (await getUserReservations(me)).reservations.find((r) => r.id === id);
+    await clock(-1, async () => {
+      expect((await item())?.replyUntil).toBeUndefined();
+      await expect(finishBooking(me, id, end)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+    });
+    await clock(0, async () => {
+      expect((await item())?.replyUntil).toBe(new Date(+at(4) + 300000).toISOString());
+      expect((await playerExtension(me, id)).maxHours).toBe(1);
+      await expect(playerExtension(me, id, { ...submit, hours: 2 })).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+    });
+    await clock(299999, async () => { expect((await playerExtension(me, id)).maxHours).toBe(1); });
+    await clock(300000, async () => {
+      expect((await item())?.replyUntil).toBeUndefined();
+      await expect(playerExtension(me, id, submit)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      expect(sql(`select total_amount from reservation_pricing where reservation_id='${id}'`)).toBe('1000');
+    });
+  });
+  test('общий отказ не отменяет партию, чужой пользователь не может ответить', async () => {
+    const { playerExtension, finishBooking } = await import('../src/modules/booking/service');
+    const table = newTable(), me = user(4301), other = user(4303);
+    const id = add(table, me), second = add(table, other);
+    await clock(60000, async () => {
+      await expect(finishBooking(other, id, end)).rejects.toMatchObject({ code: 'RESERVATION_NOT_FOUND' });
+      await finishBooking(me, id, end);
+      await expect(playerExtension(other, second, submit)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      expect(sql(`select count(*) from reservations where table_id=${table} and status='confirmed' and extra_hours=0`)).toBe('2');
+    });
+  });
+  test('одновременные запросы двух игроков и администратора меняют оба счёта ровно раз', async () => {
+    const { playerExtension, extendReservation } = await import('../src/modules/booking/service');
+    const table = newTable(), me = user(4301), other = user(4303);
+    const id = add(table, me), second = add(table, other);
+    await clock(90000, async () => {
+      const results = await Promise.allSettled([
+        playerExtension(me, id, submit), playerExtension(other, second, submit), extendReservation(id, at(5), end),
+      ]);
+      expect(results.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+      await expect(extendReservation(id, at(6), end)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      expect(sql(`select count(*) from reservations r join reservation_pricing p on p.reservation_id=r.id
+        where r.table_id=${table} and ends_at='${at(5).toISOString()}' and extra_hours=1 and total_amount=625 and paid_amount=100`)).toBe('2');
+    });
+  });
+  test('поздняя бронь и отсутствие счёта блокируют также админку', async () => {
+    const { playerExtension, extendReservation } = await import('../src/modules/booking/service');
+    const table = newTable(), me = user(4301), id = add(table, me);
+    await clock(1000, async () => {
+      expect((await playerExtension(me, id)).maxHours).toBe(1);
+      add(table, user(4302), 4.5, 8.5);
+      await expect(playerExtension(me, id, submit)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      await expect(extendReservation(id, at(5), end)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      const missing = add(newTable(), me, 0, 4, 0, false);
+      await expect(extendReservation(missing, at(5), end)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      expect(sql(`select count(*) from reservations where id in ('${id}','${missing}') and extra_hours=0`)).toBe('2');
+    });
+  });
+  test('админка делит платный час до копейки и не меняет внесённые платежи', async () => {
+    const { extendReservation } = await import('../src/modules/booking/service');
+    const table = newTable(), id = add(table, user(4301));
+    add(table, user(4302));
+    add(table, user(4303));
+    await clock(5000, async () => {
+      await extendReservation(id, at(5), end);
+      expect(sql(`select sum(round(((total_amount-base_amount)*100)::numeric))::int, sum(paid_amount)::int
+        from reservations r join reservation_pricing p on p.reservation_id=r.id where table_id=${table}`)).toBe('25000|300');
+    });
+  });
+  test('поздний резерв стола, неявка и закрытие клуба исключают платный час', async () => {
+    const { playerExtension } = await import('../src/modules/booking/service');
+    const me = user(4301), table = newTable(), id = add(table, me);
+    const absent = add(newTable(), me);
+    sql(`update reservations set attendance='no_show' where id='${absent}'`);
+    await clock(1000, async () => {
+      await expect(playerExtension(me, absent, submit)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      expect((await playerExtension(me, id)).maxHours).toBe(1);
+      sql(`insert into table_holds(table_id,starts_at,ends_at,purpose,title,created_by_telegram_id)
+        values (${table},'${at(4.5).toISOString()}','${at(6).toISOString()}','other','E2E hold',777)`);
+      await expect(playerExtension(me, id, submit)).rejects.toMatchObject({ code: 'SLOT_UNAVAILABLE' });
+      const late = add(newTable(), me, 11, 21.5);
+      expect((await playerExtension(me, late)).maxHours).toBe(0);
+    });
+  });
+  test('HTTP: только администратор продлевает общий стол, старое время отклоняется', async () => {
+    const table = newTable(), me = user(4301), id = add(table, me), other = add(table, user(4303));
+    const path = '/admin/reservations/' + id + '/extend';
+    const payment = { expectedEnd: end, endsAt: at(5).toISOString() };
+    expect((await api('PATCH', path, T.host, payment)).status).toBe(403);
+    expect((await api('POST', '/reservations/' + id + '/finish', T.right, { expectedEnd: end })).status).toBe(404);
+    expect((await api('POST', '/reservations/' + id + '/finish', T.host, { expectedEnd: end })).status).toBe(409);
+    expect((await api('PATCH', path, T.admin, payment)).status).toBe(200);
+    expect((await api('PATCH', path, T.admin, payment)).status).toBe(409);
+    const bill = await api('GET', '/reservations/' + other + '/bill', T.right);
+    expect(bill.status).toBe(200);
+    expect(bill.json.lines).toContainEqual(expect.objectContaining({ title: 'Дополнительное время · 1 ч', amount: 125 }));
+  });
+  test('после заранее добавленного часа уведомление на новое окончание, дубли исключены', async () => {
+    const { notifyBookingEnds } = await import('../src/modules/notifications/jobs');
+    const { playerExtension } = await import('../src/modules/booking/service');
+    const me = user(4301), id = add(newTable(), me, 0, 5, 1);
+    const busy = newTable(), other = user(4302);
+    add(busy, other, 0, 5, 1);
+    add(busy, user(4303), 5, 9);
+    const sent: string[] = [];
+    const send: Parameters<typeof notifyBookingEnds>[0] = async (chat, text, kind, extra) => {
+      sent.push(JSON.stringify({ chat, text, kind, buttons: extra?.buttons }));
+      return { ok: true };
+    };
+    await clock(0, async () => {
+      await notifyBookingEnds(send);
+      expect(sent.some((s) => s.includes(id))).toBe(false);
+    });
+    sent.length = 0;
+    await clock(hour, async () => {
+      await Promise.all([notifyBookingEnds(send), notifyBookingEnds(send)]);
+      const own = sent.filter((s) => s.includes(id));
+      expect(own).toHaveLength(1);
+      expect(own[0]).toContain('17:05');
+      expect(own[0]).toContain('decision=finish');
+      expect(own[0]).toContain('decision=extend');
+      expect(sent.some((s) => s.includes('booking_end_closed') && s.includes('"buttons":[]'))).toBe(true);
+      await playerExtension(me, id, { hours: 1, expectedEnd: at(5).toISOString() });
+    });
+    await clock(2 * hour, async () => {
+      await notifyBookingEnds(send);
+      expect(sent.filter((s) => s.includes(id))).toHaveLength(2);
+    });
   });
 });

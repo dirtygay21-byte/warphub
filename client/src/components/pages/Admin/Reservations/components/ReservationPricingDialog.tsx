@@ -82,6 +82,8 @@ export function ReservationPricingDialog({
   const query = useQuery({
     queryKey,
     queryFn: () => getAdminReservationPricing(reservation.id),
+    refetchOnMount: "always",
+    refetchInterval: 15_000,
   });
   const [discountKind, setDiscountKind] = useState<"membership" | "manual">("membership");
   const [discountUnit, setDiscountUnit] = useState<"percent" | "amount">("percent");

@@ -30,7 +30,7 @@ import { curatorAreasById, getAdminTelegramIds } from '../../config/admin';
 import { canSeeArea, reservationArea, type AdminArea } from '../../config/admin-areas';
 import { sendTelegramMessageDetailed } from './service';
 import { summarySlot } from './admin-schedule';
-import { confirmReservation } from '../booking/service';
+import { BookingError, confirmReservation, END_REPLY_MS, extensionServices, playerExtension } from '../booking/service';
 import {
   allRecipients,
   announce,
@@ -504,6 +504,50 @@ async function ranksAndInactive(now: Date) {
   const recipients: Awaited<ReturnType<typeof recipientsOf>> = [];
   for (const r of await recipientsOf(idle)) if (await markOnce(`inactive:${r.userId}:${month}`)) recipients.push(r);
   await announce('inactive', recipients, text, { buttons: [{ text: 'Открыть WarpHub', path: '/' }] });
+}
+
+const endClock = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: bookingConfig.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+/** Short-lived, personal reminders. Never queue a stale decision for a later broadcast. */
+export async function notifyBookingEnds(send = sendTelegramMessageDetailed) {
+  const now = new Date();
+  const due = await db.select({
+    id: reservationsTable.id, userId: reservationsTable.userId, end: reservationsTable.endsAt,
+    telegramId: usersTable.telegramId, table: tablesTable.name,
+  }).from(reservationsTable)
+    .innerJoin(usersTable, eq(usersTable.id, reservationsTable.userId))
+    .innerJoin(servicesTable, eq(servicesTable.id, reservationsTable.serviceId))
+    .innerJoin(tablesTable, eq(tablesTable.id, reservationsTable.tableId))
+    .where(and(eq(reservationsTable.status, 'confirmed'), inArray(servicesTable.slug, [...extensionServices]),
+      gt(reservationsTable.endsAt, new Date(now.getTime() - END_REPLY_MS)), lte(reservationsTable.endsAt, now)))
+    .orderBy(asc(reservationsTable.endsAt));
+  for (const r of due) {
+    if (!r.end || !r.telegramId) continue;
+    try {
+      const ms = r.end.getTime();
+      const key = 'booking-end:' + r.id + ':' + ms;
+      if (await hasMark(key)) continue;
+      const offer = await playerExtension(r.userId, r.id);
+      if (offer.endsAt !== r.end.toISOString() || Date.now() >= ms + END_REPLY_MS) continue;
+      const path = '/reservations?booking=' + r.id + '&end=' + ms + '&decision=';
+      const buttons = offer.maxHours ? [
+        { text: '+1 час', path: path + 'extend' },
+        { text: 'Завершить', path: path + 'finish' },
+      ] : [];
+      const kind = offer.maxHours ? 'booking_end_offer' : 'booking_end_closed';
+      const text = await renderKind(kind, {
+        стол: escapeHtml(r.table), окончание: endClock.format(ms),
+        срок: endClock.format(ms + END_REPLY_MS), до: endClock.format(ms + HOUR),
+      });
+      // Atomic claim across workers. An ambiguous Telegram timeout must not trigger a second prompt.
+      if (text && await markOnce(key)) await send(r.telegramId, text, kind, { buttons, textOnly: true });
+    } catch (error) {
+      // The game may have ended, been declined, or been extended since the batch was read.
+      if (!(error instanceof BookingError)) console.warn('[booking-end]', (error as Error).message);
+    }
+  }
 }
 
 /** Все проверки по расписанию; ошибка одной не мешает остальным. */

@@ -68,7 +68,7 @@ export function recentSends(): SendLogEntry[] {
 
 /** Кнопка под сообщением: path — открыть Mini App на этой странице, url — внешняя ссылка. */
 export type MessageButton = { text: string; path?: string; url?: string };
-export type MessageExtra = { imageUrl?: string | null; buttons?: MessageButton[] | null; broadcastId?: number | null };
+export type MessageExtra = { textOnly?: boolean; imageUrl?: string | null; buttons?: MessageButton[] | null; broadcastId?: number | null };
 
 /**
  * Картинка вместо текста (14.11.2026): подключается из notifications/hub.ts (настройка в базе), чтобы этот модуль
@@ -133,7 +133,7 @@ export async function sendTelegramMessageDetailed(
 ): Promise<SendResult> {
   const started = Date.now();
   let result: SendResult | null = null;
-  if (cardImages && !extra.imageUrl && notificationsEnabled()) {
+  if (cardImages && !extra.textOnly && !extra.imageUrl && notificationsEnabled()) {
     const card = await cardImages(kind, text).catch(() => null);
     if (card) {
       result = await sendCard(chatId, card, extra);
