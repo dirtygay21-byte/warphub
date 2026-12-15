@@ -1,3 +1,5 @@
+import { periods } from '../analytics/report';
+import { clubReport } from '../analytics/service';
 import { Elysia, status, t } from 'elysia';
 import { apiModels } from '../../lib/api-schemas';
 import {
@@ -294,6 +296,18 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
       security: [{ bearerAuth: [] }],
     },
   })
+  .get('/analytics', async ({ query, set, adminAreas }) => {
+    if (adminAreas !== null) return status(403, { error: 'Требуется полный доступ' });
+    set.headers['cache-control'] = 'private, no-store';
+    const now = new Date();
+    let range;
+    try {
+      range = periods(query.from, query.to, now);
+    } catch {
+      return status(400, { error: 'Выберите от 1 до 366 дней до сегодняшнего дня включительно' });
+    }
+    return clubReport(range, now);
+  }, { query: t.Object({ from: t.String(), to: t.String() }) })
   .get(
     '/reservations/count',
     async ({ query, adminAreas }) => {

@@ -14,6 +14,8 @@ export function useAdminMe() {
   const has = (...areas: AdminArea[]) => full || areas.some((a) => me!.areas.includes(a));
   return {
     me,
+    accessError: query.isError,
+    retryAccess: query.refetch,
     full,
     has,
     hasGames: has(...GAME_AREAS),
