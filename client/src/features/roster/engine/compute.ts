@@ -1,3 +1,4 @@
+import { bodyguardAdditions, isCalgar, krootPair, withBodyguards, withRosterRole } from './attachments';
 import { tr, withLang, type EngineLang } from './lang';
 import { ALLY_RULES, BATTLE_SIZES, LIMITS, sizeIndex } from './rules';
 import type { CostBand, Datasheet, Detachment, DetachmentGrant, Enhancement, FactionData, Roster, RosterUnit, UnitMatcher } from './types';
@@ -65,7 +66,8 @@ export interface DataLookup {
   enh: Map<string, Enhancement>;
 }
 
-export function makeLookup(faction: FactionData): DataLookup {
+export function makeLookup(data: FactionData): DataLookup {
+  const faction = withBodyguards(data);
   return {
     faction,
     ds: new Map(faction.datasheets.map((d) => [d.id, d])),
@@ -265,8 +267,10 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   // ---------- юниты и стоимость ----------
   // копии считаются по названию (copyKey): одноимённые инфолисты разных версий делят лимит и ступени цены
   const copies = new Map<string, number>();
+  const calgar = roster.units.some(u => isCalgar(L.ds.get(u.datasheetId)));
   const units: ComputedUnit[] = roster.units.map((unit) => {
-    const original = L.ds.get(unit.datasheetId);
+    const baseSheet = L.ds.get(unit.datasheetId);
+    const original = baseSheet && withRosterRole(baseSheet, calgar);
     const houndpackEligible = !!(houndpack && original?.group === 'own' && original.keywords.some((k) => k.toUpperCase() === 'WAR DOG'));
     const ds: Datasheet | undefined = original && houndpackEligible && unit.houndpackCharacter ? {
       ...original,
@@ -480,7 +484,8 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     if (c.grant?.grant.chapterException && c.grant.detachment.id !== e.detachment) {
       err('enh-grant', tr(`«${name}» может брать улучшения только из ${c.grant.detachment.name}.`, `“${name}” can only take Enhancements from ${c.grant.detachment.name}.`), [c.unit.uid]);
     }
-    if (c.ds && (c.ds.enhancements.length || e.upgrade) && !c.ds.enhancements.includes(e.id)) err('enh-elig', tr(`«${name}» не может взять «${e.name}».`, `“${name}” cannot take “${e.name}”.`), [c.unit.uid]);
+    // Тот же список, что в редакторе. Пустой список не разрешает импорт произвольного улучшения.
+    if (c.ds && !c.ds.enhancements.includes(e.id)) err('enh-elig', tr(`«${name}» не может взять «${e.name}».`, `“${name}” cannot take “${e.name}”.`), [c.unit.uid]);
     if (c.houndpackEligible && e.detachment === houndpackId && !e.upgrade && !c.unit.houndpackCharacter) {
       err('houndpack-enhancement', tr(`«${name}» должен быть выбран как CHARACTER, чтобы получить улучшение.`, `“${name}” must be selected as a CHARACTER to take an Enhancement.`), [c.unit.uid]);
     }
@@ -522,7 +527,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
       const bg = byUid.get(unit.attachedTo);
       if (!bg || !bg.ds) err('attach-missing', tr(`«${ds.name}» присоединён к удалённому юниту.`, `“${ds.name}” is attached to a removed unit.`), [unit.uid]);
       else {
-        if (!ds.leads.includes(bg.ds.id)) err('attach-pair', tr(`«${ds.name}» не может присоединиться к «${bg.ds.name}».`, `“${ds.name}” cannot be attached to “${bg.ds.name}”.`), [unit.uid, bg.unit.uid]);
+        if (!canAttach(ds, bg.ds)) err('attach-pair', tr(`«${ds.name}» не может присоединиться к «${bg.ds.name}».`, `“${ds.name}” cannot be attached to “${bg.ds.name}”.`), [unit.uid, bg.unit.uid]);
         if (bg.unit.attachedTo) err('attach-chain', tr(`«${bg.ds.name}» сам присоединён к другому юниту.`, `“${bg.ds.name}” is itself attached to another unit.`), [unit.uid]);
       }
     } else if (ds.support) {
@@ -533,7 +538,11 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
       const supports = c.attached.map((u) => byUid.get(u.uid)!).filter((x) => x.ds?.support);
       const uids = [unit.uid, ...c.attached.map((u) => u.uid)];
       if (supports.length > 1) err('attach-support', tr(`К «${ds.name}» присоединено ${supports.length} SUPPORT — можно один.`, `${supports.length} SUPPORT units are attached to “${ds.name}” — only one is allowed.`), uids);
-      if (leaders.length > 1) {
+      if (leaders.length > 1 && krootPair(ds, c.models)) {
+        const unique = new Set(leaders.map(x => copyKey(x.ds!)));
+        if (leaders.length > 2 || unique.size !== leaders.length)
+          err('attach-leader', tr('К 20 Kroot Carnivores можно присоединить до двух разных Leader.', '20 Kroot Carnivores can have up to two different Leaders.'), uids);
+      } else if (leaders.length > 1) {
         const exc = leaders.filter((x) => x.ds?.leaderExtra).length;
         if (leaders.length - exc > 1 || leaders.length > 2)
           err('attach-leader', tr(`К «${ds.name}» присоединено ${leaders.length} LEADER — можно один.`, `${leaders.length} LEADER units are attached to “${ds.name}” — only one is allowed.`), uids);
@@ -617,7 +626,7 @@ export function availableDetachments(L: DataLookup, chapter: string | null, chos
 
 /** Можно ли персонажа `leader` присоединить к юниту `bodyguard`. */
 export function canAttach(leader: Datasheet, bodyguard: Datasheet): boolean {
-  return leader.leads.includes(bodyguard.id);
+  return leader.leads.includes(bodyguard.id) || (!bodyguard.outdated && bodyguardAdditions(leader).includes(bodyguard.id));
 }
 
 export function roleGroup(c: { ds?: Datasheet; isBattleline: boolean }): 'characters' | 'battleline' | 'transports' | 'allies' | 'other' {
