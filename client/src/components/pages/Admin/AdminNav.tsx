@@ -1,6 +1,7 @@
 import { haptic } from "@/utils/haptic";
 import clsx from "clsx";
 import {
+  ChartColumn,
   BellRing,
   CalendarDays,
   ChevronDown,
@@ -28,6 +29,7 @@ const GROUPS: { title: string; items: Section[] }[] = [
     title: "Записи",
     items: [
       { path: "/admin", label: "Все записи", sub: "Игры, тренировки, покраска, клуб", icon: CalendarDays },
+      { path: "/admin/analytics", label: "Аналитика", sub: "Игры, поступления и цель месяца", icon: ChartColumn },
       { path: "/admin/pricing", label: "Цены", sub: "Тарифы услуг и третья тренировка", icon: RussianRuble },
       { path: "/admin/warhammer", label: "Столы Warhammer", sub: "Расписание столов на день", icon: Swords },
       { path: "/admin/dnd", label: "D&D", sub: "Игры, заявки и мастера", icon: Dice5 },

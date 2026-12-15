@@ -20,6 +20,7 @@ const AdminWarhammer = lazyPage(() => import("@/components/pages/Admin/Warhammer
 const AdminDnd = lazyPage(() => import("@/components/pages/Admin/Dnd/AdminDnd"));
 const AdminRewards = lazyPage(() => import("@/components/pages/Admin/Rewards/AdminRewards"));
 const AdminNotifications = lazyPage(() => import("@/components/pages/Admin/Notifications/AdminNotifications"));
+const ClubAnalytics = lazyPage(() => import("@/components/pages/Admin/ClubAnalytics"));
 const AdminPricing = lazyPage(() => import("@/components/pages/Admin/Pricing/AdminPricing"));
 const RunnerGame = lazyPage(() => import("@/components/games/RunnerGame"));
 const DiceGame = lazyPage(() => import("@/components/games/DiceGame"));
@@ -95,6 +96,7 @@ export default function App() {
               }
             >
               <Route index element={<AdminReservations />} />
+              <Route path="analytics" element={<ClubAnalytics />} />
               <Route path="pricing" element={<AdminPricing />} />
               <Route path="content" element={<ContentManagment />} />
               <Route path="warhammer" element={<AdminWarhammer />} />
