@@ -180,8 +180,8 @@ function Editor({
   const topLevel = sortRosterUnits(cr.units.filter((c) => !c.unit.attachedTo || !cr.byUid.has(c.unit.attachedTo)));
   const grouped = GROUPS.map((g) => ({ ...g, list: topLevel.filter((c) => roleGroup(c) === g.key) })).filter((g) => g.list.length);
 
-  const add = (ds: Datasheet) => {
-    const next = addUnit(roster, ds, !chapterGrant(ds, cr.detachments)?.grant.noWarlord);
+  const add = (ds: Datasheet, size?: string) => {
+    const next = addUnit(roster, ds, !chapterGrant(ds, cr.detachments)?.grant.noWarlord, size);
     onChange(next);
     haptic.ok();
     setFlash(ds.name);

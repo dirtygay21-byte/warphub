@@ -7,7 +7,11 @@ import { haptic } from '../telegram';
 import { Icon, Sheet } from './kit';
 import { cx } from './util';
 import { cleanRuleText } from '../text';
-import { cheapest, fitsPoints, PICKER_SORTS, pickerMatch, sizePriceLine, sortPicker, type PickerSort } from '../engine/picker';
+import { byBudget } from '../engine/budget';
+import { pickerQuote, type PickerQuote } from '../engine/pickerBudget';
+import { BudgetToggle, BudgetHint } from './common/BudgetOrder';
+import { useBudgetOrder } from './common/useBudgetOrder';
+import { cheapest, PICKER_SORTS, pickerMatch, sizePriceLine, sortPicker, type PickerSort } from '../engine/picker';
 import type { RuOverlay } from '../ru';
 import { useEn, useT } from './common/i18n';
 import { allyNoteEn } from './unitTextRu';
@@ -99,7 +103,7 @@ export function UnitPicker({
   roster: Roster;
   L: DataLookup;
   cr: ComputedRoster;
-  onAdd: (ds: Datasheet) => void;
+  onAdd: (ds: Datasheet, size?: string) => void;
   onToggleLegends: () => void;
   ru?: RuOverlay | null;
 }) {
@@ -112,7 +116,8 @@ export function UnitPicker({
     setPrefsState(next);
     savePrefs(next);
   };
-  const remaining = cr.pointsLimit > 0 ? cr.pointsLimit - cr.points : null;
+  const budget = useBudgetOrder('40k', cr.pointsLimit, cr.points);
+  const { remaining, active: bestFit } = budget;
   const fitsOn = prefs.fits && remaining != null;
   const [tab, setTab] = useState<string>('all');
   const grants = useMemo(() => battlelineGrants(cr.detachments), [cr.detachments]);
@@ -136,7 +141,7 @@ export function UnitPicker({
   const chapters = L.faction.chapters;
 
   const countOf = (ds: Datasheet) => counts.get(copyKey(ds)) ?? 0;
-  const list = useMemo(() => {
+  const available = useMemo(() => {
     return L.faction.datasheets
       .filter((ds) => {
         if (ds.legends && !roster.showLegends) return false;
@@ -147,11 +152,26 @@ export function UnitPicker({
           const ch = ds.factionKeywords.find((k) => chapters.includes(k));
           if (ch && ch !== chapter && !chapterGrant(ds, cr.detachments)) return false;
         }
-        if (fitsOn && !fitsPoints(ds, counts.get(copyKey(ds)) ?? 0, chapter, remaining!)) return false;
-        return pickerMatch(ds, q, ru);
+        return true;
       })
       .sort((a, b) => compareUnits(a, b, isBattleline(a, grants), isBattleline(b, grants)));
-  }, [L, q, ru, roster.showLegends, roster.detachmentIds, grants, chapter, chapters, cr.detachments, disabledAllies, fitsOn, remaining, counts]);
+  }, [L, roster.showLegends, roster.detachmentIds, grants, chapter, chapters, cr.detachments, disabledAllies]);
+
+  // Поиск и переключение раздела не требуют повторного расчёта всех вариантов.
+  const quotes = useMemo(() => {
+    const map = new Map<string, PickerQuote>();
+    if (open && (bestFit || fitsOn)) {
+      for (const ds of available) {
+        map.set(ds.id, pickerQuote(ds, counts.get(copyKey(ds)) ?? 0, roster, cr, L, bestFit));
+      }
+    }
+    return map;
+  }, [open, bestFit, fitsOn, roster, cr, L, counts, available]);
+  const list = useMemo(() => available.filter((ds) => {
+    const quote = quotes.get(ds.id);
+    if (fitsOn && (quote?.price == null || quote.blocked || quote.price > remaining!)) return false;
+    return pickerMatch(ds, q, ru);
+  }), [available, quotes, fitsOn, remaining, q, ru]);
 
   // секции: свои юниты по типу → юниты из детачментов → союзники → Legends
   const sections = useMemo(() => {
@@ -188,10 +208,14 @@ export function UnitPicker({
   const active = tab !== 'all' && sections.some((s) => s.key === tab) ? tab : 'all';
   const bySection = active === 'all' ? sections : sections.filter((s) => s.key === active);
   // А–Я и «По очкам» — одним списком (фильтр раздела действует)
-  const visible =
+  const ordered =
     prefs.sort === 'type'
       ? bySection
       : [{ key: 'flat', title: en ? SORT_EN[prefs.sort].title : PICKER_SORTS.find((x) => x.key === prefs.sort)!.title, chip: '', items: sortPicker(bySection.flatMap((x) => x.items), prefs.sort, (ds) => cheapest(ds, countOf(ds), chapter)) }];
+  const visible = bestFit && open
+    ? [{ key: 'budget', title: tt('Сначала в лимит', 'Best fit first'), chip: '',
+        items: byBudget(ordered.flatMap(s => s.items), remaining!, ds => quotes.get(ds.id)!) }]
+    : ordered;
   const allyInfo = active.startsWith('ally:') ? L.faction.allies.filter((a) => 'ally:' + a.key === active) : [];
 
   return (
@@ -233,6 +257,7 @@ export function UnitPicker({
             </button>
           )}
         </div>
+        <BudgetToggle budget={budget} />
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
           {[{ key: 'all', chip: tt('Все', 'All'), items: list }, ...sections].map((t) => (
             <button
@@ -280,7 +305,9 @@ export function UnitPicker({
                     limit={copyLimit(ds, roster.battleSize, isBattleline(ds, grants))}
                     chapter={cr.chapter}
                     factionName={L.faction.name}
-                    onAdd={() => onAdd(ds)}
+                    budget={budget}
+                    quote={quotes.get(ds.id)}
+                    onAdd={() => onAdd(ds, quotes.get(ds.id)?.option?.label)}
                   />
                 ))}
               </ul>
@@ -298,19 +325,22 @@ export function UnitPicker({
   );
 }
 
-function PickerRow({ ds, count, limit, chapter, factionName, onAdd }: { ds: Datasheet; count: number; limit: number; chapter: string | null; factionName: string; onAdd: () => void }) {
+function PickerRow({ ds, count, limit, chapter, factionName, onAdd, budget, quote }: {
+  budget: ReturnType<typeof useBudgetOrder>; quote?: PickerQuote; ds: Datasheet; count: number; limit: number; chapter: string | null; factionName: string; onAdd: () => void }) {
   const tt = useT();
   const en = useEn();
   const next = bandFor(ds, count + 1, chapter);
   const opts = next?.options ?? [];
-  const price = opts[0]?.cost;
+  const price = quote ? quote.price : opts[0]?.cost;
   const full = count >= limit;
   const models = [...new Set(opts.map((o) => o.models))];
   const sub: string[] = [];
-  const sizes = sizePriceLine(ds, count, chapter);
+  const sizes = quote ? '' : sizePriceLine(ds, count, chapter);
   if (ds.leads.length) sub.push(ds.support ? 'Support' : 'Leader');
   // размеры с ценами — отдельной строкой («5: 65 · 10: 130»); один размер — число моделей здесь, цена справа
-  if (!sizes && models.length && !(models.length === 1 && models[0] === 1)) sub.push(models.join(' / ') + tt(' мод.', ' models'));
+  if (quote?.option && (opts.length > 1 || quote.option.models !== 1)) {
+    sub.push(quote.option.models ? quote.option.models + tt(' мод.', ' models') : quote.option.label);
+  } else if (!quote && !sizes && models.length && !(models.length === 1 && models[0] === 1)) sub.push(models.join(' / ') + tt(' мод.', ' models'));
   if (ds.forgeWorld) sub.push('Forge World');
   // книга-источник, если она не основная книга фракции: так различаются одноимённые версии (Space Marines / Black Templars)
   else if (ds.source && !ds.legends && ds.source !== factionName) sub.push(ds.source);
@@ -325,6 +355,7 @@ function PickerRow({ ds, count, limit, chapter, factionName, onAdd }: { ds: Data
             {dsLabel(ds)}
           </p>
           {sub.length > 0 && <p className="mt-0.5 text-[12px] leading-snug text-fg-3">{sub.join(' · ')}</p>}
+          {quote && <BudgetHint budget={budget} price={quote.price} blocked={quote.blocked} />}
           {sizes && <p className="mt-0.5 text-[12px] leading-snug tabular-nums text-fg-2">{sizes}</p>}
         </div>
         {count > 0 && (
@@ -333,7 +364,7 @@ function PickerRow({ ds, count, limit, chapter, factionName, onAdd }: { ds: Data
           </span>
         )}
         <span className="w-11 shrink-0 text-right">
-          {opts.length > 1 && <span className="block text-[12px] leading-none text-fg-3">{tt('от', 'from')}</span>}
+          {!quote && opts.length > 1 && <span className="block text-[12px] leading-none text-fg-3">{tt('от', 'from')}</span>}
           <span className="font-display text-[17px] font-semibold leading-tight tabular-nums">{price ?? '—'}</span>
         </span>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">

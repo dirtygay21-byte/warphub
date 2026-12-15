@@ -21,9 +21,9 @@ export function newRoster(factionId: string, battleSize: BattleSize = 'strike', 
   };
 }
 
-export function newUnit(ds: Datasheet): RosterUnit {
+export function newUnit(ds: Datasheet, id = uid()): RosterUnit {
   return {
-    uid: uid(),
+    uid: id,
     datasheetId: ds.id,
     size: ds.costs[0]?.options[0]?.label ?? '',
     addons: {},
@@ -35,11 +35,16 @@ export function newUnit(ds: Datasheet): RosterUnit {
 }
 
 /** Добавить юнит (сразу после последнего юнита того же инфолиста, чтобы копии шли подряд). */
-export function addUnit(r: Roster, ds: Datasheet, canBeWarlord = true): Roster {
-  const u = newUnit(ds);
+export function addUnit(r: Roster, ds: Datasheet, canBeWarlord = true, size?: string): Roster {
+  return touch(withUnit(r, ds, canBeWarlord, newUnit(ds), size));
+}
+
+/** Общий путь для предпросмотра и добавления. Не меняет исходный ростер и время сохранения. */
+export function withUnit(r: Roster, ds: Datasheet, canBeWarlord: boolean, unit: RosterUnit, size?: string): Roster {
+  const u = size === undefined ? unit : { ...unit, size };
   const units = [...r.units, u];
   const warlordUid = !r.warlordUid && canBeWarlord && ds.character && !ds.group.startsWith('ally:') ? u.uid : r.warlordUid;
-  return touch({ ...r, units, warlordUid });
+  return { ...r, units, warlordUid };
 }
 
 export function updateUnit(r: Roster, uidv: string, patch: Partial<RosterUnit>): Roster {
