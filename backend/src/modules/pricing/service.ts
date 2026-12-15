@@ -166,12 +166,18 @@ async function extensionCharge(executor: Executor, reservationId: string) {
   if (!reservation?.extraHours) return null;
   const party = Math.max(1, reservation.partySize ?? 1);
   const parties = await sessionParties(executor, reservation);
-  const totalSeats = Math.max(party, parties.reduce((sum, row) => sum + Math.max(1, row.partySize ?? 1), 0));
+  // Округляем границы долей в стабильном порядке. Сумма за стол всегда точна до копейки.
+  parties.sort((a, b) => a.id.localeCompare(b.id));
+  const seats = (sum: number, row: { partySize: number | null }) => sum + Math.max(1, row.partySize ?? 1);
+  const totalSeats = Math.max(party, parties.reduce(seats, 0));
+  const before = parties.slice(0, Math.max(0, parties.findIndex((r) => r.id === reservationId))).reduce(seats, 0);
+  const cents = reservation.extraHours * EXTRA_HOUR_PRICE * 100;
+  const boundary = (n: number) => Math.round(cents * n / totalSeats);
   return {
     title: `Дополнительное время · ${reservation.extraHours} ч`,
     unitPrice: reservation.extraHours * EXTRA_HOUR_PRICE,
     share: party / totalSeats,
-    amount: roundMoney(reservation.extraHours * EXTRA_HOUR_PRICE * party / totalSeats),
+    amount: (boundary(before + party) - boundary(before)) / 100,
   };
 }
 

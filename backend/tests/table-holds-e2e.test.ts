@@ -59,7 +59,7 @@ const hold = (from: string, to: string, extra: Record<string, unknown> = {}) =>
 
 beforeAll(async () => {
   if (!E2E) return;
-  const existing = sql(`select id from services where slug = 'wh_game' limit 1`);
+  const existing = sql(`select id from services where slug = 'wh_game' and duration = 240 and seats_per_table = 2 limit 1`);
   if (existing) serviceId = Number(existing);
   else {
     const disc = sql(`select id from disciplines where slug = 'wh' limit 1`) || sql(`insert into disciplines (slug, title) values ('wh', 'E2E WH') returning id`);

@@ -1,3 +1,4 @@
+import { supportsExtraTime } from "@/utils/slots";
 import { LoadingBlock } from "@/components/ui/ds";
 import {
   confirmAdminReservation,
@@ -93,6 +94,11 @@ export default function AdminReservations() {
   const reservationsQuery = useQuery({
     queryKey: ["admin-reservations", queryParams],
     queryFn: () => getAdminReservations(queryParams),
+    refetchOnWindowFocus: "always",
+    refetchInterval: ({ state }) => state.data?.items.some((r) =>
+      r.status === "confirmed" && supportsExtraTime(r.serviceSlug) &&
+      Date.parse(r.startsAt) <= Date.now() && Date.parse(r.endsAt) + 300_000 > Date.now()
+    ) ? 15_000 : false,
     placeholderData: keepPreviousData,
   });
 
@@ -260,10 +266,12 @@ export default function AdminReservations() {
       action,
       id,
       endsAt,
+      expectedEnd,
     }: {
       action: StatusAction;
       id: string;
       endsAt?: string;
+      expectedEnd?: string;
     }) => {
       switch (action) {
         case "confirm":
@@ -271,12 +279,15 @@ export default function AdminReservations() {
         case "reject":
           return rejectAdminReservation(id);
         case "extend":
-          return extendAdminReservation(id, endsAt!);
+          return extendAdminReservation(id, endsAt!, expectedEnd!);
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reservations"] });
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      for (const key of ["admin-reservation-pricing", "my-bill", "booking-extension", "service-availability"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
       setPendingStatusAction(null);
     },
   });
@@ -439,6 +450,7 @@ export default function AdminReservations() {
             dateLabel={formatReservationDateTime(
               pendingStatusAction.reservation.startsAt
             )}
+            paid={!!pendingStatusAction.reservation.tableId && supportsExtraTime(pendingStatusAction.reservation.serviceSlug ?? servicesById.get(pendingStatusAction.reservation.serviceId)?.slug)}
             currentEndsAt={pendingStatusAction.reservation.endsAt}
             hours={extendHours}
             onHoursChange={setExtendHours}
@@ -451,6 +463,7 @@ export default function AdminReservations() {
               statusMutation.mutate({
                 action: "extend",
                 id: pendingStatusAction.reservation.id,
+                expectedEnd: pendingStatusAction.reservation.endsAt,
                 endsAt: addHoursToEndsAt(
                   pendingStatusAction.reservation.endsAt,
                   extendHours

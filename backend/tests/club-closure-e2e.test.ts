@@ -65,7 +65,7 @@ const dndGame = (from: string, to: string) =>
 beforeAll(async () => {
   if (!E2E) return;
   const disc = sql(`select id from disciplines where slug = 'wh' limit 1`) || sql(`insert into disciplines (slug, title) values ('wh', 'E2E WH') returning id`);
-  game = Number(sql(`select id from services where slug = 'wh_game' limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, seats_per_table) values (${disc}, 'wh_game', 'E2E игра', 240, 2) returning id`));
+  game = Number(sql(`select id from services where slug = 'wh_game' and duration = 240 and seats_per_table = 2 limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, seats_per_table) values (${disc}, 'wh_game', 'E2E игра', 240, 2) returning id`));
   painting = Number(sql(`select id from services where slug = 'wh_painting' limit 1`) || sql(`insert into services (discipline_id, slug, title, duration, pool_capacity) values (${disc}, 'wh_painting', 'E2E покраска', 120, 6) returning id`));
   tableId = Number(sql(`insert into tables (name) values ('E2E остров D&D') returning id`));
   for (const [name, id] of Object.entries({ admin: 777, player: 4501 })) {

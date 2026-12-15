@@ -10,6 +10,7 @@ type ExtendReservationDialogProps = {
   serviceTitle: string;
   dateLabel: string;
   timeLabel: string;
+  paid: boolean;
   currentEndsAt: string;
   hours: number;
   onHoursChange: (hours: number) => void;
@@ -25,6 +26,7 @@ export function ExtendReservationDialog({
   dateLabel,
   timeLabel,
   currentEndsAt,
+  paid,
   hours,
   onHoursChange,
   isPending,
@@ -79,6 +81,11 @@ export function ExtendReservationDialog({
             </select>
           </label>
 
+          {paid && (
+            <p className="rounded-xl bg-accent/10 p-3 text-sm text-accent">
+              +{250 * hours} ₽ за стол. Время и счёт изменятся у всех участников. Оплату отметьте отдельно.
+            </p>
+          )}
           <p className="text-fg-2">
             Новое окончание:{" "}
             <span className="font-medium text-fg">

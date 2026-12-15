@@ -15,6 +15,7 @@ type CreateReservationPayload = {
 };
 
 export type ReservationApi = {
+  replyUntil?: string;
   id: string;
   serviceSlug?: string;
   serviceTitle?: string | null;
@@ -57,6 +58,7 @@ export type ReservationApi = {
 
 export const mapReservation = (reservation: ReservationApi): Reservation => ({
   id: reservation.id,
+  replyUntil: reservation.replyUntil,
   serviceSlug: reservation.serviceSlug,
   serviceTitle: reservation.serviceTitle ?? null,
   details: reservation.details ?? null,
@@ -119,6 +121,7 @@ export const getReservations = async (): Promise<Reservation[]> => {
 };
 
 type MyReservationsApi = {
+  serverNow?: string;
   reservations: ReservationApi[];
   event: EventApi | null;
 };
@@ -126,8 +129,9 @@ type MyReservationsApi = {
 export const getMyReservations = async (): Promise<MyReservations> => {
   const data = await apiRequest<MyReservationsApi>("/reservations/my");
 
+  const serverOffsetMs = data.serverNow ? Date.parse(data.serverNow) - Date.now() : 0;
   return {
-    reservations: data.reservations.map(mapReservation).sort(sortReservations),
+    reservations: data.reservations.map((r) => ({ ...mapReservation(r), serverOffsetMs })).sort(sortReservations),
     event: data.event ? mapRegisteredEvent(data.event) : null,
   };
 };
