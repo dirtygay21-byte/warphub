@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyWarcryEvent, createWarcryState, replayWarcry, WARCRY_GAME_SCHEMA, type WcEvent, type WcEventBody, type WcState } from '../../../client/src/features/roster/warcrygame';
+import { applyWarcryEvent, createWarcryState, replayWarcry, WARCRY_COOP_SCHEMA, WARCRY_GAME_SCHEMA, type WcEvent, type WcEventBody, type WcState } from '../../../client/src/features/roster/warcrygame';
 import type { WarcryGameData } from '../../../client/src/features/roster/skirmish/types';
 
 const data = JSON.parse(readFileSync(join(import.meta.dirname, '../../../backend/roster-data/warcry/game.json'), 'utf8')) as WarcryGameData;
@@ -89,4 +89,32 @@ test('phase gate: активации и конец раунда нельзя в�
   state = dispatch(state, { type: 'phase-advanced' });
   state = dispatch(state, { type: 'activate', seat: 'p1', fighterId: 'f1' });
   assert.equal(state.phase, 'combat');
+});
+
+test('Warcry online: каждая сторона подтверждает только свой состав, в порядке p1 → p2', () => {
+  const opening = { ...created(), schema: WARCRY_COOP_SCHEMA, cooperative: true } as WcEvent;
+  const legacy = setup() as Extract<WcEvent, { type: 'setup' }>;
+  const host = ev({ type: 'warband-ready', seat: 'p1', roster: legacy.rosters.p1, plan: {
+    deploymentId: legacy.deploymentId, victoryId: legacy.victoryId, matchedPlay: true, attacker: 'p1',
+  } });
+  const guest = ev({ type: 'warband-ready', seat: 'p2', roster: legacy.rosters.p2 });
+  const partial = [opening, host];
+  const waiting = replayWarcry(partial, data);
+  assert.ok(waiting.ok);
+  assert.equal(waiting.state?.stage, 'setup');
+  assert.equal(waiting.state?.players.p2.rosterId, '');
+  assert.equal(replayWarcry([opening, guest], data).ok, false);
+  assert.equal(replayWarcry([opening, legacy], data).ok, false);
+  assert.equal(replayWarcry([...partial, host], data).ok, false);
+  assert.equal(replayWarcry([...partial, ev({ type: 'initiative-roll' })], data).ok, false);
+  const started = [...partial, guest];
+  const battle = replayWarcry(started, data);
+  assert.ok(battle.ok);
+  assert.equal(battle.state?.stage, 'battle');
+  assert.equal(battle.state?.players.p1.rosterId, 'a');
+  assert.equal(battle.state?.players.p2.rosterId, 'b');
+  assert.deepEqual(battle.state?.players.p2.reserves.slice().sort(), ['e2', 'e3']);
+  assert.equal(replayWarcry([...started, ev({ type: 'player-set', seat: 'p1', roster: legacy.rosters.p1 })], data).ok, false);
+  assert.equal(replayWarcry([...started, ev({ type: 'event-reverted' })], data).ok, false);
+  assert.equal(replayWarcry([...started, ev({ type: 'initiative-roll' })], data).ok, true);
 });
