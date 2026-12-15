@@ -69,3 +69,19 @@ export const telegramGroupMembersTable = pgTable(
   },
   (table) => [primaryKey({ columns: [table.chatId, table.telegramId] })],
 );
+
+// Связь с отдельным установленным редактором. Сырые коды и ключи не храним.
+export const offlineKeys = pgTable('warcry_offline_keys', {
+  hash: text('hash').primaryKey(),
+  owner: uuid('owner').notNull().references(() => usersTable.id, { onDelete: 'cascade' }),
+  pairing: boolean('pairing').notNull(),
+  expires: timestamp('expires', { withTimezone: true }).notNull(),
+});
+
+export const offlineVersions = pgTable('warcry_offline_versions', {
+  owner: uuid('owner').notNull().references(() => usersTable.id, { onDelete: 'cascade' }),
+  version: text('version').notNull(),
+  parent: text('parent'),
+  rosterId: text('roster_id').notNull(),
+  payload: text('payload').notNull(),
+}, (t) => [primaryKey({ columns: [t.owner, t.version] }), index('warcry_parent_idx').on(t.owner, t.parent)]);

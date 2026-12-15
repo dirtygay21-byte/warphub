@@ -48,6 +48,7 @@ function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<
 
 /** Миниатюры всех фото — один раз за запуск (в память: несколько килобайт на фото). */
 function load(): Promise<void> {
+  if (typeof location !== 'undefined' && location.pathname.startsWith('/offline/')) return Promise.resolve();
   loaded ??= open()
     .then(
       (db) =>
