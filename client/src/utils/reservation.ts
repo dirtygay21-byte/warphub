@@ -15,7 +15,8 @@ export const isPastReservation = (reservation: Reservation) => {
     ? new Date(reservation.endsAt).getTime()
     : new Date(reservation.startsAt).getTime();
 
-  return endTime < Date.now();
+  const now = Date.now() + (reservation.serverOffsetMs ?? 0);
+  return reservation.replyUntil ? Date.parse(reservation.replyUntil) <= now : endTime <= now;
 };
 
 export const isInactiveReservation = (reservation: Reservation) =>

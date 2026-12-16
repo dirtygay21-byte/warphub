@@ -20,6 +20,8 @@ export function buildWarcryRosterSetup(
       .map((ability) => ({ id: ability.id, cost: ability.cost as WcFighterInfo['abilities'][number]['cost'] }));
     fighterData[selected.uid] = {
       name: selected.name || fighter.name,
+      points: fighter.points,
+      marks: fighter.runemarks,
       factionId: selected.factionId,
       fighterId: selected.fighterId,
       abilities,

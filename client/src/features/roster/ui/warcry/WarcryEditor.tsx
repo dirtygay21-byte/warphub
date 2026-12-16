@@ -7,6 +7,9 @@ import { UnitPanel } from '../common/UnitPanel';
 import { SectionNav } from '../common/SectionChips';
 import { sectionId } from '../common/sections';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { byBudget } from '../../engine/budget';
+import { BudgetToggle, BudgetHint } from '../common/BudgetOrder';
+import { useBudgetOrder } from '../common/useBudgetOrder';
 import { loadWarcryFaction } from '../../data';
 import { uid } from '../../engine/roster';
 import {
@@ -41,6 +44,7 @@ import { runemarkHint } from '../../warcry/runemarks';
 import { AddRow, ArmyBlock, ControlRow, CostBadge, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { wc } from '../../skirmish/wcTerms';
 
+const standalone = typeof location !== 'undefined' && location.pathname.startsWith('/offline/');
 const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
 const COST: Record<string, string> = { double: wc('Double'), triple: wc('Triple'), quad: wc('Quad'), reaction: wc('Reaction'), passive: wc('Passive'), battletrait: wc('Battle trait') };
 const COST_TONE: Record<string, 'muted' | 'accent' | 'warn' | 'danger'> = { double: 'muted', triple: 'accent', quad: 'danger', reaction: 'warn', passive: 'muted', battletrait: 'muted' };
@@ -50,7 +54,7 @@ const COST_ORDER = ['reaction', 'double', 'triple', 'quad', 'passive', 'battletr
  * Редактор варбанды Warcry (W5; вид 07.11.2026 — из тех же блоков, что AoS и 40K): шапка с очками и лимитами, блок варбанды,
  * панель правил, группы Dagger / Shield / Hammer разделами (как полки AoS) — карточки бойцов как у юнитов AoS.
  */
-export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
+export function WarcryEditor({ localData, roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { localData?: Map<string, WarcryFaction>; roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
   const [data, setData] = useState<Map<string, WarcryFaction>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -60,11 +64,11 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
   const need = useMemo(() => [...new Set([...neededFactions(roster), ...(generic ? [generic] : [])])], [roster, generic]);
   const load = useCallback(
     (id: string) =>
-      loadWarcryFaction(id).then(
+      (localData ? (localData.has(id) ? Promise.resolve(localData.get(id)!) : Promise.reject(new Error('Фракция отсутствует в пакете'))) : loadWarcryFaction(id)).then(
         (f) => setData((m) => (m.has(id) ? m : new Map(m).set(id, f))),
         (e) => setError(String(e?.message ?? e)),
       ),
-    [],
+    [localData],
   );
   useEffect(() => {
     for (const id of need) if (!data.has(id)) void load(id);
@@ -231,7 +235,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
               <Icon name="spark" className="size-4" /> Распределить по группам
             </Button>
           )}
-          <PhotoStrip />
+          {!localData && <PhotoStrip />}
 
           {sections.map((sec) =>
             !sec.list.length && (sec.group === null || !n) ? null : (
@@ -307,30 +311,38 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
         <ExportSheet open={exporting} onClose={() => setExporting(false)} roster={roster} data={data} points={points} />
         <Sheet open={menu} onClose={() => setMenu(false)} title="Варбанда">
           <div className="space-y-2 pb-2">
-            <Button className="w-full justify-start" onClick={() => (setMenu(false), onStartGame())}>
-              <Icon name="spark" /> Начать игру с этой варбандой
-            </Button>
-            <Button className="w-full justify-start" onClick={() => (setMenu(false), onTestArmy())}>
-              <Icon name="map" /> Test Army: расставить бойцов
-            </Button>
+            {!localData && (
+              <>
+                <Button className="w-full justify-start" onClick={() => (setMenu(false), onStartGame())}>
+                  <Icon name="spark" /> Начать игру с этой варбандой
+                </Button>
+                <Button className="w-full justify-start" onClick={() => (setMenu(false), onTestArmy())}>
+                  <Icon name="map" /> Test Army: расставить бойцов
+                </Button>
+              </>
+            )}
             <Button
               className="w-full justify-start"
-              onClick={() => (setMenu(false), onDuplicate({ ...roster, id: uid(), name: `${roster.name} (копия)`, createdAt: Date.now(), updatedAt: Date.now() }))}
+              onClick={() => (setMenu(false), onDuplicate({ ...roster, id: uid(), name: `${roster.name.slice(0, 72)} (копия)`, createdAt: Date.now(), updatedAt: Date.now() }))}
             >
               <Icon name="copy" /> Дублировать варбанду
             </Button>
-            <Button className="w-full justify-start" onClick={() => openExternal('https://warcrier.net/docs/rules/battleplan')}>
-              <Icon name="book" /> Battleplan на Warcrier
-            </Button>
-            <Button
-            variant="danger"
-            className="w-full justify-start"
-            onClick={async () => {
-              if (await confirmAsk(`Удалить варбанду «${roster.name}»?`)) onDelete();
-            }}
-          >
-            <Icon name="trash" /> Удалить варбанду
-            </Button>
+            {!localData && (
+              <>
+                <Button className="w-full justify-start" onClick={() => openExternal('https://warcrier.net/docs/rules/battleplan')}>
+                  <Icon name="book" /> Battleplan на Warcrier
+                </Button>
+                <Button
+                variant="danger"
+                className="w-full justify-start"
+                onClick={async () => {
+                  if (await confirmAsk(`Удалить варбанду «${roster.name}»?`)) onDelete();
+                }}
+              >
+                <Icon name="trash" /> Удалить варбанду
+                </Button>
+              </>
+            )}
           </div>
         </Sheet>
       </div>
@@ -534,7 +546,7 @@ function FighterSheet({
               })}
             </div>
           )}
-          <UnitPhotoBlock photoKey={photoKey('warcry', f.id)} name={x.name || f.name} readOnly={readOnly} />
+          {!standalone && <UnitPhotoBlock photoKey={photoKey('warcry', f.id)} name={x.name || f.name} readOnly={readOnly} />}
         </>
       )}
     </UnitPanel>
@@ -637,6 +649,19 @@ function AddSheet({
     const order = (k: string) => (k === 'Герои' ? 0 : k === 'Бойцы' ? 1 : 2);
     return [...m].sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b));
   }, [src, own, q]);
+  const budget = useBudgetOrder('warcry', WARCRY_LIMITS.points, warcryPoints(roster, data));
+  const restrictions = new Set<string>();
+  if (budget.active && open) {
+    for (const [, rows] of groups) {
+      for (const { f, roles } of rows) {
+        if (roles.every(role => !!addBlockReason(roster, data, srcId, f, role, true))) restrictions.add(f.id);
+      }
+    }
+  }
+  const displayed: typeof groups = budget.active && open && groups.length
+    ? [['Бойцы', byBudget(groups.flatMap(([, rows]) => rows), budget.remaining!, ({ f }) =>
+        ({ price: f.points, blocked: restrictions.has(f.id) }))]]
+    : groups;
   return (
     <Sheet open={open} onClose={onClose} title="Боец" tall>
       <div className="space-y-3">
@@ -662,12 +687,13 @@ function AddSheet({
           ))}
         </div>
         <SearchField value={q} onChange={setQ} placeholder="Поиск: имя или рунмарка" />
+        <BudgetToggle budget={budget} />
         {!src ? (
           <LoadingBlock rows={2} title={false} className="my-6" />
         ) : !groups.length ? (
           <p className="text-sm text-fg-3">Нет бойцов, которых можно взять в эту варбанду.</p>
         ) : (
-          groups.map(([group, list]) => (
+          displayed.map(([group, list]) => (
             <div key={group}>
               <SectionTitle>{group}</SectionTitle>
               <ul className="space-y-1.5">
@@ -680,6 +706,7 @@ function AddSheet({
                         {taken > 0 && <Tag tone="accent">×{taken}</Tag>}
                         <span className="font-display text-[17px] font-semibold tabular-nums">{f.points}</span>
                       </div>
+                      {budget.active && <BudgetHint budget={budget} price={f.points} blocked={restrictions.has(f.id)} />}
                       <div className="mt-1.5 grid grid-cols-3 gap-1 text-center">
                         {FIGHTER_STATS(f)
                           .slice(0, 3)

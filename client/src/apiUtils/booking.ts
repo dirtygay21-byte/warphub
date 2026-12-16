@@ -328,3 +328,9 @@ export const extendBooking = (id: string, hours: number, expectedEnd: string) =>
     method: "POST",
     body: JSON.stringify({ hours, expectedEnd }),
   });
+
+export const finishBooking = (id: string, expectedEnd: string) =>
+  apiRequest<{ finished: boolean }>(`/reservations/${encodeURIComponent(id)}/finish`, {
+    method: "POST",
+    body: JSON.stringify({ expectedEnd }),
+  });

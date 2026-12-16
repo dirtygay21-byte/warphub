@@ -20,7 +20,9 @@ import { useRu } from './common/useRu';
 import { RuleRichText } from './common/RulePopover';
 import { isWarphub, ruAbility, ruDatasheet, ruDetachmentRuleById, ruEnhancement, ruName, ruPlain, ruRule, ruStratagem, WARPHUB_LABEL, type RuOverlay, type RuText } from '../ru';
 import type { Glossary } from '../glossary';
-import { findKeyword, splitWeaponKeywords } from '../glossary';
+import { isSicarius, bodyguardAdditions } from '../engine/attachments';
+import { activeEnhancement, cardEffects, effectMembers, forProfile, type CardEffect } from '../engine/cardEffects';
+import { findAbility, findKeyword, splitWeaponKeywords } from '../glossary';
 
 /** В выгрузке дальность и навык — голые числа («24», «3»); на карточке инфолиста — «24″» и «3+». */
 const fmtRange = (r: string) => (/^\d+$/.test(r.trim()) ? `${r.trim()}″` : r);
@@ -528,12 +530,19 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
   const g = useGlossary();
   const ru = useRu(L.faction.id);
   const rds = ruDatasheet(ru, ds.id);
+  const effects = cardEffects(c, cr);
+  const members = effectMembers(c, cr);
+  const source = L.faction.source;
   const blocks = abilityBlocks(ds.abilities, textAbilities);
   const moreSummary = [textAbilities.length ? [...new Set(textAbilities.map((a) => a.name))].join(', ') : null, ds.composition.length ? t('состав', 'composition') : null, t('ключевые слова', 'keywords')].filter(Boolean).join(' · ');
   // в обычном виде — только оружие, которое сейчас есть у отряда; полный список — по кнопке
   const count = countIn(c.loadout);
   const equipped = ds.weapons.filter((w) => count(w.name) > 0);
   const shown = allWeapons || !equipped.length ? ds.weapons : equipped;
+  const untracked = !Object.keys(c.loadout).length;
+  const currentProfiles = (untracked ? ds.weapons : equipped).flatMap(w => w.profiles);
+  const relevant = effects.filter(e => currentProfiles.some(p => forProfile([e], p).length > 0));
+  const weaponTags = [...new Set(ds.weapons.flatMap(w => w.profiles.flatMap(p => splitWeaponKeywords(p.keywords))))];
   const hidden = ds.weapons.length - equipped.length;
   const ranged = shown.filter((w) => w.profiles.some((p) => p.type !== 'Melee'));
   const melee = shown.filter((w) => w.profiles.every((p) => p.type === 'Melee'));
@@ -579,12 +588,15 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
           </table>
         )}
         {ds.invulnNote && <p className="text-xs text-fg-3">{ru ? invulnNoteRu(ds.invulnNote) : ds.invulnNote}</p>}
-        {ranged.length > 0 && <WeaponTable title={t('Дальнобойное оружие', 'Ranged weapons')} skill="BS" weapons={ranged} count={count} />}
-        {melee.length > 0 && <WeaponTable title={t('Ближний бой', 'Melee weapons')} skill="WS" weapons={melee} count={count} />}
+        {ranged.length > 0 && <WeaponTable title={t('Дальнобойное оружие', 'Ranged weapons')} skill="BS" weapons={ranged} count={count} effects={effects} recipient={ds.name} ru={ru} untracked={untracked} />}
+        {melee.length > 0 && <WeaponTable title={t('Ближний бой', 'Melee weapons')} skill="WS" weapons={melee} count={count} effects={effects} recipient={ds.name} ru={ru} untracked={untracked} />}
         {equipped.length > 0 && hidden > 0 && (
           <button type="button" onClick={() => setAllWeapons((v) => !v)} className="text-xs font-semibold text-accent/90">
             {allWeapons ? t('Показать только снаряжение отряда', 'Show only the unit’s wargear') : t(`Показать все варианты оружия (+${hidden})`, `Show all weapon options (+${hidden})`)}
           </button>
+        )}
+        {isSicarius(ds) && ds.support && (
+          <p className="text-xs text-orange-200">{t('В армии есть Marneus Calgar. Вместо Leader действует Support. Ключевое слово Character сохраняется.', 'Marneus Calgar is in the army. Support replaces Leader. The Character keyword is retained.')}</p>
         )}
         {tagAbilities.length > 0 && (
           <div>
@@ -614,6 +626,42 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
   );
   const abilities = (
     <>
+      <EffectTags effects={relevant} recipient={ds.name} ru={ru} />
+      {tagAbilities.map((a, i) => <CoreRule key={i} ability={a} g={g} L={L} />)}
+      {applied.army.map((r, i) => (
+        <RuleText key={'army' + i} name={r.name} text={r.text} sub={t('Армия', 'Army')} ru={ruOf(ru, ds.id, r.ability)} />
+      ))}
+      {applied.det.map(r => (
+        <RuleText key={r.id} name={r.name} text={r.text} sub={[r.det, ...r.via].join(' · ')} ru={ruDetachmentRuleById(ru, r.id)} />
+      ))}
+      {members.map(m => {
+        const e = activeEnhancement(m, cr);
+        return e && <RuleText key={m.unit.uid} name={e.name} text={e.text} ru={ruEnhancement(ru, e.id)}
+          sub={t('Улучшение', 'Enhancement') + ' · ' + m.ds!.name} />;
+      })}
+      {members.filter(m => m !== c).map(m => {
+        const other = m.ds!;
+        return (
+          <details key={m.unit.uid} className="space-y-2 text-sm text-fg-2">
+            <summary className="cursor-pointer font-semibold">{t('Правила в составе отряда', 'Attached unit rules')} · {other.name}</summary>
+            <p className="text-xs text-fg-3">{t('Кому действует правило, указано в его тексте.', 'Check each rule for which models it affects.')}</p>
+            {other.abilities.map((a, i) => {
+              const name = a.name + (a.param ? ' ' + a.param : '');
+              if (a.type === 'core') return <CoreRule key={i} ability={a} g={g} L={L} />;
+              const text = (a.ref && L.faction.rules[a.ref]?.text) || a.text;
+              return <RuleText key={i} name={name} text={text} ru={ruOf(ru, other.id, a, nthOf(other.abilities, i))} />;
+            })}
+          </details>
+        );
+      })}
+      {weaponTags.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase text-fg-3">{t('Свойства всех вариантов оружия', 'Abilities of all weapon options')}</p>
+          <span className={baseTagStyle}>
+            {weaponTags.map(k => <WeaponAbilityTag key={k} label={k} />)}
+          </span>
+        </div>
+      )}
           {blocks.map(({ a, nth, options }, i) => {
             // 01.11.2026: русский текст с wh-rules.ru, если есть (название «Русское (English)», термины нажимаются)
             const r = ruOf(ru, ds.id, a, nth);
@@ -653,14 +701,15 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
   const loadout = (
     <>
           {ds.loadout && <Txt title={t('Снаряжение', 'Wargear')} text={ds.loadout} ru={rds?.loadout} g={g} warphub={rds?.warphub?.includes('loadout')} />}
-          {rds?.options && <Txt title={t('Варианты снаряжения', 'Wargear options')} text="" ru={rds.options.map((o) => `▪ ${o}`).join('\n')} g={g} warphub={rds.warphub?.includes('options')} />}
+          {!rds?.options?.length && ds.options.length > 0 && <Txt title={t('Варианты снаряжения', 'Wargear options')} text={ds.options.map(o => o.text).join('\n')} />}
+          {!!rds?.options?.length && <Txt title={t('Варианты снаряжения', 'Wargear options')} text="" ru={rds.options.map((o) => `▪ ${o}`).join('\n')} g={g} warphub={rds.warphub?.includes('options')} />}
     </>
   );
   const info = (
     <>
           {ds.transport && <Txt title={t('Транспорт', 'Transport')} text={ds.transport} ru={rds?.transport} g={g} warphub={rds?.warphub?.includes('transport')} />}
           <div className="flex flex-wrap gap-1">
-            {ds.keywords.map((k) =>
+            {[...new Set([...ds.factionKeywords, ...ds.keywords])].map((k) =>
               g && findKeyword(g, k) ? (
                 <RuleTrigger key={k} source={{ lookup: 'keyword', label: k }} className="rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[12px] font-semibold uppercase leading-none tracking-wide text-fg-2 underline decoration-accent/50 decoration-dotted underline-offset-2">
                   {k}
@@ -670,18 +719,20 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
               ),
             )}
           </div>
-          <p className="text-[12px] text-fg-3">{ds.source}</p>
+          <p className="break-words text-[12px] text-fg-3">
+            {[ds.source, source?.site, source?.dataVersion, source?.date].filter(Boolean).join(' · ')}
+          </p>
+          {bodyguardAdditions(ds).length > 0 && <p className="text-xs text-fg-3">{t('Дополнительные отряды телохранителей', 'Additional bodyguard units')} · MFM 1.7 · 09.12.2026</p>}
     </>
   );
   if (part === 'top') return top;
   if (part === 'abilities')
     return (
       <div className="space-y-4">
-        {!blocks.length && !ds.damaged && <p className="text-sm text-fg-3">{t('У инфолиста нет способностей с текстом — основные способности на вкладке «Профиль».', 'The datasheet has no abilities with text — core abilities are on the Profile tab.')}</p>}
         {abilities}
       </div>
     );
-  if (part === 'wargear') return (ds.loadout || rds?.options) ? <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-3">{loadout}</div> : null;
+  if (part === 'wargear') return (ds.loadout || ds.options.length || rds?.options) ? <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-3">{loadout}</div> : null;
   if (part === 'info')
     return (
       <div className="space-y-3">
@@ -800,7 +851,53 @@ function countIn(loadout: Record<string, number>) {
   return (name: string) => m.get(k(name)) ?? 0;
 }
 
-function WeaponTable({ title, skill, weapons, count }: { title: string; skill: string; weapons: Weapon[]; count: (name: string) => number }) {
+const baseTagStyle = "mt-1 flex flex-wrap gap-1 [&>button]:border-sky-400/40 [&>button]:bg-sky-400/10 [&>button]:text-sky-200";
+
+function CoreRule({ ability: a, g, L }: { ability: DsAbility; g: Glossary | null; L: DataLookup }) {
+  const t = useT();
+  const name = a.name + (a.param ? ' ' + a.param : '');
+  const hit = g && findAbility(g, name);
+  const entry = hit?.kind === 'ability' ? hit.ability : null;
+  const text = entry?.text || (a.ref && L.faction.rules[a.ref]?.text) || a.text;
+  if (!text) return <RuleChip name={name} text="" core />;
+  return (
+    <details className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px]">
+      <summary className="cursor-pointer font-semibold">{name} · {t('Основное правило', 'Core rule')} {entry?.num}</summary>
+      <RuleRichText text={text} g={g} className="mt-2 leading-relaxed text-fg-2" />
+      {entry?.example && <RuleRichText text={entry.example} g={g} className="mt-2 rounded-lg bg-white/[0.04] p-2 text-xs" />}
+    </details>
+  );
+}
+
+type EffectProps = { effects: CardEffect[]; recipient: string; ru: RuOverlay | null };
+
+function EffectTags({ effects, recipient, ru }: EffectProps) {
+  const t = useT();
+  if (!effects.length) return null;
+  return (
+    <span className="mt-1 flex flex-wrap gap-1">
+      {effects.map(({ label, scope, condition, sources }) => {
+        const attacks = scope === 'ranged' ? t('Стрельба', 'Ranged attacks') : scope === 'melee' ? t('Ближний бой', 'Melee attacks') : t('Все атаки', 'All attacks');
+        const details = sources.map(({ owner, rule }) => {
+          const ds = owner.ds!;
+          const r = 'detachment' in rule ? ruEnhancement(ru, rule.id) : ruOf(ru, ds.id, rule, nthOf(ds.abilities, ds.abilities.indexOf(rule)));
+          return [ds.name, rule.name, isWarphub(r) ? WARPHUB_LABEL : null].filter(Boolean).join(' · ') + '\n' + (r?.text ? ruPlain(r.text) : rule.text);
+        });
+        const status = condition ? t('Условно', 'Conditional') : t('Получено', 'Granted');
+        const title = [status, label, condition].filter(Boolean).join(' · ');
+        const duration = t('Пока источник правила действует в этом отряде.', 'While the source is active in this unit.');
+        return (
+          <RuleTrigger key={scope + title} source={{ title, sub: recipient + ' · ' + attacks, text: [...details, duration].join('\n\n') }}
+            className="max-w-full rounded border border-orange-400/50 bg-orange-400/10 px-1.5 py-1 text-left text-[11px] font-semibold leading-tight text-orange-200">
+            {title}
+          </RuleTrigger>
+        );
+      })}
+    </span>
+  );
+}
+
+function WeaponTable({ title, skill, weapons, count, effects, recipient, ru, untracked }: EffectProps & { untracked: boolean; title: string; skill: string; weapons: Weapon[]; count: (name: string) => number }) {
   return (
     <div>
       <p className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{title}</p>
@@ -825,12 +922,13 @@ function WeaponTable({ title, skill, weapons, count }: { title: string; skill: s
                     {i === 0 && count(w.name) ? <span className="ml-1 text-accent">×{count(w.name)}</span> : null}
                   </span>
                   {p.keywords && (
-                    <span className="mt-1 flex flex-wrap gap-1">
+                    <span className={baseTagStyle}>
                       {splitWeaponKeywords(p.keywords).map((k) => (
                         <WeaponAbilityTag key={k} label={k} />
                       ))}
                     </span>
                   )}
+                  {(untracked || count(w.name) > 0) && <EffectTags effects={forProfile(effects, p)} recipient={recipient} ru={ru} />}
                 </td>
               </tr>
               <tr>
@@ -990,7 +1088,7 @@ function CombinedUnit({ c, cr, L, detachmentIds }: { c: ComputedUnit; cr: Comput
           <div key={m.unit.uid}>
             <p className="text-[12.5px] font-semibold text-fg">
               {m.ds!.name}
-              <span className="ml-1.5 text-[12px] font-semibold uppercase tracking-wider text-accent/70">{roleOf(m)}</span>
+              <span className="ml-1.5 text-[12px] font-semibold uppercase tracking-wider text-accent/70">{m.unit.attachedTo ? roleOf(m) : t('Основной отряд', 'Bodyguard')}</span>
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
               {m.ds!.abilities.map((a, i) => (

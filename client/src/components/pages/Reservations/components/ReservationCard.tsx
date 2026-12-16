@@ -1,3 +1,4 @@
+import { EndOffer } from "./EndOffer";
 import { ExtraTimePlus } from "@/components/booking/ExtraTime";
 import { ExtensionSheet } from "./ExtensionSheet";
 import { useNow } from "@/hooks/useNow";
@@ -39,6 +40,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 
 type ReservationCardProps = {
   reservation: Reservation;
+  intent?: "extend" | "finish";
   isPast: boolean;
   serviceTitle?: string;
   /** полная длительность услуги, минут — если запись короче, красная пометка «время ограничено» (B1) */
@@ -52,6 +54,7 @@ type ReservationCardProps = {
 
 export function ReservationCard({
   reservation,
+  intent,
   isPast,
   serviceTitle,
   serviceDuration,
@@ -70,7 +73,8 @@ export function ReservationCard({
 
   const cancelled = isCancelledReservation(reservation);
   const [extensionOpen, setExtensionOpen] = useState(false);
-  const canExtend = !isPast && reservation.status === "confirmed" && supportsExtraTime(reservation.serviceSlug) && !!reservation.startsAt;
+  const offer = !cancelled && !isPast && reservation.replyUntil;
+  const canExtend = !offer && !cancelled && !isPast && reservation.status === "confirmed" && supportsExtraTime(reservation.serviceSlug) && !!reservation.startsAt;
 
   const clubArmyCount = reservation.seatClubArmyOptions.filter(Boolean).length;
   const isInactive = isInactiveReservation(reservation);
@@ -85,7 +89,7 @@ export function ReservationCard({
   const [open, setOpen] = useState(false);
   const [billOpen, setBillOpen] = useState(false);
   // свайп влево (анимации 2.0): под карточкой «Изменить» и «Отменить» — те же действия, что в раскрытой карточке
-  const swipeable = !isPast && !isInactive && !isServiceLoading;
+  const swipeable = !offer && !isPast && !isInactive && !isServiceLoading;
   const actionsWidth = canEdit ? 176 : 88;
   const [revealed, setRevealed] = useState(false);
   const dragged = useRef(false);
@@ -199,7 +203,7 @@ export function ReservationCard({
                   <span className="grid size-5 place-items-center rounded-full border border-accent/70 bg-field"><ExtraTimePlus /></span>
                 </button>
               ) : <span className="whitespace-nowrap text-[14px] text-fg">{formatTimeRange(reservation.startsAt, reservation.endsAt)}</span>}
-              {!isServiceLoading && (
+              {!offer && !isServiceLoading && (
                 <span className={clsx("inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-[8px] px-2 text-[11.5px] font-semibold", getStatusStyle(reservation.status))}>
                   {getStatusLabel(reservation.status)}
                 </span>
@@ -212,6 +216,7 @@ export function ReservationCard({
         </motion.div>
         </div>
 
+        {offer && <EndOffer key={offer + (intent ?? "")} id={reservation.id} end={reservation.endsAt} until={offer} intent={intent} />}
         <Collapse open={open}>
         <div className="border-t border-white/[0.06]">
         <div className="space-y-2.5 px-4 py-3 text-sm">
@@ -286,7 +291,7 @@ export function ReservationCard({
         )}
         {billOpen && <BillSheet reservationId={reservation.id} title={serviceTitle ?? "Запись"} onClose={() => setBillOpen(false)} />}
 
-        {!isInactive && (
+        {!offer && !isInactive && (
           <div className={clsx("grid gap-2 px-4 pb-4", canEdit && !isServiceLoading ? "grid-cols-2" : "grid-cols-1")}>
             {canEdit && !isServiceLoading && (
               <DsButton variant="secondary" onClick={onEdit} aria-label={detailsKindForSlug(reservation.serviceSlug) === "painting" ? "Изменить данные покраски" : "Изменить армию, очки, опыт"} title={detailsKindForSlug(reservation.serviceSlug) === "painting" ? "Изменить данные покраски" : "Изменить армию, очки, опыт"}>
@@ -306,7 +311,7 @@ export function ReservationCard({
         )}
         </div>
         </Collapse>
-        {extensionOpen && reservation.startsAt && <ExtensionSheet id={reservation.id} startsAt={reservation.startsAt} onClose={() => setExtensionOpen(false)} />}
+        {extensionOpen && canExtend && reservation.startsAt && <ExtensionSheet id={reservation.id} startsAt={reservation.startsAt} onClose={() => setExtensionOpen(false)} />}
       </article>
     </SkeletonTheme>
   );

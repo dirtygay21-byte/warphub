@@ -1,0 +1,9 @@
+{
+  "name": "WarpBuilder · Warcry", "short_name": "WarpBuilder", "lang": "ru",
+  "display": "standalone", "scope": "/offline/", "start_url": "/offline/index.html",
+  "theme_color": "#111110", "background_color": "#111110",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

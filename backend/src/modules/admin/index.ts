@@ -1,3 +1,5 @@
+import { periods } from '../analytics/report';
+import { clubReport } from '../analytics/service';
 import { Elysia, status, t } from 'elysia';
 import { apiModels } from '../../lib/api-schemas';
 import {
@@ -294,6 +296,18 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
       security: [{ bearerAuth: [] }],
     },
   })
+  .get('/analytics', async ({ query, set, adminAreas }) => {
+    if (adminAreas !== null) return status(403, { error: 'Требуется полный доступ' });
+    set.headers['cache-control'] = 'private, no-store';
+    const now = new Date();
+    let range;
+    try {
+      range = periods(query.from, query.to, now);
+    } catch {
+      return status(400, { error: 'Выберите от 1 до 366 дней до сегодняшнего дня включительно' });
+    }
+    return clubReport(range, now);
+  }, { query: t.Object({ from: t.String(), to: t.String() }) })
   .get(
     '/reservations/count',
     async ({ query, adminAreas }) => {
@@ -536,6 +550,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
         const reservation = await extendReservation(
           params.id,
           parseIsoDateTime(body.endsAt),
+          body.expectedEnd,
         );
         return toReservationResponse(reservation);
       } catch (error) {
@@ -549,6 +564,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
         id: t.String({ format: 'uuid', description: 'ID бронирования' }),
       }),
       body: t.Object({
+        expectedEnd: t.Optional(t.String()),
         endsAt: t.String({
           description:
             'Новое время окончания (ISO 8601), не позже закрытия клуба',
@@ -557,7 +573,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
       detail: {
         summary: 'Продлить бронирование',
         description:
-          'Изменяет reservations.endsAt. Новое время должно быть позже startsAt и не позже закрытия клуба (10:00 след. дня UTC+5).',
+          'У стола Warhammer требуется expectedEnd. Время и доплата 250 ₽/ч меняются для всей игры. Оплата отдельно.',
       },
     },
   )

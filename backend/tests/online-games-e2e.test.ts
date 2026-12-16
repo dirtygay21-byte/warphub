@@ -108,3 +108,54 @@ describe('online games (T1)', () => {
     expect(r.json.games.some((g: any) => g.id === game.id && g.seat === 'p2')).toBe(true);
   });
 });
+
+describe('Warcry · подготовка на двух устройствах', () => {
+  test('поочерёдные составы, конфликт версий и восстановление журнала', async () => {
+    const room = (await api('POST', '/roster/games', T.anna)).json;
+    const path = '/roster/games/' + room.id + '/events';
+    const send = (who: string, event: ReturnType<typeof ev>) =>
+      api('POST', path, T[who], { expectedSeq: event.seq - 1, event });
+    const roster = (color: string) => ({
+      id: color, color, fighters: ['a'], groups: { a: 'dagger' },
+      fighterData: { a: { name: 'Fighter', fighterId: 'f', factionId: 'skaven', abilities: [] } },
+    });
+    const plan = { deploymentId: 'first-blood', victoryId: 'treasure-hunters', attacker: 'p1', matchedPlay: true };
+    const start = ev(1, 'game-created', null, { game: 'warcry', schema: 3, cooperative: true, seed: 'test', names: { p1: 'A', p2: 'B' } });
+    expect((await send('anna', start)).status).toBe(200);
+    expect((await api('POST', '/roster/games/join', T.boris, { code: room.code })).json.seat).toBe('p2');
+    expect((await send('anna', ev(2, 'setup', null, { rosters: {} }))).status).toBe(400);
+    expect((await send('boris', ev(2, 'warband-ready', 'p2', { roster: roster('blue') }))).status).toBe(403);
+    const first = ev(2, 'warband-ready', 'p1', { plan, roster: roster('red') });
+    expect((await send('anna', first)).status).toBe(200);
+    expect((await send('anna', ev(3, 'initiative-roll', null))).status).toBe(400);
+    expect((await send('anna', ev(3, 'warband-ready', 'p1', { roster: roster('blue') }))).status).toBe(403);
+    expect((await send('boris', ev(3, 'warband-ready', 'p2', { roster: roster('red') }))).status).toBe(400);
+    const second = ev(3, 'warband-ready', 'p2', { roster: roster('blue') });
+    const replies = await Promise.all([send('boris', second), send('boris', second)]);
+    expect(replies.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await send('anna', ev(4, 'player-set', 'p1'))).status).toBe(400);
+    expect((await send('anna', ev(4, 'score', 'p2', { points: 3 }))).status).toBe(403);
+    expect((await send('anna', ev(4, 'score', null, { points: 3 }))).status).toBe(403);
+    const roll = ev(4, 'initiative-roll', null, { manual: { winner: 'p2' } });
+    expect((await send('boris', roll)).status).toBe(200);
+    for (const token of [T.anna, T.boris]) {
+      const session = await api('GET', path + '?after=0', token);
+      expect(session.json.events).toEqual([start, first, second, roll]);
+    }
+    const combat = ev(5, 'phase-advanced', null, { first: 'p1' });
+    expect((await send('anna', combat)).status).toBe(403);
+    expect((await send('boris', combat)).status).toBe(200);
+    expect((await send('boris', ev(6, 'activate', 'p2', { fighterId: 'a' }))).status).toBe(403);
+    expect((await send('anna', ev(6, 'activate', 'p1', { fighterId: 'a' }))).status).toBe(200);
+    expect((await send('anna', ev(7, 'score', 'p1', { points: 1 }))).status).toBe(200);
+    expect((await send('anna', ev(8, 'pass', 'p1'))).status).toBe(403);
+    expect((await send('boris', ev(8, 'activate', 'p2', { fighterId: 'a' }))).status).toBe(200);
+  });
+
+  test('одно свободное место нельзя занять одновременно с двух аккаунтов', async () => {
+    const room = (await api('POST', '/roster/games', T.anna)).json;
+    const replies = await Promise.all([T.boris, T.third].map(token =>
+      api('POST', '/roster/games/join', token, { code: room.code })));
+    expect(replies.map(r => r.status).sort()).toEqual([200, 409]);
+  });
+});

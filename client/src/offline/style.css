@@ -1,0 +1,102 @@
+.wb-app {
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  color: #f8f8f5;
+  min-height: 100dvh;
+  background: #111110;
+  font-family: system-ui, sans-serif;
+}
+.wb-head,
+.wb-state,
+.wb-note,
+.wb-box {
+  max-width: 37rem;
+  margin: auto;
+}
+.wb-head,
+.wb-state {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 18px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #ecfe46;
+}
+.wb-state {
+  border-top: 1px solid #343432;
+  padding: 10px 18px;
+  font-weight: 450;
+  font-size: 11px;
+  color: #dadad6;
+  flex-wrap: wrap;
+}
+.wb-note {
+  padding: 10px 18px;
+  color: #ffd388;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.wb-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 20px 18px 50px;
+  gap: 14px;
+}
+.wb-box h1 {
+  font-size: 29px;
+  font-weight: 760;
+  line-height: 1.12;
+  letter-spacing: -1px;
+}
+.wb-box p,
+.wb-box details {
+  color: #bdbdb5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wb-input,
+.wb-btn,
+.wb-row {
+  display: block;
+  padding: 13px 14px;
+  border-radius: 15px;
+  background: #222220;
+  border: 1px solid #383835;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.wb-btn {
+  font-weight: 650;
+}
+.wb-btn.primary {
+  background: #ecfe46;
+  color: #111110;
+}
+.wb-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wb-row strong {
+  color: #ecfe46;
+}
+.wb-row small {
+  grid-column: 1/-1;
+  color: #ccc;
+}
+.wb-box button:disabled {
+  opacity: 0.5;
+}
+.wb-link {
+  font-size: 14px;
+  color: #c7c7c1;
+  padding: 12px;
+}
+.wb-box summary {
+  cursor: pointer;
+  padding-block: 6px;
+  color: #f8f8f5;
+}

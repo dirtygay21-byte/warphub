@@ -1,3 +1,4 @@
+import { offlineModule } from './modules/roster/offline';
 import { cors } from '@elysiajs/cors';
 import { Elysia } from 'elysia';
 import { apiModels } from './lib/api-schemas';
@@ -45,6 +46,7 @@ export function createApp() {
     .use(internalModule)
     .use(adminModule)
     .use(rosterAdminModule)
+    .use(offlineModule)
     .use(rosterModule)
     .use(onlineGamesModule)
     .use(dominatusModule)

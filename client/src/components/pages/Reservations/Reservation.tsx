@@ -81,15 +81,31 @@ export default function Reservation() {
   const reservationsQuery = useQuery({
     queryKey: ["reservations"],
     queryFn: getMyReservations,
+    refetchOnWindowFocus: "always",
+    refetchOnMount: "always",
+    refetchInterval: ({ state }) => {
+      let delay = Infinity;
+      for (const r of state.data?.reservations ?? []) {
+        if (r.status !== "confirmed" || !r.endsAt) continue;
+        const left = Date.parse(r.replyUntil ?? r.endsAt) - Date.now() - (r.serverOffsetMs ?? 0);
+        if (left > 0) delay = Math.min(delay, left + 100, r.replyUntil ? 10_000 : 900_000);
+      }
+      return Number.isFinite(delay) ? Math.max(300, delay) : false;
+    },
   });
 
   const [params] = useSearchParams();
   const bookingId = params.get("booking");
+  const decision = params.get("decision");
+  const targetEnd = Number(params.get("end"));
+  const linked = reservationsQuery.data?.reservations.find((r) => r.id === bookingId);
+  const linkedOffer = linked?.replyUntil && Date.parse(linked.endsAt) === targetEnd;
+  const intent = linkedOffer && (decision === "extend" || decision === "finish") ? decision : undefined;
   useEffect(() => {
-    if (!bookingId || !reservationsQuery.data) return;
+    if (!bookingId || !linked?.endsAt) return;
     const frame = requestAnimationFrame(() => document.getElementById(`booking-${bookingId}`)?.scrollIntoView({ block: "nearest" }));
     return () => cancelAnimationFrame(frame);
-  }, [bookingId, reservationsQuery.data]);
+  }, [bookingId, linked?.endsAt, linked?.replyUntil, showPast]);
 
   const serviceIds = useMemo(
     () => [
@@ -320,6 +336,7 @@ export default function Reservation() {
     timeline.push({ key: `res:${reservation.id}`, at: Date.parse(reservation.startsAt), el: (
       <ReservationCard
       reservation={reservation}
+      intent={reservation.id === bookingId ? intent : undefined}
       isPast={isPastReservation(reservation)}
       onEdit={() => setReservationToEdit(reservation.id)}
       serviceDuration={servicesById.get(reservation.serviceId)?.duration ?? null}
@@ -366,6 +383,13 @@ export default function Reservation() {
             <RefreshCw className={`size-[18px] ${reservationsQuery.isFetching ? "animate-spin" : ""}`} />
           </button>
         </div>
+        {decision && bookingId && !linkedOffer && !reservationsQuery.isFetching && (
+          <p role="status" className="rounded-xl bg-field p-3 text-sm text-fg-2">
+            {linked?.endsAt && Date.parse(linked.endsAt) > targetEnd
+              ? "Игра уже продлена. Время записи " + formatTimeRange(linked.startsAt, linked.endsAt) + "."
+              : "Это предложение уже недоступно."}
+          </p>
+        )}
         <Segmented
           value={tab}
           onChange={setTab}

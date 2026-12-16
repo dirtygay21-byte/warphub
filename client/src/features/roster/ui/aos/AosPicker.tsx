@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { auxiliaryFit, leaderFit, optionsText, regimentCap, regimentFit, slotsUsed, type AosLookup, type Fit } from '../../aos/engine';
+import { byBudget } from '../../engine/budget';
+import { BudgetToggle, BudgetHint } from '../common/BudgetOrder';
+import { useBudgetOrder } from '../common/useBudgetOrder';
+import { additionPrice, pointsOf, auxiliaryFit, leaderFit, optionsText, regimentCap, regimentFit, slotsUsed, type AosLookup, type Fit } from '../../aos/engine';
 import { nextAuxiliarySurcharge, seasonActive, seasonLabel } from '../../aos/rules';
 import type { AosRoster, AosWarscroll } from '../../aos/types';
 import { haptic } from '../../telegram';
@@ -38,7 +41,10 @@ export function AosPicker({
 }) {
   const [q, setQ] = useState('');
   const [tab, setTab] = useState('all');
-  const [onlyOk, setOnlyOk] = useState(true);
+  const budget = useBudgetOrder('aos', roster.pointsLimit, pointsOf(roster, L).total);
+  const normalFilter = useState(true);
+  const budgetFilter = useState(false);
+  const [onlyOk, setOnlyOk] = budget.active ? budgetFilter : normalFilter;
   const reg = target?.kind === 'regiment' ? roster.regiments.find((g) => g.uid === target.regUid) ?? null : null;
   const leader = reg ? L.ws.get(reg.leader.warscrollId) : undefined;
 
@@ -52,14 +58,18 @@ export function AosPicker({
       .filter((w) => w.kind === 'unit' && (target.kind !== 'leader' || w.hero))
       .filter((w) => seasonActive(w.season) && !w.aorOnly && (roster.showLegends || !w.legends))
       .filter((w) => !needle || w.name.toLowerCase().includes(needle) || w.keywords.some((k) => k.toLowerCase() === needle))
-      .map((w) => ({ w, fit: fitOf(w), group: groupOf(w) }))
+      .map((w) => {
+        const fit = fitOf(w);
+        return { w, fit, group: groupOf(w), price: additionPrice(w, target.kind, roster, L), blocked: !fit.ok && !fit.overBudget };
+      })
       .sort((a, b) => Number(b.fit.ok) - Number(a.fit.ok) || GROUPS.findIndex((g) => g.key === a.group) - GROUPS.findIndex((g) => g.key === b.group) || a.w.name.localeCompare(b.w.name));
   })();
 
   const chips = GROUPS.map((g) => ({ ...g, n: rows.filter((r) => r.group === g.key && (!onlyOk || r.fit.ok)).length })).filter((g) => g.n);
   // выбранная группа пропала (поиск, «можно взять») — снова «Все»
   const active = chips.some((g) => g.key === tab) ? tab : 'all';
-  const visible = rows.filter((r) => (!onlyOk || r.fit.ok) && (active === 'all' || r.group === active));
+  const filtered = rows.filter((r) => (!onlyOk || r.fit.ok) && (active === 'all' || r.group === active));
+  const visible = budget.active ? byBudget(filtered, budget.remaining!, row => row) : filtered;
   const okCount = rows.filter((r) => r.fit.ok).length;
   const legendsCount = L.faction.warscrolls.filter((w) => w.kind === 'unit' && w.legends).length;
 
@@ -87,6 +97,7 @@ export function AosPicker({
             </button>
           )}
         </label>
+        <BudgetToggle budget={budget} />
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
           <Chip active={onlyOk} onClick={() => setOnlyOk((v) => !v)}>
             {onlyOk && <Icon name="check" className="-ml-0.5 mr-1 inline size-3.5" />}
@@ -121,7 +132,7 @@ export function AosPicker({
         </div>
       ) : (
         <ul className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
-          {visible.map(({ w, fit }) => (
+          {visible.map(({ w, fit, price, blocked }) => (
             <li key={w.id} className="border-b border-white/[0.06] last:border-b-0">
               <button
                 type="button"
@@ -136,9 +147,10 @@ export function AosPicker({
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
-                  {!fit.ok && <p className="mt-1 text-[12px] leading-snug text-amber-200/80">{fit.reason}</p>}
+                  {budget.active && <BudgetHint budget={budget} price={price} blocked={blocked} />}
+                  {!fit.ok && (!budget.active || blocked) && <p className="mt-1 text-[12px] leading-snug text-amber-200/80">{fit.reason}</p>}
                 </div>
-                <span className={cx('font-display w-11 shrink-0 text-right text-[17px] font-semibold tabular-nums', !fit.ok && 'text-fg-3')}>{w.cost ?? '—'}</span>
+                <span className={cx('font-display w-11 shrink-0 text-right text-[17px] font-semibold tabular-nums', !fit.ok && 'text-fg-3')}>{(budget.active ? price : w.cost) ?? '—'}</span>
                 <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-full', fit.ok ? 'bg-accent/15 text-accent' : 'bg-white/[0.04] text-fg-3')}>
                   <Icon name={fit.ok ? 'plus' : 'close'} className="size-4" strokeWidth={2.5} />
                 </span>
