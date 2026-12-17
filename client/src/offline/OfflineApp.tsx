@@ -1,9 +1,10 @@
+import { androidShell } from './android';
 import { encodeRoster } from '../features/roster/engine/roster';
 import { encodeAosRoster } from '../features/roster/aos/roster';
 import { encodeKtRoster } from '../features/roster/kt/roster';
 import { useRosterLang } from '../features/roster/ui/common/useRosterLang';
 import { useDiceMode } from '../features/roster/ui/common/useDiceMode';
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { RosterBuilder } from '../features/roster/ui/App';
 import { TutorialRound, TutorialViewer, TutorialHub } from '../components/tutorial/TutorialPages';
 import { startDevice, closeDevice } from '../features/roster/device';
@@ -18,6 +19,7 @@ import { encodeWarcryRoster, newWarcryRoster, warcryPoints, type WarcryRoster } 
 import { Denied, readBox, request, unlock, type Vault } from './vault';
 
 async function ready() {
+  if (androidShell) return;
   await navigator.serviceWorker.register('/offline/sw.js', { scope: '/offline/', updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
   if (!registration.active) throw new Error('Установка прервана');
@@ -35,6 +37,18 @@ const noop = () => {};
 
 function BuilderRoutes({ exit }: { exit: () => void }) {
   const route = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!androidShell || !route.pathname.startsWith('/learn')) return;
+    const back = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (route.key !== 'default') navigate(-1);
+      else navigate('/', { replace: true });
+    };
+    window.addEventListener('warp-back', back, true);
+    return () => window.removeEventListener('warp-back', back, true);
+  }, [route, navigate]);
   return (
     <>
       <div hidden={route.pathname.startsWith('/learn')}>
@@ -127,6 +141,24 @@ export function OfflineApp() {
     useDiceMode.setState({ mode: value.local?.['warphub:dice-mode'] === 'manual' ? 'manual' : 'app' });
     setFull(true);
   }
+  useEffect(() => {
+    if (!androidShell || full || !state) return;
+    const back = (e: Event) => {
+      if (busy || status === wait) {
+        e.preventDefault();
+        return;
+      }
+      if (active >= 0) {
+        e.preventDefault();
+        setActive(-1);
+      } else if (state.catalog && state.expires > Date.now()) {
+        e.preventDefault();
+        openFull(state);
+      }
+    };
+    window.addEventListener('warp-back', back);
+    return () => window.removeEventListener('warp-back', back);
+  });
   function leaveFull() {
     closeDevice();
     clearDeviceData();
@@ -334,7 +366,10 @@ export function OfflineApp() {
         </div>
       )}
       {busy && !state && !exists && (
-        <p className="wb-note">Сохраняю интерфейс, карты и правила. Не закрывайте приложение до окончания загрузки.</p>
+        <p className="wb-note">
+          {androidShell ? 'Проверяю доступ и загружаю правила…' : 'Сохраняю интерфейс, карты и правила.'} Не закрывайте приложение до
+          окончания загрузки.
+        </p>
       )}
       {!state ? (
         <form
@@ -349,12 +384,16 @@ export function OfflineApp() {
           {!exists && (
             <>
               <p>
-                В Safari или Chrome добавьте WarpBuilder на главный экран. Откройте его по значку и введите код из раздела «WarpBuilder без
-                сети» в Telegram.
+                {androidShell
+                  ? 'В Telegram откройте WarpBuilder → «WarpBuilder без сети» или «Код для приложения». Нажмите «Получить код на 10 минут» и вставьте код сюда.'
+                  : 'В Safari или Chrome добавьте WarpBuilder на главный экран. Откройте его по значку и введите код из раздела «WarpBuilder без сети» в Telegram.'}
               </p>
               <p>
-                40K, Age of Sigmar, Kill Team и Warcry. Для первой загрузки с картами выделите около 60 МБ и подключитесь к Wi-Fi. Доступ
-                действует 30 дней после проверки. Для продления нужен интернет.
+                40K, Age of Sigmar, Kill Team и Warcry.{' '}
+                {androidShell
+                  ? 'Карты уже установлены. Подключитесь к интернету один раз, чтобы скачать правила всех четырёх игр.'
+                  : 'Для первой загрузки с картами выделите около 60 МБ и подключитесь к Wi-Fi.'}{' '}
+                Доступ действует 30 дней после проверки. Для продления нужен интернет.
               </p>
               {pairing}
               <p>
@@ -448,7 +487,11 @@ export function OfflineApp() {
                   Открыть WarpBuilder
                 </button>
               )}
-              <button className="wb-btn" disabled={!online || busy || status !== saved} onClick={() => sync(state)}>
+              <button
+                className="wb-btn"
+                disabled={!online || busy || status !== saved}
+                onClick={() => sync(state, '', androidShell && !state.catalog)}
+              >
                 {busy ? 'Сверяю версии…' : state.catalog ? 'Обновить правила и синхронизировать Warcry' : 'Скачать все системы'}
               </button>
               <p>
