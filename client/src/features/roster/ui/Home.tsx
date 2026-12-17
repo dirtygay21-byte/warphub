@@ -54,6 +54,7 @@ export function Home({
   /** «Продолжить» (14.11.2026): последняя игра или Test Army */
   resume?: { title: string; sub: string; onClick: () => void } | null;
 }) {
+  const lists = { rosters, aosRosters, ktRosters, wcRosters };
   const count = (g: GameTile['id']) => (g === '40k' ? rosters.length : g === 'aos' ? aosRosters.length : g === 'kt' ? ktRosters.length : wcRosters.length);
   const recent = [
     ...rosters.map((r) => ({ g: '40k' as const, id: r.id, name: r.name, pts: r.summary?.points, limit: BATTLE_SIZES[r.battleSize]?.points as number | undefined, draft: false, at: r.updatedAt, sub: `Warhammer 40,000 · ${BATTLE_SIZES[r.battleSize]?.label ?? ''}` })),
@@ -69,8 +70,11 @@ export function Home({
         <IconButton icon="back" label={location.pathname.startsWith('/offline/') ? 'К настройкам устройства' : 'Назад в WarpHub'} onClick={onExit} className="mb-0.5" />
         <BuilderTitle />
       </header>
-      {!location.pathname.startsWith('/offline/') && <OfflineBridge rosters={wcRosters} onCreate={importCopy} />}
-      <Transfer lists={{ rosters, aosRosters, ktRosters, wcRosters }} add={addLists} />
+      {location.pathname.startsWith('/offline/') ? (
+        <Transfer lists={lists} add={addLists} />
+      ) : (
+        <OfflineBridge lists={lists} add={addLists} onCreate={importCopy} />
+      )}
       {resume && (
         <button
           type="button"

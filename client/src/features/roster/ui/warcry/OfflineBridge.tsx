@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Transfer, type Lists } from '../Transfer';
 import { apiRequest } from '@/apiUtils/general';
 import { openExternal, tg } from '../../telegram';
 import { sanitizeWarcryRoster, type WarcryRoster } from '../../warcry/roster';
-import { Button } from '../kit';
+import { Button, Icon, Sheet } from '../kit';
 
 // Set in the Mini App build only once the signed download is published.
 const apkUrl = import.meta.env.VITE_ANDROID_APK_URL as string | undefined;
@@ -13,130 +15,231 @@ const android =
 
 type Copy = { version: string; roster: WarcryRoster };
 
-export function OfflineBridge({ rosters, onCreate }: { rosters: WarcryRoster[]; onCreate: (item: WarcryRoster) => void }) {
+export function OfflineBridge({
+  lists,
+  add,
+  onCreate,
+}: {
+  lists: Lists;
+  add: (group: Lists) => void;
+  onCreate: (item: WarcryRoster) => void;
+}) {
+  const rosters = lists.wcRosters;
+  const [open, setOpen] = useState(false);
   const [selected, select] = useState('');
   const [code, setCode] = useState('');
   const [copies, setCopies] = useState<Copy[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, show] = useState('');
-  async function run(action: 'pair' | 'copies' | 'revoke') {
+  const [copyMessage, setCopyMessage] = useState('');
+  const [expires, setExpires] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!expires) return;
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
+      setSeconds(remaining);
+      if (!remaining) {
+        setCode('');
+        setExpires(0);
+        show('Срок действия кода истёк. Получите новый код.');
+      }
+    };
+    const timer = window.setInterval(update, 1000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [expires]);
+
+  async function run(action: 'pair' | 'copies' | 'revoke', includeRoster = false) {
     setBusy(true);
-    show('');
+    const report = action === 'copies' || includeRoster ? setCopyMessage : show;
+    report('');
     try {
       if (action === 'copies') {
         const rows = await apiRequest<Copy[]>('/roster/offline/copies', { cache: 'no-store' });
         setCopies(rows);
-        if (!rows.length) show('На сервере пока нет копий.');
+        if (!rows.length) report('На сервере пока нет копий.');
         return;
       }
-      setCode('');
-      const item = rosters.find((x) => x.id === selected);
+      const issued = Date.now();
+      const item = includeRoster ? rosters.find((x) => x.id === selected) : undefined;
+      if (includeRoster && !item) return report('Выберите варбанду заново.');
       const roster = item && { ...item };
       if (roster) delete roster.summary;
       const reply = await apiRequest<{ code: string }>('/roster/offline/' + action, {
         method: 'POST',
         body: JSON.stringify(action === 'pair' ? { roster } : {}),
       });
-      if (action === 'pair') setCode(reply.code);
-      else show('Ключи отключены. Без сети ранее загруженные правила доступны до конца срока проверки.');
+      if (action === 'pair') {
+        if (!reply?.code) throw new Error('Empty code');
+        setSeconds(600);
+        setExpires(issued + 600000);
+        setCode(reply.code);
+        show('');
+        if (includeRoster) {
+          setCopyMessage('Копия сохранена. Новый код доступен в разделе «Код для приложения».');
+        }
+      } else {
+        setCode('');
+        setExpires(0);
+        setCopyMessage('');
+        show('Устройства отключены. Загруженные правила доступны до конца срока проверки.');
+      }
     } catch {
-      show('Не удалось подключиться. Проверьте интернет и доступ к WarpBuilder.');
+      report('Не удалось подключиться. Проверьте интернет и доступ к WarpBuilder.');
     } finally {
       setBusy(false);
     }
   }
   return (
     <>
-      {android && (
-        <Button variant="primary" className="w-full" onClick={() => openExternal(apkUrl!)}>
-          Открыть WarpBuilder офлайн · Скачать APK
-        </Button>
-      )}
-      <details className="my-3 rounded-2xl border border-white/10 p-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-accent">{android ? 'Код для приложения' : 'WarpBuilder без сети'}</summary>
-        <div className="mt-3 grid min-w-0 gap-3">
-          <p>
-            {android
-              ? 'Установите APK. Получите код ниже, скопируйте его в приложение и придумайте пароль. Для первой загрузки правил нужен интернет.'
-              : 'Все четыре системы доступны с одного значка. Добавьте WarpBuilder на главный экран через Safari или Chrome. Введите код в приложении, открытом по значку.'}
-          </p>
-          <Button onClick={() => openExternal(location.origin + '/offline/index.html')}>Открыть WarpBuilder в браузере</Button>
-          <p>
-            Для 40K, AoS и Kill Team используйте «Перенести ростеры» на главной. При выдаче кода выбранная варбанда Warcry копируется на
-            сервер. Привязанное устройство получит все ваши офлайн-копии Warcry. Не передавайте код другим людям.
-          </p>
-          <select
-            className="w-full rounded-xl bg-neutral-800 p-3"
-            aria-label="Копия для устройства"
-            value={selected}
-            onChange={(e) => {
-              select(e.target.value);
-              setCode('');
-            }}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="ds-press mb-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-accent/20 bg-accent/10 px-3 text-left text-sm font-semibold text-accent"
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="upload" className="size-4 rotate-180" />
+        <span className="flex-1">Открыть WarpBuilder офлайн</span>
+        <Icon name="chevron" className="size-4" />
+      </button>
+      {open &&
+        createPortal(
+          <Sheet
+            open
+            onClose={() => setOpen(false)}
+            title="WarpBuilder офлайн"
+            footer={
+              android && (
+                <Button variant="primary" className="min-h-12 w-full" onClick={() => openExternal(apkUrl!)}>
+                  <Icon name="upload" className="size-5 rotate-180" /> Скачать APK
+                </Button>
+              )
+            }
           >
-            <option value="">Без новой копии Warcry</option>
-            {rosters.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-          <Button disabled={busy} onClick={() => run('pair')}>
-            Получить код на 10 минут
-          </Button>
-          {code && (
-            <>
-              <input
-                aria-label="Одноразовый код"
-                className="w-full select-all rounded-xl bg-neutral-800 p-2 font-mono"
-                readOnly
-                value={code}
-                onFocus={(e) => e.target.select()}
-              />
-              <Button
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(code);
-                    show('Код скопирован');
-                  } catch {
-                    show('Выделите код и скопируйте вручную.');
-                  }
-                }}
-              >
-                Скопировать код
-              </Button>
-            </>
-          )}
-          <Button disabled={busy} onClick={() => run('copies')}>
-            Загрузить копии с устройств
-          </Button>
-          {copies.map(({ roster, version }) => {
-            const id = 'wc-' + version.slice(0, 24);
-            const exists = rosters.some((r) => r.id === id);
-            return (
-              <Button
-                key={id}
-                disabled={exists}
-                onClick={() => {
-                  const clean = sanitizeWarcryRoster({ ...roster, id, name: roster.name.slice(0, 66) + ' · ' + version.slice(0, 6) });
-                  if (clean) onCreate(clean);
-                }}
-              >
-                {exists ? 'Добавлено' : 'Добавить копию'} · {roster.name} · {version.slice(0, 6)}
-              </Button>
-            );
-          })}
-          <button
-            disabled={busy}
-            onClick={() => {
-              if (confirm('Отключить все устройства WarpBuilder?')) void run('revoke');
-            }}
-          >
-            Отключить устройства
-          </button>
-          {message && <p role="status">{message}</p>}
-        </div>
-      </details>
+            <p className="mb-4 text-sm leading-5 text-fg-2">
+              {android ? 'Сначала скачайте и установите APK.' : 'Откройте билдер в браузере и добавьте его на главный экран.'} При первом
+              запуске введите код и загрузите правила. После этого можно играть без интернета до 30 дней.
+            </p>
+            <details className="rounded-2xl border border-white/10 p-3 text-sm">
+              <summary className="cursor-pointer font-semibold text-accent">Код для приложения</summary>
+              <div className="mt-3 grid grid-cols-1 gap-3">
+                <p>Скопируйте код и вставьте его в приложение при первом входе или продлении доступа. Никому его не передавайте.</p>
+                <Button variant={code ? 'outline' : 'primary'} disabled={busy} onClick={() => run('pair')}>
+                  {code ? 'Заменить код' : 'Получить код на 10 минут'}
+                </Button>
+                {code && (
+                  <>
+                    <p className="text-sm text-fg-2">
+                      Один вход · осталось{' '}
+                      <strong className="tabular-nums text-accent">
+                        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+                      </strong>
+                    </p>
+                    <input
+                      aria-label="Одноразовый код"
+                      className="w-full min-w-0 select-all rounded-xl bg-app-bg p-2 font-mono text-sm"
+                      readOnly
+                      value={code}
+                      onFocus={(e) => e.target.select()}
+                    />
+                    <Button
+                      variant="primary"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(code);
+                          show('Код скопирован');
+                        } catch {
+                          show('Выделите код и скопируйте вручную.');
+                        }
+                      }}
+                    >
+                      Скопировать код
+                    </Button>
+                  </>
+                )}
+                {message && <p role="status">{message}</p>}
+                <details className="text-fg-2">
+                  <summary className="cursor-pointer">Управление доступом</summary>
+                  <Button
+                    variant="danger"
+                    className="mt-2 w-full"
+                    disabled={busy}
+                    onClick={() => {
+                      if (confirm('Отключить все устройства WarpBuilder?')) void run('revoke');
+                    }}
+                  >
+                    Отключить устройства
+                  </Button>
+                </details>
+              </div>
+            </details>
+            <Transfer lists={lists} add={add}>
+              <details className="border-t border-white/10 pt-3">
+                <summary className="cursor-pointer text-fg-2">Облачные копии Warcry</summary>
+                <div className="mt-3 grid grid-cols-1 gap-3">
+                  {rosters.length > 0 && (
+                    <>
+                      <p>Сохраните варбанду для привязанных устройств. При этом прежний код входа заменится новым.</p>
+                      <select
+                        className="w-full rounded-xl bg-app-bg p-3"
+                        aria-label="Варбанда для копирования"
+                        value={selected}
+                        onChange={(e) => select(e.target.value)}
+                      >
+                        <option value="">Выберите варбанду</option>
+                        {rosters.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </select>
+                      <Button disabled={busy || !selected} onClick={() => run('pair', true)}>
+                        Сохранить копию и заменить код
+                      </Button>
+                    </>
+                  )}
+                  <Button disabled={busy} onClick={() => run('copies')}>
+                    Загрузить копии с устройств
+                  </Button>
+                  {copies.map(({ roster, version }) => {
+                    const id = 'wc-' + version.slice(0, 24);
+                    const exists = rosters.some((r) => r.id === id);
+                    return (
+                      <Button
+                        key={id}
+                        disabled={exists}
+                        onClick={() => {
+                          const clean = sanitizeWarcryRoster({
+                            ...roster,
+                            id,
+                            name: roster.name.slice(0, 66) + ' · ' + version.slice(0, 6),
+                          });
+                          if (clean) onCreate(clean);
+                        }}
+                      >
+                        {exists ? 'Добавлено' : 'Добавить копию'} · {roster.name} · {version.slice(0, 6)}
+                      </Button>
+                    );
+                  })}
+                  {copyMessage && <p role="status">{copyMessage}</p>}
+                </div>
+              </details>
+            </Transfer>
+            <Button
+              variant={android ? 'ghost' : 'primary'}
+              className="w-full"
+              onClick={() => openExternal(location.origin + '/offline/index.html')}
+            >
+              Открыть в браузере
+            </Button>
+          </Sheet>,
+          document.body,
+        )}
     </>
   );
 }

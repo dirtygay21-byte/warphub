@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { decodeRoster, encodeRoster } from '../engine/roster';
 import { decodeAosRoster, encodeAosRoster } from '../aos/roster';
 import { decodeKtRoster, encodeKtRoster } from '../kt/roster';
@@ -12,7 +12,7 @@ export type Lists = {
   ktRosters: ReturnType<typeof decodeKtRoster>[];
   wcRosters: ReturnType<typeof decodeWarcryRoster>[];
 };
-export function Transfer({ lists, add }: { lists: Lists; add: (group: Lists) => void }) {
+export function Transfer({ lists, add, children }: { lists: Lists; add: (group: Lists) => void; children?: ReactNode }) {
   const [text, setText] = useState('');
   const [output, show] = useState('');
   const [message, setMessage] = useState('');
@@ -66,14 +66,15 @@ export function Transfer({ lists, add }: { lists: Lists; add: (group: Lists) => 
     }
   }
   return (
-    <details className="my-3 rounded-2xl border border-white/10 p-3 text-sm">
+    <details className="my-3 min-w-0 rounded-2xl border border-white/10 p-3 text-sm">
       <summary className="cursor-pointer font-semibold text-accent">Перенести ростеры · {count}</summary>
-      <div className="mt-3 grid gap-3">
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-3">
         <p>
           {standalone
-            ? 'Скопируйте списки в Telegram и вставьте их здесь.'
+            ? 'В Telegram откройте «Открыть WarpBuilder офлайн» → «Перенести ростеры». Скопируйте ростеры и вставьте их здесь.'
             : 'Чтобы перенести списки, скопируйте их здесь и вставьте в разделе «Перенести ростеры» в офлайн-приложении.'}{' '}
-          В обратную сторону перенос работает так же. Копии сохраняются отдельно от оригиналов. Фото и журналы игр остаются на устройстве.
+          Для переноса обратно поменяйте приложения местами. Копии сохраняются отдельно от оригиналов. Фото и журналы игр остаются на
+          устройстве.
         </p>
         <Button disabled={!count} onClick={copy}>
           Скопировать все ростеры
@@ -98,6 +99,7 @@ export function Transfer({ lists, add }: { lists: Lists; add: (group: Lists) => 
           Добавить копии
         </Button>
         {message && <p role="status">{message}</p>}
+        {children}
       </div>
     </details>
   );
