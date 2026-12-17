@@ -310,7 +310,7 @@ export function OfflineApp() {
   const backup = state && (
     <details>
       <summary>Экспорт всех ростеров · {codes.length}</summary>
-      <p>Скопируйте коды и вставьте в WarpBuilder → «Перенести ростеры».</p>
+      <p>В Telegram нажмите «Открыть WarpBuilder офлайн» → «Перенести ростеры» и вставьте коды.</p>
       <textarea className="wb-input" aria-label="Все коды" readOnly onFocus={(e) => e.target.select()} value={codes.join('\n')} />
     </details>
   );
@@ -380,8 +380,8 @@ export function OfflineApp() {
             <>
               <p>
                 {androidShell
-                  ? 'В Telegram откройте WarpBuilder → «Код для приложения» → «Получить код на 10 минут».'
-                  : 'Добавьте страницу на главный экран. Откройте её по значку и получите код в разделе «WarpBuilder без сети» в Telegram.'}
+                  ? 'В Telegram нажмите «Открыть WarpBuilder офлайн» → «Код для приложения» → «Получить код на 10 минут».'
+                  : 'Добавьте страницу на главный экран. Откройте её по значку и получите код в Telegram через «Открыть WarpBuilder офлайн» → «Код для приложения».'}
               </p>
               {pairing}
               <p>Придумайте пароль для этого устройства. Без него восстановить локальные правки нельзя.</p>
