@@ -49,7 +49,7 @@ export function OfflineBridge({ rosters, onCreate }: { rosters: WarcryRoster[]; 
     <>
       {android && (
         <Button variant="primary" className="w-full" onClick={() => openExternal(apkUrl!)}>
-          WarpBuilder без сети · Скачать APK
+          Открыть WarpBuilder офлайн · Скачать APK
         </Button>
       )}
       <details className="my-3 rounded-2xl border border-white/10 p-3 text-sm">

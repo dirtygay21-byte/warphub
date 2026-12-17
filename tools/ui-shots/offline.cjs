@@ -99,12 +99,23 @@ async function test() {
     await go(first ? 'Загрузить WarpBuilder' : 'Открыть');
     await page.getByText('Age of Sigmar', { exact: true }).first().waitFor({ timeout: 30000 });
     await page.getByText('Сохранено на устройстве', { exact: true }).first().waitFor();
+    const theme = await page.evaluate(async () => {
+      const title = document.querySelector('h1');
+      const loaded = await Promise.all(['Oswald Variable', 'Inter Tight Variable'].map(async name =>
+        (await document.fonts.load('700 18px "' + name + '"', 'WarpРостер')).length));
+      return [getComputedStyle(title.querySelector('span')).color, getComputedStyle(title).fontFamily,
+        getComputedStyle(document.body).fontFamily, ...loaded];
+    });
+    assert.equal(theme[0], 'rgb(108, 240, 230)');
+    assert.match(theme[1], /Oswald Variable/);
+    assert.match(theme[2], /Inter Tight Variable/);
+    assert(theme[3] >= 2 && theme[4] >= 2);
     assert((await page.evaluate(() => document.documentElement.scrollWidth)) <= 375);
   }
   try {
     await open(false, true);
     partial = true;
-    await go('Устройство');
+    await page.getByRole('button', { name: 'К настройкам устройства' }).click();
     await go('Обновить правила и синхронизировать Warcry');
     await page
       .getByText(/Не удалось обновить справочники/)

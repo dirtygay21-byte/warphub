@@ -38,6 +38,10 @@ export default defineConfig({
         for (const file of readdirSync(path.join(dir, 'roster-maps'), { recursive: true, encoding: 'utf8' })) {
           if (/\.(png|webp|jpe?g|svg)$/i.test(file)) resources.add('/roster-maps/' + file.replaceAll('\\', '/'));
         }
+        // Vite emits font files referenced by CSS separately from the JS dependency graph.
+        for (const asset of Object.keys(bundle)) {
+          if (/^assets\/(inter-tight|oswald)-.*\.woff2$/.test(asset)) resources.add('/' + asset);
+        }
         const manifest: Record<string, string> = {};
         const worker = readFileSync(path.resolve(__dirname, 'offline/sw.js'), 'utf8');
         const hash = createHash('sha256').update(worker);

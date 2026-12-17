@@ -1,3 +1,5 @@
+import { BuilderTitle } from '../features/roster/ui/BuilderTitle';
+import { Button } from '../features/roster/ui/kit';
 import { androidShell } from './android';
 import { encodeRoster } from '../features/roster/engine/roster';
 import { encodeAosRoster } from '../features/roster/aos/roster';
@@ -314,16 +316,10 @@ export function OfflineApp() {
   );
   if (full && state && !expired)
     return (
-      <main className="wb-app">
-        <div className="wb-toolbar">
-          <button className="text-accent font-semibold" onClick={leaveFull}>
-            Устройство
-          </button>
-          <span role="status" className={status === fail ? 'text-red-300' : ''}>
-            {status}
-          </span>
-          <span>{online ? 'В сети' : 'Без сети'}</span>
-        </div>
+      <main className="roster-root min-h-dvh bg-app-bg text-white">
+        <span role="status" className={status === fail ? 'block p-4 text-red-300' : 'sr-only'}>
+          {status}
+        </span>
         {status === fail && (
           <div className="wb-box">
             {backup}
@@ -339,10 +335,10 @@ export function OfflineApp() {
     );
   return (
     <main className="wb-app">
-      <div className="wb-head">
-        <span>WARPBUILDER / УСТРОЙСТВО</span>
-        <span>{online ? 'В сети' : 'Без сети'}</span>
-      </div>
+      <header className="mx-auto flex max-w-lg items-end gap-3 px-4 pt-5 pb-5">
+        <BuilderTitle subtitle={state ? 'Устройство' : 'Без сети'} />
+        <span className="rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">{online ? 'В сети' : 'Без сети'}</span>
+      </header>
       {state && (
         <div className="wb-state" role="status">
           <span>
@@ -379,27 +375,16 @@ export function OfflineApp() {
             void enter();
           }}
         >
-          <img src="/offline/icon-192.png" width="66" height="66" alt="" />
-          <h1>{exists ? 'Открыть WarpBuilder' : 'WarpBuilder без сети'}</h1>
+          <h2 className="font-display text-xl font-bold uppercase">{exists ? 'Вход' : 'Подключить устройство'}</h2>
           {!exists && (
             <>
               <p>
                 {androidShell
-                  ? 'В Telegram откройте WarpBuilder → «WarpBuilder без сети» или «Код для приложения». Нажмите «Получить код на 10 минут» и вставьте код сюда.'
-                  : 'В Safari или Chrome добавьте WarpBuilder на главный экран. Откройте его по значку и введите код из раздела «WarpBuilder без сети» в Telegram.'}
-              </p>
-              <p>
-                40K, Age of Sigmar, Kill Team и Warcry.{' '}
-                {androidShell
-                  ? 'Карты уже установлены. Подключитесь к интернету один раз, чтобы скачать правила всех четырёх игр.'
-                  : 'Для первой загрузки с картами выделите около 60 МБ и подключитесь к Wi-Fi.'}{' '}
-                Доступ действует 30 дней после проверки. Для продления нужен интернет.
+                  ? 'В Telegram откройте WarpBuilder → «Код для приложения» → «Получить код на 10 минут».'
+                  : 'Добавьте страницу на главный экран. Откройте её по значку и получите код в разделе «WarpBuilder без сети» в Telegram.'}
               </p>
               {pairing}
-              <p>
-                Придумайте пароль от локальной копии. Он остаётся на этом устройстве. Восстановить несинхронизированные правки без пароля
-                нельзя.
-              </p>
+              <p>Придумайте пароль для этого устройства. Без него восстановить локальные правки нельзя.</p>
             </>
           )}
           <input
@@ -411,9 +396,10 @@ export function OfflineApp() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button className="wb-btn primary" disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}>
+          <Button type="submit" variant="primary" className="min-h-12" disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}>
             {busy ? 'Загружаю…' : exists ? 'Открыть' : 'Загрузить WarpBuilder'}
-          </button>
+          </Button>
+          {!exists && <p>Для загрузки правил всех четырёх игр нужен интернет. После проверки доступ действует 30 дней.</p>}
         </form>
       ) : current && !expired ? (
         <WarcryEditor

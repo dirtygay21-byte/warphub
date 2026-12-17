@@ -1,3 +1,6 @@
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/oswald';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -64,6 +67,13 @@
    Включается на <html data-product="warpbuilder"> (RosterPage), поэтому действует и на всплывающие окна. */
 :root[data-product="warpbuilder"] {
   --color-accent: 108 240 230;
+  --font-oswald: 'Oswald Variable', sans-serif;
+}
+:root[data-product="warpbuilder"] body {
+  font-family: 'Inter Tight Variable', sans-serif;
+}
+:root[data-product="warpbuilder"] .font-display {
+  font-family: var(--font-oswald);
 }
 
 body {
