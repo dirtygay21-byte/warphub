@@ -18,6 +18,7 @@ export type OnlineGame = {
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string; code?: string; lastSeq?: number };
 
 export async function call<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
+  if (typeof location !== 'undefined' && location.pathname.startsWith('/offline/')) return {ok:false,status:0,error:'Откройте совместную игру в Telegram'};
   const token = import.meta.env.VITE_EXECUTION_CONFIG === 'production' ? getApiAuthToken() : `${import.meta.env.VITE_EXECUTION_DEVELOPMENT_TOKEN}`;
   const headers = new Headers(init.headers);
   headers.set('Content-Type', 'application/json');

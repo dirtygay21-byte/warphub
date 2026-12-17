@@ -40,13 +40,16 @@ export function OfflineBridge({ rosters, onCreate }: { rosters: WarcryRoster[]; 
   }
   return (
     <details className="my-3 rounded-2xl border border-white/10 p-3 text-sm">
-      <summary className="cursor-pointer font-semibold text-accent">Warcry без сети</summary>
+      <summary className="cursor-pointer font-semibold text-accent">WarpBuilder без сети</summary>
       <div className="mt-3 grid min-w-0 gap-3">
-        <p>Добавьте WarpBuilder на главный экран через Safari или Chrome. Введите код в приложении, открытом по значку.</p>
+        <p>
+          Все четыре системы доступны с одного значка. Добавьте WarpBuilder на главный экран через Safari или Chrome. Введите код в
+          приложении, открытом по значку.
+        </p>
         <Button onClick={() => openExternal(location.origin + '/offline/index.html')}>Открыть WarpBuilder в браузере</Button>
         <p>
-          При выдаче кода выбранная варбанда копируется на сервер. Привязанное устройство получит все ваши офлайн-копии Warcry. Не передавайте
-          код другим людям.
+          Для 40K, AoS и Kill Team используйте «Перенести ростеры» на главной. При выдаче кода выбранная варбанда Warcry копируется на
+          сервер. Привязанное устройство получит все ваши офлайн-копии Warcry. Не передавайте код другим людям.
         </p>
         <select
           className="w-full rounded-xl bg-neutral-800 p-3"
@@ -57,7 +60,7 @@ export function OfflineBridge({ rosters, onCreate }: { rosters: WarcryRoster[]; 
             setCode('');
           }}
         >
-          <option value="">Без новой копии</option>
+          <option value="">Без новой копии Warcry</option>
           {rosters.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
@@ -112,7 +115,7 @@ export function OfflineBridge({ rosters, onCreate }: { rosters: WarcryRoster[]; 
         <button
           disabled={busy}
           onClick={() => {
-            if (confirm('Отключить от синхронизации все устройства Warcry?')) void run('revoke');
+            if (confirm('Отключить все устройства WarpBuilder?')) void run('revoke');
           }}
         >
           Отключить устройства

@@ -1,5 +1,7 @@
 import type { DominatusData } from './dominatus/types';
-import { apiRequest } from '@/apiUtils/general';
+import { apiRequest as remote } from '@/apiUtils/general';
+import { deviceData, standalone } from './device';
+function apiRequest<T>(path: string) { return standalone ? deviceData<T>(path) : remote<T>(path); }
 import type { Glossary } from './glossary';
 import type { RuOverlay } from './ru';
 import type { DataIndex, FactionData } from './engine/types';
@@ -253,4 +255,12 @@ export function loadWarcryGame(): Promise<WarcryGameData> {
   warcryGamePromise ??= apiRequest<WarcryGameData>('/roster/data/warcry/game');
   warcryGamePromise.catch(() => (warcryGamePromise = null));
   return warcryGamePromise;
+}
+
+// Invalidate resolved promises when switching a downloaded catalog or owner.
+export function clearDeviceData() {
+  if (!standalone) return;
+  indexPromise = aosIndexPromise = aosBattlepackPromise = battlefieldPromise = missionsPromise = null;
+  dominatusPromise = glossaryPromise = ktIndexPromise = ktGamePromise = warcryIndexPromise = warcryGamePromise = null;
+  for (const cache of [factionCache,aosCache,ruCache,ktCache,warcryCache]) cache.clear();
 }

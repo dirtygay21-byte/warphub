@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -78,7 +79,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
   useEffect(() => {
     if (!data || events.length) return;
     try {
-      const old = JSON.parse(localStorage.getItem('warphub.skirmish.game.v1.warcry') ?? 'null');
+      const old = JSON.parse(deviceStorage().getItem('warphub.skirmish.game.v1.warcry') ?? 'null');
       if (!old?.players?.p1?.rosterId || !old?.players?.p2?.rosterId) return;
       const created = { type: 'game-created', schema: WARCRY_GAME_SCHEMA, seed: newSeed(), game: 'warcry', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as WcEvent;
       const rostersForSetup = Object.fromEntries(SEATS.map((seat) => {

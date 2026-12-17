@@ -1,3 +1,4 @@
+import { deviceStorage } from './device';
 // Хранение ростеров: Telegram CloudStorage (синхронизация между устройствами) + localStorage (кэш/офлайн).
 // Лимиты CloudStorage: значение ≤ 4096 символов, ключей ≤ 1024 — длинные ростеры режем на куски.
 // Warhammer 40K и Age of Sigmar хранятся раздельно (свои ключи): старая версия приложения, не знающая AoS,
@@ -16,11 +17,11 @@ const LEGACY_KEY = 'warphub.rosters.v1';
 const LEGACY_DEL = 'warphub.rosters.deleted.v1';
 // перенос со старых общих ключей (до разделения по аккаунтам) — один раз
 try {
-  if (userSuffix && localStorage.getItem(LEGACY_KEY + userSuffix) === null && localStorage.getItem(LEGACY_KEY) !== null) {
-    localStorage.setItem(LEGACY_KEY + userSuffix, localStorage.getItem(LEGACY_KEY)!);
-    localStorage.setItem(LEGACY_DEL + userSuffix, localStorage.getItem(LEGACY_DEL) ?? '[]');
-    localStorage.removeItem(LEGACY_KEY);
-    localStorage.removeItem(LEGACY_DEL);
+  if (userSuffix && deviceStorage().getItem(LEGACY_KEY + userSuffix) === null && deviceStorage().getItem(LEGACY_KEY) !== null) {
+    deviceStorage().setItem(LEGACY_KEY + userSuffix, deviceStorage().getItem(LEGACY_KEY)!);
+    deviceStorage().setItem(LEGACY_DEL + userSuffix, deviceStorage().getItem(LEGACY_DEL) ?? '[]');
+    deviceStorage().removeItem(LEGACY_KEY);
+    deviceStorage().removeItem(LEGACY_DEL);
   }
 } catch {
   /* приватный режим */
@@ -59,7 +60,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
 
   function readLocal(): Roster[] {
     try {
-      const raw = localStorage.getItem(LS_KEY);
+      const raw = deviceStorage().getItem(LS_KEY);
       return raw ? clean(JSON.parse(raw)) : [];
     } catch {
       return [];
@@ -67,7 +68,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
   }
   function writeLocal(list: Roster[]) {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify(list));
+      deviceStorage().setItem(LS_KEY, JSON.stringify(list));
     } catch {
       /* приватный режим и т.п. */
     }
@@ -75,7 +76,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
 
   function readDeleted(): string[] {
     try {
-      return JSON.parse(localStorage.getItem(LS_DEL) ?? '[]');
+      return JSON.parse(deviceStorage().getItem(LS_DEL) ?? '[]');
     } catch {
       return [];
     }
@@ -84,7 +85,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
   function markDeleted(id: string) {
     const list = [...readDeleted().filter((x) => x !== id), id].slice(-300);
     try {
-      localStorage.setItem(LS_DEL, JSON.stringify(list));
+      deviceStorage().setItem(LS_DEL, JSON.stringify(list));
     } catch {
       /* ignore */
     }
@@ -156,7 +157,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
         const merged = [...map.values()].filter((r) => !deleted.has(r.id)).sort((a, b) => b.updatedAt - a.updatedAt);
         if (remoteDel.length) {
           try {
-            localStorage.setItem(LS_DEL, JSON.stringify([...deleted].slice(-300)));
+            deviceStorage().setItem(LS_DEL, JSON.stringify([...deleted].slice(-300)));
           } catch {
             /* ignore */
           }

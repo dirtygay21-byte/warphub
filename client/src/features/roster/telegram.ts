@@ -58,12 +58,14 @@ export function confirmAsk(message: string): Promise<boolean> {
 }
 
 export function shareText(text: string) {
+  if (!navigator.onLine) return window.alert('Для отправки в Telegram нужен интернет. Используйте копирование.');
   const url = 'https://t.me/share/url?url=' + encodeURIComponent(' ') + '&text=' + encodeURIComponent(text.slice(0, 3500));
   if (tg) tg.openTelegramLink(url);
   else window.open(url, '_blank');
 }
 
 export function openExternal(url: string) {
+  if (!navigator.onLine) return window.alert('Для внешнего сайта нужен интернет.');
   if (tg) tg.openLink(url);
   else window.open(url, '_blank', 'noopener');
 }

@@ -1,3 +1,4 @@
+import { builderCatalog } from './catalog';
 import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, lt, notExists, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -161,8 +162,26 @@ export const offlineModule = new Elysia({ name: 'warcry-offline' })
       });
     },
     {
-      body: t.Object({ owner: t.String({ format: 'uuid' }), version: t.String({ maxLength: 80 }), changes: t.Array(change, { maxItems: 100 }) }),
+      body: t.Object({
+        owner: t.String({ format: 'uuid' }),
+        version: t.String({ maxLength: 80 }),
+        changes: t.Array(change, { maxItems: 100 }),
+      }),
     },
+  )
+  .post(
+    '/warcry-offline/catalog',
+    async ({ body, headers }) => {
+      const token = headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+      if (!token) return invalid();
+      const user = await authorized(digest(token), false, body.owner);
+      if (!user) return user === false ? denied() : invalid();
+      const catalog = await builderCatalog();
+      const responseHeaders = { 'Cache-Control': 'private, no-store', 'Content-Type': 'application/gzip' };
+      if (catalog.version === body.version) return new Response(null, { status: 204, headers: responseHeaders });
+      return new Response(new Uint8Array(catalog.bytes), { headers: responseHeaders });
+    },
+    { body: t.Object({ owner: t.String({ format: 'uuid' }), version: t.Optional(t.String({ pattern: '^[a-f0-9]{64}$' })) }) },
   )
   .use(authMiddleware)
   .post(

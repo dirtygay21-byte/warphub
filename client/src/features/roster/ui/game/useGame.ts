@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadBattlefield, loadDominatus, loadMissions, type BattlefieldData, type MissionsData } from '../../data';
 import { agendaMissionCards, dominatusCatalog } from '../../dominatus/catalog';
@@ -57,7 +58,7 @@ const dropOnlineRef = () => {
 };
 const store = () => {
   try {
-    return window.localStorage;
+    return deviceStorage();
   } catch {
     return null;
   }

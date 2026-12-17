@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { create } from 'zustand';
 
 /**
@@ -11,7 +12,7 @@ const STORAGE_KEY = 'warphub:roster-40k-lang';
 
 function readLang(): RosterLang {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'ru';
+    return deviceStorage().getItem(STORAGE_KEY) === 'en' ? 'en' : 'ru';
   } catch {
     return 'ru';
   }
@@ -21,7 +22,7 @@ export const useRosterLang = create<{ lang: RosterLang; setLang: (lang: RosterLa
   lang: readLang(),
   setLang: (lang) => {
     try {
-      localStorage.setItem(STORAGE_KEY, lang);
+      deviceStorage().setItem(STORAGE_KEY, lang);
     } catch {
       // нет доступа к хранилищу — выбор действует до перезапуска
     }

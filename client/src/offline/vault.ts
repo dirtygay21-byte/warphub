@@ -1,3 +1,4 @@
+import { decodeCatalog, type Catalog } from './catalog';
 import type { WarcryFaction, WarcryIndex } from '../features/roster/warcry/types';
 import type { WarcryRoster } from '../features/roster/warcry/roster';
 
@@ -8,6 +9,8 @@ export type Vault = {
   expires: number;
   pack: { index: WarcryIndex; factions: WarcryFaction[] };
   items: Item[];
+  catalog?: Catalog;
+  local?: Record<string, string>;
 };
 type Box = { salt: Uint8Array<ArrayBuffer>; iv: Uint8Array<ArrayBuffer>; data: ArrayBuffer; revision: string };
 const bytes = new TextEncoder();
@@ -36,7 +39,7 @@ export async function readBox(): Promise<Box | undefined> {
 }
 
 // Compare and replace in one transaction, including when another tab is open.
-async function replace(previous?: string, next?: Box) {
+async function replace(previous?: string, next?: Box, library?: Pick<Box, 'iv' | 'data'>) {
   const db = await database();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -48,7 +51,12 @@ async function replace(previous?: string, next?: Box) {
       get.onsuccess = () => {
         if (get.result?.revision !== previous) return tx.abort();
         if (next) store.put(next, 'current');
-        else store.delete('current');
+        else {
+          store.delete('current');
+          store.delete(IDBKeyRange.bound('photo:', 'photo;'));
+        }
+        if (!next) store.delete('catalog');
+        else if (library) store.put(library, 'catalog');
       };
     });
   } finally {
@@ -68,6 +76,31 @@ export async function unlock(password: string, existing?: Box) {
   );
   const value: Vault | undefined =
     existing && JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: existing.iv }, key, existing.data)));
+  let storedVersion: string | undefined;
+  if (value && existing) {
+    const db = await database();
+    try {
+      const record = await new Promise<Pick<Box, 'iv' | 'data'> | undefined>((resolve, reject) => {
+        const req = db.transaction('warcry').objectStore('warcry').get('catalog');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (record) {
+        const raw = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: record.iv, additionalData: bytes.encode('catalog:' + value.owner) },
+          key,
+          record.data,
+        );
+        value.catalog = await decodeCatalog(new Uint8Array(raw));
+        storedVersion = value.catalog.version;
+      }
+    } catch {
+      // Keep personal rosters readable even if the downloadable rules are damaged.
+      value.catalog = undefined;
+    } finally {
+      db.close();
+    }
+  }
   let revision = existing?.revision;
   let tail = Promise.resolve();
   const queue = (operation: () => Promise<void>) => {
@@ -75,15 +108,87 @@ export async function unlock(password: string, existing?: Box) {
     tail = pending.catch(() => {});
     return pending;
   };
+  // Private photos stay in separate encrypted rows. Do not re-save all image
+  // bytes on every change to a roster. Check revision in the same transaction.
+  async function photoTx<T>(write: boolean, run: (store: IDBObjectStore) => IDBRequest<T>) {
+    const db = await database();
+    try {
+      return await new Promise<T>((resolve, reject) => {
+        const tx = db.transaction('warcry', write ? 'readwrite' : 'readonly');
+        const store = tx.objectStore('warcry');
+        let result: IDBRequest<T>;
+        tx.oncomplete = () => resolve(result.result);
+        tx.onabort = () => reject(tx.error ?? new Error('В другой вкладке сохранена новая версия'));
+        const get = store.get('current');
+        get.onsuccess = () => {
+          if (!revision || get.result?.revision !== revision) return tx.abort();
+          result = run(store);
+        };
+      });
+    } finally {
+      db.close();
+    }
+  }
+  type ImageRecord = { id: string; iv: Uint8Array<ArrayBuffer>; data: ArrayBuffer };
+  async function decryptPhoto(row: ImageRecord) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: row.iv, additionalData: bytes.encode(row.id) }, key, row.data);
+  }
+  const photos = {
+    async thumbs() {
+      const rows: ImageRecord[] = await photoTx(false, (s) => s.getAll(IDBKeyRange.bound('photo:t:', 'photo:t;')));
+      return Promise.all(rows.map(async (row) => [row.id.slice(8), new TextDecoder().decode(await decryptPhoto(row))] as const));
+    },
+    async get(id: string) {
+      const row: ImageRecord | undefined = await photoTx(false, (s) => s.get('photo:f:' + id));
+      return row ? new Blob([await decryptPhoto(row)], { type: 'image/jpeg' }) : undefined;
+    },
+    put(id: string, thumb: string, full: Blob) {
+      return queue(async () => {
+        async function encode(id: string, data: BufferSource) {
+          const iv = random(12);
+          return { id, iv, data: await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: bytes.encode(id) }, key, data) };
+        }
+        const t = await encode('photo:t:' + id, bytes.encode(thumb));
+        const f = await encode('photo:f:' + id, await full.arrayBuffer());
+        await photoTx(true, (s) => {
+          s.put(t, t.id);
+          return s.put(f, f.id);
+        });
+      });
+    },
+    remove(id: string) {
+      return queue(async () => {
+        await photoTx(true, (s) => {
+          s.delete('photo:t:' + id);
+          return s.delete('photo:f:' + id);
+        });
+      });
+    },
+  };
   return {
     value,
+    photos,
     remove: () => queue(() => replace(revision)),
     save: (state: Vault) =>
       queue(async () => {
         const iv = random(12);
-        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes.encode(JSON.stringify(state)));
+        const { catalog, ...personal } = state;
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes.encode(JSON.stringify(personal)));
+        const separate = random(12);
+        const library =
+          catalog && catalog.version !== storedVersion
+            ? {
+                iv: separate,
+                data: await crypto.subtle.encrypt(
+                  { name: 'AES-GCM', iv: separate, additionalData: bytes.encode('catalog:' + state.owner) },
+                  key,
+                  catalog.bytes,
+                ),
+              }
+            : undefined;
         const next = { data, salt, iv, revision: crypto.randomUUID() };
-        await replace(revision, next);
+        await replace(revision, next, library);
+        if (library) storedVersion = catalog?.version;
         revision = next.revision;
       }),
   };
@@ -132,5 +237,5 @@ export async function request(code: string, state?: Vault): Promise<Vault> {
   )
     throw new Error('Пакет неполный');
   if (pairing && state) return request('', { ...state, token: reply.token });
-  return { ...reply, pack, token: reply.token ?? state?.token } as Vault;
+  return { ...reply, pack, token: reply.token ?? state?.token, local: state?.local, catalog: state?.catalog } as Vault;
 }

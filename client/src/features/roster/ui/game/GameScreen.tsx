@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataIndex, Roster } from '../../engine/types';
@@ -138,14 +139,14 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
 const MASTER_KEY = 'warphub.game.master';
 const readMaster = () => {
   try {
-    return localStorage.getItem(MASTER_KEY) === '1';
+    return deviceStorage().getItem(MASTER_KEY) === '1';
   } catch {
     return false;
   }
 };
 const writeMaster = (on: boolean) => {
   try {
-    localStorage.setItem(MASTER_KEY, on ? '1' : '0');
+    deviceStorage().setItem(MASTER_KEY, on ? '1' : '0');
   } catch {
     /* приватный режим — только на этот раз */
   }

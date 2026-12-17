@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { useState } from 'react';
 import { pointsLeft } from '../../engine/budget';
 
@@ -5,7 +6,7 @@ export function useBudgetOrder(system: '40k' | 'warcry' | 'aos' | 'aos-ror', lim
   const key = 'warphub:budget:' + system;
   const [enabled, setEnabled] = useState(() => {
     try {
-      return localStorage.getItem(key) === '1';
+      return deviceStorage().getItem(key) === '1';
     } catch {
       return false;
     }
@@ -14,7 +15,7 @@ export function useBudgetOrder(system: '40k' | 'warcry' | 'aos' | 'aos-ror', lim
   const toggle = () => {
     setEnabled(!enabled);
     try {
-      localStorage.setItem(key, enabled ? '0' : '1');
+      deviceStorage().setItem(key, enabled ? '0' : '1');
     } catch {
       /* только в этой сессии */
     }

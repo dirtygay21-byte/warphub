@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { LoadingBlock } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadKtGame, loadWarcryGame } from '../../data';
@@ -50,7 +51,7 @@ const freshGame = (system: SkirmishSystem, rosterId?: string): SavedGame => ({
 const saveKey = (system: SkirmishSystem) => `warphub.skirmish.game.v1.${system}`;
 const readGame = (system: SkirmishSystem): SavedGame | null => {
   try {
-    const value = JSON.parse(localStorage.getItem(saveKey(system)) ?? 'null') as SavedGame | null;
+    const value = JSON.parse(deviceStorage().getItem(saveKey(system)) ?? 'null') as SavedGame | null;
     return value?.v === 1 && value.system === system && value.players ? value : null;
   } catch {
     return null;
@@ -76,7 +77,7 @@ function SkirmishGameScreen({ system, onBack, rosters, index, initialRosterId }:
   useEffect(() => {
     if (!state) return;
     try {
-      localStorage.setItem(saveKey(system), JSON.stringify({ ...state, updatedAt: new Date().toISOString() }));
+      deviceStorage().setItem(saveKey(system), JSON.stringify({ ...state, updatedAt: new Date().toISOString() }));
     } catch {
       /* игра остаётся на экране */
     }

@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AosBattlepack } from '../../aos/types';
 import {
@@ -29,7 +30,7 @@ const USER_SUFFIX = tg?.initDataUnsafe.user?.id ? `.${tg.initDataUnsafe.user.id}
 const POLL_MS = 2500;
 const store = () => {
   try {
-    return window.localStorage;
+    return deviceStorage();
   } catch {
     return null;
   }

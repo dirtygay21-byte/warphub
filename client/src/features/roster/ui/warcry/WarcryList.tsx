@@ -45,7 +45,7 @@ export function WarcryList({
   return (
     <div className="mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-5 lg:max-w-4xl lg:pt-8">
       <ListHeader kicker="WarpBuilder · Warcry Matched Play" title="Warcry" onBack={onExit} onImport={() => setImporting(true)} />
-      <OfflineBridge rosters={rosters} onCreate={onCreate} />
+      {!location.pathname.startsWith('/offline/') && <OfflineBridge rosters={rosters} onCreate={onCreate} />}
       <ToolMenus
         rules={[
           { icon: 'book', title: 'Правила', sub: 'Battleplan · Warcrier', onClick: () => openExternal('https://warcrier.net/docs/rules/battleplan') },

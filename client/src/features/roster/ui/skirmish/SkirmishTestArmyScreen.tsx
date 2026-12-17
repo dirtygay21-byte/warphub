@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { loadKtGame, loadKtTeam, loadWarcryFaction, loadWarcryGame } from '../../data';
@@ -106,7 +107,7 @@ function SkirmishTestArmyScreen<R extends SkirmishRoster>({ system, onBack, rost
   const roster = rosters.find((r) => r.id === rosterId) ?? null;
   const storageKey = useCallback((id: string) => `warphub.testarmy.${system}.v1${tg?.initDataUnsafe.user?.id ? `.${tg.initDataUnsafe.user.id}` : ''}.${id}`, [system]);
   const readSaved = (id: string) => {
-    try { return parseSave(localStorage.getItem(storageKey(id))); } catch { return null; }
+    try { return parseSave(deviceStorage().getItem(storageKey(id))); } catch { return null; }
   };
   const [saved, setSaved] = useState<TASave | null>(() => (initialRosterId ? readSaved(initialRosterId) : null));
 
@@ -123,7 +124,7 @@ function SkirmishTestArmyScreen<R extends SkirmishRoster>({ system, onBack, rost
     if (step !== 'board' || !roster || !armies) return;
     try {
       const value: TASave = { v: 2, rosterId: roster.id, layoutId, side, savedAt: new Date().toISOString(), armies: armies.map(({ key, side: sd, rosterId: rid, code, units }) => ({ key, side: sd, ...(rid ? { rosterId: rid } : {}), ...(code ? { code } : {}), units })), ...(system === 'warcry' ? { terrain } : {}) };
-      localStorage.setItem(storageKey(roster.id), JSON.stringify(value));
+      deviceStorage().setItem(storageKey(roster.id), JSON.stringify(value));
     } catch { /* сохранение недоступно */ }
   }, [step, roster, layoutId, side, armies, storageKey, system, terrain]);
 

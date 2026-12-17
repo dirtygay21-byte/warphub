@@ -1,3 +1,4 @@
+import {standalone,devicePhotos,hasDevice} from './device';
 /**
  * Фото юнитов WarpBuilder (13.11.2026): игрок прикрепляет фото своей миниатюры к инфолисту — оно показывается у этого юнита
  * во всех его ростерах. Хранится на устройстве (IndexedDB): миниатюра 128 px и изображение до 1280 px (JPEG); на сервер
@@ -48,7 +49,11 @@ function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<
 
 /** Миниатюры всех фото — один раз за запуск (в память: несколько килобайт на фото). */
 function load(): Promise<void> {
-  if (typeof location !== 'undefined' && location.pathname.startsWith('/offline/')) return Promise.resolve();
+  if(standalone){
+    if(!hasDevice())return Promise.resolve();
+    loaded??=devicePhotos().thumbs().then(rows=>{for(const [id,thumb] of rows)thumbs.set(id,thumb)}).catch(()=>undefined).then(emit);
+    return loaded;
+  }
   loaded ??= open()
     .then(
       (db) =>
@@ -157,7 +162,8 @@ export async function saveUnitPhoto(key: string, file: Blob): Promise<string | n
     const thumb = render(src, THUMB, true).toDataURL('image/jpeg', 0.82);
     const full = await new Promise<Blob | null>((resolve) => render(src, FULL, false).toBlob(resolve, 'image/jpeg', 0.85));
     if (!full) return 'Не удалось сжать изображение.';
-    await tx('readwrite', (s) => s.put({ thumb, full, updatedAt: Date.now() } satisfies Row, key));
+    if(standalone) await devicePhotos().put(key,thumb,full);
+    else await tx('readwrite', (s) => s.put({ thumb, full, updatedAt: Date.now() } satisfies Row, key));
     thumbs.set(key, thumb);
     emit();
     return null;
@@ -170,7 +176,8 @@ export async function saveUnitPhoto(key: string, file: Blob): Promise<string | n
 
 export async function removeUnitPhoto(key: string): Promise<void> {
   try {
-    await tx('readwrite', (s) => s.delete(key));
+    if(standalone) await devicePhotos().remove(key);
+    else await tx('readwrite', (s) => s.delete(key));
   } catch {
     /* хранилище недоступно — убираем хотя бы из памяти */
   }
@@ -181,6 +188,10 @@ export async function removeUnitPhoto(key: string): Promise<void> {
 /** Адрес полного изображения (object URL — вызвавший освобождает через URL.revokeObjectURL) или null. */
 export async function unitPhotoUrl(key: string): Promise<string | null> {
   try {
+    if(standalone){
+      const image=await devicePhotos().get(key);
+      return image?URL.createObjectURL(image):null;
+    }
     const row = (await tx('readonly', (s) => s.get(key))) as Row | undefined;
     return row?.full ? URL.createObjectURL(row.full) : null;
   } catch {

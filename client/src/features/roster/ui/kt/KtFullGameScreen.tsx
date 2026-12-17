@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -62,7 +63,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
   useEffect(() => {
     if (!data || events.length) return;
     try {
-      const old = JSON.parse(localStorage.getItem('warphub.skirmish.game.v1.kt') ?? 'null');
+      const old = JSON.parse(deviceStorage().getItem('warphub.skirmish.game.v1.kt') ?? 'null');
       if (!old?.players?.p1?.rosterId || !old?.players?.p2?.rosterId) return;
       const created = { type: 'game-created', schema: KT_GAME_SCHEMA, seed: newSeed(), game: 'kt', names: { p1: 'Игрок 1', p2: 'Игрок 2' }, id: crypto.randomUUID(), seq: 1, at: new Date().toISOString() } as KtEvent;
       const setup = { type: 'setup', missionId: old.mission, killzone: old.killzone, map: old.map ?? 1, dropZoneLoser: 'p2', rosters: { p1: { id: old.players.p1.rosterId, operatives: rosters.find((r) => r.id === old.players.p1.rosterId)?.operatives.length ?? 0, tacOp: data.tacOps[0]!.id }, p2: { id: old.players.p2.rosterId, operatives: rosters.find((r) => r.id === old.players.p2.rosterId)?.operatives.length ?? 0, tacOp: data.tacOps[0]!.id } }, id: crypto.randomUUID(), seq: 2, at: new Date().toISOString() } as KtEvent;
@@ -771,14 +772,14 @@ function Spinner() {
 const MASTER_KEY = 'warphub.game.master';
 const readMaster = () => {
   try {
-    return localStorage.getItem(MASTER_KEY) === '1';
+    return deviceStorage().getItem(MASTER_KEY) === '1';
   } catch {
     return false;
   }
 };
 const writeMaster = (on: boolean) => {
   try {
-    localStorage.setItem(MASTER_KEY, on ? '1' : '0');
+    deviceStorage().setItem(MASTER_KEY, on ? '1' : '0');
   } catch {
     // нет доступа к хранилищу — режим действует до перезапуска
   }

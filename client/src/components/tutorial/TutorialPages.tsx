@@ -261,9 +261,9 @@ export function TutorialViewer() {
                 Обучающая игра: раунд по шагам
               </DsButton>
             )}
-            <DsButton variant={TUTORIAL_WALKS[game.id] ? "secondary" : "primary"} size="lg" className="w-full" onClick={bookTraining}>
+            {!window.location.pathname.startsWith('/offline/') && <DsButton variant={TUTORIAL_WALKS[game.id] ? "secondary" : "primary"} size="lg" className="w-full" onClick={bookTraining}>
               Записаться на тренировку
-            </DsButton>
+            </DsButton>}
             <p className="text-[13px] leading-snug text-fg-3">{game.source}</p>
           </div>
         )}

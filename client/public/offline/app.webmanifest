@@ -1,5 +1,5 @@
 {
-  "name": "WarpBuilder · Warcry", "short_name": "WarpBuilder", "lang": "ru",
+  "name": "WarpBuilder", "short_name": "WarpBuilder", "lang": "ru",
   "display": "standalone", "scope": "/offline/", "start_url": "/offline/index.html",
   "theme_color": "#111110", "background_color": "#111110",
   "icons": [

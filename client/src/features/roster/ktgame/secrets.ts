@@ -1,3 +1,4 @@
+import { deviceStorage } from '../device';
 import type { KtState, Op, Seat } from './index';
 
 export type KtSecret = { tacOp: string; primaryOp: Op | null };
@@ -5,7 +6,7 @@ const key = (code: string, seat: Seat) => `warphub.kt.secret.v1.${code}.${seat}`
 
 export function readKtSecret(code: string, seat: Seat): KtSecret | null {
   try {
-    const value = JSON.parse(localStorage.getItem(key(code, seat)) ?? 'null') as Partial<KtSecret> | null;
+    const value = JSON.parse(deviceStorage().getItem(key(code, seat)) ?? 'null') as Partial<KtSecret> | null;
     if (!value || typeof value.tacOp !== 'string') return null;
     return { tacOp: value.tacOp, primaryOp: value.primaryOp === 'crit' || value.primaryOp === 'kill' || value.primaryOp === 'tac' ? value.primaryOp : null };
   } catch {
@@ -15,7 +16,7 @@ export function readKtSecret(code: string, seat: Seat): KtSecret | null {
 
 export function writeKtSecret(code: string, seat: Seat, secret: KtSecret): void {
   try {
-    localStorage.setItem(key(code, seat), JSON.stringify(secret));
+    deviceStorage().setItem(key(code, seat), JSON.stringify(secret));
   } catch {
     /* офлайн-память устройства недоступна */
   }
