@@ -1,3 +1,4 @@
+import { hasDevice, standalone } from '../../device';
 import { AnimatePresence } from 'motion/react';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
@@ -44,7 +45,6 @@ import { runemarkHint } from '../../warcry/runemarks';
 import { AddRow, ArmyBlock, ControlRow, CostBadge, EditorHeader, GroupHeading, HeaderStat, RuleCard, RulesPanel, SearchField, SectionTitle, StatTiles, UnitRowCard, type BuilderIssue, ListItemMotion } from '../common/BuilderKit';
 import { wc } from '../../skirmish/wcTerms';
 
-const standalone = typeof location !== 'undefined' && location.pathname.startsWith('/offline/');
 const ALLIANCE: Record<string, string> = { chaos: wc('Chaos'), death: wc('Death'), destruction: wc('Destruction'), order: wc('Order') };
 const COST: Record<string, string> = { double: wc('Double'), triple: wc('Triple'), quad: wc('Quad'), reaction: wc('Reaction'), passive: wc('Passive'), battletrait: wc('Battle trait') };
 const COST_TONE: Record<string, 'muted' | 'accent' | 'warn' | 'danger'> = { double: 'muted', triple: 'accent', quad: 'danger', reaction: 'warn', passive: 'muted', battletrait: 'muted' };
@@ -546,7 +546,7 @@ function FighterSheet({
               })}
             </div>
           )}
-          {!standalone && <UnitPhotoBlock photoKey={photoKey('warcry', f.id)} name={x.name || f.name} readOnly={readOnly} />}
+          {(!standalone || hasDevice()) && <UnitPhotoBlock photoKey={photoKey('warcry', f.id)} name={x.name || f.name} readOnly={readOnly} />}
         </>
       )}
     </UnitPanel>

@@ -38,6 +38,7 @@ export function OnlineStart({ game, onCreate, busy }: { game: OnlineLike; onCrea
   };
   const disabled = busy || working;
   const t = useT();
+  if (location.pathname.startsWith('/offline/')) return <p className="text-sm text-fg-3">{t('Игра на двух телефонах доступна в Telegram при подключении к сети.', 'Play on two phones in Telegram with an internet connection.')}</p>;
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
       <p className="font-display text-xl font-semibold uppercase">{t('На двух телефонах', 'On two phones')}</p>

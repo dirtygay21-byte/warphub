@@ -1,3 +1,4 @@
+import { deviceStorage } from '../device';
 import { isCalgar, withRosterRole } from '../engine/attachments';
 import { useMemo, useState } from 'react';
 import { bandFor, battlelineGrants, chapterGrant, copyKey, copyLimit, isBattleline, type ComputedRoster, type DataLookup } from '../engine/compute';
@@ -21,7 +22,7 @@ import { allyNoteEn } from './unitTextRu';
 const PREFS = 'warphub:roster-40k-picker';
 function readPrefs(): { sort: PickerSort; fits: boolean } {
   try {
-    const v = JSON.parse(localStorage.getItem(PREFS) ?? 'null') as { sort?: string; fits?: boolean } | null;
+    const v = JSON.parse(deviceStorage().getItem(PREFS) ?? 'null') as { sort?: string; fits?: boolean } | null;
     const sort = PICKER_SORTS.some((x) => x.key === v?.sort) ? (v!.sort as PickerSort) : 'type';
     return { sort, fits: v?.fits === true };
   } catch {
@@ -30,7 +31,7 @@ function readPrefs(): { sort: PickerSort; fits: boolean } {
 }
 function savePrefs(p: { sort: PickerSort; fits: boolean }) {
   try {
-    localStorage.setItem(PREFS, JSON.stringify(p));
+    deviceStorage().setItem(PREFS, JSON.stringify(p));
   } catch {
     /* хранилище недоступно — настройка не запоминается */
   }

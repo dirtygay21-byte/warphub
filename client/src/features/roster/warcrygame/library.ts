@@ -1,3 +1,4 @@
+import { deviceStorage } from '../device';
 import type { Seat, WcEvent, WcState } from './index';
 
 export type WcSavedSummary = { names: Record<Seat, string>; battleplan: string; stage: WcState['stage']; round: number; score: Record<Seat, number> };
@@ -17,7 +18,7 @@ const localKey = (id: string) => `warphub.warcry.game.local.${id}`;
 const sort = (list: WcSavedEntry[]) => [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 const read = (): WcSavedEntry[] => {
   try {
-    const value = JSON.parse(localStorage.getItem(INDEX) ?? '[]') as unknown;
+    const value = JSON.parse(deviceStorage().getItem(INDEX) ?? '[]') as unknown;
     return Array.isArray(value) ? value.filter((entry): entry is WcSavedEntry => !!entry && typeof entry.key === 'string' && (entry.kind === 'local' || entry.kind === 'online')) : [];
   } catch {
     return [];
@@ -28,9 +29,9 @@ const write = (list: WcSavedEntry[]) => {
   while (out.length > 20) {
     const finished = out.findLastIndex((entry) => entry.summary.stage === 'finished');
     const drop = out.splice(finished >= 0 ? finished : out.length - 1, 1)[0]!;
-    if (drop.kind === 'local') localStorage.removeItem(localKey(drop.key.slice(6)));
+    if (drop.kind === 'local') deviceStorage().removeItem(localKey(drop.key.slice(6)));
   }
-  localStorage.setItem(INDEX, JSON.stringify(out));
+  deviceStorage().setItem(INDEX, JSON.stringify(out));
 };
 const upsert = (entry: WcSavedEntry) => {
   const previous = read().find((item) => item.key === entry.key);
@@ -45,13 +46,13 @@ const summary = (state: WcState): WcSavedSummary => ({
 });
 
 export function readWarcryLibrary(): WcSavedEntry[] {
-  const legacy = localStorage.getItem(LEGACY);
+  const legacy = deviceStorage().getItem(LEGACY);
   if (legacy) {
     try {
       const events = JSON.parse(legacy) as WcEvent[];
       if (events.length) {
         saveWarcryLocal(events, null);
-        localStorage.removeItem(LEGACY);
+        deviceStorage().removeItem(LEGACY);
       }
     } catch {
       /* повреждённое старое сохранение остаётся на месте */
@@ -63,7 +64,7 @@ export function readWarcryLibrary(): WcSavedEntry[] {
 export function saveWarcryLocal(events: WcEvent[], state: WcState | null): void {
   const first = events[0];
   if (!first) return;
-  localStorage.setItem(localKey(first.id), JSON.stringify(events));
+  deviceStorage().setItem(localKey(first.id), JSON.stringify(events));
   upsert({
     key: `local:${first.id}`,
     kind: 'local',
@@ -79,7 +80,7 @@ export function rememberWarcryOnline(link: WcOnlineLink, state: WcState): void {
 
 export function readWarcryLocal(key: string): WcEvent[] {
   try {
-    const raw = localStorage.getItem(`warphub.warcry.game.local.${key.replace(/^local:/, '')}`);
+    const raw = deviceStorage().getItem(`warphub.warcry.game.local.${key.replace(/^local:/, '')}`);
     if (!raw) return [];
     const value = JSON.parse(raw) as unknown;
     return Array.isArray(value) ? value as WcEvent[] : [];
@@ -89,6 +90,6 @@ export function readWarcryLocal(key: string): WcEvent[] {
 }
 
 export function removeWarcrySaved(key: string): void {
-  if (key.startsWith('local:')) localStorage.removeItem(localKey(key.slice(6)));
+  if (key.startsWith('local:')) deviceStorage().removeItem(localKey(key.slice(6)));
   write(read().filter((entry) => entry.key !== key));
 }

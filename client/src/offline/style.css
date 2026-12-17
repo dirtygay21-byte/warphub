@@ -100,3 +100,16 @@
   padding-block: 6px;
   color: #f8f8f5;
 }
+
+.wb-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 14px;
+  color:#c7c7be;
+  font-size:12px;
+  border-bottom:1px solid #333;
+}
+.wb-toolbar button { min-height:32px }
+.wb-toolbar span:nth-child(2) {text-align:center;font-size:11px}

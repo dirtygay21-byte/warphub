@@ -28,7 +28,7 @@ const gzCache = new Map<string, { mtime: number; body: Uint8Array }>();
  * или 'ru-<код фракции>' — русские тексты фракции (папка roster-data/ru).
  * Age of Sigmar: name — 'index', 'battlepack' или код фракции (папка roster-data/aos).
  */
-export function readRosterData(name: string, system: '40k' | 'aos' | 'kt' | 'warcry' = '40k'): { body: Uint8Array; gzip: boolean } | null {
+export function rosterDataFile(name: string, system: '40k' | 'aos' | 'kt' | 'warcry' = '40k'): string | null {
   // Kill Team (W2 30.10.2026): 'index' или id команды из ktdash (AEL-BOK, IMP-TEMPAQ…) — файлы roster-data/kt/t
   if (system === 'kt' && !/^(index|game|[A-Z]{2,6}-[A-Z0-9]{2,8})$/.test(name)) return null;
   // Warcry (W4 30.10.2026): 'index', 'game' или id фракции из warcry_data (blades-of-khorne-bloodbound, chaos…) — файлы roster-data/warcry/f
@@ -40,7 +40,12 @@ export function readRosterData(name: string, system: '40k' | 'aos' | 'kt' | 'war
   // AoS: battlepack — данные General's Handbook (батлпланы, тактики) рядом с index.json
   const top = name === 'index' || ((system === 'kt' || system === 'warcry') && name === 'game') || (system === '40k' && (name === 'battlefield' || name === 'missions' || name === 'dominatus' || name === 'glossary')) || (system === 'aos' && name === 'battlepack');
   const ru = system === '40k' && name.startsWith('ru-');
-  const file = top ? path.join(dir, `${name}.json`) : ru ? path.join(dir, 'ru', `${name.slice(3)}.json`) : path.join(dir, system === 'kt' ? 't' : 'f', `${name}.json`);
+  return top ? path.join(dir, `${name}.json`) : ru ? path.join(dir, 'ru', `${name.slice(3)}.json`) : path.join(dir, system === 'kt' ? 't' : 'f', `${name}.json`);
+}
+
+export function readRosterData(name: string, system: '40k' | 'aos' | 'kt' | 'warcry' = '40k'): { body: Uint8Array; gzip: boolean } | null {
+  const file = rosterDataFile(name,system);
+  if (!file) return null;
   let stat: fs.Stats;
   try {
     stat = fs.statSync(file);

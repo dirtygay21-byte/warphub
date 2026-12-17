@@ -62,6 +62,27 @@ describe('Warcry offline', () => {
     expect(a.expires - Date.now()).toBeGreaterThan(29 * 86400000);
     expect(a.expires - Date.now()).toBeLessThanOrEqual(30 * 86400000);
     expect((await api('GET', '/roster/access', a.token)).status).toBe(401);
+    const catalog = (key: string, owner = a.owner, version?: string) =>
+      fetch(API + '/warcry-offline/catalog', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+        body: JSON.stringify({ owner, version }),
+      });
+    expect((await catalog(a.token, crypto.randomUUID())).status).toBe(401);
+    expect((await catalog(code)).status).toBe(401);
+    const response = await catalog(a.token);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const version = new Bun.CryptoHasher('sha256').update(bytes).digest('hex');
+    const files = JSON.parse(new TextDecoder().decode(Bun.gunzipSync(bytes)));
+    for (const prefix of ['', 'aos/', 'kt/']) {
+      const index = JSON.parse(files[prefix + 'index']);
+      for (const f of prefix === 'kt/' ? index.teams : index.factions) expect(JSON.parse(files[prefix + f.id])).toBeTruthy();
+    }
+    for (const key of ['ru-SM', 'battlefield', 'dominatus', 'missions', 'glossary', 'aos/battlepack', 'kt/game', 'warcry/game'])
+      expect(JSON.parse(files[key])).toBeTruthy();
+    expect((await catalog(b.token, b.owner, version)).status).toBe(204);
     const change = (name: string, parent: string | null = null) => ({
       parent,
       roster: { id: 'local-1', name, system: 'warcry', factionId: 'skaven', dataVersion: null, createdAt: 1, updatedAt: 2, fighters: [] },
@@ -78,6 +99,7 @@ describe('Warcry offline', () => {
     expect(retried.json.pack).toBeUndefined();
     expect((await api('GET', '/roster/offline/copies', other)).status).toBe(403);
     await api('POST', '/roster/offline/revoke', token, {});
+    expect((await catalog(a.token)).status).toBe(401);
     expect((await send(a.token, [])).status).toBe(401);
     expect((await send(b.token, [])).status).toBe(401);
     const renewed = (await redeem((await pair(token)).json.code)).json;

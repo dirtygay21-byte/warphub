@@ -1,9 +1,10 @@
+import { deviceStorage } from '../../device';
 import { useState } from 'react';
 
 const LS_SPELLS = 'warphub.roster.aos.spellsOpen';
 function readOpen(): boolean {
   try {
-    return localStorage.getItem(LS_SPELLS) !== '0';
+    return deviceStorage().getItem(LS_SPELLS) !== '0';
   } catch {
     return true;
   }
@@ -15,7 +16,7 @@ export function useSpellsOpen(): [boolean, () => void] {
   const toggle = () => {
     const next = !open;
     try {
-      localStorage.setItem(LS_SPELLS, next ? '1' : '0');
+      deviceStorage().setItem(LS_SPELLS, next ? '1' : '0');
     } catch {
       /* без хранилища — просто в памяти */
     }

@@ -1,3 +1,4 @@
+import { deviceStorage } from '../device';
 import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { loadAosIndex, loadIndex, loadKtIndex, loadWarcryIndex } from '../data';
@@ -66,7 +67,7 @@ const systemOf = (screen: ResumeScreen): GameSystem =>
 /** Последняя игра / Test Army (не старше 14 дней). */
 function readResume(): { screen: ResumeScreen; rosterId: string | null; system: GameSystem } | null {
   try {
-    const v = JSON.parse(localStorage.getItem(RESUME_KEY) ?? 'null') as { screen?: string; rosterId?: string | null; at?: number } | null;
+    const v = JSON.parse(deviceStorage().getItem(RESUME_KEY) ?? 'null') as { screen?: string; rosterId?: string | null; at?: number } | null;
     if (!v?.screen || !RESUMABLE.includes(v.screen as ResumeScreen) || !v.at || Date.now() - v.at > 14 * 864e5) return null;
     const screen = v.screen as ResumeScreen;
     return { screen, rosterId: v.rosterId ?? null, system: systemOf(screen) };
@@ -96,7 +97,7 @@ type Route =
 const SYSTEM_KEY = 'warphub.roster.system';
 const readSystem = (): GameSystem => {
   try {
-    const v = localStorage.getItem(SYSTEM_KEY);
+    const v = deviceStorage().getItem(SYSTEM_KEY);
     return v === 'aos' || v === 'kt' || v === 'warcry' ? v : '40k';
   } catch {
     return '40k';
@@ -110,6 +111,7 @@ function usePersist<T>(saveLocalFn: (l: T[]) => void, saveCloudFn: (l: T[]) => v
   const persist = useCallback(
     (list: T[]) => {
       saveLocalFn(list);
+      if (location.pathname.startsWith('/offline/')) return;
       pending.current = list;
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
@@ -157,7 +159,7 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
     if (!RESUMABLE.includes(route.screen as ResumeScreen)) return;
     const r = route as { screen: ResumeScreen; rosterId?: string };
     try {
-      localStorage.setItem(RESUME_KEY, JSON.stringify({ screen: r.screen, rosterId: r.rosterId ?? null, system: systemOf(r.screen), at: Date.now() }));
+      deviceStorage().setItem(RESUME_KEY, JSON.stringify({ screen: r.screen, rosterId: r.rosterId ?? null, system: systemOf(r.screen), at: Date.now() }));
     } catch {
       /* приватный режим */
     }
@@ -167,7 +169,7 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
     setError(null);
     setSystemState(s);
     try {
-      localStorage.setItem(SYSTEM_KEY, s);
+      deviceStorage().setItem(SYSTEM_KEY, s);
     } catch {
       /* приватный режим */
     }
@@ -284,6 +286,13 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
       [...rosters, ...aosRosters, ...ktRosters, ...wcRosters].find((r) => r.id === resume.rosterId)?.name;
     return (
       <Home
+        addLists={(group) => {
+          if (group.rosters.length) update((list) => [...group.rosters, ...list]);
+          if (group.aosRosters.length) updateAos((list) => [...group.aosRosters, ...list]);
+          if (group.ktRosters.length) updateKt((list) => [...group.ktRosters, ...list]);
+          if (group.wcRosters.length) updateWc((list) => [...group.wcRosters, ...list]);
+        }}
+        importCopy={(item) => updateWc((list) => [item, ...list])}
         resume={
           resume
             ? {

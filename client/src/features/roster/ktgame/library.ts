@@ -1,3 +1,4 @@
+import { deviceStorage } from '../device';
 import { totalKtVp, type KtEvent, type KtState, type Seat } from './index';
 
 export type KtSavedSummary = { names: Record<Seat, string>; mission: string; stage: KtState['stage']; round: number; score: Record<Seat, number> };
@@ -17,7 +18,7 @@ const localKey = (id: string) => `warphub.kt.game.local.${id}`;
 const sort = (list: KtSavedEntry[]) => [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 const read = (): KtSavedEntry[] => {
   try {
-    const value = JSON.parse(localStorage.getItem(INDEX) ?? '[]') as unknown;
+    const value = JSON.parse(deviceStorage().getItem(INDEX) ?? '[]') as unknown;
     return Array.isArray(value) ? value.filter((entry): entry is KtSavedEntry => !!entry && typeof entry.key === 'string' && (entry.kind === 'local' || entry.kind === 'online')) : [];
   } catch {
     return [];
@@ -28,9 +29,9 @@ const write = (list: KtSavedEntry[]) => {
   while (out.length > 20) {
     const finished = out.findLastIndex((entry) => entry.summary.stage === 'finished');
     const drop = out.splice(finished >= 0 ? finished : out.length - 1, 1)[0]!;
-    if (drop.kind === 'local') localStorage.removeItem(localKey(drop.key.slice(6)));
+    if (drop.kind === 'local') deviceStorage().removeItem(localKey(drop.key.slice(6)));
   }
-  localStorage.setItem(INDEX, JSON.stringify(out));
+  deviceStorage().setItem(INDEX, JSON.stringify(out));
 };
 const upsert = (entry: KtSavedEntry) => {
   const previous = read().find((item) => item.key === entry.key);
@@ -45,13 +46,13 @@ const summary = (state: KtState): KtSavedSummary => ({
 });
 
 export function readKtLibrary(): KtSavedEntry[] {
-  const legacy = localStorage.getItem(LEGACY);
+  const legacy = deviceStorage().getItem(LEGACY);
   if (legacy) {
     try {
       const events = JSON.parse(legacy) as KtEvent[];
       if (events.length) {
         saveKtLocal(events, null);
-        localStorage.removeItem(LEGACY);
+        deviceStorage().removeItem(LEGACY);
       }
     } catch {
       /* старое повреждённое сохранение остаётся на месте */
@@ -63,7 +64,7 @@ export function readKtLibrary(): KtSavedEntry[] {
 export function saveKtLocal(events: KtEvent[], state: KtState | null): void {
   const first = events[0];
   if (!first) return;
-  localStorage.setItem(localKey(first.id), JSON.stringify(events));
+  deviceStorage().setItem(localKey(first.id), JSON.stringify(events));
   upsert({
     key: `local:${first.id}`,
     kind: 'local',
@@ -79,7 +80,7 @@ export function rememberKtOnline(link: KtOnlineLink, state: KtState): void {
 
 export function readKtLocal(key: string): KtEvent[] {
   try {
-    const raw = localStorage.getItem(`warphub.kt.game.local.${key.replace(/^local:/, '')}`);
+    const raw = deviceStorage().getItem(`warphub.kt.game.local.${key.replace(/^local:/, '')}`);
     if (!raw) return [];
     const value = JSON.parse(raw) as unknown;
     return Array.isArray(value) ? value as KtEvent[] : [];
@@ -89,6 +90,6 @@ export function readKtLocal(key: string): KtEvent[] {
 }
 
 export function removeKtSaved(key: string): void {
-  if (key.startsWith('local:')) localStorage.removeItem(localKey(key.slice(6)));
+  if (key.startsWith('local:')) deviceStorage().removeItem(localKey(key.slice(6)));
   write(read().filter((entry) => entry.key !== key));
 }

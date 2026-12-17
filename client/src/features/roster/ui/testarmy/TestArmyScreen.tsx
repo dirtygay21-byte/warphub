@@ -1,3 +1,4 @@
+import { deviceStorage } from '../../device';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadBattlefield, loadFaction, type BattlefieldData } from '../../data';
@@ -21,14 +22,14 @@ const LETTERS = ['A', 'B', 'C'];
 const saveKey = (rosterId: string) => `warphub.testarmy.v1${tg?.initDataUnsafe.user?.id ? `.${tg.initDataUnsafe.user.id}` : ''}.${rosterId}`;
 const readSave = (rosterId: string): TASave | null => {
   try {
-    return parseSave(localStorage.getItem(saveKey(rosterId)));
+    return parseSave(deviceStorage().getItem(saveKey(rosterId)));
   } catch {
     return null;
   }
 };
 const writeSave = (s: TASave) => {
   try {
-    localStorage.setItem(saveKey(s.rosterId), JSON.stringify(s));
+    deviceStorage().setItem(saveKey(s.rosterId), JSON.stringify(s));
   } catch {
     /* хранилище недоступно — расстановка живёт до закрытия экрана */
   }
@@ -71,7 +72,7 @@ const view40k = (a: BoardArmy): BoardArmyView => ({
 
 const dropSave = (rosterId: string) => {
   try {
-    localStorage.removeItem(saveKey(rosterId));
+    deviceStorage().removeItem(saveKey(rosterId));
   } catch {
     /* хранилище недоступно */
   }
