@@ -1,3 +1,4 @@
+import { androidShell } from '../../../offline/android';
 import { deviceStorage } from '../device';
 import { LoadingScreen } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -245,12 +246,23 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
 
   // кнопка «Назад» Telegram: из ростера — к списку, из правил/поля — туда, откуда пришли, со списка — в WarpHub
   useEffect(() => {
-    if (!tg) return;
+    if (!tg && !androidShell) return;
     const nav = route.screen === 'home' ? onExit : route.screen === 'list' ? goHome : route.screen === 'editor' || route.screen === 'aos-editor' || route.screen === 'kt-editor' || route.screen === 'wc-editor' ? goList : goBack;
     // сначала закрывается открытая шторка, и только потом — экран
     const handler = () => {
       if (!closeTopOverlay()) nav();
     };
+    if (androidShell) {
+      const back = (event: Event) => {
+        if (closeTopOverlay()) { event.preventDefault(); return; }
+        if (route.screen === 'home') return;
+        event.preventDefault();
+        nav();
+      };
+      window.addEventListener('warp-back', back);
+      return () => window.removeEventListener('warp-back', back);
+    }
+    if (!tg) return;
     tg.BackButton.show();
     tg.BackButton.onClick(handler);
     return () => {

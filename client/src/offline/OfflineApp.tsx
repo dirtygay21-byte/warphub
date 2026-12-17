@@ -1,9 +1,12 @@
+import { BuilderTitle } from '../features/roster/ui/BuilderTitle';
+import { Button } from '../features/roster/ui/kit';
+import { androidShell } from './android';
 import { encodeRoster } from '../features/roster/engine/roster';
 import { encodeAosRoster } from '../features/roster/aos/roster';
 import { encodeKtRoster } from '../features/roster/kt/roster';
 import { useRosterLang } from '../features/roster/ui/common/useRosterLang';
 import { useDiceMode } from '../features/roster/ui/common/useDiceMode';
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { RosterBuilder } from '../features/roster/ui/App';
 import { TutorialRound, TutorialViewer, TutorialHub } from '../components/tutorial/TutorialPages';
 import { startDevice, closeDevice } from '../features/roster/device';
@@ -18,6 +21,7 @@ import { encodeWarcryRoster, newWarcryRoster, warcryPoints, type WarcryRoster } 
 import { Denied, readBox, request, unlock, type Vault } from './vault';
 
 async function ready() {
+  if (androidShell) return;
   await navigator.serviceWorker.register('/offline/sw.js', { scope: '/offline/', updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
   if (!registration.active) throw new Error('Установка прервана');
@@ -35,6 +39,18 @@ const noop = () => {};
 
 function BuilderRoutes({ exit }: { exit: () => void }) {
   const route = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!androidShell || !route.pathname.startsWith('/learn')) return;
+    const back = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (route.key !== 'default') navigate(-1);
+      else navigate('/', { replace: true });
+    };
+    window.addEventListener('warp-back', back, true);
+    return () => window.removeEventListener('warp-back', back, true);
+  }, [route, navigate]);
   return (
     <>
       <div hidden={route.pathname.startsWith('/learn')}>
@@ -127,6 +143,24 @@ export function OfflineApp() {
     useDiceMode.setState({ mode: value.local?.['warphub:dice-mode'] === 'manual' ? 'manual' : 'app' });
     setFull(true);
   }
+  useEffect(() => {
+    if (!androidShell || full || !state) return;
+    const back = (e: Event) => {
+      if (busy || status === wait) {
+        e.preventDefault();
+        return;
+      }
+      if (active >= 0) {
+        e.preventDefault();
+        setActive(-1);
+      } else if (state.catalog && state.expires > Date.now()) {
+        e.preventDefault();
+        openFull(state);
+      }
+    };
+    window.addEventListener('warp-back', back);
+    return () => window.removeEventListener('warp-back', back);
+  });
   function leaveFull() {
     closeDevice();
     clearDeviceData();
@@ -282,16 +316,10 @@ export function OfflineApp() {
   );
   if (full && state && !expired)
     return (
-      <main className="wb-app">
-        <div className="wb-toolbar">
-          <button className="text-accent font-semibold" onClick={leaveFull}>
-            Устройство
-          </button>
-          <span role="status" className={status === fail ? 'text-red-300' : ''}>
-            {status}
-          </span>
-          <span>{online ? 'В сети' : 'Без сети'}</span>
-        </div>
+      <main className="roster-root min-h-dvh bg-app-bg text-white">
+        <span role="status" className={status === fail ? 'block p-4 text-red-300' : 'sr-only'}>
+          {status}
+        </span>
         {status === fail && (
           <div className="wb-box">
             {backup}
@@ -307,10 +335,10 @@ export function OfflineApp() {
     );
   return (
     <main className="wb-app">
-      <div className="wb-head">
-        <span>WARPBUILDER / УСТРОЙСТВО</span>
-        <span>{online ? 'В сети' : 'Без сети'}</span>
-      </div>
+      <header className="mx-auto flex max-w-lg items-end gap-3 px-4 pt-5 pb-5">
+        <BuilderTitle subtitle={state ? 'Устройство' : 'Без сети'} />
+        <span className="rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">{online ? 'В сети' : 'Без сети'}</span>
+      </header>
       {state && (
         <div className="wb-state" role="status">
           <span>
@@ -334,7 +362,10 @@ export function OfflineApp() {
         </div>
       )}
       {busy && !state && !exists && (
-        <p className="wb-note">Сохраняю интерфейс, карты и правила. Не закрывайте приложение до окончания загрузки.</p>
+        <p className="wb-note">
+          {androidShell ? 'Проверяю доступ и загружаю правила…' : 'Сохраняю интерфейс, карты и правила.'} Не закрывайте приложение до
+          окончания загрузки.
+        </p>
       )}
       {!state ? (
         <form
@@ -344,23 +375,16 @@ export function OfflineApp() {
             void enter();
           }}
         >
-          <img src="/offline/icon-192.png" width="66" height="66" alt="" />
-          <h1>{exists ? 'Открыть WarpBuilder' : 'WarpBuilder без сети'}</h1>
+          <h2 className="font-display text-xl font-bold uppercase">{exists ? 'Вход' : 'Подключить устройство'}</h2>
           {!exists && (
             <>
               <p>
-                В Safari или Chrome добавьте WarpBuilder на главный экран. Откройте его по значку и введите код из раздела «WarpBuilder без
-                сети» в Telegram.
-              </p>
-              <p>
-                40K, Age of Sigmar, Kill Team и Warcry. Для первой загрузки с картами выделите около 60 МБ и подключитесь к Wi-Fi. Доступ
-                действует 30 дней после проверки. Для продления нужен интернет.
+                {androidShell
+                  ? 'В Telegram откройте WarpBuilder → «Код для приложения» → «Получить код на 10 минут».'
+                  : 'Добавьте страницу на главный экран. Откройте её по значку и получите код в разделе «WarpBuilder без сети» в Telegram.'}
               </p>
               {pairing}
-              <p>
-                Придумайте пароль от локальной копии. Он остаётся на этом устройстве. Восстановить несинхронизированные правки без пароля
-                нельзя.
-              </p>
+              <p>Придумайте пароль для этого устройства. Без него восстановить локальные правки нельзя.</p>
             </>
           )}
           <input
@@ -372,9 +396,10 @@ export function OfflineApp() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button className="wb-btn primary" disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}>
+          <Button type="submit" variant="primary" className="min-h-12" disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}>
             {busy ? 'Загружаю…' : exists ? 'Открыть' : 'Загрузить WarpBuilder'}
-          </button>
+          </Button>
+          {!exists && <p>Для загрузки правил всех четырёх игр нужен интернет. После проверки доступ действует 30 дней.</p>}
         </form>
       ) : current && !expired ? (
         <WarcryEditor
@@ -448,7 +473,11 @@ export function OfflineApp() {
                   Открыть WarpBuilder
                 </button>
               )}
-              <button className="wb-btn" disabled={!online || busy || status !== saved} onClick={() => sync(state)}>
+              <button
+                className="wb-btn"
+                disabled={!online || busy || status !== saved}
+                onClick={() => sync(state, '', androidShell && !state.catalog)}
+              >
                 {busy ? 'Сверяю версии…' : state.catalog ? 'Обновить правила и синхронизировать Warcry' : 'Скачать все системы'}
               </button>
               <p>

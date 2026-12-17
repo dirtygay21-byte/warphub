@@ -8,7 +8,8 @@ const { chromium } = require('node:module').createRequire(require('node:path').j
   http = require('node:http'),
   path = require('node:path'),
   zlib = require('node:zlib');
-const root = path.resolve(__dirname, '../../client/dist');
+const android = !!process.env.WB_APK_WWW;
+const root = process.env.WB_APK_WWW || path.resolve(__dirname, '../../client/dist');
 const types = {
   '.html': 'text/html',
   '.js': 'application/javascript',
@@ -51,7 +52,7 @@ const server = http.createServer((req, res) => {
 });
 async function test() {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const url = 'http://127.0.0.1:' + server.address().port + '/offline/index.html';
+  const url = 'http://127.0.0.1:' + server.address().port + (android ? '/offline/android.html' : '/offline/index.html');
   const profile = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'wb-app-'));
   const launch = () =>
     chromium.launchPersistentContext(profile, {
@@ -67,6 +68,20 @@ async function test() {
   async function open(offline, first = false) {
     await ctx.setOffline(offline);
     page = await ctx.newPage();
+    if (android) {
+      await page.route('**/*', async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        if (u.origin !== new URL(url).origin) return route.abort();
+        if (!offline && req.method() === 'POST' && /^\/api\/warcry-offline\/(redeem|sync|catalog)$/.test(u.pathname)) return route.continue();
+        const file = path.resolve(root, '.' + u.pathname);
+        if (!file.startsWith(root + '/') || !fs.existsSync(file)) return route.abort();
+        return route.fulfill({
+          path: file, contentType: types[path.extname(file)],
+          headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'" }
+        });
+      });
+    }
     page.setDefaultTimeout(14000);
     page.on('pageerror', (e) => {
       console.log('err', e.message);
@@ -78,25 +93,37 @@ async function test() {
     await page.goto(url, { timeout: 9500 });
     if (first) {
       await page.getByLabel('Код Telegram').fill('a'.repeat(32));
-      await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 20000 });
+      if (!android) await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 20000 });
     }
     await page.getByLabel('Пароль').fill('testing000');
     await go(first ? 'Загрузить WarpBuilder' : 'Открыть');
     await page.getByText('Age of Sigmar', { exact: true }).first().waitFor({ timeout: 30000 });
     await page.getByText('Сохранено на устройстве', { exact: true }).first().waitFor();
+    const theme = await page.evaluate(async () => {
+      const title = document.querySelector('h1');
+      const loaded = await Promise.all(['Oswald Variable', 'Inter Tight Variable'].map(async name =>
+        (await document.fonts.load('700 18px "' + name + '"', 'WarpРостер')).length));
+      return [getComputedStyle(title.querySelector('span')).color, getComputedStyle(title).fontFamily,
+        getComputedStyle(document.body).fontFamily, ...loaded];
+    });
+    assert.equal(theme[0], 'rgb(108, 240, 230)');
+    assert.match(theme[1], /Oswald Variable/);
+    assert.match(theme[2], /Inter Tight Variable/);
+    assert(theme[3] >= 2 && theme[4] >= 2);
     assert((await page.evaluate(() => document.documentElement.scrollWidth)) <= 375);
   }
   try {
     await open(false, true);
     partial = true;
-    await go('Устройство');
+    await page.getByRole('button', { name: 'К настройкам устройства' }).click();
     await go('Обновить правила и синхронизировать Warcry');
     await page
       .getByText(/Не удалось обновить справочники/)
       .first()
       .waitFor();
     console.log('Truncated catalog refused', received);
-    const keys = await page.evaluate(async () => {
+    if (android) assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0);
+    const keys = android ? fs.readdirSync(root, {recursive:true}).filter(s => fs.statSync(path.join(root,s)).isFile()).map(s => '/' + s) : await page.evaluate(async () => {
       const c = await caches.open((await caches.keys()).find((k) => k.startsWith('warpbuilder-shell')));
       return (await c.keys()).map((k) => new URL(k.url).pathname);
     });

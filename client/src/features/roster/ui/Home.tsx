@@ -1,3 +1,4 @@
+import { BuilderTitle } from './BuilderTitle';
 import { Transfer, type Lists } from './Transfer';
 import type { AosIndex, AosRoster } from '../aos/types';
 import type { Roster } from '../engine/types';
@@ -66,10 +67,7 @@ export function Home({
     <div className="ds-enter mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-5 text-fg lg:max-w-4xl lg:pt-8">
       <header className="mb-5 flex items-end gap-3">
         <IconButton icon="back" label={location.pathname.startsWith('/offline/') ? 'К настройкам устройства' : 'Назад в WarpHub'} onClick={onExit} className="mb-0.5" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg-3">Ростеры и игры</p>
-          <h1 className="font-display mt-1 text-[32px] font-bold uppercase leading-none">Warp<span className="text-accent">Builder</span></h1>
-        </div>
+        <BuilderTitle />
       </header>
       {!location.pathname.startsWith('/offline/') && <OfflineBridge rosters={wcRosters} onCreate={importCopy} />}
       <Transfer lists={{ rosters, aosRosters, ktRosters, wcRosters }} add={addLists} />
