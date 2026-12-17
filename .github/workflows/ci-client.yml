@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - "client/**"
+      - "android/**"
       - ".github/workflows/ci-client.yml"
   workflow_dispatch:
 
@@ -61,3 +62,7 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: client
         run: bun run build
+      - name: Build and verify Android APK with a temporary key
+        run: |
+          bash android/ensure-sdk.sh
+          bash android/build.sh preview

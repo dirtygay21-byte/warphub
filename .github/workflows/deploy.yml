@@ -95,13 +95,14 @@ jobs:
           bun run lint
           bun run build
           rm -f .env
+      - name: Check Android SDK for WarpBuilder
+        if: ${{ contains(inputs.parts, 'client') && github.ref == 'refs/heads/main' && inputs.ref == 'main' && env.VITE_ANDROID_APK_URL != '' }}
+        run: bash android/ensure-sdk.sh
       - name: Sign and verify WarpBuilder for Android
         if: ${{ contains(inputs.parts, 'client') && github.ref == 'refs/heads/main' && inputs.ref == 'main' && env.VITE_ANDROID_APK_URL != '' }}
         env:
           WB_ANDROID_SIGNING: ${{ secrets.WB_ANDROID_SIGNING }}
-        run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' >/dev/null
-          bash android/package-release.sh
+        run: bash android/package-release.sh
       - name: Package
         env:
           PARTS: ${{ inputs.parts }}
