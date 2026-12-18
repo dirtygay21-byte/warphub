@@ -2,13 +2,13 @@ import { decodeCatalog, type Catalog } from './catalog';
 import type { WarcryFaction, WarcryIndex } from '../features/roster/warcry/types';
 import type { WarcryRoster } from '../features/roster/warcry/roster';
 
-export type Item = { roster: WarcryRoster; version: string | null; dirty?: boolean };
+type Item = { roster: WarcryRoster; version: string | null; dirty?: boolean };
 export type Vault = {
   token: string;
   owner: string;
   expires: number;
   pack: { index: WarcryIndex; factions: WarcryFaction[] };
-  items: Item[];
+  items?: Item[]; // Legacy encrypted snapshots only.
   catalog?: Catalog;
   local?: Record<string, string>;
 };
@@ -76,6 +76,7 @@ export async function unlock(password: string, existing?: Box) {
   );
   const value: Vault | undefined =
     existing && JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: existing.iv }, key, existing.data)));
+  if (value) migrateCopies(value);
   let storedVersion: string | undefined;
   if (value && existing) {
     const db = await database();
@@ -196,22 +197,6 @@ export async function unlock(password: string, existing?: Box) {
 
 export class Denied extends Error {}
 export async function request(code: string, state?: Vault): Promise<Vault> {
-  const changes = state?.items
-    .filter((i) => i.dirty)
-    .map(({ roster, version }) => {
-      const copy = { ...roster };
-      delete copy.summary;
-      return { parent: version, roster: copy };
-    });
-  if (changes && changes.length > 100 && !code && state) {
-    // Send in bounded batches. On interruption earlier requests replay by version hash.
-    const dirty = state.items.filter((i) => i.dirty);
-    let last: Vault = state;
-    for (let i = 0; i < dirty.length; i += 100) {
-      last = await request('', { ...last, items: dirty.slice(i, i + 100) });
-    }
-    return last;
-  }
   const pairing = !!code;
   const result = await fetch((import.meta.env.VITE_BACKEND_API_URL || '/api') + '/warcry-offline/' + (pairing ? 'redeem' : 'sync'), {
     method: 'POST',
@@ -219,7 +204,7 @@ export async function request(code: string, state?: Vault): Promise<Vault> {
     credentials: 'omit',
     redirect: 'error',
     headers: { 'Content-Type': 'application/json', ...(!pairing ? { Authorization: 'Bearer ' + state!.token } : {}) },
-    body: JSON.stringify(pairing ? { code } : { owner: state!.owner, version: state!.pack.index.source.commit, changes }),
+    body: JSON.stringify(pairing ? { code } : { owner: state!.owner, version: state!.pack.index.source.commit, changes: [] }),
     signal: AbortSignal.timeout(18000),
   });
   if ([401, 403].includes(result.status)) throw new Denied('Проверьте доступ в Telegram и получите новый код.');
@@ -236,6 +221,34 @@ export async function request(code: string, state?: Vault): Promise<Vault> {
     !Number.isFinite(reply.expires)
   )
     throw new Error('Пакет неполный');
-  if (pairing && state) return request('', { ...state, token: reply.token });
-  return { ...reply, pack, token: reply.token ?? state?.token, local: state?.local, catalog: state?.catalog } as Vault;
+  const next = {
+    owner: reply.owner,
+    expires: reply.expires,
+    pack,
+    token: reply.token ?? state?.token,
+    local: state?.local,
+    catalog: state?.catalog,
+    items: state ? undefined : reply.items,
+  } as Vault;
+  migrateCopies(next);
+  return next;
+}
+
+// Import v1 device snapshots once. Refreshing access must never overwrite local edits
+// or restore deleted rosters. Keep the editor IDs used for concurrent revisions.
+function migrateCopies(value: Vault) {
+  if (!value.items) return;
+  const local = (value.local ??= {});
+  const key = 'warphub.warcry-rosters.v1';
+  const list: WarcryRoster[] = JSON.parse(local[key] ?? '[]');
+  const ids = new Set(list.map((r) => r.id));
+  for (const { roster, version } of value.items) {
+    let id = roster.id;
+    if (ids.has(id)) id += '~' + version;
+    while (ids.has(id)) id += '~';
+    ids.add(id);
+    list.push({ ...roster, id });
+  }
+  local[key] = JSON.stringify(list);
+  delete value.items;
 }

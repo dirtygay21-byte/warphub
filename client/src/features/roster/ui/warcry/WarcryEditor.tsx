@@ -54,7 +54,7 @@ const COST_ORDER = ['reaction', 'double', 'triple', 'quad', 'passive', 'battletr
  * Редактор варбанды Warcry (W5; вид 07.11.2026 — из тех же блоков, что AoS и 40K): шапка с очками и лимитами, блок варбанды,
  * панель правил, группы Dagger / Shield / Hammer разделами (как полки AoS) — карточки бойцов как у юнитов AoS.
  */
-export function WarcryEditor({ localData, roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { localData?: Map<string, WarcryFaction>; roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
+export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
   const [data, setData] = useState<Map<string, WarcryFaction>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -64,11 +64,11 @@ export function WarcryEditor({ localData, roster, index, onBack, onStartGame, on
   const need = useMemo(() => [...new Set([...neededFactions(roster), ...(generic ? [generic] : [])])], [roster, generic]);
   const load = useCallback(
     (id: string) =>
-      (localData ? (localData.has(id) ? Promise.resolve(localData.get(id)!) : Promise.reject(new Error('Фракция отсутствует в пакете'))) : loadWarcryFaction(id)).then(
+      loadWarcryFaction(id).then(
         (f) => setData((m) => (m.has(id) ? m : new Map(m).set(id, f))),
         (e) => setError(String(e?.message ?? e)),
       ),
-    [localData],
+    [],
   );
   useEffect(() => {
     for (const id of need) if (!data.has(id)) void load(id);
@@ -235,7 +235,7 @@ export function WarcryEditor({ localData, roster, index, onBack, onStartGame, on
               <Icon name="spark" className="size-4" /> Распределить по группам
             </Button>
           )}
-          {!localData && <PhotoStrip />}
+          <PhotoStrip />
 
           {sections.map((sec) =>
             !sec.list.length && (sec.group === null || !n) ? null : (
@@ -311,38 +311,30 @@ export function WarcryEditor({ localData, roster, index, onBack, onStartGame, on
         <ExportSheet open={exporting} onClose={() => setExporting(false)} roster={roster} data={data} points={points} />
         <Sheet open={menu} onClose={() => setMenu(false)} title="Варбанда">
           <div className="space-y-2 pb-2">
-            {!localData && (
-              <>
-                <Button className="w-full justify-start" onClick={() => (setMenu(false), onStartGame())}>
-                  <Icon name="spark" /> Начать игру с этой варбандой
+            <Button className="w-full justify-start" onClick={() => (setMenu(false), onStartGame())}>
+              <Icon name="spark" /> Начать игру с этой варбандой
+            </Button>
+            <Button className="w-full justify-start" onClick={() => (setMenu(false), onTestArmy())}>
+              <Icon name="map" /> Test Army: расставить бойцов
                 </Button>
-                <Button className="w-full justify-start" onClick={() => (setMenu(false), onTestArmy())}>
-                  <Icon name="map" /> Test Army: расставить бойцов
-                </Button>
-              </>
-            )}
             <Button
               className="w-full justify-start"
               onClick={() => (setMenu(false), onDuplicate({ ...roster, id: uid(), name: `${roster.name.slice(0, 72)} (копия)`, createdAt: Date.now(), updatedAt: Date.now() }))}
             >
               <Icon name="copy" /> Дублировать варбанду
             </Button>
-            {!localData && (
-              <>
-                <Button className="w-full justify-start" onClick={() => openExternal('https://warcrier.net/docs/rules/battleplan')}>
-                  <Icon name="book" /> Battleplan на Warcrier
-                </Button>
-                <Button
-                variant="danger"
-                className="w-full justify-start"
-                onClick={async () => {
-                  if (await confirmAsk(`Удалить варбанду «${roster.name}»?`)) onDelete();
-                }}
-              >
-                <Icon name="trash" /> Удалить варбанду
-                </Button>
-              </>
-            )}
+            <Button className="w-full justify-start" onClick={() => openExternal('https://warcrier.net/docs/rules/battleplan')}>
+              <Icon name="book" /> Battleplan на Warcrier
+            </Button>
+            <Button
+              variant="danger"
+              className="w-full justify-start"
+              onClick={async () => {
+                if (await confirmAsk(`Удалить варбанду «${roster.name}»?`)) onDelete();
+              }}
+            >
+              <Icon name="trash" /> Удалить варбанду
+            </Button>
           </div>
         </Sheet>
       </div>

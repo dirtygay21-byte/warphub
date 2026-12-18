@@ -12,12 +12,11 @@ import { TutorialRound, TutorialViewer, TutorialHub } from '../components/tutori
 import { startDevice, closeDevice } from '../features/roster/device';
 import { clearDeviceData } from '../features/roster/data';
 import { loadCatalog } from './catalog';
-import { useEffectEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import '../global.css';
 import './style.css';
-import { WarcryEditor } from '../features/roster/ui/warcry/WarcryEditor';
-import { encodeWarcryRoster, newWarcryRoster, warcryPoints, type WarcryRoster } from '../features/roster/warcry/roster';
+import { encodeWarcryRoster } from '../features/roster/warcry/roster';
 import { Denied, readBox, request, unlock, type Vault } from './vault';
 
 async function ready() {
@@ -76,14 +75,11 @@ export function OfflineApp() {
   const [installed, setInstalled] = useState<boolean>();
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [active, setActive] = useState(-1);
   const [online, setOnline] = useState(navigator.onLine);
-  const [faction, setFaction] = useState('skaven');
   const [now, setNow] = useState(Date.now);
   const key = useRef<Awaited<ReturnType<typeof unlock>> | undefined>(undefined);
   const sequence = useRef(0);
   const sending = useRef(false);
-  const pending = state?.items.filter((item) => item.dirty).length ?? 0;
   const expired = state && (now >= state.expires || state.expires - now > 30 * 86400000 + 300000);
   useEffect(() => {
     if (status !== wait && status !== fail) return;
@@ -94,8 +90,6 @@ export function OfflineApp() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [status]);
-  const data = useMemo(() => new Map(state?.pack.factions.map((f) => [f.id, f])), [state?.pack]);
-  const current = state?.items[active];
 
   useEffect(() => {
     void shell.then(setInstalled);
@@ -150,10 +144,7 @@ export function OfflineApp() {
         e.preventDefault();
         return;
       }
-      if (active >= 0) {
-        e.preventDefault();
-        setActive(-1);
-      } else if (state.catalog && state.expires > Date.now()) {
+      if (state.catalog && state.expires > Date.now()) {
         e.preventDefault();
         openFull(state);
       }
@@ -189,7 +180,7 @@ export function OfflineApp() {
         return;
       }
       await store(next);
-      setMessage('Не удалось обновить справочники. Доступна прежняя копия. Повторите загрузку при устойчивой связи.');
+      setMessage(next.catalog ? 'Не удалось обновить справочники. Доступна прежняя копия.' : 'Не удалось загрузить справочники. Проверьте соединение и повторите загрузку.');
     }
   }
 
@@ -200,36 +191,19 @@ export function OfflineApp() {
     setMessage('');
     try {
       const next = await request(pairing, source);
-      setActive(-1);
       setCode('');
       setNow(Date.now());
       await complete(next, launch);
     } catch (error) {
       if (error instanceof Denied && !pairing) {
-        setActive(-1);
         await store({ ...source, expires: 0 });
       }
-      setMessage(error instanceof Denied || pairing ? (error as Error).message : 'Связь прервалась. Повторите синхронизацию.');
+      setMessage(error instanceof Denied || pairing ? (error as Error).message : 'Связь прервалась. Повторите обновление.');
     } finally {
       sending.current = false;
       setBusy(false);
     }
   }
-
-  const flush = useEffectEvent((value: Vault) => {
-    void sync(value);
-  });
-  // Do not close a fighter panel when connectivity changes. Flush on returning to the list.
-  useEffect(() => {
-    if (full || !online || !state || expired || active !== -1 || !pending || status !== saved || busy || message) return;
-    const timer = setTimeout(() => flush(state), 150);
-    return () => clearTimeout(timer);
-  }, [full, online, active, pending, status, state, expired, busy, message]);
-  useEffect(() => {
-    const clear = () => setMessage('');
-    window.addEventListener('online', clear);
-    return () => window.removeEventListener('online', clear);
-  }, []);
 
   async function enter() {
     setBusy(true);
@@ -262,30 +236,6 @@ export function OfflineApp() {
     }
   }
 
-  function add(roster: WarcryRoster) {
-    if (!state) return;
-    setActive(state.items.length);
-    setMessage('');
-    void store({ ...state, items: [...state.items, { roster, version: null, dirty: true }] });
-  }
-
-  function update(roster: WarcryRoster) {
-    if (!state || !current || sending.current) return;
-    const items = state.items.slice();
-    if (
-      roster.updatedAt === current.roster.updatedAt &&
-      roster.fighters === current.roster.fighters &&
-      roster.name === current.roster.name
-    ) {
-      items[active] = { ...current, roster };
-      setState({ ...state, items });
-      return;
-    }
-    items[active] = { ...current, roster, dirty: true };
-    setMessage('');
-    void store({ ...state, items });
-  }
-
   const pairing = (
     <input
       className="wb-input"
@@ -296,7 +246,6 @@ export function OfflineApp() {
       onChange={(e) => setCode(e.target.value)}
     />
   );
-  const version = state?.pack.index.source.commit;
   const codes = useMemo(() => {
     if (!state || (status !== fail && !expired && full)) return [];
     const lists = state.local ?? {};
@@ -304,7 +253,7 @@ export function OfflineApp() {
       ...(JSON.parse(lists['warphub.rosters.v1'] ?? '[]') as Parameters<typeof encodeRoster>[0][]).map(encodeRoster),
       ...(JSON.parse(lists['warphub.aos-rosters.v1'] ?? '[]') as Parameters<typeof encodeAosRoster>[0][]).map(encodeAosRoster),
       ...(JSON.parse(lists['warphub.kt-rosters.v1'] ?? '[]') as Parameters<typeof encodeKtRoster>[0][]).map(encodeKtRoster),
-      ...state.items.map((i) => encodeWarcryRoster(i.roster)),
+      ...(JSON.parse(lists['warphub.warcry-rosters.v1'] ?? '[]') as Parameters<typeof encodeWarcryRoster>[0][]).map(encodeWarcryRoster),
     ];
   }, [state, expired, status, full]);
   const backup = state && (
@@ -341,10 +290,7 @@ export function OfflineApp() {
       </header>
       {state && (
         <div className="wb-state" role="status">
-          <span>
-            {status} · {version}
-          </span>
-          <span>{pending ? 'В очереди · ' + pending : 'Очередь пуста'}</span>
+          <span>{status}</span>
         </div>
       )}
       {installed === false && <p className="wb-note">Автономный запуск не подтверждён. При подключении обновите страницу.</p>}
@@ -379,9 +325,8 @@ export function OfflineApp() {
           {!exists && (
             <>
               <p>
-                {androidShell
-                  ? 'В Telegram откройте WarpBuilder → «Код для приложения» → «Получить код на 10 минут».'
-                  : 'Добавьте страницу на главный экран. Откройте её по значку и получите код в разделе «WarpBuilder без сети» в Telegram.'}
+                В Telegram откройте WarpBuilder → «Открыть WarpBuilder офлайн» → «Код для приложения». Получите код на 10 минут.
+                {!androidShell && ' Добавьте страницу на главный экран и откройте её по значку.'}
               </p>
               {pairing}
               <p>Придумайте пароль для этого устройства. Без него восстановить локальные правки нельзя.</p>
@@ -396,27 +341,19 @@ export function OfflineApp() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button type="submit" variant="primary" className="min-h-12" disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}>
+          <Button
+            type="submit"
+            variant="primary"
+            className="min-h-12"
+            disabled={busy || exists === undefined || password.length < 8 || (!exists && !code.trim())}
+          >
             {busy ? 'Загружаю…' : exists ? 'Открыть' : 'Загрузить WarpBuilder'}
           </Button>
           {!exists && <p>Для загрузки правил всех четырёх игр нужен интернет. После проверки доступ действует 30 дней.</p>}
         </form>
-      ) : current && !expired ? (
-        <WarcryEditor
-          key={active}
-          localData={data}
-          roster={current.roster}
-          index={state.pack.index}
-          onChange={update}
-          onBack={() => setActive(-1)}
-          onDuplicate={add}
-          onStartGame={noop}
-          onTestArmy={noop}
-          onDelete={noop}
-        />
       ) : (
         <div className="wb-box">
-          <h1>{expired ? 'Подтвердите доступ' : state.catalog ? 'На этом устройстве' : 'Мои варбанды'}</h1>
+          <h1>{expired ? 'Подтвердите доступ' : 'На этом устройстве'}</h1>
           {expired ? (
             <>
               <p>Правки сохранены. Получите новый код того же аккаунта в Telegram. Экспорт своих списков доступен без сети.</p>
@@ -427,62 +364,19 @@ export function OfflineApp() {
             </>
           ) : (
             <>
-              <p>
-                Правила до {new Date(state.expires).toLocaleString('ru-RU')} · {state.catalog ? 'Все 4 системы' : 'Только Warcry'}
-              </p>
-              {!state.catalog &&
-                state.items.map(({ roster, version: v, dirty }, i) => {
-                  const conflict = state.items.some((x, j) => j !== i && x.roster.id === roster.id);
-                  return (
-                    <button
-                      key={v ?? i}
-                      className="wb-row"
-                      disabled={busy}
-                      onClick={() => {
-                        setMessage('');
-                        setActive(i);
-                      }}
-                    >
-                      <b>{roster.name}</b>
-                      <strong>{warcryPoints(roster, data)} / 1000</strong>
-                      <small>
-                        {conflict ? 'Параллельная версия · ' + v?.slice(0, 6) + ' · ' : ''}
-                        {roster.fighters.length} бойц.{dirty ? ' · ожидает отправки' : ''}
-                      </small>
-                    </button>
-                  );
-                })}
-              {!state.catalog && (
-                <>
-                  <select className="wb-input" aria-label="Фракция" value={faction} onChange={(e) => setFaction(e.target.value)}>
-                    {state.pack.index.factions
-                      .filter((f) => !f.generic)
-                      .map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.name}
-                        </option>
-                      ))}
-                  </select>
-                  <button disabled={busy} className="wb-btn primary" onClick={() => add(newWarcryRoster(data.get(faction)!, version!))}>
-                    Создать варбанду
-                  </button>
-                </>
-              )}
+              <p>Правила до {new Date(state.expires).toLocaleString('ru-RU')}</p>
+              {!state.catalog && <p>Для запуска загрузите справочники всех игр. Сохранённые ростеры можно экспортировать ниже.</p>}
               {state.catalog && (
                 <button className="wb-btn primary" disabled={busy} onClick={() => openFull(state)}>
                   Открыть WarpBuilder
                 </button>
               )}
-              <button
-                className="wb-btn"
-                disabled={!online || busy || status !== saved}
-                onClick={() => sync(state, '', androidShell && !state.catalog)}
-              >
-                {busy ? 'Сверяю версии…' : state.catalog ? 'Обновить правила и синхронизировать Warcry' : 'Скачать все системы'}
+              <button className="wb-btn" disabled={!online || busy || status !== saved} onClick={() => sync(state, '', !state.catalog)}>
+                {busy ? 'Сверяю версии…' : state.catalog ? 'Обновить правила всех игр' : 'Скачать все системы'}
               </button>
               <p>
-                Ростеры и партии сохраняются на устройстве. Для переноса 40K, AoS и Kill Team откройте «Перенести ростеры» на главном
-                экране. Warcry синхронизируется при выходе в этот раздел. Игра на двух телефонах доступна в Telegram.
+                Ростеры и партии сохраняются на устройстве. Для любой игры используйте «Перенести ростеры» на главном экране. Игра на двух
+                телефонах доступна в Telegram.
               </p>
             </>
           )}
@@ -492,7 +386,7 @@ export function OfflineApp() {
           </button>
           <button
             className="wb-link"
-            disabled={busy || status !== saved || !!pending}
+            disabled={busy || status !== saved}
             onClick={async () => {
               if (
                 !confirm(

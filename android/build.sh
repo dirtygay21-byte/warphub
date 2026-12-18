@@ -13,7 +13,7 @@ mkdir -p "$tmp"/{classes,res/drawable-nodpi,dex}
 cp client/dist/offline/icon-512.png "$tmp/res/drawable-nodpi/launcher.png"
 cp android/AndroidManifest.xml "$tmp/AndroidManifest.xml"
 if [[ $MODE == preview ]]; then
-  sed -i 's/package="ru.warphub.builder"/package="ru.warphub.builder.preview"/; s/android:versionName="1.1"/android:versionName="1.1-preview"/' "$tmp/AndroidManifest.xml"
+  sed -i 's/package="ru.warphub.builder"/package="ru.warphub.builder.preview"/; s/android:versionName="1.2"/android:versionName="1.2-preview"/' "$tmp/AndroidManifest.xml"
   export WB_STORE="$tmp/preview.p12" WB_PASS=$(openssl rand -hex 32) WB_ALIAS=preview
   keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$WB_STORE" -storepass:env WB_PASS -alias preview -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=WarpBuilder Preview"
 elif [[ $MODE == release ]]; then

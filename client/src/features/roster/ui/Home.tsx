@@ -1,10 +1,10 @@
 import { BuilderTitle } from './BuilderTitle';
-import { Transfer, type Lists } from './Transfer';
+import type { Lists } from './Transfer';
+import { OfflineMenu } from './OfflineMenu';
 import type { AosIndex, AosRoster } from '../aos/types';
 import type { Roster } from '../engine/types';
 import type { KtRoster } from '../kt/roster';
 import type { WarcryRoster } from '../warcry/roster';
-import { OfflineBridge } from './warcry/OfflineBridge';
 import { haptic } from '../telegram';
 import { Icon, IconButton } from './kit';
 import { cx, fmtPts, plural } from './util';
@@ -30,7 +30,6 @@ const CODE: Record<GameSystem, string> = { '40k': '40K', aos: 'AoS', kt: 'KT', w
  */
 export function Home({
   onExit,
-  importCopy,
   addLists,
   rosters,
   aosRosters,
@@ -43,7 +42,6 @@ export function Home({
 }: {
   onExit: () => void;
   addLists: (group: Lists) => void;
-  importCopy: (item: WarcryRoster) => void;
   rosters: Roster[];
   aosRosters: AosRoster[];
   ktRosters: KtRoster[];
@@ -69,8 +67,7 @@ export function Home({
         <IconButton icon="back" label={location.pathname.startsWith('/offline/') ? 'К настройкам устройства' : 'Назад в WarpHub'} onClick={onExit} className="mb-0.5" />
         <BuilderTitle />
       </header>
-      {!location.pathname.startsWith('/offline/') && <OfflineBridge rosters={wcRosters} onCreate={importCopy} />}
-      <Transfer lists={{ rosters, aosRosters, ktRosters, wcRosters }} add={addLists} />
+      <OfflineMenu lists={{ rosters, aosRosters, ktRosters, wcRosters }} add={addLists} />
       {resume && (
         <button
           type="button"
