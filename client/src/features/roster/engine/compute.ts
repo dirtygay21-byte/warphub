@@ -229,7 +229,7 @@ export function unitChapter(ds: Datasheet, chapters: string[]): string | null {
   return ds.factionKeywords.find((k) => chapters.includes(k)) ?? null;
 }
 
-function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: CostBand | undefined, opt: CostBand['options'][number] | undefined) {
+export function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: CostBand | undefined, opt: CostBand['options'][number] | undefined) {
   let extras = 0;
   for (const a of band?.addons ?? []) extras += (unit.addons[a.label] ?? 0) * a.cost;
   const loadoutInfo: LoadoutResult = ds ? unitLoadoutFull(ds, unit, opt?.models ?? 0) : { loadout: {}, problems: [], max: {}, limits: {} };
@@ -648,4 +648,16 @@ export function roleGroup(c: { ds?: Datasheet; isBattleline: boolean }): 'charac
   if (c.isBattleline) return 'battleline';
   if (ds.dedicatedTransport) return 'transports';
   return 'other';
+}
+
+// Only the indicated part of the enhancement depends on this bodyguard.
+const leaderTargets: Record<string, string> = {
+  '000010139004': 'Poxwalkers', // Sorrowsyphon
+  '000010139005': 'Poxwalkers', // Talisman of Burgeoning
+  '000010205004': 'Rubricae', // Lord of the Rubricae
+};
+
+export function missingLeaderTarget(id: string, bodyguard?: Datasheet) {
+  const keyword = leaderTargets[id];
+  return keyword && !bodyguard?.keywords.some(k => k.toLowerCase() === keyword.toLowerCase()) ? keyword : null;
 }

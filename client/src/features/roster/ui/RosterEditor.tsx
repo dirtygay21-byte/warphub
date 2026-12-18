@@ -27,6 +27,8 @@ import { ruDetachmentRule, ruName, ruRule, ruStratagem } from '../ru';
 import { RuleRichText } from './common/RulePopover';
 import { useGlossary } from './common/useGlossary';
 import { LangSwitch } from './common/LangSwitch';
+import { FixedTargets } from './FixedTargets';
+import { PriceComparison } from './PriceComparison';
 import { useEn, useT } from './common/i18n';
 import { cleanRuleText } from '../text';
 import { w40kPointSystems } from '../points';
@@ -267,6 +269,10 @@ function Editor({
         </div>
 
         <div className="space-y-6 px-4 pt-4">
+          {L.faction.priceHistory && cr.units.length > 0 && (
+            <PriceComparison cr={cr} history={L.faction.priceHistory} limit={size.points} />
+          )}
+          {cr.units.length > 0 && <FixedTargets cr={cr} />}
           {/* ---- армия ---- */}
           <section className="rounded-2xl border border-white/10 bg-app-elevated">
             <button type="button" onClick={() => setSettingsOpen((o) => !o)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">

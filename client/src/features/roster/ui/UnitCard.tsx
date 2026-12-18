@@ -1,7 +1,7 @@
 import { photoKey } from '../photos';
 import { UnitPhotoBlock, UnitThumbButton } from './common/UnitPhoto';
 import { useState, type ReactNode } from 'react';
-import { optionalWargear, paidWargear, sizePreview, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
+import { missingLeaderTarget, optionalWargear, paidWargear, sizePreview, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
 import type { Datasheet, Roster, RosterUnit, Weapon } from '../engine/types';
 import { exactComposition, optionsOf, uniformOption, withoutUnavailablePicks, whoText, type ParsedOption } from '../engine/wargear';
 import { linkLabel, OUTDATED_MARK, outdatedNote, ruleLabel, selectableEnhancement, visibleStratagem } from '../engine/source';
@@ -313,6 +313,7 @@ export function UnitDetails({
                   {enhOptions.map((e) => {
                     const used = usedBy.get(e.id) ?? 0;
                     const re = ruEnhancement(ru, e.id);
+                    const target = missingLeaderTarget(e.id, attachedTo?.ds);
                     const taken = !e.upgrade && used > 0;
                     return (
                       <Choice
@@ -321,7 +322,7 @@ export function UnitDetails({
                         onClick={() => onPatch({ enhancementId: e.id })}
                         title={re ? ruName(re.name, ruleLabel(e)) : ruleLabel(e)}
                         right={`${e.cost} ${t('очк.', 'pts')}`}
-                        sub={[e.upgrade ? t(`Upgrade · до 3 юнитов${used ? ` (занято ${used})` : ''}`, `Upgrade · up to 3 units${used ? ` (${used} used)` : ''}`) : taken ? t('уже взято другим юнитом', 'already taken by another unit') : '', e.restriction].filter(Boolean).join(' · ')}
+                        sub={[e.upgrade ? t(`Upgrade · до 3 юнитов${used ? ` (занято ${used})` : ''}`, `Upgrade · up to 3 units${used ? ` (${used} used)` : ''}`) : taken ? t('уже взято другим юнитом', 'already taken by another unit') : '', e.restriction, target && t(`Для эффекта лидерства нужен отряд ${target}`, `Leadership effect requires a ${target} unit`)].filter(Boolean).join(' · ')}
                         dim={taken}
                         detail={re ? ruPlain(re.text) + (isWarphub(re) ? `\n\n${WARPHUB_LABEL}` : '') : e.text}
                       />

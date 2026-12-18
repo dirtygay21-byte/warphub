@@ -99,5 +99,30 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     pending.push({ target, field, value });
   }
   for (const { target, field, value } of pending) target[field] = value;
+  // Reconstruct the same history on fresh imports and on already patched files.
+  if (config.previousMfm) {
+    for (const army of new Set(items.map(item => item.army))) {
+      files[army + '.json'].priceHistory = {
+        from: config.previousMfm, to: source.mfm, units: {}, enhancements: {},
+      };
+    }
+    for (const { army, path: [section, index, field, ...rest], previous } of items) {
+      const file = files[army + '.json'];
+      const history = file.priceHistory;
+      if (section === 'enhancements' && field === 'cost') {
+        history.enhancements[file.enhancements[index].id] = previous;
+      }
+      if (section !== 'datasheets' || !['costs', 'paidDefaults'].includes(field)) continue;
+      const ds = file.datasheets[index];
+      const old = history.units[ds.id] ??= { costs: structuredClone(ds.costs), paidDefaults: !!ds.paidDefaults };
+      if (field === 'paidDefaults') old.paidDefaults = !!previous;
+      else if (!rest.length) old.costs = structuredClone(previous);
+      else {
+        const key = rest.pop();
+        const target = rest.reduce((obj, part) => obj[part], old.costs);
+        target[key] = previous;
+      }
+    }
+  }
   return { source: { ...source, fingerprint, snapshot: config.snapshot }, scope: [...new Set(items.map((item) => item.army))].sort(), changed: pending.length };
 }

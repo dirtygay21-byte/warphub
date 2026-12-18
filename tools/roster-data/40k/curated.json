@@ -576,6 +576,7 @@
   },
   "officialUpdates": {
     "enabled": true,
+    "previousMfm": "1.6",
     "snapshot": "gw-mfm-1.7-staged.json",
     "fingerprint": "7d958b64a5910279213361e94552090976aae44bd83b98d158a4560d49ba7dd0"
   }

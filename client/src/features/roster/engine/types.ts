@@ -208,6 +208,12 @@ export interface Stratagem {
   outdated?: string;
 }
 export interface FactionData {
+  priceHistory?: {
+    from: string;
+    to: string;
+    units: Record<string, { costs: CostBand[]; paidDefaults: boolean }>;
+    enhancements: Record<string, number>;
+  };
   id: string;
   name: string;
   allegiance: 'Imperium' | 'Chaos' | 'Xenos';
