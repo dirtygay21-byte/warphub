@@ -7,8 +7,9 @@
 // Запуск: node scripts/aos-battleplan-maps.mjs [--check]
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAP = path.join(HERE, '../aos/sigdex-battleplans-2026-27.json');
 const BP = path.join(HERE, '../../../backend/roster-data/aos/battlepack.json');
 const W = 60, H = 44;
