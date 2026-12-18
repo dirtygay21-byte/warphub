@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixedTargets } from '../../../client/src/features/roster/engine/fixedTargets';
+import { exactComposition } from '../../../client/src/features/roster/engine/wargear';
+import { fixedTargets, profileKey } from '../../../client/src/features/roster/engine/fixedTargets';
 import { comparePrices } from '../../../client/src/features/roster/engine/priceComparison';
 import { computeRoster, makeLookup, missingLeaderTarget } from '../../../client/src/features/roster/engine/compute';
 import { addUnit, newRoster, updateUnit } from '../../../client/src/features/roster/engine/roster';
@@ -93,4 +94,20 @@ test('fixed targets use model wounds, card cap and partial data', () => {
   const dg = sample('DG', 'Poxwalkers');
   const large = updateUnit(dg.r, dg.r.units[0]!.uid, { size: '20 models' });
   assert.equal(fixedTargets(computeRoster(large, makeLookup(dg.f)), deck).find(c => c.card.id === 'a-grievous-blow')?.total, 4);
+});
+
+test('mixed profiles: count only eligible wounds, require explicit CHARACTER allocation', () => {
+  const deck = JSON.parse(fs.readFileSync(path.join(dir, '../missions.json'), 'utf8'));
+  const { f, r } = sample('NEC', 'The Silent King');
+  const cr = computeRoster(r, makeLookup(f));
+  const c = cr.units[0]!;
+  const cards = fixedTargets(cr, deck);
+  assert.equal(cards.find(x => x.card.id === 'bring-it-down')!.raw, 4);
+  assert.equal(cards.find(x => x.card.id === 'assassination')!.targets[0]!.points, null);
+  const manual = { [profileKey(c, 'SZAREKH')]: 1, [profileKey(c, 'TRIARCHAL MENHIR')]: 0 };
+  assert.equal(fixedTargets(cr, deck, manual).find(x => x.card.id === 'assassination')!.raw, 4);
+  const cadian = read('AM.json').datasheets.find(d => d.name === 'Cadian Shock Troops')!;
+  assert.deepEqual(exactComposition(cadian, 20).map(g => g.count), [2, 18]);
+  assert.deepEqual(exactComposition(cadian, 10).map(g => g.count), [1, 9]);
+  assert.deepEqual(exactComposition({ ...cadian, composition: ['1 A and 9 B', 'OR', '2 A and 8 B'] }, 10), []);
 });

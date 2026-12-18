@@ -850,12 +850,32 @@ export function withoutUnavailablePicks(options: ParsedOption[], limits: Record<
 
 /** Only display counts proven by the composition. Intermediate sizes may have multiple allocations. */
 export function exactComposition(ds: Datasheet, models: number) {
-  if (ds.composition.length < 2 || !ds.composition.every((s) => /^\d+(?:\s*-\s*\d+)?\s+[^,;:*\n]+$/i.test(s) && !/\b(?:or|and)\b/i.test(s))) return [];
-  const groups = modelGroups(ds, models);
-  if (groups.length !== ds.composition.length) return [];
+  const variants = ds.composition.join('\n').split(/\nOR\n/i);
+  const fitting: ModelGroup[][] = [];
+  for (const variant of variants) {
+    const composition = variant.split('\n').flatMap(line => line.replace(/\.$/, '').split(/(?:,\s*|\s+and\s+)(?=\d)/i));
+    if (!composition.every(line => /^\d+(?:\s*-\s*\d+)?\s+[^,;:*\n]+$/i.test(line) && !/\b(?:or|and)\b/i.test(line))) return [];
+    const groups = modelGroups({ composition, stats: ds.stats }, models);
+    if (groups.length !== composition.length) return [];
+    if (groups.reduce((sum, g) => sum + g.count, 0) === models) fitting.push(groups);
+  }
+  if (fitting.length !== 1 || fitting[0]!.length < 2) return [];
+  const groups = fitting[0]!;
   const min = groups.reduce((sum, g) => sum + g.min, 0);
   const max = groups.reduce((sum, g) => sum + g.max, 0);
   if (models < min || models > max || (models !== min && models !== max && groups.filter((g) => g.min !== g.max).length > 1)) return [];
   if (groups.reduce((sum, g) => sum + g.count, 0) !== models) return [];
   return groups.filter((g) => g.count > 0);
+}
+
+/** A profile must be identified by name, never by its position in the sheet. */
+export function countedProfiles(ds: Datasheet, models: number) {
+  const groups = exactComposition(ds, models);
+  const result = [];
+  for (const group of groups) {
+    const matches = ds.stats.filter(stat => [key(stat.name), key(stat.name) + 's'].includes(key(group.name)));
+    if (matches.length !== 1) return [];
+    result.push({ stat: matches[0]!, count: group.count });
+  }
+  return result;
 }
