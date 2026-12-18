@@ -1,3 +1,4 @@
+import { exactComposition } from './wargear';
 import { BATTLE_SIZES } from './rules';
 import { paidWargear, roleGroup, type ComputedRoster, type ComputedUnit, type DataLookup } from './compute';
 import { sortRosterUnits } from './sort';
@@ -18,6 +19,10 @@ function unitLines(c: ComputedUnit, roster: Roster, extra: string[] = []): strin
   if (roster.warlordUid === c.unit.uid) lines.push('• Warlord');
   const opt = c.band?.options.find((o) => o.label === c.unit.size);
   if (opt && (c.band!.options.length > 1 || opt.models > 1)) lines.push(`• ${opt.label}`);
+  if (opt && /^\d+ models?$/i.test(opt.label)) {
+    const groups = exactComposition(ds, opt.models);
+    if (groups.length > 1) lines.push('  ' + groups.map((g) => `${g.count}x ${g.name}`).join(', '));
+  }
   for (const [label, n] of Object.entries(c.unit.addons)) if (n > 0) lines.push(`• ${n}x ${label}`);
   const weapons = Object.entries(c.loadout).filter(([, n]) => n > 0);
   for (const [label, n] of weapons) lines.push(`◦ ${n}x ${label}`);

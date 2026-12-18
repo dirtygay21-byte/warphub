@@ -112,3 +112,24 @@ export function forProfile(effects: CardEffect[], p: Pick<WeaponProfile, 'type' 
   }
   return [...visible.values()];
 }
+
+// WH Rules 1008, roster/adeptus-mechanicus, Servitor Battleclade modelKws.
+// A unit keyword alone cannot make every model in a mixed profile eligible.
+export function modelDefence(c: ComputedUnit, cr: ComputedRoster) {
+  const ds = c.ds;
+  if (!ds) return [];
+  const mantle = ds.faction === 'AdM' && !ds.outdated && cr.detachments
+    .find((d) => d.id === '000001159' && !d.outdated)?.abilities.find((a) => a.id === '000001159:rule');
+  return ds.stats.map((profile) => {
+    const keys = new Set(profile.keywords ?? []);
+    if (ds.faction === 'AdM' && ds.id === '000004119' && profile.name === 'Servitor Underseer') keys.add('Tech-Priest');
+    const eligible = [...keys, ...(ds.stats.length === 1 ? ds.keywords : [])].some((k) => k.toUpperCase() === 'TECH-PRIEST');
+    const active = mantle && eligible ? mantle : undefined;
+    return {
+      ...profile,
+      keywords: [...keys],
+      inv: active && !(Number(profile.inv) > 0 && Number(profile.inv) <= 4) ? '4' : profile.inv,
+      defenceSource: active?.name,
+    };
+  });
+}

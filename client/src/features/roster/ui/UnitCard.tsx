@@ -3,7 +3,7 @@ import { UnitPhotoBlock, UnitThumbButton } from './common/UnitPhoto';
 import { useState, type ReactNode } from 'react';
 import { optionalWargear, paidWargear, sizePreview, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
 import type { Datasheet, Roster, RosterUnit, Weapon } from '../engine/types';
-import { optionsOf, uniformOption, whoText, type ParsedOption } from '../engine/wargear';
+import { exactComposition, optionsOf, uniformOption, withoutUnavailablePicks, whoText, type ParsedOption } from '../engine/wargear';
 import { linkLabel, OUTDATED_MARK, outdatedNote, ruleLabel, selectableEnhancement, visibleStratagem } from '../engine/source';
 import { groupDetRules, groupOf, roleOf, unitAppliedRules } from '../engine/group';
 import { openExternal } from '../telegram';
@@ -21,7 +21,7 @@ import { RuleRichText } from './common/RulePopover';
 import { isWarphub, ruAbility, ruDatasheet, ruDetachmentRuleById, ruEnhancement, ruName, ruPlain, ruRule, ruStratagem, WARPHUB_LABEL, type RuOverlay, type RuText } from '../ru';
 import type { Glossary } from '../glossary';
 import { isSicarius, bodyguardAdditions } from '../engine/attachments';
-import { activeEnhancement, cardEffects, effectMembers, forProfile, type CardEffect } from '../engine/cardEffects';
+import { activeEnhancement, cardEffects, modelDefence, effectMembers, forProfile, type CardEffect } from '../engine/cardEffects';
 import { findAbility, findKeyword, splitWeaponKeywords } from '../glossary';
 
 /** В выгрузке дальность и навык — голые числа («24», «3»); на карточке инфолиста — «24″» и «3+». */
@@ -533,6 +533,7 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
   const en = useEn();
   const t = useT();
   const ds = c.ds!;
+  const modelCounts = exactComposition(ds, c.models);
   const [allWeapons, setAllWeapons] = useState(false);
   // армейское правило (faction) — в строке «Действует на юнит» с пометкой АРМИЯ; здесь — основные способности
   const tagAbilities = ds.abilities.filter((a) => a.type === 'core');
@@ -573,13 +574,16 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
                 ))}
               </tr>
             </thead>
-            {ds.stats.map((m, i) => (
+            {modelDefence(c, cr).map((m, i) => (
               <tbody key={i} className="border-t border-white/[0.05]">
-                {(ds.stats.length > 1 || !!m.keywords?.length) && (
+                {(ds.stats.length > 1 || !!m.keywords?.length || m.defenceSource) && (
                   <tr>
                     <td colSpan={6} className="pt-1.5 text-left text-xs text-fg-2">
                       {m.name}
                       {!!m.keywords?.length && <span className="block text-fg-3">{m.keywords.join(', ')}</span>}
+                      {m.defenceSource && (
+                        <span className="block text-accent">{m.defenceSource} · {t('Неуязвимый спас-бросок 4+ и Игнорирование ран 5+', '4+ invulnerable save and Feel No Pain 5+')}</span>
+                      )}
                     </td>
                   </tr>
                 )}
@@ -597,6 +601,9 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
               </tbody>
             ))}
           </table>
+        )}
+        {modelCounts.length > 1 && (
+          <p className="mt-1 text-xs text-fg-2">{modelCounts.map((g) => `${g.count}× ${g.name}`).join(' · ')}</p>
         )}
         {ds.invulnNote && <p className="text-xs text-fg-3">{ru ? invulnNoteRu(ds.invulnNote) : ds.invulnNote}</p>}
         {ranged.length > 0 && <WeaponTable title={t('Дальнобойное оружие', 'Ranged weapons')} skill="BS" weapons={ranged} count={count} effects={effects} recipient={ds.name} ru={ru} untracked={untracked} />}
@@ -984,6 +991,7 @@ function LoadoutEditor({ c, onPatch, ru }: { c: ComputedUnit; onPatch: (p: Parti
   const info = optionsOf(ds);
   const [open, setOpen] = useState(false);
   const picks = c.unit.picks ?? {};
+  const unavailable = withoutUnavailablePicks(info.parsed, c.loadoutInfo.limits, picks);
   const legacy = !!c.unit.weapons && !c.unit.picks;
   const custom = c.loadoutCustom || legacy;
   const paid = new Map((c.band?.wargear ?? []).map((w) => [wkey(w.label), w.cost]));
@@ -1013,6 +1021,14 @@ function LoadoutEditor({ c, onPatch, ru }: { c: ComputedUnit; onPatch: (p: Parti
             </p>
           )}
           {info.parsed.length === 0 && !notes.length && <p className="text-[13px] text-fg-3">{t('У этого юнита нет вариантов замены снаряжения.', 'This unit has no wargear options.')}</p>}
+          {!!unavailable.removed.length && (
+            <div className="space-y-2 rounded-xl bg-warn/10 p-3 text-sm text-amber-200">
+              <p>{t('Недоступно при этом составе', 'Unavailable at this size')} · {unavailable.removed.join(', ')}</p>
+              <Button className="w-full" onClick={() => onPatch({ picks: unavailable.picks })}>
+                {t('Снять недоступное снаряжение', 'Remove unavailable gear')}
+              </Button>
+            </div>
+          )}
           {info.parsed.map((o) => (
             <OptionCard key={o.key} o={o} c={c} picks={picks[o.key] ?? []} paid={paid} onPick={(ci, n) => setPick(o.key, ci, n)} />
           ))}

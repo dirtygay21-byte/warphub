@@ -8,7 +8,7 @@ import path from 'node:path';
 import { computeRoster, makeLookup, sizePreview, optionalWargear, paidIsAuto, type ComputedUnit } from '../../../client/src/features/roster/engine/compute';
 import { addUnit, newRoster, updateUnit } from '../../../client/src/features/roster/engine/roster';
 import { exportGw } from '../../../client/src/features/roster/engine/export';
-import { optionsOf, type ParsedOption } from '../../../client/src/features/roster/engine/wargear';
+import { exactComposition, optionsOf, withoutUnavailablePicks, type ParsedOption } from '../../../client/src/features/roster/engine/wargear';
 import type { Datasheet, FactionData, Roster, RosterUnit } from '../../../client/src/features/roster/engine/types';
 // @ts-expect-error — .mjs без типов
 import { loadSnapshot } from '../scripts/updates-40k.mjs';
@@ -480,4 +480,28 @@ test('Предпросмотр цены состава совпадает с п�
   const selected = build('NEC', guard, { picks: { [all.key]: [5] } }).last;
   assert.equal(sizePreview(selected, selected.band!.options[1]!).needsReview, true);
   assert.deepEqual(selected.unit.picks, { [all.key]: [5] });
+});
+
+test('Proteus Kill Team: оружие убранного байкера можно снять, сохранив остальной выбор', () => {
+  for (const army of ['AoI', 'SM']) {
+    const ds = fac(army).datasheets.find((x) => x.name === 'Proteus Kill Team')!;
+    const opts = optionsOf(ds).parsed;
+    const biker = opts.find((o) => /biker/i.test(o.text))!;
+    const limits = build(army, ds).last.loadoutInfo.limits;
+    const other = opts.find((o) => limits[o.key]! > 0)!;
+    const picks = { [biker.key]: [1], [other.key]: [1] };
+    const clean = withoutUnavailablePicks(opts, limits, picks);
+    assert.equal(clean.removed.length, 1);
+    assert.deepEqual(clean.picks, { [other.key]: [1] });
+    assert.equal(picks[biker.key]![0], 1);
+  }
+});
+
+test('Accursed Cultists: в экспорт попадает точный состав, неоднозначное распределение не угадываем', () => {
+  const ds = sheet('CSM', 'Accursed Cultists');
+  for (const [size, expected] of [['8 models', '3x Torments, 5x Mutants'], ['16 models', '6x Torments, 10x Mutants']] as const) {
+    const { r, L, cr } = build('CSM', ds, { size });
+    assert.ok(exportGw(r, L, cr, null).includes(expected));
+  }
+  assert.deepEqual(exactComposition(ds, 9), []);
 });

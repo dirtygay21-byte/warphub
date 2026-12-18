@@ -835,3 +835,27 @@ function whoTextIn(o: ParsedOption): string {
 
 /** Есть ли хоть одна замена. */
 export const hasPicks = (picks: Picks | undefined) => !!picks && Object.values(picks).some((c) => c.some((n) => n > 0));
+
+/** Drop only choices which cannot be taken at the selected size. Preserve partial and unknown choices. */
+export function withoutUnavailablePicks(options: ParsedOption[], limits: Record<string, number>, picks: Picks) {
+  const next = { ...picks };
+  const removed: string[] = [];
+  for (const option of options) {
+    if (limits[option.key] !== 0 || !next[option.key]?.some((n) => n > 0)) continue;
+    removed.push(shortText(option));
+    delete next[option.key];
+  }
+  return { removed, picks: Object.keys(next).length ? next : null };
+}
+
+/** Only display counts proven by the composition. Intermediate sizes may have multiple allocations. */
+export function exactComposition(ds: Datasheet, models: number) {
+  if (ds.composition.length < 2 || !ds.composition.every((s) => /^\d+(?:\s*-\s*\d+)?\s+[^,;:*\n]+$/i.test(s) && !/\b(?:or|and)\b/i.test(s))) return [];
+  const groups = modelGroups(ds, models);
+  if (groups.length !== ds.composition.length) return [];
+  const min = groups.reduce((sum, g) => sum + g.min, 0);
+  const max = groups.reduce((sum, g) => sum + g.max, 0);
+  if (models < min || models > max || (models !== min && models !== max && groups.filter((g) => g.min !== g.max).length > 1)) return [];
+  if (groups.reduce((sum, g) => sum + g.count, 0) !== models) return [];
+  return groups.filter((g) => g.count > 0);
+}
