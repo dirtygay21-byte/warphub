@@ -1,9 +1,9 @@
 import { photoKey } from '../photos';
 import { UnitPhotoBlock, UnitThumbButton } from './common/UnitPhoto';
 import { useState, type ReactNode } from 'react';
-import { optionalWargear, paidWargear, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
+import { optionalWargear, paidWargear, sizePreview, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
 import type { Datasheet, Roster, RosterUnit, Weapon } from '../engine/types';
-import { optionsOf, whoText, type ParsedOption } from '../engine/wargear';
+import { optionsOf, uniformOption, whoText, type ParsedOption } from '../engine/wargear';
 import { linkLabel, OUTDATED_MARK, outdatedNote, ruleLabel, selectableEnhancement, visibleStratagem } from '../engine/source';
 import { groupDetRules, groupOf, roleOf, unitAppliedRules } from '../engine/group';
 import { openExternal } from '../telegram';
@@ -211,11 +211,22 @@ export function UnitDetails({
         <>
           {c.band && c.band.options.length > 1 && (
             <Field label={t('Состав', 'Unit size')} hint={c.band.from > 1 || c.band.to ? t(`цены для копии №${c.copy}`, `prices for copy #${c.copy}`) : undefined}>
-              <Segmented value={c.unit.size} onChange={(size) => onPatch({ size })} options={c.band.options.map((o) => ({ value: o.label, label: en ? o.label : sizeLabelRu(o.label), hint: `${o.cost} ${t('очк.', 'pts')}` }))} />
+              <Segmented
+                value={c.unit.size}
+                onChange={(size) => onPatch({ size })}
+                options={c.band.options.map((o) => {
+                  const preview = sizePreview(c, o);
+                  return {
+                    value: o.label,
+                    label: en ? o.label : sizeLabelRu(o.label),
+                    hint: preview.needsReview ? t('Проверьте снаряжение', 'Check wargear') : fmtPts(preview.total) + ' ' + t('очк.', 'pts'),
+                  };
+                })}
+              />
             </Field>
           )}
           {c.band && c.band.options.length === 1 && c.band.to !== null && (
-            <p className="text-[13px] text-fg-3">{t(`Цена для копии №${c.copy}: ${c.band.options[0].cost} очк.`, `Price for copy #${c.copy}: ${c.band.options[0].cost} pts`)}</p>
+            <p className="text-[13px] text-fg-3">{t(`С учётом снаряжения и улучшений · №${c.copy} · ${c.total} очк.`, `Including wargear and enhancements · #${c.copy} · ${c.total} pts`)}</p>
           )}
 
           {!!c.band?.addons.length && (
@@ -1057,7 +1068,20 @@ function OptionCard({ o, c, picks, paid, onPick }: { o: ParsedOption; c: Compute
                 <p className={cx('text-[13.5px] font-semibold leading-tight', (picks[ci] ?? 0) > 0 ? 'text-accent' : 'text-fg')}>{name(choice)}</p>
                 {cost > 0 && <p className="text-[12px] text-fg-3">+{cost} {t('очк. за модель', 'pts per model')}</p>}
               </div>
-              <Counter value={picks[ci] ?? 0} max={Math.max(picks[ci] ?? 0, max[ci] ?? 0)} onChange={(n) => onPick(ci, n)} />
+              {uniformOption(o) ? (
+                <button
+                  type="button"
+                  className="min-h-10 shrink-0 rounded-lg bg-accent/10 px-3 text-sm font-semibold text-accent disabled:opacity-40"
+                  disabled={!picks[ci] && (!limit || (max[ci] ?? 0) < limit)}
+                  aria-pressed={(picks[ci] ?? 0) > 0}
+                  aria-label={`${picks[ci] ? t('Снять', 'Remove') : t('Выбрать для всех', 'Equip all')} · ${name(choice)}`}
+                  onClick={() => onPick(ci, picks[ci] ? 0 : limit)}
+                >
+                  {picks[ci] ? t('Снять', 'Remove') : t(`Всем · ${limit}`, `All · ${limit}`)}
+                </button>
+              ) : (
+                <Counter value={picks[ci] ?? 0} max={Math.max(picks[ci] ?? 0, max[ci] ?? 0)} onChange={(n) => onPick(ci, n)} />
+              )}
             </div>
           );
         })}

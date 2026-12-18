@@ -680,6 +680,12 @@ export function ruleCount(r: LoadoutRule, rules: LoadoutRule[], groups: ModelGro
   return Math.max(0, models - taken);
 }
 
+/** A collective choice applies to the whole eligible group, not to the sergeant or other groups. */
+export function uniformOption(o: ParsedOption): boolean {
+  return o.limit.kind === 'each' && o.perModel === 1 &&
+    /^all (?:of the )?(?:.+? )?models in this unit can each (?:have their|be equipped with)\b/i.test(o.text.trim());
+}
+
 /** Лимит варианта при текущем составе. */
 export function optionLimit(o: ParsedOption, groups: ModelGroup[], models: number): number {
   if (models < o.minModels || models > o.maxModels) return 0;
@@ -752,6 +758,12 @@ export function applyPicks(ds: Datasheet, base: Record<string, number>, picks: P
     if (o.requires.some((r) => have(r.weapon) < 1)) problems.push(tr(`«${name}»: нужно ${o.requires.map((r) => r.weapon).join(' + ')}`, `“${name}”: requires ${o.requires.map((r) => r.weapon).join(' + ')}`));
     if (o.forbids.some((r) => have(r.weapon) > 0)) problems.push(tr(`«${name}»: нельзя вместе с ${o.forbids.map((r) => r.weapon).join(' + ')}`, `“${name}”: cannot be combined with ${o.forbids.map((r) => r.weapon).join(' + ')}`));
     const cap = limits[o.key]! * o.perModel;
+    if (uniformOption(o) && total <= cap && !o.choices.some((_, i) => counts[i] === cap && cap > 0)) {
+      problems.push(tr(
+        `«${name}»: выберите один вариант для всех моделей${o.group ? ' (' + o.group + ')' : ''} или снимите замену`,
+        `“${name}”: choose one option for all models${o.group ? ' (' + o.group + ')' : ''} or undo the swap`,
+      ));
+    }
     if (total > cap) problems.push(tr(`«${name}»: выбрано ${total}, можно не больше ${cap}`, `“${name}”: ${total} chosen, maximum ${cap}`));
     if (o.noDup && counts.some((n) => n > limits[o.key]!)) problems.push(tr(`«${name}»: один и тот же вариант — не больше ${limits[o.key]}`, `“${name}”: the same option no more than ${limits[o.key]} times`));
     if (o.oncePerUnit && counts.some((n) => n > 1)) problems.push(tr(`«${name}»: каждый вариант — не больше одного раза на отряд`, `“${name}”: each option at most once per unit`));
@@ -811,6 +823,7 @@ export function whoText(o: ParsedOption, lang: EngineLang = 'ru'): string {
 }
 function whoTextIn(o: ParsedOption): string {
   const g = o.group ? ` (${o.group})` : '';
+  if (uniformOption(o)) return tr('все модели', 'all models') + g;
   if (o.share) return tr('один из вариантов', 'one of the options') + g;
   if (o.limit.kind === 'each') return tr(`любое число моделей${g}`, `any number of models${g}`);
   if (o.limit.kind === 'perN') return tr(`${o.limit.n} на каждые ${o.limit.per} моделей${g}`, `${o.limit.n} per ${o.limit.per} models${g}`);

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeRoster, makeLookup, optionalWargear, paidIsAuto, type ComputedUnit } from '../../../client/src/features/roster/engine/compute';
+import { computeRoster, makeLookup, sizePreview, optionalWargear, paidIsAuto, type ComputedUnit } from '../../../client/src/features/roster/engine/compute';
 import { addUnit, newRoster, updateUnit } from '../../../client/src/features/roster/engine/roster';
 import { exportGw } from '../../../client/src/features/roster/engine/export';
 import { optionsOf, type ParsedOption } from '../../../client/src/features/roster/engine/wargear';
@@ -431,4 +431,53 @@ test('исправленное стандартное снаряжение: Cult
   // устаревшие/повторные варианты убраны: у Thunderhawk Gunship нет «cluster bombs», у Astraeus — одна замена las-rippers
   assert.ok(!sheet('SM', 'Thunderhawk Gunship', 'Space Marines').options.some((o) => /cluster bombs/i.test(o.text)));
   assert.equal(sheet('SM', 'Astraeus').options.filter((o) => /las-rippers/i.test(o.text)).length, 1);
+});
+
+test('Все модели получают один комплект. Смешанный выбор сохраняется и требует исправления', () => {
+  const ds = sheet('NEC', 'Lychguard');
+  const o = optionsOf(ds).parsed[0]!;
+  const picks = { [o.key]: [2] };
+  const mixed = build('NEC', ds, { picks }).last;
+  assert.match(mixed.loadoutInfo.problems.join(' '), /для всех моделей/);
+  assert.deepEqual(mixed.unit.picks, { [o.key]: [2] });
+  assert.equal(mixed.loadoutInfo.max[o.key]![0], 5);
+  assert.deepEqual(build('NEC', ds, { picks: { [o.key]: [5] } }).last.loadoutInfo.problems, []);
+  assert.deepEqual(build('NEC', ds).last.loadoutInfo.problems, []);
+  const bikes = sheet('AC', 'Gyrfalcon Jetbike Sodality');
+  const swap = optionsOf(bikes).parsed[0]!;
+  assert.match(build('AC', bikes, { picks: { [swap.key]: [1, 1] } }).last.loadoutInfo.problems.join(' '), /для всех моделей/);
+});
+
+test('MFM 1.7 · группа без сержанта, доплаты и порог третьей копии', () => {
+  const ds = sheet('SM', 'Eliminator Squad');
+  const o = optionsOf(ds).parsed.find((x) => x.group === 'Eliminator')!;
+  const c = build('SM', ds, { picks: { [o.key]: [2] } }, 3).last;
+  assert.deepEqual(c.loadoutInfo.problems, []);
+  assert.equal(c.total, 105);
+  assert.equal(build('AS', sheet('AS', 'Celestian Insidiants'), {}, 3).last.base, 125);
+  assert.equal(build('AC', sheet('AC', 'Vertus Praetors'), {}, 2).last.base, 220);
+  assert.equal(build('AC', sheet('AC', 'Vertus Praetors'), {}, 3).last.base, 240);
+  const tank = sheet('SM', 'Repulsor Executioner', 'Black Templars');
+  assert.equal(build('SM', tank).last.extras, 10);
+  const plasma = optionsOf(tank).parsed.find((x) => /macro plasma/i.test(x.text))!;
+  assert.equal(build('SM', tank, { picks: { [plasma.key]: [1] } }).last.extras, 0);
+  assert.deepEqual(sheet('GC', 'Atalan Jackals').costs.map((b) => b.options.find((x) => x.models === 9)?.cost), [150, 160]);
+});
+
+test('Предпросмотр цены состава совпадает с пересчётом ростера с платным оружием и доплатой за копию', () => {
+  const ds = sheet('SM', 'Terminator Squad', 'Space Marines');
+  const o = opt(ds, 'Chainfist');
+  const picks = pick(o, 'Chainfist', 1);
+  const c = build('SM', ds, { picks }, 3).last;
+  for (const option of c.band!.options) {
+    const preview = sizePreview(c, option);
+    assert.equal(preview.needsReview, false);
+    assert.equal(preview.total, option.cost + 5);
+    assert.equal(preview.total, build('SM', ds, { picks, size: option.label }, 3).last.total);
+  }
+  const guard = sheet('NEC', 'Lychguard');
+  const all = optionsOf(guard).parsed[0]!;
+  const selected = build('NEC', guard, { picks: { [all.key]: [5] } }).last;
+  assert.equal(sizePreview(selected, selected.band!.options[1]!).needsReview, true);
+  assert.deepEqual(selected.unit.picks, { [all.key]: [5] });
 });
