@@ -63,7 +63,11 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
       path[0] === 'rules' && path[1] === 'gw:rule:strategic-commander';
     const modelKeywords = Array.isArray(path) && path.length === 5 &&
       path[0] === 'datasheets' && path[2] === 'stats' && path[4] === 'keywords';
-    const validPatch = modelKeywords
+    const paidDefaults = Array.isArray(path) && path.length === 3 &&
+      path[0] === 'datasheets' && path[2] === 'paidDefaults';
+    const validPatch = paidDefaults
+      ? previous === null && value === true
+      : modelKeywords
       ? previous === null && Array.isArray(value) && value.length > 0 &&
         value.every((keyword) => validValue('text', keyword)) && new Set(value).size === value.length
       : newRule
@@ -88,7 +92,7 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     }
     const field = path.at(-1);
     const hasField = target && Object.hasOwn(target, field);
-    if (!target || (!newRule && !modelKeywords && !hasField)) throw fail();
+    if (!target || (!newRule && !modelKeywords && !paidDefaults && !hasField)) throw fail();
     const current = hasField ? target[field] : null;
     if (isDeepStrictEqual(current, value)) continue;
     if (!isDeepStrictEqual(current, previous)) throw fail();

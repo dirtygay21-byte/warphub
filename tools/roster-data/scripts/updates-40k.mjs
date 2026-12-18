@@ -39,7 +39,7 @@ export function checkWhrulesSnapshot(snap) {
   const s = snap.source ?? {};
   for (const k of ['site', 'dataVersion', 'mfm', 'date', 'extractedAt']) if (s[k] == null || s[k] === '') throw new Error(`снимок: нет source.${k}`);
   if (!snap.assets || !Object.values(snap.assets).every((h) => /^[0-9a-f]{64}$/.test(h))) throw new Error('снимок: нет SHA-256 модулей источника');
-  if (!snap.factions || !Object.values(snap.factions).every((f) => Array.isArray(f.datasheets))) throw new Error('снимок: нет инфолистов');
+  if (!snap.factions || !Object.keys(snap.factions).length || !Object.values(snap.factions).every((f) => Array.isArray(f.datasheets))) throw new Error('снимок: нет инфолистов');
   if (!Array.isArray(snap.patches)) throw new Error('снимок: нет истории обновлений');
   if (snap.schema === WHRULES_SCHEMA_V2 || snap.schema === WHRULES_SCHEMA_V3)
     for (const [slug, f] of Object.entries(snap.factions)) {

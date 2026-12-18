@@ -281,3 +281,7 @@ test('GW MFM: пробное применение снимка, повторны
     officialUpdates: { ...config, fingerprint: 'invalid' },
   }, { snapshotDir }), /SHA-256/);
 });
+
+test('Пустой снимок WH Rules нельзя принять за успешную сверку', () => {
+  assert.throws(() => checkWhrulesSnapshot({ ...loadSnapshot('whrules-1008.json'), factions: {} }), /нет инфолистов/);
+});

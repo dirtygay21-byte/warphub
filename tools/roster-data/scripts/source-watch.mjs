@@ -6,6 +6,7 @@
 // GITHUB_TOKEN (необязательно) — для API GitHub без жёсткого лимита.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { whrulesVersion } from './whrules-version.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -66,7 +67,7 @@ const CHECKS = [
   },
   {
     name: '40K — wh-rules.ru (версия данных)',
-    how: 'снимок в браузере (`scripts/whrules-extract.js`), затем `whrules-compare.mjs` и `whrules-ru.mjs --apply`',
+    how: 'снимок через `scripts/whrules-extract.js`, затем `whrules-compare.mjs --snapshot whrules-<версия>.json --out <отчёт>.json`. До обновления сверить с GW и Warmind',
     async run(ctx) {
       // снимок, по которому сейчас сверены данные приложения
       const ours = (ctx.ours = String(readJson('tools/roster-data/40k/freshness-report.json').snapshot.dataVersion));
@@ -80,9 +81,7 @@ const CHECKS = [
       }
       if (!pv) throw new Error('не найден модуль истории обновлений');
       const mod = await get(`${base}/assets/${pv}`);
-      const versions = [...mod.matchAll(/\.\/(\d+)-[A-Za-z0-9_-]+\.js/g)].map((m) => Number(m[1]));
-      if (!versions.length) throw new Error('в истории обновлений нет версий');
-      const latest = String(Math.max(...versions));
+      const latest = whrulesVersion(mod);
       return { ours, latest, changed: Number(latest) > Number(ours) };
     },
   },

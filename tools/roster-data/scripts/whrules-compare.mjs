@@ -3,7 +3,7 @@
  * Отчёт свежести данных 40K: сравнение backend/roster-data со снимком очков wh-rules.ru (схема whrules-points-snapshot/2 или /3).
  * Только чтение данных приложения: пишет лишь отчёт.
  *
- *   node scripts/whrules-compare.mjs [--snapshot whrules-995.json] [--out 40k/freshness-report.json]
+ *   node scripts/whrules-compare.mjs [--snapshot whrules-1008.json] [--out 40k/freshness-report.json]
  *
  * Что сравнивается по каждой армии (только свои инфолисты — group "own"; союзники и копии по детачментам — в своих фракциях):
  *  - инфолисты: сопоставление по slug названия (id сайта или slug его названия), затем по таблице переименований сайта
@@ -385,7 +385,7 @@ function main() {
     const i = process.argv.indexOf(k);
     return i > 0 ? process.argv[i + 1] : d;
   };
-  const snapFile = arg('--snapshot', 'whrules-995.json');
+  const snapFile = arg('--snapshot', 'whrules-1008.json');
   const out = path.resolve(arg('--out', path.join(HERE, '..', '40k', 'freshness-report.json')));
   const snap = loadSnapshot(snapFile);
   if (!['whrules-points-snapshot/2', 'whrules-points-snapshot/3'].includes(snap.schema)) throw new Error(`нужен снимок схемы /2 или /3 (все фракции), а не ${snap.schema}`);
