@@ -21,7 +21,8 @@ const rules = path.resolve(__dirname, '../../backend/roster-data');
 const index = require(rules + '/warcry/index.json'),
   factions = index.factions.map((f) => require(rules + '/warcry/f/' + f.id + '.json'));
 const files = {};
-for (const f of fs.readdirSync(rules, { recursive: true })) {
+for (const file of fs.readdirSync(rules, { recursive: true })) {
+  const f = file.split(path.sep).join('/');
   if (!f.endsWith('.json') || (f.startsWith('warcry/') && f !== 'warcry/game.json')) continue;
   files[
     f
@@ -43,7 +44,7 @@ const server = http.createServer((req, res) => {
     );
   }
   let name = path.resolve(root, '.' + req.url);
-  if (!name.startsWith(root + '/') || !fs.existsSync(name) || !fs.statSync(name).isFile()) {
+  if (!name.startsWith(root + path.sep) || !fs.existsSync(name) || !fs.statSync(name).isFile()) {
     res.writeHead(404).end();
     return;
   }
@@ -116,7 +117,7 @@ async function test() {
     await open(false, true);
     partial = true;
     await page.getByRole('button', { name: 'К настройкам устройства' }).click();
-    await go('Обновить правила и синхронизировать Warcry');
+    await go('Обновить правила всех игр');
     await page
       .getByText(/Не удалось обновить справочники/)
       .first()
@@ -169,6 +170,7 @@ async function test() {
         .first()
         .waitFor();
     console.log('Cold reopen OK');
+    assert.equal(await page.getByText('Код для приложения').count(), 0);
     await go('Перенести ростеры · 4');
     await go('Скопировать все ростеры');
     await page.getByText(/Коды скопированы/).waitFor();

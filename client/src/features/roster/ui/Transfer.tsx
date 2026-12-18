@@ -71,7 +71,7 @@ export function Transfer({ lists, add }: { lists: Lists; add: (group: Lists) => 
       <div className="mt-3 grid gap-3">
         <p>
           {standalone
-            ? 'Скопируйте списки в Telegram и вставьте их здесь.'
+            ? 'В Telegram откройте WarpBuilder → «Открыть WarpBuilder офлайн» → «Перенести ростеры». Скопируйте списки и вставьте их здесь.'
             : 'Чтобы перенести списки, скопируйте их здесь и вставьте в разделе «Перенести ростеры» в офлайн-приложении.'}{' '}
           В обратную сторону перенос работает так же. Копии сохраняются отдельно от оригиналов. Фото и журналы игр остаются на устройстве.
         </p>
@@ -89,7 +89,7 @@ export function Transfer({ lists, add }: { lists: Lists; add: (group: Lists) => 
         )}
         <textarea
           aria-label="Коды ростеров"
-          placeholder="Вставьте коды WH1, AOS1, KT1 или WC1"
+          placeholder="Вставьте коды ростеров"
           className="min-h-20 w-full rounded-xl bg-neutral-800 p-2 text-base"
           value={text}
           onChange={(e) => setText(e.target.value)}

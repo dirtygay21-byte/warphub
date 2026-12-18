@@ -1,8 +1,5 @@
-import type { Vault, Item, unlock } from '../../offline/vault';
-import type { WarcryRoster } from './warcry/roster';
-
+import type { Vault, unlock } from '../../offline/vault';
 export const standalone = typeof location !== 'undefined' && location.pathname.startsWith('/offline/');
-const wcKey = 'warphub.warcry-rosters.v1';
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type Photos = Awaited<ReturnType<typeof unlock>>['photos'];
 type Session = { photos: Photos; store: Store; files: Map<string, unknown>; vault: Vault; stop: () => void };
@@ -41,18 +38,11 @@ export function startDevice(vault: Vault, photos: Photos, onChange: (next: Vault
   const values = new Map(Object.entries(vault.local ?? {}));
   const files = new Map<string, unknown>([['warcry/index', vault.pack.index]]);
   for (const f of vault.pack.factions) files.set('warcry/' + f.id, f);
-  // Concurrent Warcry heads share a server ID. Give each a stable, separate editor ID.
-  const rows = new Map<string, Item>();
-  for (const item of vault.items) {
-    const id = rows.has(item.roster.id) ? item.roster.id + '~' + item.version : item.roster.id;
-    rows.set(id, item);
-  }
-  let warbands = JSON.stringify([...rows].map(([id, i]) => ({ ...i.roster, id })));
   let queued = false;
   const publish = () => {
     if (!queued) return;
     queued = false;
-    onChange({ ...vault, local: Object.fromEntries(values), items: [...rows.values()] });
+    onChange({ ...vault, local: Object.fromEntries(values) });
   };
   function change() {
     if (queued) return;
@@ -61,28 +51,11 @@ export function startDevice(vault: Vault, photos: Photos, onChange: (next: Vault
   }
   const store: Store = {
     getItem(k) {
-      return k === wcKey ? warbands : (values.get(k) ?? null);
+      return values.get(k) ?? null;
     },
     setItem(k, v) {
       if (store.getItem(k) === v) return;
-      if (k === wcKey) {
-        const list = JSON.parse(v) as WarcryRoster[];
-        const next = new Map<string, Item>();
-        for (const row of list) {
-          const before = rows.get(row.id);
-          const roster = { ...row, id: before?.roster.id ?? row.id };
-          const dirty =
-            !before ||
-            before.dirty ||
-            before.roster.updatedAt !== row.updatedAt ||
-            before.roster.name !== row.name ||
-            JSON.stringify(before.roster.fighters) !== JSON.stringify(roster.fighters);
-          next.set(row.id, { version: before?.version ?? null, roster, dirty });
-        }
-        rows.clear();
-        for (const [id, item] of next) rows.set(id, item);
-        warbands = v;
-      } else values.set(k, v);
+      values.set(k, v);
       change();
     },
     removeItem(k) {

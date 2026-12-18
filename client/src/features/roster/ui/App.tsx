@@ -304,7 +304,6 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
           if (group.ktRosters.length) updateKt((list) => [...group.ktRosters, ...list]);
           if (group.wcRosters.length) updateWc((list) => [...group.wcRosters, ...list]);
         }}
-        importCopy={(item) => updateWc((list) => [item, ...list])}
         resume={
           resume
             ? {
