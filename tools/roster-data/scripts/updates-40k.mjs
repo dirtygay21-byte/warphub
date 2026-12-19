@@ -78,6 +78,7 @@ export function loadSnapshot(file, dir = SNAPSHOT_DIR) {
 export function apply40kUpdates(files, index, curated, { appliers = APPLIERS, snapshotDir = SNAPSHOT_DIR } = {}) {
   const items = (curated.updates?.items ?? []).filter((u) => u.enabled !== false);
   const ids = new Set();
+  const afterOfficial = [];
   const applied = [];
   const lines = [];
   let changed = 0;
@@ -88,9 +89,13 @@ export function apply40kUpdates(files, index, curated, { appliers = APPLIERS, sn
     if (!apply) throw new Error(`curated.updates «${u.id}»: нет обработчика для kind «${u.kind}»`);
     // обработчик может читать снимок своей схемы (apply.load, например полный снимок wh-rules); иначе — снимок очков
     const snap = apply.load ? apply.load(u.snapshot, snapshotDir) : loadSnapshot(u.snapshot, snapshotDir);
-    const res = apply(files, snap, u);
-    changed += res.changed;
-    lines.push(...res.lines.map((l) => `${u.id}: ${l}`));
+    const run = () => {
+      const res = apply(files, snap, u, index);
+      changed += res.changed;
+      lines.push(...res.lines.map((line) => u.id + ': ' + line));
+    };
+    if (apply.afterOfficial) afterOfficial.push(run);
+    else run();
     applied.push({
       id: u.id,
       kind: u.kind,
@@ -105,6 +110,8 @@ export function apply40kUpdates(files, index, curated, { appliers = APPLIERS, sn
     lines.push(`GW MFM ${official.source.mfm}: ${official.changed} изменений`);
     applied.push({ id: `gw-mfm-${official.source.mfm}`, kind: 'official', scope: official.scope, source: official.source });
   }
+  // New datasheets derive links from the corrected enhancement and stratagem texts.
+  for (const run of afterOfficial) run();
   if (applied.length) index.updates = applied;
   else delete index.updates;
   return { changed, lines, applied };
@@ -131,7 +138,7 @@ export function repair40kData(dir, curated, { check = false, appliers, snapshotD
     if (!check) fs.writeFileSync(path.join(fdir, f), after);
   }
   const indexAfter = JSON.stringify(index, null, 1);
-  if (indexAfter !== indexBefore) {
+  if (indexAfter !== indexBefore.replace(/\r\n/g, '\n')) {
     changedFiles.push('index.json');
     if (!check) fs.writeFileSync(indexPath, indexAfter);
   }

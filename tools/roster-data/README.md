@@ -97,6 +97,10 @@ Warmind: новый файл данных (`data-11e-91bad072…`), данные
 (в приложении их нет) и непробиваемые сейвы `InvSv` (не снимались). Три связи Leader, добавленные раньше только по Warmind, убраны — Warmind их больше не даёт, на сайте их
 нет: Inquisitor Karamazov и Inquisitor Kroyle → Sanctifiers, Deffkilla Wartrike → Warbuggies.
 
+**Для версионированного набора WH Rules 1008** сначала выполнить `scripts/whrules-extract.js` на странице истории. В той же вкладке по очереди запустить `whrules-extract-full.js`, `whrules-extract-roster.js`, `whrules-extract-ru.js` и `whrules-extract-glossary.js` из каталога `scripts`. Все четыре читают `window.__whrulesBundle`. Проверить идентификатор набора, версию MFM и хеши общих модулей. Для полного снимка всех разделов перед запуском выполнить `delete window.__whrulesFactions`.
+
+Обновление `whrules-linked-sizes` проверяет таблицу цен и все разрешённые распределения в модуле ростера. В клиент передаются исходная таблица и отдельные варианты для редактора. Обновление `whrules-datasheets` дополняет выбранные армии только явно перечисленными карточками. Оно связывает их с уже обновлёнными стратагемами и улучшениями после применения пакета GW. Обе операции проверяют fingerprint из `curated.json`. Для новой карточки без цены прошлого выпуска поле `costsSince` ограничивает сравнение.
+
 1. **Снимки** в браузере на wh-rules.ru: очки — `scripts/whrules-extract.js`, конструктор ростеров —
    `scripts/whrules-extract-roster.js`; полный снимок (`scripts/whrules-extract-full.js`) — только для армий, у которых
    меняются инфолисты. Сохранить с проверкой схемы и fingerprint: `node scripts/whrules-save.mjs <файл>`,

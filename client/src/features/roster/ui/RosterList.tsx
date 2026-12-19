@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { BATTLE_SIZES, BATTLE_SIZE_ORDER } from '../engine/rules';
 import { decodeRoster, duplicateRoster, newRoster } from '../engine/roster';
 import { parseList, previewList, suggestFaction, type Choice } from '../engine/textImport';
+import { ModelCounts } from './ModelCounts';
 import { loadFaction } from '../data';
 import type { BattleSize, DataIndex, FactionData, Roster } from '../engine/types';
 import { cloudEnabled } from '../storage';
@@ -374,10 +375,11 @@ function ImportSheet({ open, onClose, onImport, index }: { open: boolean; onClos
                 {(row.candidates.length ? row.candidates : data.datasheets).map(ds => <option key={ds.id} value={ds.id}>{ds.name} · {ds.factionKeywords.join(', ')} · {ds.id}</option>)}
                 <option value="-">{t('Пропустить', 'Skip')}</option>
               </select>
-              {row.options && <select aria-label={t('Состав', 'Size')} className={selectStyle} value={row.size} onChange={e => change(i, { size: e.target.value })}>
+              {row.options && <select aria-label={t('Состав', 'Size')} className={selectStyle} value={row.size} onChange={e => change(i, { size: e.target.value, modelCounts: undefined })}>
                 <option disabled value="">{t('Уточните состав', 'Choose size')}</option>
-                {row.options.map(o => <option key={o.label} value={o.label}>{o.label} · {o.cost}</option>)}
+                {row.options.map(o => <option key={o.label} value={o.label}>{o.label} · {c && row.size === o.label ? c.base : o.cost}</option>)}
               </select>}
+              {c && <ModelCounts c={c} onChange={counts => change(i, { modelCounts: counts ?? null })} />}
               {row.enhancement && <select className={selectStyle} aria-label={row.enhancement} value={row.selected} onChange={e => change(i, { enhancement: e.target.value })}>
                 <option disabled value="">{row.enhancement}</option>
                 {row.upgrades?.map(e => <option key={e.id} value={e.id}>{e.name} · {e.cost}</option>)}

@@ -278,7 +278,9 @@ function parseChoices(head: string, rest: string[], known: Map<string, string>):
 
 /** Одно и то же имя в единственном/множественном числе: Boy/Boyz, Legionary/Legionaries, Nob/Nobz. */
 const sing = (s: string) => s.replace(/ies$/, 'y').replace(/(?<=[^s])z$/, '').replace(/es$/, 'e').replace(/s$/, '');
-const sameName = (a: string, b: string) => a === b || sing(a) === sing(b);
+const groupName = (s: string) => s.split(' with ').map(part => sing(part.replace(/\bknives$/, 'knife'))).join(' with ');
+const sameName = (a: string, b: string) => a === b || groupName(a) === groupName(b);
+export const sameModelName = (a: string, b: string) => sameName(key(a), key(b));
 
 /** «Кто»: возвращает лимит и тип моделей. */
 function parseWho(raw: string, groups: string[]): { limit: Limit; group: string | null; minModels: number } {
@@ -503,7 +505,21 @@ export function parseOption(text: string, index: number, groups: string[], known
 // ---------- состав отряда ----------
 
 /** Типы моделей и их число при выбранном размере отряда. */
-export function modelGroups(ds: Pick<Datasheet, 'composition' | 'stats'>, models: number): ModelGroup[] {
+type CompositionSheet = Pick<Datasheet, 'composition' | 'stats'> & Partial<Pick<Datasheet, 'loadout' | 'linkedSizes'>>;
+type Counts = Record<string, number>;
+
+// A footnote may require a minimum number of the other group for the last optional model.
+function restrictPair(ds: CompositionSheet, models: number) {
+  const match = ds.loadout?.match(/^\* This unit can only contain (\d+) (.+?) if it also contains (\d+) (.+?)\.$/im);
+  if (!match || ds.composition.length !== 2) return ds;
+  const [a, b] = ds.composition.map(line => line.match(/^(\d+)-(\d+) (.+)$/));
+  if (!a || !b || a[3] !== match[4] || b[3] !== match[2] + '*' || b[2] !== match[1] || a[2] !== match[3]) return ds;
+  const max = models && models < +a[2]! + +b[2]! ? +b[2]! - 1 : +b[2]!;
+  return { ...ds, composition: [a[0], b[1] + '-' + max + ' ' + match[2]] };
+}
+
+export function modelGroups(sheet: CompositionSheet, models: number, counts?: Counts): ModelGroup[] {
+  const ds = restrictPair(sheet, models);
   // варианты состава разделены строкой «OR»; в строке может быть «1 X and 9 Y» или «1 X, 2 Y and 3 Z»
   const alts: { name: string; min: number; max: number }[][] = [[]];
   for (const line0 of ds.composition) {
@@ -526,6 +542,9 @@ export function modelGroups(ds: Pick<Datasheet, 'composition' | 'stats'>, models
     return models >= lo && models <= hi;
   };
   const raw = options.find(fits) ?? options[options.length - 1] ?? [];
+  if (counts && validCounts(raw, models, counts)) return raw.map(g => ({ ...g, count: counts[g.name]! }));
+  const preset = ds.linkedSizes?.find(s => s.models === models)?.compositions?.[0]?.counts;
+  if (preset && validCounts(raw, models, preset)) return raw.map(g => ({ ...g, count: preset[g.name]! }));
   const sumMin = raw.reduce((s, g) => s + g.min, 0);
   const sumMax = raw.reduce((s, g) => s + g.max, 0);
   const t = sumMax > sumMin ? Math.min(1, Math.max(0, (models - sumMin) / (sumMax - sumMin))) : 0;
@@ -537,6 +556,29 @@ export function modelGroups(ds: Pick<Datasheet, 'composition' | 'stats'>, models
     big.count = Math.max(big.min, Math.min(big.max, big.count + diff));
   }
   return out;
+}
+
+function validCounts(groups: Omit<ModelGroup, 'count'>[], models: number, counts: Counts) {
+  return groups.length > 1 && Object.keys(counts).length === groups.length &&
+    groups.every(g => {
+      const n = counts[g.name];
+      return n != null && Number.isInteger(n) && n >= g.min && n <= g.max;
+    }) && groups.reduce((s, g) => s + counts[g.name]!, 0) === models;
+}
+
+/** Only coordinate independent ranges with one group taking the remaining models. */
+export function compositionEditor(ds: Datasheet, models: number, counts?: Counts) {
+  const lines = ds.composition.filter(s => !/^This unit can contain a maximum of \d+ models\.$/i.test(s));
+  if (lines.length < 2 || !lines.every(s => /^\d+(?:-\d+)? [^,;:*\n]+$/.test(s) && !/\b(?:or|and)\b/i.test(s))) return null;
+  const groups = modelGroups(ds, models, counts);
+  if (groups.reduce((sum, g) => sum + g.count, 0) !== models) return null;
+  if (groups.length !== lines.length || new Set(groups.map(g => g.name)).size !== groups.length) return null;
+  const min = groups.reduce((sum, g) => sum + g.min, 0);
+  const max = groups.reduce((sum, g) => sum + g.max, 0);
+  if (models <= min || models >= max || groups.filter(g => g.max > g.min).length < 2) return null;
+  const balance = groups.reduce((a, b) => b.max - b.min > a.max - a.min ? b : a);
+  const confirmed = !!counts && validCounts(groups, models, counts);
+  return { groups, balance, confirmed };
 }
 
 /** Названия оружия инфолиста (ключ — в нижнем регистре). */
@@ -653,7 +695,7 @@ function ruleGroup(r: LoadoutRule, groups: ModelGroup[]): ModelGroup | null {
 
 /**
  * Строка стандартного снаряжения относится к необязательной модели состава («0-1 Chapter Ancient model»): взята ли она,
- * приложение не знает (выбора состава у таких отрядов нет), поэтому её платные предметы отмечаются вручную.
+ * определяется по подтверждённому составу. Пока состав не подтверждён, сохраняется ручной счётчик.
  */
 export function optionalRule(ds: Pick<Datasheet, 'composition' | 'stats'>, r: LoadoutRule): boolean {
   const g = ruleGroup(r, modelGroups(ds, 0));
@@ -661,10 +703,11 @@ export function optionalRule(ds: Pick<Datasheet, 'composition' | 'stats'>, r: Lo
 }
 
 /** Сколько моделей получает строку стандартного снаряжения. */
-export function ruleCount(r: LoadoutRule, rules: LoadoutRule[], groups: ModelGroup[], models: number, addonCount: (subject: string) => number | null): number {
+export function ruleCount(r: LoadoutRule, rules: LoadoutRule[], groups: ModelGroup[], models: number, addonCount: (subject: string) => number | null, confirmed = false): number {
   const add = addonCount(r.subject);
   if (add !== null) return add;
   const g = ruleGroup(r, groups);
+  if (confirmed && g && r.who === 'one') return Math.min(g.count, 1);
   if (g && groups.length > 1 && (r.who === 'rest' || r.who === 'all')) return g.count;
   if (r.who === 'all') return models;
   if (r.who === 'one') return models > 0 ? 1 : 0;
@@ -672,7 +715,7 @@ export function ruleCount(r: LoadoutRule, rules: LoadoutRule[], groups: ModelGro
   // «остальные»: все, кроме тех, у кого своя строка
   const taken = rules.filter((x) => x !== r && addonCount(x.subject) === null).reduce((s, x) => {
     const xg = ruleGroup(x, groups);
-    if (x.who === 'one') return s + 1;
+    if (x.who === 'one') return s + (confirmed && xg ? Math.min(xg.count, 1) : 1);
     if (typeof x.who === 'number') return s + x.who;
     if (xg && groups.length > 1) return s + xg.count;
     return s;
@@ -690,7 +733,7 @@ export function uniformOption(o: ParsedOption): boolean {
 export function optionLimit(o: ParsedOption, groups: ModelGroup[], models: number): number {
   if (models < o.minModels || models > o.maxModels) return 0;
   const size = o.group ? (groups.find((g) => g.name === o.group)?.count ?? 0) : models;
-  if (o.limit.kind === 'each') return size;
+  if (o.limit.kind === 'each' || (o.group && groups.some(g => g.name === o.group && g.count === 0))) return size;
   if (o.limit.kind === 'fixed') return Math.min(o.limit.n, size || models);
   return Math.min(size || models, Math.floor(models / o.limit.per) * o.limit.n);
 }
@@ -710,9 +753,9 @@ export interface LoadoutResult {
 const kv = (s: string) => s.toLowerCase().replace(/[’‘`]/g, "'");
 
 /** Снаряжение = стандартное + замены; проверка лимитов и наличия заменяемого оружия. */
-export function applyPicks(ds: Datasheet, base: Record<string, number>, picks: Picks | undefined, models: number): LoadoutResult {
+export function applyPicks(ds: Datasheet, base: Record<string, number>, picks: Picks | undefined, models: number, counts?: Counts): LoadoutResult {
   const info = optionsOf(ds);
-  const groups = modelGroups(ds, models);
+  const groups = modelGroups(ds, models, counts);
   const problems: string[] = [];
   const pool = new Map<string, { name: string; n: number }>();
   for (const [w, n] of Object.entries(base)) pool.set(kv(w), { name: w, n });
@@ -849,8 +892,10 @@ export function withoutUnavailablePicks(options: ParsedOption[], limits: Record<
 }
 
 /** Only display counts proven by the composition. Intermediate sizes may have multiple allocations. */
-export function exactComposition(ds: Datasheet, models: number) {
-  const variants = ds.composition.join('\n').split(/\nOR\n/i);
+export function exactComposition(ds: Datasheet, models: number, counts?: Counts) {
+  const editor = counts && compositionEditor(ds, models, counts);
+  if (editor?.confirmed) return editor.groups.filter(g => g.count > 0);
+  const variants = restrictPair(ds, models).composition.filter(s => !/^This unit can contain a maximum of \d+ models\.$/i.test(s)).join('\n').split(/\nOR\n/i);
   const fitting: ModelGroup[][] = [];
   for (const variant of variants) {
     const composition = variant.split('\n').flatMap(line => line.replace(/\.$/, '').split(/(?:,\s*|\s+and\s+)(?=\d)/i));
@@ -869,8 +914,8 @@ export function exactComposition(ds: Datasheet, models: number) {
 }
 
 /** A profile must be identified by name, never by its position in the sheet. */
-export function countedProfiles(ds: Datasheet, models: number) {
-  const groups = exactComposition(ds, models);
+export function countedProfiles(ds: Datasheet, models: number, counts?: Counts) {
+  const groups = exactComposition(ds, models, counts);
   const result = [];
   for (const group of groups) {
     const matches = ds.stats.filter(stat => [key(stat.name), key(stat.name) + 's'].includes(key(group.name)));

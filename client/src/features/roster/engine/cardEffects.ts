@@ -113,23 +113,56 @@ export function forProfile(effects: CardEffect[], p: Pick<WeaponProfile, 'type' 
   return [...visible.values()];
 }
 
+interface DefenceGrant {
+  source: string;
+  inv?: number;
+  fnp?: number;
+}
+
+/** Only an unconditional benefit on a uniquely identified bearer. */
+function bearerDefence(c: ComputedUnit, cr: ComputedRoster): DefenceGrant | undefined {
+  if (c.models !== 1 || c.ds?.stats.length !== 1) return;
+  const e = activeEnhancement(c, cr);
+  if (!e || e.incomplete || e.upgrade) return;
+  const text = e.text.trim();
+  const fnp = /^[^.]+ model only\. The bearer has the Feel No Pain ([2-6])\+ ability\.$/i.exec(text);
+  if (fnp) return { source: e.name, fnp: Number(fnp[1]) };
+  const inv = /^[^.]+ model only\. The bearer has a ([2-6])\+ invulnerable save\.$/i.exec(text);
+  if (inv) return { source: e.name, inv: Number(inv[1]) };
+}
+
+export function defenceSummary(grants: DefenceGrant[], en: boolean) {
+  return grants.map(g => [
+    g.source,
+    g.inv && (en ? 'Invulnerable save ' : 'Неуязвимый спас-бросок ') + g.inv + '+',
+    g.fnp && (en ? 'Feel No Pain ' : 'Игнорирование ран ') + g.fnp + '+',
+  ].filter(Boolean).join(' · ')).join(' / ');
+}
+
 // WH Rules 1008, roster/adeptus-mechanicus, Servitor Battleclade modelKws.
 // A unit keyword alone cannot make every model in a mixed profile eligible.
 export function modelDefence(c: ComputedUnit, cr: ComputedRoster) {
   const ds = c.ds;
   if (!ds) return [];
-  const mantle = ds.faction === 'AdM' && !ds.outdated && cr.detachments
-    .find((d) => d.id === '000001159' && !d.outdated)?.abilities.find((a) => a.id === '000001159:rule');
-  return ds.stats.map((profile) => {
+  const rule = (id: string) => cr.detachments.find(d => d.id === id && !d.outdated)
+    ?.abilities.find(a => a.id === id + ':rule');
+  const mantle = ds.faction === 'AdM' && rule('000001159');
+  const knights = ds.factionKeywords.some(k => k.toUpperCase() === 'IMPERIAL KNIGHTS') && rule('000001145');
+  const bearer = bearerDefence(c, cr);
+  return ds.stats.map(profile => {
     const keys = new Set(profile.keywords ?? []);
     if (ds.faction === 'AdM' && ds.id === '000004119' && profile.name === 'Servitor Underseer') keys.add('Tech-Priest');
-    const eligible = [...keys, ...(ds.stats.length === 1 ? ds.keywords : [])].some((k) => k.toUpperCase() === 'TECH-PRIEST');
-    const active = mantle && eligible ? mantle : undefined;
-    return {
-      ...profile,
-      keywords: [...keys],
-      inv: active && !(Number(profile.inv) > 0 && Number(profile.inv) <= 4) ? '4' : profile.inv,
-      defenceSource: active?.name,
-    };
+    const eligible = [...keys, ...(ds.stats.length === 1 ? ds.keywords : [])].some(k => k.toUpperCase() === 'TECH-PRIEST');
+    const defence: DefenceGrant[] = [];
+    if (!ds.outdated) {
+      if (mantle && eligible) defence.push({ source: mantle.name, inv: 4, fnp: 5 });
+      if (knights) defence.push({ source: knights.name, fnp: 6 });
+      if (bearer) defence.push(bearer);
+    }
+    let inv = profile.inv;
+    for (const grant of defence) {
+      if (grant.inv && !(Number(inv) > 0 && Number(inv) <= grant.inv)) inv = String(grant.inv);
+    }
+    return { ...profile, keywords: [...keys], inv, defence, defenceSource: defence[0]?.source };
   });
 }

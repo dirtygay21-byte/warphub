@@ -3474,12 +3474,6 @@
   }
  },
  "enhancements": {
-  "whr:space-marines:det:assault-brethren:enh:furious-assault": {
-   "detachment": "Assault Brethren",
-   "en": "92d12e2945",
-   "name": "Яростный штурм",
-   "text": "Только юнит ADEPTUS ASTARTES INFANTRY. Атаки ближнего боя этого юнита имеют [SUSTAINED HITS 1: non-MONSTER/VEHICLE]."
-  },
   "000010684002": {
    "detachment": "Reclamation Force",
    "en": "04e79f3da9",
@@ -3684,36 +3678,6 @@
    "name": "Танковый ас Астартес (Аура)",
    "text": "Только модель ADEPTUS ASTARTES VEHICLE. В вашей фазе стрельбы, пока дружественный юнит ADEPTUS ASTARTES VEHICLE находится в пределах 6\" от носителя, оружие дальнего боя моделей этого юнита имеет способность [ASSAULT]."
   },
-  "000000796:enh:auspex-triangulation-shrines": {
-   "detachment": "Stormlance Task Force",
-   "en": "04b756ab2e",
-   "name": "Ауспик-святилища триангуляции",
-   "text": "Только юнит ADEPTUS ASTARTES SPEEDER. В начале вашей фазы стрельбы выберите один видимый вражеский юнит в пределах 12\" от этого юнита. Тот вражеский юнит замечен:\n▪ Пока юнит замечен, он имеет +3\" к радиусу обнаружения."
-  },
-  "000000796:enh:supercharged-engines": {
-   "detachment": "Stormlance Task Force",
-   "en": "f317341fe5",
-   "name": "Форсированные двигатели",
-   "text": "Только юнит ADEPTUS ASTARTES MOUNTED. Этот юнит может перебрасывать броски продвижения."
-  },
-  "000010629005": {
-   "detachment": "Spearpoint Task Force",
-   "en": "255f27609f",
-   "name": "Чогорийский мастер охоты",
-   "text": "Только юнит ADEPTUS ASTARTES MOUNTED/SPEEDER. Когда этот юнит выбран для совершения манёвра прибытия, считайте номер текущего раунда боя на единицу больше, чем он есть на самом деле."
-  },
-  "000011075002": {
-   "detachment": "Marshal's Household",
-   "en": "dd0b3570de",
-   "name": "Ревностные образцы",
-   "text": "Только юнит SWORD BRETHREN SQUAD. Этот юнит имеет +1 к броскам нападения."
-  },
-  "000011075003": {
-   "detachment": "Marshal's Household",
-   "en": "180cdce77c",
-   "name": "Наследники Сигизмунда",
-   "text": "Только юнит SWORD BRETHREN SQUAD. Этот юнит имеет Fights First."
-  },
   "000010680002": {
    "detachment": "Orbital Assault Force",
    "en": "9afb697578",
@@ -3906,36 +3870,6 @@
    "name": "Инстинкты охотника",
    "text": "Только модель ADEPTUS ASTARTES MOUNTED. Если юнит носителя находится в стратегических резервах, для целей выставления этого юнита на поле боя считайте номер текущего раунда боя на единицу больше, чем он есть на самом деле."
   },
-  "000000794:enh:redoubtable-machine-spirit": {
-   "detachment": "Ironstorm Spearhead",
-   "en": "3b0a2aef26",
-   "name": "Грозный дух машины",
-   "text": "Только юнит ADEPTUS ASTARTES VEHICLE (исключая юниты DEDICATED TRANSPORT/FLY/WALKER). Этот юнит:\n▪ Имеет 5+ InSv.\n▪ В конце вашей фазы командования восстанавливает 1 рану."
-  },
-  "000000794:enh:gunnery-honours": {
-   "detachment": "Ironstorm Spearhead",
-   "en": "5bba700d7c",
-   "name": "Артиллерийские почести",
-   "text": "Только юнит ADEPTUS ASTARTES VEHICLE (исключая юниты DEDICATED TRANSPORT/FLY/WALKER). Дальнобойные атаки этого юнита имеют [HEAVY]."
-  },
-  "whr:black-templars:det:fist-of-the-god-emperor:enh:righteous-fervour": {
-   "detachment": "Fist of the God-Emperor",
-   "en": "f803418503",
-   "name": "Праведный пыл",
-   "text": "Только юнит CRUSADER SQUAD. Этот юнит может перебрасывать броски продвижения."
-  },
-  "000011095003": {
-   "detachment": "Darkflight Pursuit",
-   "en": "0e75b64dc1",
-   "name": "Батарея ночной ковки",
-   "text": "Только юнит LANDSPEEDER VENGEANCE. Этот юнит может перебрасывать:\n▪ Броски для определения A оружия.\n▪ Броски на опасность."
-  },
-  "000011095002": {
-   "detachment": "Darkflight Pursuit",
-   "en": "765f3a341f",
-   "name": "Турбины «Громовой капюшон»",
-   "text": "Только юнит RAVENWING FLY/MOUNTED. В вашей первой фазе движения этот юнит может совершить манёвр прибытия (ingress move)."
-  },
   "000011099002": {
    "detachment": "Interrogation Conclave",
    "en": "01a607ad38",
@@ -4115,21 +4049,6 @@
    "en": "99aea86cc8",
    "name": "Вымпел памяти",
    "text": "Только модель ANCIENT. Пока носитель возглавляет юнит, модели этого юнита имеют способность Feel No Pain 6+. Пока этот юнит в боевом шоке, вместо этого модели этого юнита имеют способность Feel No Pain 4+."
-  },
-  "whr:space-marines:det:ironclad-champions:enh:venerable-champion-aura": {
-   "en": "da7fa9bc14",
-   "name": "Почтенный чемпион (Аура)",
-   "text": "Только юнит DREADNOUGHT. Пока дружественный юнит ADEPTUS ASTARTES INFANTRY/MOUNTED находится в пределах 6\" от этого юнита, атаки того юнита могут перебрасывать броски на попадание, равные 1."
-  },
-  "whr:space-marines:det:ironclad-champions:enh:artificer-sarcophagus": {
-   "en": "bfb2899283",
-   "name": "Мастерски сработанный саркофаг",
-   "text": "Только юнит DREADNOUGHT. Атаки, нацеленные на этот юнит, имеют -1 D."
-  },
-  "whr:space-marines:det:gravis-siege-force:enh:immovable-conquerors": {
-   "en": "d8790eeeb8",
-   "name": "Непоколебимые завоеватели",
-   "text": "Только юнит GRAVIS. Этот юнит имеет +1 OC."
   },
   "000010645002": {
    "en": "26bafc43cb",

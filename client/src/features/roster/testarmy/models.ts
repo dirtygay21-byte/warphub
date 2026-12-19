@@ -54,9 +54,9 @@ export function profileFor(ds: Pick<Datasheet, 'stats'>, groupName: string): Dat
 }
 
 /** Модели юнита при выбранном числе моделей (порядок: по типам из состава). */
-export function unitModels(ds: Pick<Datasheet, 'composition' | 'stats'>, models: number): ModelSpec[] {
+export function unitModels(ds: Pick<Datasheet, 'composition' | 'stats'>, models: number, modelCounts?: Record<string, number>): ModelSpec[] {
   const count = Math.max(1, models || 1);
-  const groups = modelGroups(ds, count);
+  const groups = modelGroups(ds, count, modelCounts);
   const out: ModelSpec[] = [];
   for (const g of groups) {
     const p = profileFor(ds, g.name) ?? ds.stats[0];

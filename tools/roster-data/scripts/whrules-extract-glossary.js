@@ -11,7 +11,9 @@
 //   weaponAbilities — особые способности оружия фракций по названию: [{ en, ru }];
 //   omitted        — что сознательно не снято (художественный текст flavor);
 //   fingerprint    — SHA-256 от JSON.stringify(снимок без fingerprint).
+// Для версионированного набора сначала выполните whrules-extract.js в той же вкладке.
 (async () => {
+  const bundle = window.__whrulesBundle;
   const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const assets = {};
   const read = async (f) => {
@@ -19,11 +21,15 @@
     assets[f] = await sha(t);
     return t;
   };
-  const html = await (await fetch('/ru/patches')).text();
-  const index = await read(html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)[1]);
-  const app = await read(index.match(/(app-[A-Za-z0-9_-]+\.js)/)[1]);
+  const html = bundle ? '' : await (await fetch('/ru/patches')).text();
+  const index = bundle ? '' : await read(html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)[1]);
+  const app = bundle ? '' : await read(index.match(/(app-[A-Za-z0-9_-]+\.js)/)[1]);
   const mods = [...new Set([...app.matchAll(/import\(`?\.\/([A-Za-z0-9_-]+\.js)/g)].map((m) => m[1]))];
   const mod = async (prefix) => {
+    if (bundle) {
+      const module = await bundle.load('data/' + prefix + '.js', assets);
+      return prefix === 'reference' ? [module] : Object.values(module);
+    }
     const f = mods.find((m) => m.startsWith(prefix + '-'));
     if (!f) throw new Error('нет модуля ' + prefix);
     await read(f);
@@ -32,7 +38,7 @@
 
   const ref = (await mod('reference')).find((v) => v && typeof v === 'object' && 'coreAbilities' in v);
   const { en, ru } = ref.coreAbilities;
-  if (!Array.isArray(en) || en.length !== ru.length) throw new Error('coreAbilities: en и ru разной длины');
+  if (!Array.isArray(en) || !en.length || !Array.isArray(ru) || en.length !== ru.length) throw new Error('coreAbilities: en и ru разной длины');
   const coreAbilities = en.map((a, i) => ({
     num: a.num,
     name: a.name,
@@ -44,16 +50,23 @@
   const glossary = (await mod('glossary')).find((v) => v && typeof v === 'object' && v.base?.term);
   const weaponAbilities = (await mod('ownWeaponAbilities')).find((v) => v && typeof v === 'object' && Object.values(v).every((x) => Array.isArray(x)));
 
-  const pv = await read([index, app].map((s) => s.match(/(PatchesView-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean));
-  const patches = [];
-  for (const f of [...pv.matchAll(/import\(`\.\/(\d+-[A-Za-z0-9_-]+\.js)`\)/g)].map((x) => x[1])) {
-    const m = await import('/assets/' + f);
-    patches.push({ date: m.date, labels: m.labels });
+  if (!glossary || !Object.keys(weaponAbilities ?? {}).length) throw new Error('Неполный глоссарий');
+
+  let metadata = bundle?.metadata;
+  if (!bundle) {
+    const pv = await read([index, app].map((s) => s.match(/(PatchesView-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean));
+    const patches = [];
+    for (const f of [...pv.matchAll(/import\(`\.\/(\d+-[A-Za-z0-9_-]+\.js)`\)/g)].map((x) => x[1])) {
+      const m = await import('/assets/' + f);
+      patches.push({ date: m.date, labels: m.labels });
+    }
+    const latest = patches.filter((p) => p.labels?.app).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+    if (!latest) throw new Error('Сначала запустите whrules-extract.js для текущей версии данных');
+    metadata = { site: 'https://wh-rules.ru', dataVersion: latest.labels.app, mfm: latest.labels.mfm ?? null, date: latest.date, extractedAt: new Date().toISOString() };
   }
-  const latest = patches.filter((p) => p.labels?.app).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const content = {
     schema: 'whrules-glossary/1',
-    source: { site: 'https://wh-rules.ru', dataVersion: latest.labels.app, mfm: latest.labels.mfm ?? null, date: latest.date, extractedAt: new Date().toISOString() },
+    source: metadata,
     assets: Object.fromEntries(Object.entries(assets).sort()),
     omitted: ['flavor (художественный текст)'],
     coreAbilities,

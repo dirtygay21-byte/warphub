@@ -64,8 +64,8 @@ const sameSource = (a: DataSource, b: DataSource) => site(a) === site(b) && Stri
 export const pointsLabel = (s: DataSource): string => `${s.mfm ? `MFM ${s.mfm} · ` : ''}${siteVersion(s)} · ${ruDate(s.date)}`;
 const wahapedia = (index: Pick<DataIndex, 'lastUpdate'>) => `Wahapedia${index.lastUpdate ? ` · ${ruDate(index.lastUpdate.slice(0, 10))}` : ''}`;
 
-/** Обновления, которые не меняют очки и правила (сверка связей Leader с Warmind, 07.11.2026) — в подпись источника не идут. */
-const NOT_POINTS = new Set(['warmind-leaders']);
+/** Точечные дополнения видны в подробностях, общую версию цен задаёт основной пакет. */
+const NOT_POINTS = new Set(['warmind-leaders', 'whrules-linked-sizes', 'whrules-datasheets']);
 const pointsUpdates = (index: Pick<DataIndex, 'updates'>) => (index.updates ?? []).filter((u) => !NOT_POINTS.has(u.kind));
 
 /** Последнее применённое обновление, которое меняло фракцию (порядок index.updates — порядок применения). */
@@ -103,6 +103,8 @@ const UPDATE_KIND_EN: Record<string, string> = {
   'whrules-faction-convert': 'Datasheets, Detachments and army rules in full (new Codex)',
   'whrules-points': 'Unit points, per-copy price steps, Detachment DP, Enhancement points, paid wargear',
   'whrules-wargear': 'Paid wargear and wargear options — as in the site’s roster builder',
+  'whrules-linked-sizes': 'Unit sizes and prices by model composition',
+  'whrules-datasheets': 'Additional datasheets and Leader options',
   'warmind-leaders': 'Which units Characters can lead (Leader) — completed from the Warmind check',
 };
 const UPDATE_KIND: Record<string, string> = {
@@ -111,6 +113,8 @@ const UPDATE_KIND: Record<string, string> = {
   'whrules-faction-convert': 'Инфолисты, детачменты и правила армии целиком (новый кодекс)',
   'whrules-points': 'Очки отрядов, ступени цены за копии, DP детачментов, очки улучшений, платное снаряжение',
   'whrules-wargear': 'Платное снаряжение и варианты снаряжения — как в конструкторе ростеров сайта',
+  'whrules-linked-sizes': 'Размеры и стоимость отрядов по составу моделей',
+  'whrules-datasheets': 'Новые инфолисты и варианты присоединения лидеров',
   'warmind-leaders': 'К каким юнитам присоединяются персонажи (Leader) — дополнено по сверке с Warmind',
 };
 

@@ -28,7 +28,7 @@ export function FixedTargets({ cr }: { cr: ComputedRoster }) {
                 <div key={c.unit.uid} className="flex flex-wrap justify-between gap-2 text-fg-2">
                   <span>{c.ds?.name ?? c.unit.datasheetId} #{c.copy}</span>
                   <span className="shrink-0">{points === null ? t('? проверить', '? review') : points + ' VP'}</span>
-                  {card.id === 'assassination' && c.ds && countedProfiles(c.ds, c.models).map(({ stat, count }) => {
+                  {card.id === 'assassination' && c.ds && countedProfiles(c.ds, c.models, c.unit.modelCounts).map(({ stat, count }) => {
                     if (stat.keywords?.some(k => k.toLowerCase() === 'character')) return null;
                     const key = profileKey(c, stat.name);
                     return (

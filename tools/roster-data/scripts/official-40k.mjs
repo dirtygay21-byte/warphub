@@ -57,7 +57,7 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
   const pending = [];
   const seen = new Set();
   const prefixes = new Set();
-  for (const { army, path, anchors, previous, value, ref } of items) {
+  for (const { army, path, anchors, previous, superseded, value, ref } of items) {
     const fail = () => new Error(`officialUpdates: ${army} /${path?.join('/')} · ${ref}`);
     const newRule = Array.isArray(path) && path.length === 2 &&
       path[0] === 'rules' && path[1] === 'gw:rule:strategic-commander';
@@ -95,7 +95,9 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     if (!target || (!newRule && !modelKeywords && !paidDefaults && !hasField)) throw fail();
     const current = hasField ? target[field] : null;
     if (isDeepStrictEqual(current, value)) continue;
-    if (!isDeepStrictEqual(current, previous)) throw fail();
+    // A corrected list may also replace the exact intermediate list shipped earlier in this MFM.
+    const intermediate = field === 'abilities' && Array.isArray(superseded) && isDeepStrictEqual(current, superseded);
+    if (!isDeepStrictEqual(current, previous) && !intermediate) throw fail();
     pending.push({ target, field, value });
   }
   for (const { target, field, value } of pending) target[field] = value;

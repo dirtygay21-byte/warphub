@@ -1,52 +1,53 @@
 {
  "schema": "warphub-ru-coverage/1",
  "snapshot": {
-  "file": "tools/roster-data/40k/whrules-995-ru.json",
-  "fingerprint": "6397b96131d1bf4a3a47740fe0829761a26380b2655686bf5754848ed069bf3f",
+  "file": "tools/roster-data/40k/whrules-1008-ru.json",
+  "fingerprint": "4920ce359d7b5594d380b4df897253125efd35b82323716fda6a89e9ba2c939e",
   "source": {
    "site": "https://wh-rules.ru",
-   "dataVersion": 995,
-   "mfm": "1.6",
-   "date": "2026-10-16",
-   "extractedAt": "2026-11-01T01:25:08.634Z"
+   "ruleSet": "rs-7235c4dedf18ec1b2d212f8961965bf5d70141e368bda5e8c6d6d8efe9b5a067",
+   "dataVersion": 1008,
+   "mfm": "1.7",
+   "date": "2026-12-10",
+   "extractedAt": "2026-12-19T19:14:53.624Z"
   }
  },
  "total": {
   "datasheets": {
-   "total": 2911,
-   "ru": 2772
+   "total": 2913,
+   "ru": 2773
   },
   "factionAbilities": {
-   "total": 2803,
-   "ru": 2647
+   "total": 2972,
+   "ru": 2814
   },
   "abilities": {
-   "total": 6131,
-   "ru": 5710
+   "total": 6064,
+   "ru": 5660
   },
   "detachments": {
    "total": 296,
    "ru": 255
   },
   "detRules": {
-   "total": 308,
-   "ru": 248
+   "total": 299,
+   "ru": 255
   },
   "coreStratagems": {
    "total": 236,
    "ru": 236
   },
   "stratagems": {
-   "total": 1452,
-   "ru": 1191
+   "total": 1456,
+   "ru": 1198
   },
   "enhancements": {
-   "total": 984,
-   "ru": 765
+   "total": 988,
+   "ru": 815
   },
   "armyRules": {
-   "total": 72,
-   "ru": 68
+   "total": 102,
+   "ru": 102
   }
  },
  "factions": {
@@ -58,12 +59,12 @@
      "ru": 110
     },
     "factionAbilities": {
-     "total": 123,
-     "ru": 123
+     "total": 131,
+     "ru": 131
     },
     "abilities": {
-     "total": 274,
-     "ru": 248
+     "total": 275,
+     "ru": 244
     },
     "detachments": {
      "total": 8,
@@ -86,25 +87,29 @@
      "ru": 25
     },
     "armyRules": {
-     "total": 3,
-     "ru": 3
+     "total": 4,
+     "ru": 4
     }
    },
    "missing": {
     "abilities": [
+     "Canoness: Tactical Leader",
+     "Canoness with Jump Pack: Tactical Leader",
      "Dominion Squad: Holy Vanguard",
+     "Junith Eruita: Tactical Leader",
      "Ministorum Priest: Holy Mission",
      "Morvenn Vahl: SUPREME COMMANDER",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -117,11 +122,12 @@
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
      "Spectrus Kill Team: Infiltrator Comms Array",
-     "Spectrus Kill Team: Jump Pack"
+     "Spectrus Kill Team: Jump Pack",
+     "Canis Rex: Tactical Leader"
     ]
    },
    "warphub": {
-    "applied": 26,
+    "applied": 25,
     "stale": [],
     "unknown": []
    }
@@ -134,12 +140,12 @@
      "ru": 108
     },
     "factionAbilities": {
-     "total": 149,
-     "ru": 149
+     "total": 152,
+     "ru": 152
     },
     "abilities": {
-     "total": 250,
-     "ru": 224
+     "total": 251,
+     "ru": 223
     },
     "detachments": {
      "total": 18,
@@ -159,7 +165,7 @@
     },
     "enhancements": {
      "total": 56,
-     "ru": 23
+     "ru": 27
     },
     "armyRules": {
      "total": 6,
@@ -175,12 +181,13 @@
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -193,7 +200,8 @@
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
      "Spectrus Kill Team: Infiltrator Comms Array",
-     "Spectrus Kill Team: Jump Pack"
+     "Spectrus Kill Team: Jump Pack",
+     "Canis Rex: Tactical Leader"
     ],
     "detachments": [
      "Grav-Assault Force",
@@ -259,12 +267,8 @@
      "HARDENED RESOLVE"
     ],
     "enhancements": [
-     "Auric Eagle",
-     "Memento Moritoi (one per army)",
-     "Augury Uplink (one per army)",
      "Anti-gravitic Mobility",
      "Combat Deployment",
-     "Celeritous Sentries",
      "Interred Expertise",
      "Mnemo-Locked Shrine Cipher",
      "Enhanced Voidsheen Cloak",
@@ -295,7 +299,7 @@
     ]
    },
    "warphub": {
-    "applied": 116,
+    "applied": 111,
     "stale": [],
     "unknown": []
    }
@@ -308,12 +312,12 @@
      "ru": 110
     },
     "factionAbilities": {
-     "total": 123,
-     "ru": 123
+     "total": 130,
+     "ru": 130
     },
     "abilities": {
-     "total": 279,
-     "ru": 253
+     "total": 280,
+     "ru": 252
     },
     "detachments": {
      "total": 10,
@@ -336,8 +340,8 @@
      "ru": 34
     },
     "armyRules": {
-     "total": 3,
-     "ru": 3
+     "total": 4,
+     "ru": 4
     }
    },
    "missing": {
@@ -349,12 +353,13 @@
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -367,11 +372,12 @@
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
      "Spectrus Kill Team: Infiltrator Comms Array",
-     "Spectrus Kill Team: Jump Pack"
+     "Spectrus Kill Team: Jump Pack",
+     "Canis Rex: Tactical Leader"
     ]
    },
    "warphub": {
-    "applied": 26,
+    "applied": 25,
     "stale": [],
     "unknown": []
    }
@@ -384,12 +390,12 @@
      "ru": 98
     },
     "factionAbilities": {
-     "total": 106,
-     "ru": 87
+     "total": 110,
+     "ru": 91
     },
     "abilities": {
      "total": 195,
-     "ru": 195
+     "ru": 191
     },
     "detachments": {
      "total": 15,
@@ -412,13 +418,19 @@
      "ru": 52
     },
     "armyRules": {
-     "total": 7,
-     "ru": 7
+     "total": 8,
+     "ru": 8
     }
    },
    "missing": {
     "datasheets": [
      "Vyper"
+    ],
+    "abilities": [
+     "Autarch: Tactical Leader",
+     "Autarch Wayleaper: Tactical Leader",
+     "Eldrad Ulthran: Tactical Leader",
+     "Ynnari Archon: Tactical Leader"
     ]
    },
    "warphub": {
@@ -434,13 +446,13 @@
      "total": 207,
      "ru": 206
     },
-    "factionAbilities": {
-     "total": 105,
-     "ru": 105
-    },
     "abilities": {
-     "total": 486,
-     "ru": 399
+     "total": 441,
+     "ru": 395
+    },
+    "factionAbilities": {
+     "total": 115,
+     "ru": 115
     },
     "detachments": {
      "total": 11,
@@ -456,15 +468,15 @@
     },
     "stratagems": {
      "total": 57,
-     "ru": 56
+     "ru": 57
     },
     "enhancements": {
-     "total": 38,
-     "ru": 36
+     "total": 39,
+     "ru": 38
     },
     "armyRules": {
-     "total": 1,
-     "ru": 1
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
@@ -472,80 +484,38 @@
      "Regimental Attachés"
     ],
     "abilities": [
-     "Leman Russ Commander: ORDERS",
-     "Leman Russ Commander: One Shot",
-     "Cadian Heavy Weapons Squad: EMBARKING",
-     "Scout Sentinels: One Shot",
-     "Armoured Sentinels: One Shot",
-     "Chimera: One Shot",
-     "Hellhound: One Shot",
-     "Basilisk: One Shot",
-     "Hydra: One Shot",
-     "Wyvern: One Shot",
-     "Manticore: One Shot",
-     "Deathstrike: One Shot",
-     "Leman Russ Battle Tank: One Shot",
-     "Leman Russ Demolisher: One Shot",
-     "Militarum Tempestus Command Squad: ORDERS",
-     "Atlas Recovery Vehicle: One Shot",
-     "Salamander Command Vehicle: One Shot",
-     "Centaur Light Carrier: One Shot",
-     "Trojan Support Vehicle: One Shot",
-     "Salamander Scout Vehicle: One Shot",
-     "Tauros Assault Vehicle: One Shot",
-     "Tauros Venator: One Shot",
-     "Armageddon-pattern Medusa: One Shot",
-     "Colossus: One Shot",
-     "Cyclops Demolition Vehicle: COMPACT",
-     "Malcador Annihilator: One Shot",
-     "Malcador Defender: One Shot",
-     "Malcador: One Shot",
-     "Malcador Infernus: One Shot",
-     "Stygies Destroyer Tank Hunter: One Shot",
-     "Stormblade: One Shot",
-     "Arkurian Stormhammer: One Shot",
-     "Dominus Armoured Siege Bombard: One Shot",
-     "Gorgon Heavy Transport: One Shot",
-     "Macharius: One Shot",
-     "Macharius Omega: One Shot",
-     "Macharius Vanquisher: One Shot",
-     "Macharius Vulcan: One Shot",
-     "Valdor: One Shot",
-     "Sly Marbo: LONER",
-     "Rein And Raus: One Shot",
-     "Carnodon: One Shot",
-     "Storm Chimera: One Shot",
-     "Gaunt’s Ghosts: ORDERS",
-     "Lord Solar Leontus: SUPREME COMMANDER",
-     "Lord Solar Leontus: ORDERS",
-     "Ursula Creed: ORDERS",
+     "Aegis Defence Line: DEPLOYMENT",
      "Cadian Castellan: ORDERS",
      "Cadian Command Squad: ORDERS",
-     "Aegis Defence Line: DEPLOYMENT",
-     "Elysian Drop Sentinel: One Shot",
-     "Leman Russ Eradicator: One Shot",
-     "Leman Russ Executioner: One Shot",
-     "Leman Russ Exterminator: One Shot",
-     "Leman Russ Punisher: One Shot",
-     "Leman Russ Vanquisher: One Shot",
-     "Krieg Command Squad: ORDERS",
-     "Lord Marshal Dreir: ORDERS",
+     "Cadian Heavy Weapons Squad: EMBARKING",
      "Catachan Command Squad: ORDERS",
-     "Rogal Dorn Commander: ORDERS",
      "Catachan Heavy Weapons Squad: EMBARKING",
+     "Cyclops Demolition Vehicle: COMPACT",
+     "Gaunt’s Ghosts: ORDERS",
+     "Krieg Command Squad: ORDERS",
      "Krieg Heavy Weapons Squad: EMBARKING",
-     "Hell’s Last: One Shot",
+     "Leman Russ Commander: ORDERS",
+     "Lord Marshal Dreir: ORDERS",
+     "Lord Solar Leontus: Tactical Leader",
+     "Lord Solar Leontus: SUPREME COMMANDER",
+     "Lord Solar Leontus: ORDERS",
+     "Militarum Tempestus Command Squad: ORDERS",
+     "Rogal Dorn Commander: ORDERS",
+     "Sly Marbo: LONER",
+     "Ursula Creed: Tactical Leader",
+     "Ursula Creed: ORDERS",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Ministorum Priest: Zealot",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -558,18 +528,15 @@
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
      "Spectrus Kill Team: Infiltrator Comms Array",
-     "Spectrus Kill Team: Jump Pack"
-    ],
-    "stratagems": [
-     "SERVO‑DESIGNATORS"
+     "Spectrus Kill Team: Jump Pack",
+     "Canis Rex: Tactical Leader"
     ],
     "enhancements": [
-     "Sharp eyes, Light fingers",
-     "Omnissian Unguents (Aura)"
+     "Sharp eyes, Light fingers"
     ]
    },
    "warphub": {
-    "applied": 95,
+    "applied": 47,
     "stale": [],
     "unknown": []
    }
@@ -582,76 +549,62 @@
      "ru": 119
     },
     "factionAbilities": {
-     "total": 133,
-     "ru": 133
+     "total": 144,
+     "ru": 144
     },
     "abilities": {
-     "total": 265,
-     "ru": 258
+     "total": 260,
+     "ru": 250
     },
     "detachments": {
      "total": 9,
      "ru": 9
     },
     "detRules": {
-     "total": 12,
-     "ru": 6
+     "total": 9,
+     "ru": 9
     },
     "coreStratagems": {
      "total": 10,
      "ru": 10
     },
     "stratagems": {
-     "total": 46,
-     "ru": 44
+     "total": 47,
+     "ru": 45
     },
     "enhancements": {
      "total": 29,
-     "ru": 22
+     "ru": 29
     },
     "armyRules": {
-     "total": 2,
-     "ru": 2
+     "total": 5,
+     "ru": 5
     }
    },
    "missing": {
     "datasheets": [
-     "An’ggrath the Unbound",
-     "Aetaos’rau’keres"
+     "Aetaos’rau’keres",
+     "An’ggrath the Unbound"
     ],
     "abilities": [
-     "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
+     "Kairos Fateweaver: Tactical Leader",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde"
     ],
-    "detRules": [
-     "Legion of Excess: Beguiling Aura",
-     "Legion of Excess: Seductive Gambit",
-     "Blood Legion: Murdercall",
-     "Blood Legion: Blood Tainted",
-     "Shadow Legion: Thralls of the First Prince",
-     "Shadow Legion: First Prince of Chaos"
-    ],
     "stratagems": [
-     "FOOLS’ FLIGHT",
+     "GORE-HUNGRY ONSLAUGHT",
      "THIEVES OF PAIN"
-    ],
-    "enhancements": [
-     "False Majesty (Aura)",
-     "Slaughterthirst (Aura)",
-     "Mantle of Gloom (Aura)",
-     "Dreaming Crown (Aura)",
-     "Droning Shroud (Aura)",
-     "Improbable Shield (Aura)",
-     "Font of Spores (Aura)"
     ]
    },
    "warphub": {
-    "applied": 30,
+    "applied": 16,
     "stale": [],
     "unknown": []
    }
@@ -664,12 +617,12 @@
      "ru": 136
     },
     "factionAbilities": {
-     "total": 150,
-     "ru": 150
+     "total": 167,
+     "ru": 167
     },
     "abilities": {
-     "total": 293,
-     "ru": 285
+     "total": 288,
+     "ru": 277
     },
     "detachments": {
      "total": 8,
@@ -692,8 +645,8 @@
      "ru": 28
     },
     "armyRules": {
-     "total": 4,
-     "ru": 4
+     "total": 5,
+     "ru": 5
     }
    },
    "missing": {
@@ -703,12 +656,15 @@
     ],
     "abilities": [
      "Accursed Cultists: Accursed Horde",
+     "Kairos Fateweaver: Tactical Leader",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde"
     ],
     "enhancements": [
@@ -716,7 +672,7 @@
     ]
    },
    "warphub": {
-    "applied": 17,
+    "applied": 16,
     "stale": [],
     "unknown": []
    }
@@ -729,36 +685,36 @@
      "ru": 215
     },
     "factionAbilities": {
-     "total": 229,
-     "ru": 229
+     "total": 244,
+     "ru": 244
     },
     "abilities": {
-     "total": 447,
-     "ru": 431
+     "total": 442,
+     "ru": 425
     },
     "detachments": {
      "total": 17,
      "ru": 17
     },
     "detRules": {
-     "total": 20,
-     "ru": 16
+     "total": 17,
+     "ru": 17
     },
     "coreStratagems": {
      "total": 10,
      "ru": 10
     },
     "stratagems": {
-     "total": 93,
-     "ru": 91
+     "total": 94,
+     "ru": 93
     },
     "enhancements": {
      "total": 62,
      "ru": 62
     },
     "armyRules": {
-     "total": 5,
-     "ru": 5
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
@@ -782,36 +738,30 @@
      "Aetaos’rau’keres"
     ],
     "abilities": [
-     "Abaddon The Despoiler: The Warmaster",
-     "Abaddon The Despoiler: SUPREME COMMANDER",
-     "Chaos Bikers: Outmanoeuvre",
-     "Kytan Ravager: Super-heavy Walker",
-     "Greater Brass Scorpion: Super-heavy Walker",
-     "Chaos Deimos Predator: One Shot",
-     "Accursed Cultists: Accursed Horde",
-     "Kratos: One Shot",
+     "Abaddon the Despoiler: Tactical Leader",
+     "Abaddon the Despoiler: SUPREME COMMANDER",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord in Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Nemesis Claw: ATTACHED UNIT",
+     "Kratos: One Shot",
+     "Kairos Fateweaver: Tactical Leader",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde"
     ],
-    "detRules": [
-     "Chaos Cult: KEYWORDS",
-     "Renegade Warband: Slaves to None",
-     "Renegade Warband: Vendetta",
-     "Renegade Warband: Twisted Doctrine"
-    ],
     "stratagems": [
-     "SOUL-TALLY OFFERING",
-     "REAVERS’ HASTE"
+     "SOUL-TALLY OFFERING"
     ]
    },
    "warphub": {
-    "applied": 87,
+    "applied": 75,
     "stale": [],
     "unknown": []
    }
@@ -821,15 +771,15 @@
    "counts": {
     "datasheets": {
      "total": 192,
-     "ru": 175
+     "ru": 174
     },
     "factionAbilities": {
-     "total": 189,
-     "ru": 183
+     "total": 198,
+     "ru": 192
     },
     "abilities": {
-     "total": 363,
-     "ru": 352
+     "total": 355,
+     "ru": 341
     },
     "detachments": {
      "total": 9,
@@ -849,15 +799,16 @@
     },
     "enhancements": {
      "total": 30,
-     "ru": 29
+     "ru": 30
     },
     "armyRules": {
-     "total": 2,
-     "ru": 1
+     "total": 4,
+     "ru": 4
     }
    },
    "missing": {
     "datasheets": [
+     "Myphitic Blight-haulers",
      "Land Raider Achilles",
      "Land Raider Proteus",
      "Fire Raptor Gunship",
@@ -877,27 +828,24 @@
      "Aetaos’rau’keres"
     ],
     "abilities": [
-     "Typhus: The Destroyer Hive",
+     "Daemon Prince of Nurgle: Tactical Leader",
      "Kratos: One Shot",
+     "Kairos Fateweaver: Tactical Leader",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
      "Great Unclean One: Greater Daemon of Nurgle (Aura)",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Rotigus: Greater Daemon of Nurgle (Aura)",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde"
-    ],
-    "enhancements": [
-     "Parasitic Woe‑Reaper"
-    ],
-    "armyRules": [
-     "Pact of Decay"
     ]
    },
    "warphub": {
-    "applied": 78,
+    "applied": 77,
     "stale": [],
     "unknown": []
    }
@@ -910,12 +858,12 @@
      "ru": 62
     },
     "factionAbilities": {
-     "total": 74,
-     "ru": 58
+     "total": 75,
+     "ru": 59
     },
     "abilities": {
-     "total": 159,
-     "ru": 156
+     "total": 155,
+     "ru": 153
     },
     "detachments": {
      "total": 9,
@@ -935,28 +883,21 @@
     },
     "enhancements": {
      "total": 30,
-     "ru": 29
+     "ru": 30
     },
     "armyRules": {
-     "total": 3,
-     "ru": 2
+     "total": 5,
+     "ru": 5
     }
    },
    "missing": {
     "abilities": [
-     "Urien Rakarth: One Shot",
-     "Razorwing Jetfighter: Ground Attack Craft",
+     "Archon: Tactical Leader",
      "Hand of the Archon: ARCHON’S RETINUE"
-    ],
-    "enhancements": [
-     "Master Repugnomancer (Aura)"
-    ],
-    "armyRules": [
-     "Disparate Paths"
     ]
    },
    "warphub": {
-    "applied": 5,
+    "applied": 2,
     "stale": [],
     "unknown": []
    }
@@ -969,12 +910,12 @@
      "ru": 142
     },
     "factionAbilities": {
-     "total": 156,
-     "ru": 156
+     "total": 164,
+     "ru": 164
     },
     "abilities": {
-     "total": 309,
-     "ru": 298
+     "total": 304,
+     "ru": 290
     },
     "detachments": {
      "total": 10,
@@ -997,8 +938,8 @@
      "ru": 34
     },
     "armyRules": {
-     "total": 2,
-     "ru": 2
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
@@ -1007,14 +948,17 @@
      "Aetaos’rau’keres"
     ],
     "abilities": [
+     "Kairos Fateweaver: Tactical Leader",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Keeper Of Secrets: Greater Daemon of Slaanesh (Aura)",
-     "Be’lakor: Shadow Form",
+     "Keeper of Secrets: Greater Daemon of Slaanesh (Aura)",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Shalaxi Helbane: Greater Daemon of Slaanesh (Aura)",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde",
      "Sorcerer: Prescience (Psychic)",
      "Sorcerer: Gift of Chaos (Psychic)"
@@ -1024,7 +968,7 @@
     ]
    },
    "warphub": {
-    "applied": 20,
+    "applied": 19,
     "stale": [],
     "unknown": []
    }
@@ -1037,12 +981,12 @@
      "ru": 145
     },
     "factionAbilities": {
-     "total": 25,
-     "ru": 11
+     "total": 28,
+     "ru": 14
     },
     "abilities": {
      "total": 288,
-     "ru": 231
+     "ru": 229
     },
     "detachments": {
      "total": 10,
@@ -1065,8 +1009,8 @@
      "ru": 30
     },
     "armyRules": {
-     "total": 3,
-     "ru": 3
+     "total": 4,
+     "ru": 4
     }
    },
    "missing": {
@@ -1074,8 +1018,10 @@
      "Regimental Attachés"
     ],
     "abilities": [
+     "Nexos: Tactical Leader",
      "Patriarch: SUPREME COMMANDER",
      "Deathleaper: HUNTER ORGANISM",
+     "Winged Hive Tyrant: Tactical Leader",
      "Cadian Castellan: ORDERS",
      "Cadian Command Squad: ORDERS",
      "Catachan Command Squad: ORDERS",
@@ -1168,12 +1114,12 @@
      "ru": 103
     },
     "factionAbilities": {
-     "total": 105,
-     "ru": 105
+     "total": 112,
+     "ru": 112
     },
     "abilities": {
-     "total": 244,
-     "ru": 220
+     "total": 245,
+     "ru": 217
     },
     "detachments": {
      "total": 9,
@@ -1196,23 +1142,26 @@
      "ru": 30
     },
     "armyRules": {
-     "total": 1,
-     "ru": 1
+     "total": 2,
+     "ru": 2
     }
    },
    "missing": {
     "abilities": [
+     "Grand Master: Tactical Leader",
+     "Grand Master in Nemesis Dreadknight: Tactical Leader",
      "Kaldor Draigo: SUPREME COMMANDER",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -1225,7 +1174,8 @@
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
      "Spectrus Kill Team: Infiltrator Comms Array",
-     "Spectrus Kill Team: Jump Pack"
+     "Spectrus Kill Team: Jump Pack",
+     "Canis Rex: Tactical Leader"
     ],
     "enhancements": [
      "The Ephemeral Tome",
@@ -1233,7 +1183,7 @@
     ]
    },
    "warphub": {
-    "applied": 26,
+    "applied": 25,
     "stale": [],
     "unknown": []
    }
@@ -1246,12 +1196,12 @@
      "ru": 72
     },
     "abilities": {
-     "total": 193,
-     "ru": 185
+     "total": 194,
+     "ru": 184
     },
     "factionAbilities": {
-     "total": 85,
-     "ru": 85
+     "total": 93,
+     "ru": 93
     },
     "detachments": {
      "total": 5,
@@ -1274,8 +1224,8 @@
      "ru": 20
     },
     "armyRules": {
-     "total": 1,
-     "ru": 1
+     "total": 2,
+     "ru": 2
     }
    },
    "missing": {
@@ -1284,14 +1234,16 @@
      "Culexus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Grey Knights Terminator Squad: Rites of Teleportation",
+     "Inquisitor: Tactical Leader",
+     "Inquisitor Coteaz: Tactical Leader",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
-     "Voidsmen-at-Arms: NAVY BODYGUARD"
+     "Voidsmen-at-Arms: NAVY BODYGUARD",
+     "Canis Rex: Tactical Leader"
     ]
    },
    "warphub": {
-    "applied": 8,
+    "applied": 7,
     "stale": [],
     "unknown": []
    }
@@ -1304,51 +1256,53 @@
      "ru": 78
     },
     "factionAbilities": {
-     "total": 90,
-     "ru": 90
+     "total": 110,
+     "ru": 110
     },
     "abilities": {
-     "total": 206,
-     "ru": 182
+     "total": 207,
+     "ru": 181
     },
     "detachments": {
      "total": 8,
      "ru": 8
     },
     "detRules": {
-     "total": 9,
-     "ru": 7
+     "total": 8,
+     "ru": 8
     },
     "coreStratagems": {
      "total": 10,
      "ru": 10
     },
     "stratagems": {
-     "total": 39,
-     "ru": 37
+     "total": 40,
+     "ru": 39
     },
     "enhancements": {
      "total": 26,
-     "ru": 25
+     "ru": 26
     },
     "armyRules": {
-     "total": 3,
-     "ru": 3
+     "total": 7,
+     "ru": 7
     }
    },
    "missing": {
     "abilities": [
+     "Canis Rex: Tactical Leader",
      "Tech-priest Dominus: Data-spike",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Eversor Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
+     "Inquisitor Coteaz: Tactical Leader",
+     "Inquisitor: Tactical Leader",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
      "Grey Knights Terminator Squad: Rites of Teleportation",
      "Watch Master: Strategic Acumen",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
      "Fortis Kill Team: Kill Team",
      "Fortis Kill Team: ATTACHED UNIT",
@@ -1363,20 +1317,12 @@
      "Spectrus Kill Team: Infiltrator Comms Array",
      "Spectrus Kill Team: Jump Pack"
     ],
-    "detRules": [
-     "Questoris Companions: Heroes of Legend",
-     "Questoris Companions: Valour’s Reward"
-    ],
     "stratagems": [
-     "POINT‑BLANK BARRAGE",
      "SQUIRES OFTHE HUNT"
-    ],
-    "enhancements": [
-     "Knight of the Opus Machina (Aura)"
     ]
    },
    "warphub": {
-    "applied": 29,
+    "applied": 24,
     "stale": [],
     "unknown": []
    }
@@ -1389,12 +1335,12 @@
      "ru": 22
     },
     "factionAbilities": {
-     "total": 22,
-     "ru": 22
+     "total": 26,
+     "ru": 26
     },
     "abilities": {
      "total": 54,
-     "ru": 54
+     "ru": 53
     },
     "detachments": {
      "total": 10,
@@ -1417,11 +1363,14 @@
      "ru": 34
     },
     "armyRules": {
-     "total": 4,
-     "ru": 4
+     "total": 5,
+     "ru": 5
     }
    },
    "missing": {
+    "abilities": [
+     "Ûthar the Destined: Tactical Leader"
+    ],
     "enhancements": [
      "Dêlvwerke Navigator"
     ]
@@ -1440,12 +1389,12 @@
      "ru": 64
     },
     "factionAbilities": {
-     "total": 64,
-     "ru": 64
+     "total": 70,
+     "ru": 70
     },
     "abilities": {
-     "total": 138,
-     "ru": 132
+     "total": 134,
+     "ru": 131
     },
     "detachments": {
      "total": 12,
@@ -1453,7 +1402,7 @@
     },
     "detRules": {
      "total": 12,
-     "ru": 11
+     "ru": 12
     },
     "coreStratagems": {
      "total": 10,
@@ -1464,35 +1413,26 @@
      "ru": 63
     },
     "enhancements": {
-     "total": 42,
-     "ru": 38
+     "total": 43,
+     "ru": 42
     },
     "armyRules": {
-     "total": 1,
-     "ru": 1
+     "total": 2,
+     "ru": 2
     }
    },
    "missing": {
     "abilities": [
-     "Overlord: One Shot",
-     "Anrakyr The Traveller: One Shot",
-     "The Silent King: Voice of the Triarch",
-     "The Silent King: Phaeron of the Stars (Aura)",
-     "The Silent King: Phaeron of the Blades (Aura)",
-     "The Silent King: Relentless March (Aura)"
-    ],
-    "detRules": [
-     "Cryptek Conclave: Technosorcerous Augmentations"
+     "Imotekh the Stormlord: Tactical Leader",
+     "Overlord: Tactical Leader",
+     "Overlord with Translocation Shroud: Tactical Leader"
     ],
     "enhancements": [
-     "Relocational Optimiser",
-     "Dread Majesty (Aura)",
-     "Mortality Shroud (Aura)",
-     "Phasal Subjugator (Aura)"
+     "Relocational Optimiser"
     ]
    },
    "warphub": {
-    "applied": 11,
+    "applied": 1,
     "stale": [],
     "unknown": []
    }
@@ -1509,8 +1449,8 @@
      "ru": 77
     },
     "abilities": {
-     "total": 128,
-     "ru": 117
+     "total": 123,
+     "ru": 120
     },
     "detachments": {
      "total": 15,
@@ -1530,45 +1470,22 @@
     },
     "enhancements": {
      "total": 38,
-     "ru": 25
+     "ru": 38
     },
     "armyRules": {
-     "total": 3,
-     "ru": 3
+     "total": 4,
+     "ru": 4
     }
    },
    "missing": {
     "abilities": [
-     "Weirdboy: Da Jump (psychic level 1, once per army, per battle round)",
-     "Weirdboy: Warpath (psychic level 1)",
      "Ghazghkull Thraka: SUPREME COMMANDER",
-     "Warbikers: High-speed Carnage",
-     "Gargantuan Squiggoth: Gargantuan",
-     "Kill Rig: Beastscent (psychic level 1)",
-     "Kill Rig: Warpath (psychic level 1)",
-     "Wazdakka Gutsmek: Turbo Engine",
-     "Wazdakka Gutsmek: Shokk Attack Engine",
-     "Wazdakka Gutsmek: Pulse Jet",
-     "Nazdreg: Nazdreg’s Know-wotz"
-    ],
-    "enhancements": [
-     "Wimp-kickaz",
-     "Extra Sneaky",
-     "Flyboss",
-     "Targetin' Gizmos",
-     "Smoky Gubbinz",
-     "Minefield Detail",
-     "Impulsive Recon",
-     "Boss Boomer",
-     "'Ardboyz",
-     "Temperamental Shokka",
-     "Supa-snazz Dakka",
-     "Throat-slittas",
-     "Enhanced Runt-maw"
+     "Nazdreg: Nazdreg’s Know-wotz",
+     "Warbikers: High-speed Carnage"
     ]
    },
    "warphub": {
-    "applied": 24,
+    "applied": 3,
     "stale": [],
     "unknown": []
    }
@@ -1577,16 +1494,16 @@
    "name": "Space Marines",
    "counts": {
     "datasheets": {
-     "total": 357,
-     "ru": 295
+     "total": 359,
+     "ru": 297
     },
     "factionAbilities": {
-     "total": 353,
-     "ru": 321
+     "total": 357,
+     "ru": 325
     },
     "abilities": {
-     "total": 640,
-     "ru": 616
+     "total": 646,
+     "ru": 621
     },
     "detachments": {
      "total": 69,
@@ -1606,7 +1523,7 @@
     },
     "enhancements": {
      "total": 225,
-     "ru": 79
+     "ru": 93
     },
     "armyRules": {
      "total": 11,
@@ -1679,7 +1596,6 @@
      "Company Champion on Bike"
     ],
     "abilities": [
-     "Death Company Marines with Boltguns and Jump Packs: An Honourable Death in Combat",
      "Callidus Assassin: SHADOW ASSIGNMENT",
      "Culexus Assassin: SHADOW ASSIGNMENT",
      "Deathwatch Terminator Squad: ATTACHED UNIT",
@@ -1692,9 +1608,10 @@
      "Indomitor Kill Team: ATTACHED UNIT",
      "Indomitor Kill Team: TRANSPORT",
      "Indomitor Kill Team: Jump Pack",
+     "Inquisitor: Tactical Leader",
+     "Inquisitor Coteaz: Tactical Leader",
      "Inquisitorial Agents: INQUISITORIAL HENCHMEN",
      "Ministorum Priest: Holy Hatred",
-     "Sisters of Battle Squad: Simulacrum Imperials",
      "Spectrus Kill Team: Kill Team",
      "Spectrus Kill Team: ATTACHED UNIT",
      "Spectrus Kill Team: TRANSPORT",
@@ -1702,7 +1619,8 @@
      "Spectrus Kill Team: Jump Pack",
      "Vindicare Assassin: SHADOW ASSIGNMENT",
      "Voidsmen-at-Arms: NAVY BODYGUARD",
-     "Watch Master: Strategic Acumen"
+     "Watch Master: Strategic Acumen",
+     "Canis Rex: Tactical Leader"
     ],
     "detachments": [
      "Liberator Assault Group",
@@ -1982,20 +1900,6 @@
      "FUELLED BY FAITH"
     ],
     "enhancements": [
-     "Venerable Champion (Aura)",
-     "Artificer Sarcophagus",
-     "Redoubtable Machine Spirit",
-     "Gunnery Honours",
-     "Auspex Triangulation Shrines",
-     "Supercharged Engines",
-     "Immovable Conquerors",
-     "Furious Assault",
-     "Chogorian Huntmaster",
-     "Fervent Exemplars",
-     "Inheritors of Sigismund",
-     "Righteous Fervour",
-     "Nightforged Battery",
-     "Thundercowl Turbines",
      "Limitless Zeal",
      "Carmine Reliquary",
      "Eye of the Primarch",
@@ -2131,7 +2035,7 @@
     ]
    },
    "warphub": {
-    "applied": 698,
+    "applied": 682,
     "stale": [],
     "unknown": []
    }
@@ -2143,70 +2047,53 @@
      "total": 62,
      "ru": 62
     },
-    "factionAbilities": {
-     "total": 42,
-     "ru": 42
-    },
     "abilities": {
-     "total": 151,
-     "ru": 134
+     "total": 171,
+     "ru": 166
+    },
+    "factionAbilities": {
+     "total": 46,
+     "ru": 46
     },
     "detachments": {
      "total": 7,
      "ru": 7
     },
     "detRules": {
-     "total": 9,
-     "ru": 6
+     "total": 7,
+     "ru": 7
     },
     "coreStratagems": {
      "total": 10,
      "ru": 10
     },
     "stratagems": {
-     "total": 31,
-     "ru": 30
+     "total": 32,
+     "ru": 31
     },
     "enhancements": {
      "total": 23,
      "ru": 23
     },
     "armyRules": {
-     "total": 1,
-     "ru": 1
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
     "abilities": [
+     "Commander Farsight: Tactical Leader",
      "Commander Farsight: INDEPENDENT POWER",
      "Commander Shadowsun: SUPREME COMMANDER",
      "Kroot Carnivores: BODYGUARD",
-     "Piranhas: One Shot",
-     "Devilfish: One Shot",
-     "Razorshark Strike Fighter: One Shot",
-     "Sun Shark Bomber: One Shot",
-     "Longstrike: One Shot",
-     "Hammerhead Gunship: One Shot",
-     "Broadside Battlesuits: One Shot",
-     "Remora Stealth Drones: One Shot",
-     "Barracuda: One Shot",
-     "Tiger Shark: One Shot",
-     "AX-1-0 Tiger Shark: One Shot",
-     "Manta: One Shot",
-     "Crisis Fireknife Battlesuits: Weapon Support System",
-     "Crisis Starscythe Battlesuits: Battlesuit Support System"
-    ],
-    "detRules": [
-     "Kroot Hunting Pack: Hunter’s Instincts",
-     "Kroot Hunting Pack: Skirmish Fighters",
-     "Kroot Hunting Pack: KEYWORDS"
+     "Kroot War Shaper: Tactical Leader"
     ],
     "stratagems": [
      "GUIDED FIRE"
     ]
    },
    "warphub": {
-    "applied": 22,
+    "applied": 4,
     "stale": [],
     "unknown": []
    }
@@ -2219,12 +2106,12 @@
      "ru": 164
     },
     "factionAbilities": {
-     "total": 152,
-     "ru": 146
+     "total": 160,
+     "ru": 152
     },
     "abilities": {
-     "total": 341,
-     "ru": 325
+     "total": 334,
+     "ru": 315
     },
     "detachments": {
      "total": 9,
@@ -2243,12 +2130,12 @@
      "ru": 45
     },
     "enhancements": {
-     "total": 30,
-     "ru": 27
+     "total": 32,
+     "ru": 30
     },
     "armyRules": {
-     "total": 2,
-     "ru": 1
+     "total": 6,
+     "ru": 6
     }
    },
    "missing": {
@@ -2272,16 +2159,19 @@
      "Aetaos’rau’keres"
     ],
     "abilities": [
-     "Kratos: One Shot",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
+     "Kratos: One Shot",
      "Kairos Fateweaver: Greater Daemon of Tzeentch (Aura)",
+     "Kairos Fateweaver: Tactical Leader",
      "Lord of Change: Greater Daemon of Tzeentch (Aura)",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde",
      "Sorcerer: Prescience (Psychic)",
      "Sorcerer: Gift of Chaos (Psychic)",
@@ -2290,16 +2180,12 @@
      "Sorcerer In Terminator Armour: Death Hex (Psychic)"
     ],
     "enhancements": [
-     "Arcane Thralls (Aura)",
      "The Perplexing Cloak",
      "The Stave Abominus"
-    ],
-    "armyRules": [
-     "Pact of Sorcery"
     ]
    },
    "warphub": {
-    "applied": 85,
+    "applied": 83,
     "stale": [],
     "unknown": []
    }
@@ -2312,12 +2198,12 @@
      "ru": 57
     },
     "factionAbilities": {
-     "total": 75,
-     "ru": 17
+     "total": 79,
+     "ru": 21
     },
     "abilities": {
      "total": 87,
-     "ru": 86
+     "ru": 83
     },
     "detachments": {
      "total": 10,
@@ -2340,13 +2226,16 @@
      "ru": 34
     },
     "armyRules": {
-     "total": 2,
-     "ru": 2
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
     "abilities": [
-     "Deathleaper: HUNTER ORGANISM"
+     "Deathleaper: HUNTER ORGANISM",
+     "Hive Tyrant: Tactical Leader",
+     "The Swarmlord: Tactical Leader",
+     "Winged Hive Tyrant: Tactical Leader"
     ]
    },
    "warphub": {
@@ -2363,12 +2252,12 @@
      "ru": 162
     },
     "factionAbilities": {
-     "total": 176,
-     "ru": 171
+     "total": 184,
+     "ru": 179
     },
     "abilities": {
-     "total": 341,
-     "ru": 329
+     "total": 335,
+     "ru": 319
     },
     "detachments": {
      "total": 8,
@@ -2391,8 +2280,8 @@
      "ru": 26
     },
     "armyRules": {
-     "total": 2,
-     "ru": 1
+     "total": 3,
+     "ru": 3
     }
    },
    "missing": {
@@ -2416,25 +2305,26 @@
      "Aetaos’rau’keres"
     ],
     "abilities": [
+     "Daemon Prince of Khorne: Tactical Leader",
      "Greater Brass Scorpion: Super-heavy Walker",
      "Kytan Ravager: Super-heavy Walker",
      "Kratos: One Shot",
      "Skarbrand: Greater Daemon of Khorne (Aura)",
+     "Kairos Fateweaver: Tactical Leader",
      "Exalted Flamer: MANIFESTATION OF DESTRUCTION",
-     "Be’lakor: Shadow Form",
      "Be’lakor: SUPREME COMMANDER",
      "Daemon Prince of Chaos: DAEMONIC ALLEGIANCE",
      "Bloodthirster: Greater Daemon of Khorne (Aura)",
      "Pink Horrors: HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.",
-     "Daemon Prince Of Chaos With Wings: DAEMONIC ALLEGIANCE",
+     "Daemon Prince of Chaos with Wings: DAEMONIC ALLEGIANCE",
+     "Chaos Lord: Tactical Leader",
+     "Chaos Lord In Terminator Armour: Tactical Leader",
+     "Chaos Lord with Jump Pack: Tactical Leader",
      "Accursed Cultists: Accursed Horde"
-    ],
-    "armyRules": [
-     "Pact of Blood"
     ]
    },
    "warphub": {
-    "applied": 78,
+    "applied": 77,
     "stale": [],
     "unknown": []
    }

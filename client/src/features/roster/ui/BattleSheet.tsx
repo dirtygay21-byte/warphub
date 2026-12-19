@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import type { ComputedRoster, DataLookup } from '../engine/compute';
 import { inPhase, inTurn, matchStratagem, PHASE_LABEL, PHASES, rosterStratagems, type PhaseFilter, type TurnFilter } from '../engine/battlesheet';
+import { defenceSummary, modelDefence } from '../engine/cardEffects';
 import { sortRosterUnits } from '../engine/sort';
 import { ruStratagem } from '../ru';
 import { RuleText } from './DetachmentPanel';
@@ -124,12 +125,13 @@ export function BattleSheet({ open, onClose, L, cr, detachmentIds }: { open: boo
                     </tr>
                   </thead>
                   <tbody>
-                    {ds.stats.flatMap((s, i) => [
+                    {modelDefence(u, cr).flatMap((s, i) => [
                       // несколько профилей — подпись модели строкой над значениями (как в карточке юнита)
-                      ds.stats.length > 1 ? (
+                      ds.stats.length > 1 || s.defence.length ? (
                         <tr key={'n' + i}>
                           <td colSpan={6} className="pt-1 text-left text-[11.5px] text-fg-3">
-                            {s.name}
+                            {ds.stats.length > 1 && s.name}
+                            {!!s.defence.length && <span className="block text-accent">{defenceSummary(s.defence, en)}</span>}
                           </td>
                         </tr>
                       ) : null,

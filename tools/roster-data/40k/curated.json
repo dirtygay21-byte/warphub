@@ -541,6 +541,47 @@
         "loadoutRepair": true
       },
       {
+        "id": "whrules-1008-linked-sizes",
+        "kind": "whrules-linked-sizes",
+        "snapshot": "whrules-1008-roster.json",
+        "fingerprint": "75b84acc55bee148405b21ab2d3f3c1230dcfa97c2d534ca027c6bbf81a3b4f0",
+        "enabled": true,
+        "scope": [
+          "AE"
+        ],
+        "units": [
+          {
+            "army": "AE",
+            "id": "000000615",
+            "faction": "aeldari",
+            "slug": "shadow-spectres"
+          }
+        ]
+      },
+      {
+        "id": "whrules-1008-datasheets",
+        "kind": "whrules-datasheets",
+        "snapshot": "whrules-1008-full-30-factions.json",
+        "fingerprint": "3ee68a1253e31c8c15afb35f8bb5d9df7090b47cea0746ef54821846e33b3712",
+        "enabled": true,
+        "scope": [
+          "SM"
+        ],
+        "units": [
+          {
+            "army": "SM",
+            "faction": "blood-angels",
+            "slug": "blood-angels-chaplain-with-jump-pack"
+          },
+          {
+            "army": "SM",
+            "faction": "space-marines",
+            "slug": "variant-damned-legionnaires",
+            "noEnhancements": true
+          }
+        ]
+      },
+      {
         "id": "warmind-leaders",
         "kind": "warmind-leaders",
         "snapshot": "warmind-11e.json",
@@ -578,6 +619,6 @@
     "enabled": true,
     "previousMfm": "1.6",
     "snapshot": "gw-mfm-1.7-staged.json",
-    "fingerprint": "7d958b64a5910279213361e94552090976aae44bd83b98d158a4560d49ba7dd0"
+    "fingerprint": "9f204449a4bcf29d8f9e538f3b03968d5cb9006cb085897619221e014ab3a228"
   }
 }

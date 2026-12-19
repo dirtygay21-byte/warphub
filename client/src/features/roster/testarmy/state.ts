@@ -77,7 +77,7 @@ export function buildUnits(cr: ComputedRoster, prefix = ''): TAUnit[] {
     const parts = [...leaders, c];
     let n = 0;
     const models: TAModel[] = parts.flatMap((p) =>
-      unitModels(p.ds!, p.models).map((m) => ({
+      unitModels(p.ds!, p.models, p.unit.modelCounts).map((m) => ({
         id: `${prefix}${c.unit.uid}.${n++}`,
         profile: m.profile,
         options: m.base.options,

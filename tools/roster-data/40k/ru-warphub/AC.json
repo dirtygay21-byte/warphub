@@ -530,21 +530,6 @@
   }
  },
  "enhancements": {
-  "whr:adeptus-custodes:det:solar-watch:enh:auric-eagle": {
-   "en": "e4325ccf55",
-   "name": "Золотой орёл",
-   "text": "Только юнит ADEPTUS CUSTODES INFANTRY/MOUNTED (исключая юниты TERMINATOR). Этот юнит имеет +1 к броскам продвижения и броскам нападения."
-  },
-  "000001164:enh:memento-moritoi-one-per-army": {
-   "en": "e17f4053a8",
-   "name": "Помни о Моритои (одно на армию)",
-   "text": "Только модель ADEPTUS CUSTODES DREADNOUGHT. Атаки ближнего боя этой модели имеют +1 A, S и D."
-  },
-  "000001164:enh:augury-uplink-one-per-army": {
-   "en": "24ee3d7c37",
-   "name": "Авгурный канал (одно на армию)",
-   "text": "Только модель ADEPTUS CUSTODES DREADNOUGHT. Эта модель имеет Feel No Pain 5+."
-  },
   "whr:adeptus-custodes:det:grav-assault-force:enh:anti-gravitic-mobility": {
    "en": "51cad02af3",
    "name": "Антигравитационная мобильность",
@@ -554,11 +539,6 @@
    "en": "eca8d6b5db",
    "name": "Боевое развёртывание",
    "text": "Только модель GRAV-ASSAULT TRANSPORT. Когда дружественный юнит ADEPTUS CUSTODES выбран для совершения манёвра высадки из этой модели, до конца хода:\n▪ Этот юнит может перебрасывать броски нападения.\n▪ Вражеские юниты не могут целиться в этот юнит атаками стрельбы навскидку."
-  },
-  "whr:adeptus-custodes:det:honoured-companions:enh:celeritous-sentries": {
-   "en": "dbd2e5538d",
-   "name": "Стремительные часовые",
-   "text": "Только юнит TRUSTED SENTINEL. (Один раз за фазу, на юнит) Вы можете нацелить стратагему Heroic Intervention на этот юнит, независимо от любых других применений этой стратагемы в этой фазе. Если вы это делаете:\n▪ Это применение стоит -1 CP.\n▪ Это применение не мешает применять эту стратагему к другим юнитам в этой фазе."
   },
   "000010992002": {
    "en": "8138ee3dbd",

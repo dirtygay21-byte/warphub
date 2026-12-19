@@ -24,7 +24,13 @@ test('MFM 1.6 prices match the archived factions', () => {
     assert.equal(history.from, '1.6');
     assert.equal(history.to, '1.7');
     for (const ds of current.datasheets) {
-      const old = prev.ds.get(ds.id)!;
+      const old = prev.ds.get(ds.id);
+      if (!old) {
+        assert.equal(ds.costsSince, history.to);
+        assert.equal(history.units[ds.id], undefined);
+        assert.ok(['whr:blood-angels:blood-angels-chaplain-with-jump-pack', 'whr:space-marines:variant-damned-legionnaires'].includes(ds.id));
+        continue;
+      }
       const restored = history.units[ds.id] ?? ds;
       assert.deepEqual(restored.costs, old.costs, file + ds.name);
       assert.equal(!!restored.paidDefaults, !!old.paidDefaults, file + ds.name);
@@ -110,4 +116,28 @@ test('mixed profiles: count only eligible wounds, require explicit CHARACTER all
   assert.deepEqual(exactComposition(cadian, 20).map(g => g.count), [2, 18]);
   assert.deepEqual(exactComposition(cadian, 10).map(g => g.count), [1, 9]);
   assert.deepEqual(exactComposition({ ...cadian, composition: ['1 A and 9 B', 'OR', '2 A and 8 B'] }, 10), []);
+});
+
+test('New chapter and codex sheets keep their own leaders, equipment, price tiers and unknown previous cost', () => {
+  const f = read('SM.json');
+  const L = makeLookup(f);
+  const chaplain = L.ds.get('whr:blood-angels:blood-angels-chaplain-with-jump-pack')!;
+  const regular = L.ds.get('000000112')!;
+  assert.ok(chaplain.factionKeywords.includes('Blood Angels'));
+  assert.deepEqual(chaplain.leads.map(id => L.ds.get(id)!.name).sort(), [
+    'Assault Intercessors with Jump Packs', 'Death Company Marines with Jump Packs', 'Vanguard Veteran Squad with Jump Packs',
+  ]);
+  assert.ok(regular.leads.some(id => L.ds.get(id)?.name === 'Talonstrike Kill Team'));
+  const legion = L.ds.get('whr:space-marines:variant-damned-legionnaires')!;
+  assert.equal(legion.group, 'own');
+  assert.equal(legion.legends, false);
+  assert.deepEqual(legion.enhancements, []);
+  assert.equal(L.ds.get('000002761')!.legends, true);
+  const cr = computeRoster([chaplain, legion, legion].reduce((r, d) => addUnit(r, d), newRoster('SM')), L);
+  assert.deepEqual(cr.units.map(c => c.total), [75, 165, 180]);
+  assert.equal(cr.units[0]!.loadout['Inferno Pistol'], 1);
+  assert.equal(cr.units[1]!.loadout['Boltgun'], 9);
+  const result = comparePrices(cr, f.priceHistory!);
+  assert.equal(result.unknown.length, 3);
+  assert.equal(result.delta, null);
 });

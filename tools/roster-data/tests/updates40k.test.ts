@@ -72,6 +72,12 @@ test('включённые обновления whrules-981, whrules-995-custode
     const res = repair40kData(dir, curated, { appliers: WHRULES_APPLIERS });
     assert.deepEqual(res.changedFiles, []);
     assert.deepEqual(snapshotOf(dir), before);
+    // A Windows checkout may have CRLF. A no-op repair must preserve its bytes.
+    const indexPath = path.join(dir, 'index.json');
+    const windows = before['index.json']!.replace(/\r?\n/g, '\r\n');
+    fs.writeFileSync(indexPath, windows);
+    assert.deepEqual(repair40kData(dir, curated, { appliers: WHRULES_APPLIERS }).changedFiles, []);
+    assert.equal(fs.readFileSync(indexPath, 'utf8'), windows);
     // все включённые обновления curated, по порядку (07.11.2026: + полные конвертации фракций из wh-rules 995)
     const expected = curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id);
     if (curated.officialUpdates?.enabled) {
@@ -203,6 +209,21 @@ test('GW MFM: пробное применение снимка, повторны
   assert.deepEqual(ghostglaive.profiles.map((profile: { name: string; A: string }) => [profile.name, profile.A]),
     [['Titanic ghostglaive', '8']]);
   assert.deepEqual(findUnit('CSM', 'Knight Desecrator').weapons, findUnit('QT', 'Knight Desecrator').weapons);
+  const bikers = findUnit('CSM', 'Chaos Bikers').weapons.find((w: { name: string }) => w.name === 'Combi-weapon').profiles[0];
+  assert.deepEqual([bikers.S, bikers.AP], ['5', '-1']);
+  const claw = findUnit('CSM', 'Nemesis Claw').weapons.find((w: { name: string }) => w.name === 'Close combat weapon');
+  assert.equal(claw.profiles[0].S, '5');
+  const yarrick = findUnit('AM', 'Commissar Yarrick');
+  const revised = yarrick.abilities.map((a: { name: string }) => a.name);
+  assert.ok(!revised.includes('Hero of Hades Hive'));
+  for (const ability of ['Counterstrategist', 'Decisive Command', 'Inspiring Hero (Aura)']) assert.ok(revised.includes(ability));
+  const intermediate = snapshot.items.find((item: { superseded?: unknown }) => item.superseded);
+  yarrick.abilities = structuredClone(intermediate.superseded);
+  assert.equal(run().changed, 1);
+  assert.deepEqual(yarrick.abilities, intermediate.value);
+  const lion = findUnit('SM', "Lion El'Jonson");
+  assert.ok(!lion.abilities.some((a: { name: string }) => a.name === 'The Watchers'));
+  assert.ok(!lion.abilities.some((a: { text: string }) => a.text.includes('DARK ANGELS')));
   const stratagem = (army: string, id: string) => files[`${army}.json`].stratagems
     .find((st: { id: string }) => st.id === id);
   const subs = stratagem('TYR', '000008422007');

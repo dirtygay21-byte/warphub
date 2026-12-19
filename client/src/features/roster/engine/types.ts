@@ -1,6 +1,7 @@
 // Типы данных, которые генерирует scripts/import-wahapedia.mjs
 
 export interface SizeOption {
+  compositions?: { counts: Record<string, number>; cost: number }[];
   label: string;
   models: number;
   cost: number;
@@ -90,6 +91,10 @@ export interface Datasheet {
   dedicatedTransport: boolean;
   titanic: boolean;
   costs: CostBand[];
+  /** Legal sizes when the published table lists additional models separately. */
+  linkedSizes?: SizeOption[];
+  /** First MFM with verified prices for a newly added datasheet. */
+  costsSince?: string;
   /**
    * Цены орденов: дополнительные таблицы цен (в выгрузке без подписи ордена). chapter — орден армии,
    * для которого действует таблица (tools/roster-data/40k/curated.json); null — не установлен, не применяется.
@@ -316,6 +321,8 @@ export interface RosterUnit {
   datasheetId: string;
   /** label выбранного размера (совпадает между полосами стоимости) */
   size: string;
+  /** Подтверждённое игроком распределение моделей между группами инфолиста. */
+  modelCounts?: Record<string, number>;
   addons: Record<string, number>;
   wargear: Record<string, number>;
   /** устаревшее: снаряжение, заданное вручную счётчиками (до появления проверки вариантов) */

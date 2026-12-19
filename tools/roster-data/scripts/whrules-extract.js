@@ -23,6 +23,7 @@
 //   fingerprint — SHA-256 от JSON.stringify(снимок без fingerprint): проверка, что файл не изменился при переносе.
 (async () => {
   const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  delete window.__whrulesBundle;
   const assets = {};
   const read = async (f) => {
     const t = await (await fetch('/assets/' + f)).text();
@@ -120,6 +121,7 @@
   }
   patches.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
   const latest = patches.filter((p) => p.labels?.app).at(-1);
+  if (!latest?.labels?.app) throw new Error('В истории нет версии данных');
   if (source && Number(source.appDataVersion) !== Number(latest.labels.app)) throw new Error('История и набор данных разных версий');
   const content = {
     schema: 'whrules-points-snapshot/3',
@@ -136,6 +138,18 @@
     factions,
     patches,
   };
+  // The secondary collectors must read the same immutable dataset as the points.
+  if (source) {
+    const { pages, ...metadata } = content.source;
+    window.__whrulesBundle = {
+      metadata, slugs: [...FACTIONS],
+      async load(file, hashes) {
+        const value = await source.loadJson(file);
+        hashes[file] = await sha(JSON.stringify(value));
+        return value;
+      },
+    };
+  }
   const json = JSON.stringify(content);
   window.__whrulesSnapshot = JSON.stringify({ ...content, fingerprint: await sha(json) });
   const gz = new Uint8Array(await new Response(new Blob([window.__whrulesSnapshot]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());

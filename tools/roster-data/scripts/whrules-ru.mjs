@@ -163,9 +163,12 @@ export function stratagemText(s) {
  */
 const officialRu = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-v1.7-ru.json'), 'utf8'));
 
-/** Перевод декабрьских правок для базы 995, только если в инфолисте уже стоит новый английский текст. */
+// Только проверенные версии. Сохраняем поправки GW при совпадении английского текста.
+const december = (snap) => Number(snap.source.dataVersion) === 1008 && snap.source.mfm === '1.7';
+const useCorrections = (snap) => Number(snap.source.dataVersion) === officialRu.baseDataVersion || december(snap);
+
 function applyOfficialRu(snap, faction, ru) {
-  if (Number(snap.source.dataVersion) !== officialRu.baseDataVersion) return;
+  if (!useCorrections(snap)) return;
   for (const { army, kind, ids: [id, abilityId], en, text, name } of officialRu.items) {
     if (army !== faction.id || kind === 'rules') continue;
     if (kind === 'transport') {
@@ -179,6 +182,7 @@ function applyOfficialRu(snap, faction, ru) {
     }
     if (kind === 'enhancements' || kind === 'stratagems') {
       const rule = faction[kind].find((item) => item.id === id);
+      if (december(snap) && kind === 'enhancements' && ru[kind][id]?.text) continue;
       if (rule && enHash(rule.name, rule.text) === en) {
         ru[kind][id] = { ...ru[kind][id], ...(name ? { name } : {}), text, src: 'warphub' };
       }
@@ -221,14 +225,16 @@ export function matchFaction(snap, faction) {
     for (const sec of sections) if (!armyRules.has(norm(sec.en))) armyRules.set(norm(sec.en), { name: sec.ru, text: sec.text });
   }
   const officialArmyRules = new Map(
-    Number(snap.source.dataVersion) === officialRu.baseDataVersion
+    useCorrections(snap)
       ? officialRu.items.filter((item) => item.army === faction.id && item.kind === 'rules').map((item) => [item.ids[0], item])
       : [],
   );
   const ruleRu = (id) => {
     const r = faction.rules?.[id];
     const hit = r && armyRules.get(norm(r.name));
-    const official = officialArmyRules.get(id);
+    const official = officialArmyRules.get(id) ?? (december(snap) && r
+      ? officialRu.items.find((item) => item.kind === 'rules' && item.ids[0] === id && item.en === enHash(r.name, r.text))
+      : undefined);
     if (official && r && enHash(r.name, r.text) === official.en) {
       ru.rules[id] = { ...hit, text: official.text, src: 'warphub' };
       return true;
@@ -239,9 +245,11 @@ export function matchFaction(snap, faction) {
 
   // инфолисты и их способности
   for (const ds of faction.datasheets) {
-    const slug = slugify(ds.name);
+    const [, publishedFaction, publishedSlug] = ds.id.match(/^whr:([^:]+):([^:]+)$/) ?? [];
+    const exact = publishedFaction && site(publishedFaction)?.datasheets?.[publishedSlug];
+    const slug = exact ? publishedSlug : slugify(ds.name);
     // своя фракция (и орден), затем — любая фракция сайта: союзники и общие юниты (Imperial Agents, Deathwatch у Space Marines…)
-    const owner = [...siteFactionsFor(faction, ds), ...Object.keys(snap.factions)].find((s) => site(s)?.datasheets?.[slug]);
+    const owner = exact ? publishedFaction : [...siteFactionsFor(faction, ds), ...Object.keys(snap.factions)].find((s) => site(s)?.datasheets?.[slug]);
     const hit = owner ? site(owner).datasheets[slug] : null;
     count('datasheets', !!hit);
     if (!hit) {
@@ -307,7 +315,15 @@ export function matchFaction(snap, faction) {
         count('abilities', !!found?.text);
       }
       if (found?.text) abil[key] = found;
-      else if (!opts) out.missing.abilities.push(`${ds.name}: ${a.name}`);
+      else if (!opts) {
+        out.missing.abilities.push(`${ds.name}: ${a.name}`);
+        // Союзный инфолист может иметь другой id. Сверяем название и полный английский текст.
+        if (december(snap)) {
+          const hash = enHash(a.name, a.text);
+          const shared = officialRu.items.find((item) => item.kind === 'datasheets' && item.ids[1] === a.name && item.en === hash);
+          if (shared) abil[key] = { text: shared.text, src: 'warphub' };
+        }
+      }
     }
     const entry = {
       ...(Object.keys(abil).length ? { abilities: abil } : {}),
@@ -368,7 +384,10 @@ export function matchFaction(snap, faction) {
   }
   for (const e of faction.enhancements) {
     const sd = detOf.get(e.detachment);
-    const i = sd ? sd.en.enhancements.findIndex((n) => norm(n) === norm(e.name)) : -1;
+    let i = sd ? sd.en.enhancements.findIndex((n) => norm(n) === norm(e.name)) : -1;
+    if (sd && i < 0 && e.upgrade) {
+      i = sd.en.enhancements.findIndex((n) => norm(n) === norm(e.name) + ' (upgrade)');
+    }
     const en = i >= 0 ? sd.ru?.enhancements?.[i] : null;
     count('enhancements', !!en?.body);
     if (en?.body) ru.enhancements[e.id] = { ...(sd.names.enhNamesRu?.[sd.en.enhancements[i]] ? { name: sd.names.enhNamesRu[sd.en.enhancements[i]] } : {}), text: en.body };
@@ -458,12 +477,15 @@ function apply() {
   const { file, snap } = latestRuSnapshot();
   const dir = path.join(DATA, 'ru');
   fs.mkdirSync(dir, { recursive: true });
-  for (const old of fs.readdirSync(dir)) if (old.endsWith('.json')) fs.rmSync(path.join(dir, old));
+  const overlays = buildOverlays(snap, file);
   let bytes = 0;
-  for (const [id, o] of Object.entries(buildOverlays(snap, file))) {
+  for (const [id, o] of Object.entries(overlays)) {
     const text = JSON.stringify(o) + '\n';
     bytes += text.length;
     fs.writeFileSync(path.join(dir, `${id}.json`), text);
+  }
+  for (const old of fs.readdirSync(dir)) {
+    if (old.endsWith('.json') && !Object.hasOwn(overlays, old.slice(0, -5))) fs.rmSync(path.join(dir, old));
   }
   console.log(`оверлеи ru/: ${fs.readdirSync(dir).length} фракций, ${(bytes / 1024).toFixed(0)} КБ (из ${file})`);
 }

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { canAttach, computeRoster, makeLookup, type ComputedRoster } from '../../../client/src/features/roster/engine/compute';
 import { decodeRoster, encodeRoster, newRoster, newUnit, removeUnit, updateUnit } from '../../../client/src/features/roster/engine/roster';
 import { roleOf } from '../../../client/src/features/roster/engine/group';
+import { exportCompact } from '../../../client/src/features/roster/engine/export';
 import { activeEnhancement, cardEffects, modelDefence, forProfile } from '../../../client/src/features/roster/engine/cardEffects';
 import type { FactionData, Roster } from '../../../client/src/features/roster/engine/types';
 
@@ -183,4 +184,38 @@ test('War-form Mantles applies only to the Tech-Priest in a mixed unit', () => {
   assert.deepEqual(result.filter((m) => m.defenceSource).map((m) => m.name), ['Servitor Underseer']);
   const plain = run({ ...r, detachmentIds: [] });
   assert.deepEqual(modelDefence(plain.units[0]!, plain).map((m) => m.inv), ['6', '6', '6']);
+});
+
+test('Freeblade Company combines Knights of Legend with Sanctuary, respecting a better save', () => {
+  const { r, run, L } = fixture('QI', ['Knight Castellan'], ['Freeblade Company']);
+  r.units[0]!.enhancementId = '000010755005';
+  const cr = run();
+  const c = cr.units[0]!;
+  const m = modelDefence(c, cr)[0]!;
+  assert.deepEqual(m.defence, [{ source: 'Knights of Legend', fnp: 6 }, { source: 'Sanctuary', inv: 5 }]);
+  assert.equal(m.inv, '5');
+  const improved = { ...c, ds: { ...c.ds!, stats: [{ ...c.ds!.stats[0]!, inv: '4' }] } };
+  assert.equal(modelDefence(improved, cr)[0]!.inv, '4');
+  assert.ok(exportCompact(r, L, cr).includes('5++ FNP 6+'));
+  const plain = run({ ...r, detachmentIds: [] });
+  assert.equal(modelDefence(plain.units[0]!, plain)[0]!.defence.length, 0);
+});
+
+test('a bearer-only defence stays off the bodyguard and conditional effects require review', () => {
+  const { r, run } = fixture('NEC', ['Necron Warriors', 'Overlord'], ['Awakened Dynasty']);
+  r.units[1]!.enhancementId = '000008372005';
+  const cr = run();
+  const c = cr.units[1]!;
+  assert.equal(modelDefence(cr.units[0]!, cr)[0]!.defence.length, 0);
+  assert.equal(modelDefence(c, cr)[0]!.defence[0]?.fnp, 4);
+  const conditional = { ...c, enhancement: { ...c.enhancement!, text: c.enhancement!.text.replace('The bearer', 'Once per battle, the bearer') } };
+  assert.equal(modelDefence(conditional, cr)[0]!.defence.length, 0);
+  assert.equal(modelDefence({ ...c, models: 2 }, cr)[0]!.defence.length, 0);
+});
+
+test('compact export names only the eligible profile in Servitor Battleclade', () => {
+  const { r, run, L } = fixture('AdM', ['Servitor Battleclade'], ['Lords of the Forge']);
+  const text = exportCompact(r, L, run());
+  assert.ok(text.includes('Servitor Underseer 4++ FNP 5+'));
+  assert.equal(text.match(/FNP/g)?.length, 1);
 });

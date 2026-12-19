@@ -1,10 +1,11 @@
 import { bodyguardAdditions, isCalgar, krootPair, withBodyguards, withRosterRole } from './attachments';
+import { playableBands, sizeCost } from './sizes';
 import { tr, withLang, type EngineLang } from './lang';
 import { ALLY_RULES, BATTLE_SIZES, LIMITS, sizeIndex } from './rules';
 import type { CostBand, Datasheet, Detachment, DetachmentGrant, Enhancement, FactionData, Roster, RosterUnit, UnitMatcher } from './types';
 import { droppedSummary } from './migrate';
 import { dispositionsOf } from './source';
-import { applyPicks, hasPicks, modelGroups, optionalRule, optionsOf, ruleCount, type LoadoutResult } from './wargear';
+import { applyPicks, compositionEditor, hasPicks, modelGroups, optionalRule, optionsOf, ruleCount, type LoadoutResult } from './wargear';
 
 export type IssueLevel = 'error' | 'warning';
 export interface Issue {
@@ -105,7 +106,7 @@ export function chapterGrant(ds: Datasheet, detachments: Detachment[]) {
  * Стандартное снаряжение юнита по инфолисту: «все модели», «один (сержант)», «остальные», «N моделей»,
  * строки для типов моделей («Every Nob» — только Nob), модели-добавки (+1 Invader ATV).
  */
-export function defaultLoadout(ds: Datasheet, unit: Pick<RosterUnit, 'addons'>, models: number): Record<string, number> {
+export function defaultLoadout(ds: Datasheet, unit: Pick<RosterUnit, 'addons' | 'modelCounts'>, models: number): Record<string, number> {
   const out: Record<string, number> = {};
   const addonLabels = [...new Set(ds.costs.flatMap((b) => b.addons.map((a) => a.label)))];
   const addonCount = (subject: string) => {
@@ -116,9 +117,10 @@ export function defaultLoadout(ds: Datasheet, unit: Pick<RosterUnit, 'addons'>, 
     }
     return null;
   };
-  const groups = modelGroups(ds, models);
+  const selection = unit.modelCounts && compositionEditor(ds, models, unit.modelCounts);
+  const groups = selection?.confirmed ? selection.groups : modelGroups(ds, models);
   for (const r of ds.defaultLoadout) {
-    const n = ruleCount(r, ds.defaultLoadout, groups, models, addonCount);
+    const n = ruleCount(r, ds.defaultLoadout, groups, models, addonCount, selection?.confirmed);
     for (const it of r.items) out[it.weapon] = (out[it.weapon] ?? 0) + n * it.qty;
   }
   for (const k of Object.keys(out)) if (!out[k]) delete out[k];
@@ -127,7 +129,10 @@ export function defaultLoadout(ds: Datasheet, unit: Pick<RosterUnit, 'addons'>, 
 
 /** Снаряжение с выбранными заменами, лимиты и нарушения. */
 export function unitLoadoutFull(ds: Datasheet, unit: RosterUnit, models: number): LoadoutResult {
-  return applyPicks(ds, defaultLoadout(ds, unit, models), unit.picks ?? undefined, models);
+  const confirmed = unit.modelCounts && compositionEditor(ds, models, unit.modelCounts)?.confirmed;
+  const info = applyPicks(ds, defaultLoadout(ds, unit, models), unit.picks ?? undefined, models, confirmed ? unit.modelCounts : undefined);
+  if (unit.modelCounts && !confirmed) info.problems.push(tr('уточните состав моделей после изменения инфолиста', 'check model counts after the datasheet change'));
+  return info;
 }
 
 /** Снаряжение юнита (оружие → число моделей с ним). */
@@ -144,7 +149,10 @@ const wkey = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/e?s
  * multi-melta Gladiator Valiant BT). null — снаряжение предмета не видит (paidIsAuto): ручной счётчик.
  */
 export function paidFromLoadout(ds: Datasheet, unit: RosterUnit, loadout: Record<string, number>, label: string, models: number): number | null {
-  if (!paidIsAuto(ds, label)) return null;
+  if (!paidIsAuto(ds, label)) {
+    if (!unit.modelCounts || !compositionEditor(ds, models, unit.modelCounts)?.confirmed || !optionalWargear(ds, label)) return null;
+    return Object.entries(loadout).reduce((sum, [name, n]) => sum + (wkey(name) === wkey(label) ? n : 0), 0);
+  }
   const k = wkey(label);
   const count = (lo: Record<string, number>) => Object.entries(lo).reduce((s, [w, q]) => s + (wkey(w) === k ? q : 0), 0);
   const free = ds.paidDefaults ? 0 : count(defaultLoadout(ds, unit, models));
@@ -203,7 +211,7 @@ export const copyKey = (ds: Pick<Datasheet, 'name'>) => ds.name.trim().toUpperCa
 /** Таблица цен инфолиста для ордена армии: своя таблица ордена, если она известна, иначе обычная. */
 export function costsFor(ds: Datasheet, chapter: string | null = null): CostBand[] {
   const v = chapter ? ds.costVariants?.find((x) => x.chapter === chapter) : undefined;
-  return v?.costs ?? ds.costs;
+  return v?.costs ?? playableBands(ds);
 }
 
 export function bandFor(ds: Datasheet, copy: number, chapter: string | null = null): CostBand | undefined {
@@ -240,13 +248,14 @@ export function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: 
     if (auto !== null) paidAuto[w.label] = auto;
     extras += (auto ?? unit.wargear[w.label] ?? 0) * w.cost;
   }
-  return { extras, loadoutInfo, paidAuto };
+  const base = opt ? sizeCost(opt, unit.modelCounts) : 0;
+  return { base, extras, loadoutInfo, paidAuto };
 }
 
 /** Preview the same copy, equipment and enhancement after changing only the size. */
 export function sizePreview(c: ComputedUnit, option: CostBand['options'][number]) {
-  const { extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label }, c.band, option);
-  return { total: option.cost + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
+  const { base, extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label, modelCounts: c.unit.size === option.label ? c.unit.modelCounts : undefined }, c.band, option);
+  return { total: base + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
 }
 
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -304,10 +313,9 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     copies.set(key, copy);
     const band = ds ? bandFor(ds, copy, chapter) : undefined;
     const opt = band?.options.find((o) => o.label === unit.size) ?? band?.options[0];
-    const { extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
+    const { base, extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
     const enhancement = unit.enhancementId ? L.enh.get(unit.enhancementId) : undefined;
     const enhancementCost = enhancement?.cost ?? 0;
-    const base = opt?.cost ?? 0;
     return {
       unit,
       ds,
