@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/ui/RetryNotice";
 import { LoadingBlock } from "@/components/ui/ds";
 import { uploadAdminFile } from "@/apiUtils/admin";
 import {
@@ -58,7 +59,7 @@ const fmt = (iso: string | null | undefined) => (iso ? formatClub(iso, { day: "n
 export default function AdminNotifications() {
   const [tab, setTab] = useState<TabId>("broadcasts");
   const catalog = useQuery({ queryKey: ["notification-catalog"], queryFn: getNotificationCatalog });
-  const canEdit = catalog.data?.canEdit ?? false;
+  const canEdit = catalog.isSuccess && catalog.data.canEdit;
   return (
     <div className="px-4 py-3 pb-28 text-fg sm:px-6">
       <div className="mb-4">
@@ -73,10 +74,11 @@ export default function AdminNotifications() {
           </button>
         ))}
       </div>
+      {catalog.isError && <RetryNotice message="Не удалось загрузить настройки уведомлений" retry={catalog.refetch} busy={catalog.isFetching} />}
       {tab === "broadcasts" && <BroadcastsTab canEdit={canEdit} />}
-      {tab === "auto" && <AutoTab catalog={catalog.data} loading={catalog.isLoading} />}
+      {!catalog.isError && tab === "auto" && <AutoTab catalog={catalog.data} loading={catalog.isLoading} />}
       {tab === "log" && <LogTab catalog={catalog.data} />}
-      {tab === "settings" && <SettingsTab catalog={catalog.data} />}
+      {!catalog.isError && tab === "settings" && <SettingsTab catalog={catalog.data} />}
     </div>
   );
 }
@@ -195,6 +197,7 @@ function BroadcastsTab({ canEdit }: { canEdit: boolean }) {
           <Plus className="size-4" /> Новая рассылка
         </button>
       )}
+      {list.isError && <RetryNotice message="Не удалось загрузить рассылки" retry={list.refetch} busy={list.isFetching} />}
       {list.isLoading && <LoadingBlock rows={3} title={false} />}
       {list.data?.length === 0 && <p className="text-sm text-fg-3">Рассылок пока нет.</p>}
       {act.isError && <p className="text-sm text-danger">{(act.error as Error).message}</p>}
@@ -477,7 +480,7 @@ function BroadcastEditor({ initial, onClose }: { initial: { id: number | null; i
         <button
           type="button"
           className={btnPrimary}
-          disabled={run.isPending}
+          disabled={run.isPending || !count.isSuccess || count.isFetching || !count.data.total}
           onClick={() =>
             window.confirm(s.type === "now" ? `Отправить сейчас? В аудитории: ${count.data?.total ?? "?"} чел.` : `Запустить по расписанию: ${scheduleLabel(s)}?`) &&
             run.mutate("start")

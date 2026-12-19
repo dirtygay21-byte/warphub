@@ -99,7 +99,7 @@ export default function TableSelectionStage() {
   const isClubVisit = selectedService?.slug === CLUB_VISIT_SLUG;
   const boostyKind = boostyKindForService(selectedService);
 
-  const [visitorCount, setVisitorCount] = useState(1);
+  const [visitorCount, setVisitorCount] = useState(() => useReservationStore.getState().partyCount || 1);
 
   const { openSessions, fullSessions, freeSlots } = useMemo(() => {
     const sessions = availability?.sessions ?? [];
@@ -128,7 +128,7 @@ export default function TableSelectionStage() {
   const handlePoolSelect = (segmentIndex: number) => {
     if (!poolSlot || !service) return;
     const segment = poolSlot.segments[segmentIndex]!;
-    setPartyCount(1);
+    if (!useReservationStore.getState().replaceId) setPartyCount(1);
     setSelectedSlot({
       kind: "pool",
       window: { startsAt: segment.startsAt, endsAt: segment.endsAt },
@@ -140,11 +140,13 @@ export default function TableSelectionStage() {
     nextStage();
   };
 
+  const free = poolSlot ? maxFreeSeats(poolSlot.segments) : 0;
+  const maxVisitors = Math.max(1, Math.min(service?.visitorsCapacity ?? free, free));
   const handleClubVisitContinue = () => {
     if (!poolSlot || !service || poolSlot.segments.length === 0) return;
     const first = poolSlot.segments[0]!;
     const last = poolSlot.segments[poolSlot.segments.length - 1]!;
-    setPartyCount(visitorCount);
+    setPartyCount(Math.min(visitorCount, maxVisitors));
     setSelectedSlot({
       kind: "pool",
       window: { startsAt: first.startsAt, endsAt: last.endsAt },
@@ -188,11 +190,6 @@ export default function TableSelectionStage() {
     }
 
     if (service.mode === "pool" && isClubVisit) {
-      const free = poolSlot ? maxFreeSeats(poolSlot.segments) : 0;
-      const maxVisitors = Math.max(
-        1,
-        Math.min(service.visitorsCapacity ?? free, free),
-      );
       if (!poolSlot || poolSlot.segments.length === 0 || free <= 0) {
         return (
           <TableStateMessage>На выбранную дату свободных мест нет.</TableStateMessage>
@@ -422,8 +419,10 @@ export default function TableSelectionStage() {
           ))}
           {renderContent()}
           {/* лист ожидания (этап 2): есть полностью занятые столы или свободного времени нет */}
-          {serviceId !== null && service?.mode === "table" && availability?.dateAllowed && (freeSlots.length === 0 || fullSessions.length > 0) && (
-            <WaitlistToggle serviceId={serviceId} date={selectedDateKey} full={freeSlots.length === 0} />
+          {serviceId !== null && availability?.dateAllowed && service && ((service.mode === "table" && (freeSlots.length === 0 || fullSessions.length > 0)) || (service.mode === "pool" && free <= 0)) && (
+            <WaitlistToggle key={serviceId + selectedDateKey} serviceId={serviceId} date={selectedDateKey}
+              capacity={service.seatsPerTable ?? service.visitorsCapacity ?? service.poolCapacity ?? 1}
+              full={service.mode === "pool" || freeSlots.length === 0} />
           )}
         </>
       )}

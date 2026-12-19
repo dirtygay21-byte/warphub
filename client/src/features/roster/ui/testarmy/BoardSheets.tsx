@@ -485,7 +485,7 @@ export function ProfileTab({ unit, stats, onInfo }: { unit: TAUnit; stats: strin
       m.set(k, (m.get(k) ?? 0) + 1);
     }
     return [...m].map(([k, c]) => `${c} × ${k}`).join(' · ');
-  }, [unit]);
+  }, [unit, t]);
   return (
     <div className="space-y-3">
       {parts.length > 0 && (

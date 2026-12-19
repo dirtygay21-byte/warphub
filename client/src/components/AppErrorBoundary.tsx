@@ -1,3 +1,4 @@
+import { measure } from "@/utils/clientMetrics";
 import { Component, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -17,6 +18,7 @@ class Boundary extends Component<{ path: string; children: ReactNode }, { error:
   }
 
   componentDidCatch(error: Error) {
+    measure("screen_error");
     console.error("WarpHub:", error);
   }
 

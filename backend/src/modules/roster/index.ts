@@ -1,3 +1,4 @@
+import { activeShares, publishShare, revokeShare, shareBody, shareParams } from './shares';
 import { Elysia, status, t } from 'elysia';
 import { isAdminUser } from '../../config/admin';
 import { adminMiddleware } from '../../plugins/admin-middleware';
@@ -51,6 +52,10 @@ async function guard<T>(fn: () => Promise<T>) {
 export const rosterModule = new Elysia({ prefix: '/roster', tags: ['Roster Builder'] })
   .use(authMiddleware)
   .guard({ detail: { security: [{ bearerAuth: [] }] } })
+  .get('/shares', ({ user }) => activeShares(user.id))
+  .post('/shares', async ({ user, body }) => (await hasRosterAccess(user))
+    ? publishShare(user.id, body) : status(403, { error: 'Нет доступа к WarpBuilder' }), { body: shareBody })
+  .delete('/shares/:id', ({ user, params }) => revokeShare(user.id, params.id), { params: shareParams })
   .get('/access', async ({ user }) => ({ hasAccess: await hasRosterAccess(user), isOwner: isAdminUser(user) && isRosterOwner(user) }), {
     detail: { summary: 'Есть ли доступ к Roster Builder' },
   })

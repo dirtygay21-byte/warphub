@@ -1,24 +1,24 @@
-const AUTH_TOKEN_STORAGE_KEY = "authToken";
+const KEY = "authToken";
+let unavailable = false;
+function readToken() {
+  if (typeof window === "undefined") return null;
+  try { return window.localStorage.getItem(KEY); }
+  catch { unavailable = true; return null; }
+}
 
-let authToken: string | null =
-  typeof window !== "undefined"
-    ? localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
-    : null;
+let token = readToken();
+export const getApiAuthToken = () => token;
+export const storageUnavailable = () => unavailable;
 
-export const getApiAuthToken = () =>
-  authToken ??
-  (typeof window !== "undefined"
-    ? localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
-    : null);
-
-export const setApiAuthToken = (token: string | null) => {
-  authToken = token;
-
+export function setApiAuthToken(next: string | null) {
+  token = next;
   if (typeof window === "undefined") return;
-
-  if (token) {
-    localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
-  } else {
-    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  try {
+    if (next) window.localStorage.setItem(KEY, next);
+    else window.localStorage.removeItem(KEY);
+    unavailable = false;
+  } catch {
+    unavailable = true;
+    try { window.localStorage.removeItem(KEY); } catch { /* Memory-only session */ }
   }
-};
+}

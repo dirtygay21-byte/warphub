@@ -4,14 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 const GAME_AREAS: AdminArea[] = ["40k", "aos", "kt", "warcry"];
 
 /**
- * Кто я в админке (17.11.2026, кураторы направлений): полный доступ или направления. Пока не загрузилось —
- * считаем полный доступ (сервер всё равно проверяет каждый запрос).
+ * До получения роли не открываем административные разделы. Сервер проверяет каждый запрос.
  */
 export function useAdminMe() {
   const query = useQuery({ queryKey: ["admin-me"], queryFn: getAdminMe, staleTime: 5 * 60_000 });
   const me: AdminMe | undefined = query.data;
-  const full = me?.full ?? true;
-  const has = (...areas: AdminArea[]) => full || areas.some((a) => me!.areas.includes(a));
+  const full = me?.full === true;
+  const has = (...areas: AdminArea[]) => full || areas.some((a) => me?.areas?.includes(a) === true);
   return {
     me,
     accessError: query.isError,

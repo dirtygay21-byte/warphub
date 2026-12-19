@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/ui/RetryNotice";
 import { getMyPoints, getMyRewards, type MinigameKey } from "@/apiUtils/minigames";
 import { RARITY_STYLE } from "./cards/rarity";
 import { useQuery } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ export default function GamesHub() {
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">Мои награды</span>
               <span className="block truncate text-[12.5px] text-fg-2">
-                {rewards.isLoading
+                {rewards.isError ? "Данные недоступны" : rewards.isLoading
                   ? <SkeletonText className="w-48" />
                   : activeRewards.length
                     ? `Активных: ${activeRewards.length} — покажите код администратору`
@@ -69,6 +70,7 @@ export default function GamesHub() {
           </button>
         </LimeHero>
 
+        {rewards.isError && <RetryNotice message="Не удалось обновить награды" retry={rewards.refetch} busy={rewards.isFetching} />}
         {games.isLoading && (
           <div className="mt-5 space-y-4" aria-busy="true" aria-label="Загружаем игры">
             {[0, 1, 2].map((i) => (

@@ -9,6 +9,7 @@ import type { AdminArea } from '../../config/admin-areas';
 import { bookingConfig } from '../../config/booking';
 import { db } from '../../db';
 import {
+  bookingWaitlistTable,
   notificationLogTable,
   notificationMarksTable,
   notificationOutboxTable,
@@ -38,9 +39,10 @@ export function invalidateNotificationCache() {
   cache = null;
 }
 
-async function loadSettings() {
+type Reader = Pick<typeof db, 'select'>;
+async function loadSettings(reader: Reader = db) {
   if (cache && Date.now() - cache.at < 60_000) return cache;
-  const rows = await db.select().from(notificationTemplatesTable);
+  const rows = await reader.select().from(notificationTemplatesTable);
   const templates = new Map(rows.filter((r) => r.kind !== CONFIG_KEY).map((r) => [r.kind, { enabled: r.enabled, text: r.text }]));
   let config = DEFAULT_CONFIG;
   const raw = rows.find((r) => r.kind === CONFIG_KEY)?.text;
@@ -69,10 +71,10 @@ export async function saveNotificationConfig(input: NotificationConfig) {
 }
 
 /** Текст уведомления: свой из админки или стандартный; null — тип выключен. */
-export async function renderKind(kindId: string, vars: Record<string, string | number | null | undefined>): Promise<string | null> {
+export async function renderKind(kindId: string, vars: Record<string, string | number | null | undefined>, reader: Reader = db): Promise<string | null> {
   const kind = KIND_BY_ID.get(kindId);
   if (!kind) return null;
-  const custom = (await loadSettings()).templates.get(kindId);
+  const custom = (await loadSettings(reader)).templates.get(kindId);
   if (custom && !custom.enabled) return null;
   const text = renderTemplate(custom?.text?.trim() ? custom.text : kind.defaultText, vars);
   return text || null;
@@ -271,7 +273,7 @@ const RATE_DELAY_MS = 50; // ~20 сообщений в секунду — ниж
 let draining = false;
 
 /** Отправить готовые сообщения из очереди (одним проходом, по порядку). */
-export async function processOutbox(now = new Date(), limit = 300): Promise<number> {
+export async function processOutbox(now = new Date(), limit = 300, send = sendTelegramMessageDetailed): Promise<number> {
   if (draining) return 0;
   draining = true;
   let sent = 0;
@@ -283,18 +285,33 @@ export async function processOutbox(now = new Date(), limit = 300): Promise<numb
       .orderBy(asc(notificationOutboxTable.id))
       .limit(limit);
     for (const item of due) {
-      // забираем строку; если её уже забрал другой проход — пропускаем
-      const taken = await db.delete(notificationOutboxTable).where(eq(notificationOutboxTable.id, item.id)).returning({ id: notificationOutboxTable.id });
-      if (!taken.length) continue;
-      const result = await sendTelegramMessageDetailed(item.telegramId, item.text, item.kind, {
-        imageUrl: item.imageUrl,
-        buttons: item.buttons,
-        broadcastId: item.broadcastId,
+      // Lease instead of delete-before-send. A stopped worker leaves a retryable job.
+      const id = eq(notificationOutboxTable.id, item.id);
+      const lease = new Date(now.getTime() + 5 * MIN);
+      const [taken] = await db.update(notificationOutboxTable).set({ notBefore: lease, attempts: item.attempts + 1 })
+        .where(and(id, lte(notificationOutboxTable.notBefore, now), eq(notificationOutboxTable.attempts, item.attempts))).returning();
+      if (!taken) continue;
+      const owns = and(id, eq(notificationOutboxTable.attempts, taken.attempts));
+      if (item.waitlistId) {
+        const [offer] = await db.select().from(bookingWaitlistTable).where(eq(bookingWaitlistTable.id, item.waitlistId));
+        if (!offer?.offerUntil || offer.offerUntil <= new Date() || offer.delivery !== 'pending') {
+          await db.delete(notificationOutboxTable).where(owns);
+          continue;
+        }
+      }
+      const result = await send(item.telegramId, item.text, item.kind, {
+        imageUrl: item.imageUrl, buttons: item.buttons, broadcastId: item.broadcastId,
       });
       if (result.ok) sent++;
-      else if (result.reason === 'network' && item.attempts < 5) {
-        // нет связи — повторим через 5 минут
-        await db.insert(notificationOutboxTable).values({ ...item, id: undefined, attempts: item.attempts + 1, notBefore: new Date(Date.now() + 5 * MIN) });
+      const retryable = !result.ok && (result.reason === 'network' || result.status === 429 || (result.status ?? 0) >= 500);
+      if (!retryable || taken.attempts >= 6) {
+        await db.transaction(async tx => {
+          const [done] = await tx.delete(notificationOutboxTable).where(owns).returning();
+          if (!done?.waitlistId) return;
+          await tx.update(bookingWaitlistTable).set({
+            notifiedAt: result.ok ? new Date() : null, delivery: result.ok ? 'sent' : result.reason,
+          }).where(and(eq(bookingWaitlistTable.id, done.waitlistId), eq(bookingWaitlistTable.delivery, 'pending')));
+        });
       }
       await new Promise((r) => setTimeout(r, RATE_DELAY_MS));
     }

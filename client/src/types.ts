@@ -239,6 +239,7 @@ export type RegisteredEvent = Event & {
 };
 
 export type MyReservations = {
+  events: RegisteredEvent[];
   reservations: Reservation[];
   event: RegisteredEvent | null;
 };

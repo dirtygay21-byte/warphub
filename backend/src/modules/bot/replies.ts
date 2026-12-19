@@ -162,7 +162,7 @@ export function myReply(list: MyBooking[], opts: { known: boolean }): BotReply {
   );
   return {
     text: [`📅 <b>Мои записи (${list.length})</b>`, ...blocks].join('\n\n') + (list.length > shown.length ? `\n\n… и ещё ${list.length - shown.length} — в приложении` : ''),
-    buttons: [...shown.map((b, i) => [{ text: `Отменить ${i + 1}: ${shortWhen(b.startsAt)}`, data: `cancel:${b.id}` }]), [{ text: 'Открыть мои записи', path: '/reservations' }]],
+    buttons: [...shown.flatMap((b, i) => b.id.startsWith('event-') ? [] : [[{ text: `Отменить ${i + 1}: ${shortWhen(b.startsAt)}`, data: `cancel:${b.id}` }]]), [{ text: 'Открыть мои записи', path: '/reservations' }]],
   };
 }
 

@@ -19,6 +19,15 @@ export const bookingWaitlistTable = pgTable(
     /** день клуба, YYYY-MM-DD */
     date: varchar('date', { length: 10 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    partySize: integer('party_size').default(1).notNull(),
+    earliestHour: integer('earliest_hour').default(0).notNull(),
+    offeredAt: timestamp('offered_at', { withTimezone: true }),
+    offerTable: integer('offer_table'),
+    offerSeats: integer('offer_seats'),
+    offerStart: timestamp('offer_start', { withTimezone: true }),
+    offerEnd: timestamp('offer_end', { withTimezone: true }),
+    offerUntil: timestamp('offer_until', { withTimezone: true }),
+    delivery: varchar('delivery', { length: 16 }),
     notifiedAt: timestamp('notified_at', { withTimezone: true }),
   },
   (table) => [

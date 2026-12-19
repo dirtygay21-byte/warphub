@@ -1,3 +1,4 @@
+import { ShareSnapshot } from '../ShareSnapshot';
 import { hasDevice, standalone } from '../../device';
 import { AnimatePresence } from 'motion/react';
 import { LoadingBlock, LoadingScreen } from '@/components/ui/ds';
@@ -785,6 +786,7 @@ function ExportSheet({ open, onClose, roster, data, points }: { open: boolean; o
           { value: 'code', label: 'Код WC1.' },
         ]}
       />
+      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="warcry" text={text} />}
       <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );

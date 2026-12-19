@@ -47,7 +47,7 @@ export default function App() {
   return (
     <TanstackProvider>
       <EffectsRoot>
-        <TelegramInitializer />
+        <TelegramInitializer>
 
         <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AppErrorBoundary>
@@ -115,6 +115,7 @@ export default function App() {
           </Suspense>
           </AppErrorBoundary>
         </BrowserRouter>
+        </TelegramInitializer>
         <Toaster />
       </EffectsRoot>
     </TanstackProvider>

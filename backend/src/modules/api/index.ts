@@ -45,7 +45,7 @@ import {
 import { handleMinigame } from '../minigames/http';
 import { testUserNotification } from '../notifications/service';
 import { joinWaitlist, leaveWaitlist, myWaitlist, WaitlistError } from '../booking/waitlist';
-import { getTournament } from '../tournaments/service';
+import { getTournament, reviewGame, TournamentError } from '../tournaments/service';
 import { confirmResult, disputeResult, getLeagueTable, LeagueError, listMyResults, myLeagueStats, reportResult, resultCardPng } from '../league/service';
 
 function mapLeagueError(error: unknown) {
@@ -515,6 +515,17 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     detail: { summary: 'Игры, где ждут соперника, на 7 дней (доска «Ищут соперника»)' },
   })
   // турнир ивента (этап 4, 15.11.2026): пары и таблица; null — у ивента нет турнира
+  .post('/events/:id/tournament/:game/review', async ({ params, user, body }) => {
+    try { return await reviewGame(params.id, params.game, user.id, body); }
+    catch (error) {
+      if (error instanceof TournamentError) return status(409, { error: error.message });
+      throw error;
+    }
+  }, {
+    params: t.Object({ id: t.Numeric(), game: t.String({ format: 'uuid' }) }),
+    body: t.Object({ action: t.Union([t.Literal('submit'), t.Literal('confirm'), t.Literal('dispute')]),
+      a: t.Integer({ minimum: 0, maximum: 999 }), b: t.Integer({ minimum: 0, maximum: 999 }) }),
+  })
   .get('/events/:id/tournament', async ({ user, params }) => (await getTournament(params.id, user.id)) ?? null, {
     params: t.Object({ id: t.Numeric() }),
     detail: { tags: ['Events'], summary: 'Турнир ивента: участники, пары по раундам, таблица' },
@@ -546,13 +557,14 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     '/waitlist',
     async ({ user, body }) => {
       try {
-        return await joinWaitlist(user.id, body.serviceId, body.date);
+        return await joinWaitlist(user.id, body.serviceId, body.date, body.partySize, body.earliestHour);
       } catch (error) {
         if (error instanceof WaitlistError) return status(400, { error: error.message });
         throw error;
       }
     },
-    { body: t.Object({ serviceId: t.Integer(), date: t.String() }), detail: { tags: ['Booking'], summary: 'Встать в лист ожидания на день' } },
+    { body: t.Object({ serviceId: t.Integer(), date: t.String(), partySize: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
+      earliestHour: t.Optional(t.Integer({ minimum: 0, maximum: 23 })) }), detail: { tags: ['Booking'], summary: 'Встать в лист ожидания на день' } },
   )
   .delete('/waitlist', async ({ user, query }) => leaveWaitlist(user.id, query.serviceId, query.date), {
     query: t.Object({ serviceId: t.Numeric(), date: t.String() }),
@@ -563,7 +575,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       tags: ['Booking'],
       summary: 'Мои бронирования',
       description:
-        'Бронирования пользователя и ближайший предстоящий ивент, если пользователь на него записан.',
+        'Бронирования пользователя и все его мероприятия. Поле event содержит ближайшее предстоящее.',
     },
   })
   .get('/dnd/my', async ({ user }) => getMyDnd(user.id), {
@@ -732,6 +744,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     async ({ user, body }) => {
       try {
         const reservation = await createReservation({
+          operationId: body.operationId, replaceId: body.replaceId,
           userId: user.id,
           skipBookingLimit: isAdminUser(user),
           serviceId: body.serviceId,

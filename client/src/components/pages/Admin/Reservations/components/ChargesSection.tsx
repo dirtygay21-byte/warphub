@@ -63,7 +63,7 @@ export function ChargesSection({
     onSuccess: onUpdated,
   });
 
-  const items = catalog.data ?? [];
+  const items = useMemo(() => catalog.data ?? [], [catalog.data]);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   const startEdit = () => {

@@ -1,3 +1,4 @@
+import { TableGuide } from '../common/TableGuide';
 import { deviceStorage } from '../../device';
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -105,6 +106,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
           className="pb-24 lg:max-w-4xl lg:pt-8"
           undoClassName="mb-0.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-fg-2 active:bg-white/10"
         >
+          {state && state.stage !== 'setup' && <TableGuide system="40k" round={state.round} players={state.players} />}
           <OnlineBar game={game} />
           {game.online && !state ? (
             <LoadingBlock rows={4} className="mt-6" />

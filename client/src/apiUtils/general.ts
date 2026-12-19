@@ -1,6 +1,11 @@
 import { getApiAuthToken } from "@/apiUtils/authToken";
 import { translateApiError } from "@/utils/apiErrors";
 
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -13,21 +18,27 @@ export async function apiRequest<T>(
     headers.set("authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(
-    `${import.meta.env.VITE_BACKEND_API_URL}${path}`,
-    {
-      ...options,
-      headers,
-    },
-  );
+  const controller = new AbortController();
+  const timeout = !options.signal && (!options.method || options.method === "GET")
+    ? setTimeout(() => controller.abort(), 12000) : undefined;
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_BACKEND_API_URL}${path}`,
+      {
+        signal: controller.signal,
+        ...options,
+        headers,
+      },
+    );
 
-  if (!response.ok) {
-    throw new Error(translateApiError(await getErrorMessage(response)));
-  }
+    if (!response.ok) {
+      throw new ApiError(response.status, translateApiError(await getErrorMessage(response)));
+    }
 
-  const text = await response.text();
+    const text = await response.text();
 
-  return (text ? JSON.parse(text) : undefined) as T;
+    return (text ? JSON.parse(text) : undefined) as T;
+  } finally { clearTimeout(timeout); }
 }
 
 const getErrorMessage = async (response: Response) => {

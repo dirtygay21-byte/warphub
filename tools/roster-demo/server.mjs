@@ -19,6 +19,7 @@ import { randomInt } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createFakeBackend } from './fake-backend.mjs';
 
+const snapshots = new Map();
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = process.env.DEMO_DIST || path.join(ROOT, 'client/dist-demo');
 const DATA = process.env.ROSTER_DATA_DIR || path.join(ROOT, 'backend/roster-data');
@@ -140,6 +141,12 @@ async function api(req, res, p) {
     if (!u) return send(res, 401, { error: 'Unauthorized' });
     return send(res, 200, { token: `demo:${u.telegramId}`, user: pub(u) });
   }
+  if (p.startsWith('/shared-rosters/')) {
+    const row = snapshots.get(p.split('/').pop());
+    res.setHeader('content-type', 'text/plain; charset=utf-8');
+    res.statusCode = row ? 200 : 404;
+    return res.end(row?.content ?? 'Ссылка недоступна');
+  }
   const user = userFrom(req);
   if (await fake.handle(req, res, p, user, send)) return;
   if (!user) return send(res, 401, { error: 'Unauthorized' });
@@ -147,6 +154,18 @@ async function api(req, res, p) {
   if (p === '/me') return send(res, 200, pub(user));
   if (p === '/events/nearest') return send(res, 404, { error: 'Нет событий' });
 
+  if (p === '/roster/shares' && m === 'GET') return send(res, 200, [...snapshots.values()].filter(s => s.userId === user.id));
+  if (p === '/roster/shares' && m === 'POST' && hasAccess(user)) {
+    const body = await readBody(req);
+    const s = { ...body, userId: user.id, id: randomInt(10000000).toString(), expiresAt: new Date(Date.now()+604800000).toISOString() };
+    snapshots.set(s.id, s);
+    return send(res, 200, s);
+  }
+  if (p.startsWith('/roster/shares/') && m === 'DELETE') {
+    const id = p.split('/').pop();
+    if (snapshots.get(id)?.userId === user.id) snapshots.delete(id);
+    return send(res, 200, { ok: true });
+  }
   if (p === '/roster/access') return send(res, 200, { hasAccess: hasAccess(user), isOwner: user.admin });
   if (p === '/roster/redeem' && m === 'POST') {
     const [s, body] = redeem(user, (await readBody(req)).code);

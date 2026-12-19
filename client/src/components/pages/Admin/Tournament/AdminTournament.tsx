@@ -217,6 +217,16 @@ function ResultEditor({ t, g, eventId, onSaved, disabled }: { t: Tournament; g: 
   );
   return (
     <div className={clsx("rounded-[14px] border bg-app-elevated p-3", g.result ? "border-white/10" : "border-warn/50")}>
+      {!!g.scoreHistory?.length && <details className="mb-2 text-sm text-fg-2">
+        <summary className="min-h-11 cursor-pointer py-3">История счёта · {g.scoreHistory.length}</summary>
+        {g.scoreHistory.map((entry,i) => <p key={i} className="mb-2">
+          {new Date(entry.at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })} · {
+            ({ admin: "Судья", players: "Подтверждено", submit: "Предложение", dispute: "Спор" })[entry.by]
+          } · {entry.a ?? "–"} — {entry.b ?? "–"}{entry.result === "draw" ? " · ничья" :
+            entry.result ? " · победа " + entry.result.toUpperCase() : entry.by === "admin" ? " · сброс" : ""}
+        </p>)}
+      </details>}
+      {g.proposedBy && <p className="mb-2 text-sm text-warn">{g.disputed ? "Спор · требуется решение судьи" : "На подтверждении"} · {g.proposedA} — {g.proposedB}</p>}
       <p className="mb-2 text-[13px] font-semibold text-fg-3">Стол {g.tableNo}</p>
       <div className="flex flex-col gap-2">
         {([["a", g.playerA, vpA, setVpA], ["b", g.playerB, vpB, setVpB]] as const).map(([side, pid, vp, setVp]) => (

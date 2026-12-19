@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { lazyPage } from '@/utils/lazyPage';
 import { androidShell } from '../../../offline/android';
 import { deviceStorage } from '../device';
 import { LoadingScreen } from '@/components/ui/ds';
@@ -26,27 +28,28 @@ import type { DataIndex, Roster } from '../engine/types';
 import type { AosIndex, AosRoster } from '../aos/types';
 import type { KtIndex } from '../kt/types';
 import type { KtRoster } from '../kt/roster';
-import { KtList } from './kt/KtList';
-import { KtEditor } from './kt/KtEditor';
+const KtList = lazyPage(() => import('./kt/KtList').then(m => ({ default: m.KtList })));
+const KtEditor = lazyPage(() => import('./kt/KtEditor').then(m => ({ default: m.KtEditor })));
 import type { WarcryIndex } from '../warcry/types';
 import type { WarcryRoster } from '../warcry/roster';
-import { WarcryList } from './warcry/WarcryList';
-import { WarcryEditor } from './warcry/WarcryEditor';
+const WarcryList = lazyPage(() => import('./warcry/WarcryList').then(m => ({ default: m.WarcryList })));
+const WarcryEditor = lazyPage(() => import('./warcry/WarcryEditor').then(m => ({ default: m.WarcryEditor })));
 import { Lang40k } from './common/i18n';
-import { RosterList } from './RosterList';
-import { AosList } from './aos/AosList';
-import { AosEditor } from './aos/AosEditor';
+const RosterList = lazyPage(() => import('./RosterList').then(m => ({ default: m.RosterList })));
+const AosList = lazyPage(() => import('./aos/AosList').then(m => ({ default: m.AosList })));
+const AosEditor = lazyPage(() => import('./aos/AosEditor').then(m => ({ default: m.AosEditor })));
 import { Home, type GameSystem } from './Home';
-import { RosterEditor } from './RosterEditor';
-import { Battlefield } from './Battlefield';
-import { GameScreen } from './game/GameScreen';
-import { TestArmyScreen } from './testarmy/TestArmyScreen';
-import { AosGameScreen } from './aosgame/AosGameScreen';
-import { AosTestArmyScreen } from './testarmy/AosTestArmyScreen';
-import { WarcryFullGameScreen } from './warcry/WarcryFullGameScreen';
-import { KtFullGameScreen } from './kt/KtFullGameScreen';
-import { KtTestArmyScreen, WarcryTestArmyScreen } from './skirmish/SkirmishTestArmyScreen';
-import { Rules } from './Rules';
+const RosterEditor = lazyPage(() => import('./RosterEditor').then(m => ({ default: m.RosterEditor })));
+const Battlefield = lazyPage(() => import('./Battlefield').then(m => ({ default: m.Battlefield })));
+const GameScreen = lazyPage(() => import('./game/GameScreen').then(m => ({ default: m.GameScreen })));
+const TestArmyScreen = lazyPage(() => import('./testarmy/TestArmyScreen').then(m => ({ default: m.TestArmyScreen })));
+const AosGameScreen = lazyPage(() => import('./aosgame/AosGameScreen').then(m => ({ default: m.AosGameScreen })));
+const AosTestArmyScreen = lazyPage(() => import('./testarmy/AosTestArmyScreen').then(m => ({ default: m.AosTestArmyScreen })));
+const WarcryFullGameScreen = lazyPage(() => import('./warcry/WarcryFullGameScreen').then(m => ({ default: m.WarcryFullGameScreen })));
+const KtFullGameScreen = lazyPage(() => import('./kt/KtFullGameScreen').then(m => ({ default: m.KtFullGameScreen })));
+const KtTestArmyScreen = lazyPage(() => import('./skirmish/SkirmishTestArmyScreen').then(m => ({ default: m.KtTestArmyScreen })));
+const WarcryTestArmyScreen = lazyPage(() => import('./skirmish/SkirmishTestArmyScreen').then(m => ({ default: m.WarcryTestArmyScreen })));
+const Rules = lazyPage(() => import('./Rules').then(m => ({ default: m.Rules })));
 
 type ResumeScreen = 'game' | 'test-army' | 'aos-game' | 'aos-test-army' | 'kt-game' | 'kt-test-army' | 'warcry-game' | 'warcry-test-army';
 const RESUMABLE: ResumeScreen[] = ['game', 'test-army', 'aos-game', 'aos-test-army', 'kt-game', 'kt-test-army', 'warcry-game', 'warcry-test-army'];
@@ -143,6 +146,21 @@ function usePersist<T>(saveLocalFn: (l: T[]) => void, saveCloudFn: (l: T[]) => v
 
 /** WarpBuilder (бывший Roster Builder) внутри WarpHub. onExit — вернуться в приложение (кнопка «Назад» на списке ростеров). */
 export function RosterBuilder({ onExit }: { onExit: () => void }) {
+  const [unavailable, setUnavailable] = useState(false);
+  useEffect(() => {
+    const warn = () => setUnavailable(true);
+    window.addEventListener('warphub-storage-error', warn);
+    return () => window.removeEventListener('warphub-storage-error', warn);
+  }, []);
+  return <Suspense fallback={<LoadingScreen />}>
+    {unavailable && <p role="alert" className="sticky top-0 z-50 bg-app-elevated p-3 text-center text-sm text-warn">
+      Не удалось сохранить на устройстве. Скопируйте состав через «Экспорт» до выхода.
+    </p>}
+    <BuilderContent onExit={onExit} />
+  </Suspense>;
+}
+
+function BuilderContent({ onExit }: { onExit: () => void }) {
   const [system, setSystemState] = useState<GameSystem>(readSystem);
   const [index, setIndex] = useState<DataIndex | null>(null);
   const [aosIndex, setAosIndex] = useState<AosIndex | null>(null);

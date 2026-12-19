@@ -1,3 +1,4 @@
+import { ShareSnapshot } from '../ShareSnapshot';
 import { AnimatePresence } from 'motion/react';
 import { LoadingScreen } from '@/components/ui/ds';
 import { photoKey } from '../../photos';
@@ -724,6 +725,7 @@ function ExportSheet({ open, onClose, roster, team }: { open: boolean; onClose: 
           { value: 'code', label: 'Код KT1.' },
         ]}
       />
+      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="kt" text={text} />}
       <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );

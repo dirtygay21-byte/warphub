@@ -587,8 +587,7 @@ export async function getMyDnd(userId: string): Promise<MyDndView> {
     .from(dndGameBookingsTable)
     .innerJoin(dndGamesTable, eq(dndGameBookingsTable.gameId, dndGamesTable.id))
     .where(eq(dndGameBookingsTable.userId, userId))
-    .orderBy(byStartDesc)
-    .limit(50);
+    .orderBy(byStartDesc, desc(dndGameBookingsTable.id));
 
   const occupancy = await getOccupancy([
     ...new Set<number>(bookingRows.map((row) => row.game.id as number)),
@@ -598,8 +597,7 @@ export async function getMyDnd(userId: string): Promise<MyDndView> {
     .select()
     .from(dndTrialRequestsTable)
     .where(eq(dndTrialRequestsTable.userId, userId))
-    .orderBy(desc(dndTrialRequestsTable.createdAt))
-    .limit(20);
+    .orderBy(desc(dndTrialRequestsTable.createdAt), desc(dndTrialRequestsTable.id));
 
   return {
     bookings: bookingRows.map((row) => ({

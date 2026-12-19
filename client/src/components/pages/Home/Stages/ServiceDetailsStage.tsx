@@ -46,6 +46,7 @@ export default function ServiceDetailsStage() {
     partyCount,
     setPartyCount,
     setLastBooking,
+    replaceId,
     prefillDetails,
   } = useReservationStore();
   const { nextStage } = useRegistrationStageStore();
@@ -181,6 +182,7 @@ export default function ServiceDetailsStage() {
         throw new Error("Не выбрано время");
       }
       return createBooking({
+        replaceId: replaceId ?? undefined,
         serviceId,
         startsAt,
         extraHours: extraHours || undefined,
@@ -197,6 +199,15 @@ export default function ServiceDetailsStage() {
       });
     },
     onSuccess: (result) => {
+      const current = useReservationStore.getState();
+      if (current.replaceId === replaceId) useReservationStore.setState({ replaceId: null });
+      queryClient.invalidateQueries({ queryKey: ["service-availability"] });
+      queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      queryClient.invalidateQueries({ queryKey: ["waitlist"] });
+      if (useRegistrationStageStore.getState().currentStage !== "ServiceDetails" || current.selectedSlot !== selectedSlot) {
+        useReservationStore.setState({ receivedId: result.id });
+        return;
+      }
       setLastBooking({
         id: result.id,
         startsAt: result.startsAt ?? startsAt,
@@ -204,8 +215,7 @@ export default function ServiceDetailsStage() {
         joined: result.joinedSession ?? false,
         partySize: selectedSlot?.kind === "pool" ? partyCount : 1,
       });
-      queryClient.invalidateQueries({ queryKey: ["service-availability"] });
-      queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      if (window.location.pathname !== import.meta.env.BASE_URL) useReservationStore.setState({ receivedId: result.id });
       nextStage();
     },
   });
@@ -410,9 +420,10 @@ export default function ServiceDetailsStage() {
 
       {limited && <LimitedTimeBanner minutes={limited.minutes} until={limited.until} fullMinutes={durationMinutes} place={selectedSlot.kind === "pool" ? "место" : "стол"} compact />}
 
+      {replaceId && <p className="mb-2 text-sm text-fg-2">Прежняя запись действует до подтверждения нового времени. Проверьте состав и число мест.</p>}
       <DsButton variant="primary" size="lg" onClick={handleSubmit} disabled={mutation.isPending || serviceQuery.isLoading} className="w-full">
         {isJoin ? <Swords className="size-5" /> : <Dice6 className="size-5" />}
-        {mutation.isPending ? "Записываем…" : isJoin ? "Присоединиться к игре" : "Записаться"}
+        {mutation.isPending ? "Записываем…" : replaceId ? "Подтвердить перенос" : isJoin ? "Присоединиться к игре" : "Записаться"}
       </DsButton>
     </div>
   );

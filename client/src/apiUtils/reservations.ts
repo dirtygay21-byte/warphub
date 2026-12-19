@@ -124,6 +124,7 @@ type MyReservationsApi = {
   serverNow?: string;
   reservations: ReservationApi[];
   event: EventApi | null;
+  events?: EventApi[];
 };
 
 export const getMyReservations = async (): Promise<MyReservations> => {
@@ -132,6 +133,7 @@ export const getMyReservations = async (): Promise<MyReservations> => {
   const serverOffsetMs = data.serverNow ? Date.parse(data.serverNow) - Date.now() : 0;
   return {
     reservations: data.reservations.map((r) => ({ ...mapReservation(r), serverOffsetMs })).sort(sortReservations),
+    events: (data.events ?? (data.event ? [data.event] : [])).map(mapRegisteredEvent),
     event: data.event ? mapRegisteredEvent(data.event) : null,
   };
 };

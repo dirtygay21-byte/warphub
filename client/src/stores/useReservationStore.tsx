@@ -55,6 +55,8 @@ export type LastBooking = {
 export type DndInitialView = "home" | "trial";
 
 type ReservationStore = {
+  receivedId: string | null;
+  replaceId: string | null;
   disciplineId: number | null;
   serviceId: number | null;
   tableId: number | null;
@@ -85,6 +87,8 @@ type ReservationStore = {
 };
 
 export const useReservationStore = create<ReservationStore>((set) => ({
+  receivedId: null,
+  replaceId: null,
   disciplineId: null,
   serviceId: null,
   tableId: null,
@@ -106,7 +110,7 @@ export const useReservationStore = create<ReservationStore>((set) => ({
       selectedSlot: null,
     }),
   setServiceId: (id: number | null) =>
-    set({ serviceId: id, tableId: null, selectedTable: null, selectedSlot: null }),
+    set({ serviceId: id, replaceId: null, tableId: null, selectedTable: null, selectedSlot: null }),
   setTableId: (id: number | null) => set({ tableId: id }),
   setSelectedDate: (date: Date) =>
     set({ selectedDate: date, tableId: null, selectedTable: null, selectedSlot: null }),
@@ -126,6 +130,7 @@ export const useReservationStore = create<ReservationStore>((set) => ({
   setPrefillDetails: (details: WhPlayerDetails | null) => set({ prefillDetails: details }),
   resetReservation: () =>
     set({
+      replaceId: null,
       disciplineId: null,
       serviceId: null,
       tableId: null,

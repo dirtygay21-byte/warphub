@@ -1,3 +1,6 @@
+import { getMyWaitlist, leaveWaitlist, type WaitlistEntry } from "@/apiUtils/booking";
+import { formatClubTime, formatClubDate } from "@/utils/clubTime";
+import { DsButton } from "@/components/ui/ds";
 import NearestEventBanner from "@/components/pages/Home/NearestEventBanner";
 import HomeScreenHint from "@/components/pages/Home/HomeScreenHint";
 import OpenGamesBoard from "@/components/pages/Home/OpenGamesBoard";
@@ -17,7 +20,7 @@ import { isInactiveReservation, sortReservationsForDisplay } from "@/utils/reser
 import { formatTimeRange, getStatusLabel } from "@/utils/reservationDisplay";
 import { isPastEvent } from "@/components/pages/Reservations/utils";
 import { useNavigate } from "react-router-dom";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { isWhPlayerDetails, summarizeDetails } from "@/apiUtils/booking";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { toast } from "@/stores/useToastStore";
@@ -45,6 +48,35 @@ export default function HomeStage() {
   const resultsQuery = useQuery({ queryKey: ["my-results"], queryFn: getMyResults, enabled: isAuthenticated, retry: false });
   const pendingResults = (resultsQuery.data ?? []).filter((r) => r.action !== "none").length;
 
+  const waiting = useQuery({ queryKey: ["waitlist"], queryFn: getMyWaitlist, enabled: isAuthenticated, refetchInterval: 60_000 });
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const offers = waiting.data?.filter(item => item.offerStart && item.offerUntil && Date.parse(item.offerUntil) > now) ?? [];
+  const handleOffer = async (item: WaitlistEntry, accept: boolean) => {
+    try {
+      if (!accept) {
+        await leaveWaitlist(item.serviceId, item.date);
+        await waiting.refetch();
+        return;
+      }
+      const service = await getServiceById(item.serviceId);
+      setDisciplineId(service.disciplineId);
+      setServiceId(service.id);
+      useReservationStore.setState({ replaceId: null, prefillDetails: null, partyCount: item.partySize ?? 1 });
+      useReservationStore.getState().setSelectedDate(new Date(item.date + "T00:00:00"));
+      nextStage();
+      nextStage();
+    } catch { toast.error("Не удалось обновить очередь"); }
+  };
+
   const next = useMemo(() => {
     const data = reservationsQuery.data;
     if (!data) return null;
@@ -55,6 +87,7 @@ export default function HomeStage() {
     }
     if (!res) return null;
     return {
+      reservation: res,
       title: res.serviceTitle ?? "Запись",
       sub: [getStatusLabel(res.status), res.tableName].filter(Boolean).join(" · "),
       startsAt: res.startsAt,
@@ -69,7 +102,7 @@ export default function HomeStage() {
     return [...list].sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))[0] ?? null;
   }, [reservationsQuery.data]);
   const [repeating, setRepeating] = useState(false);
-  const repeat = async () => {
+  const repeat = async (last: NonNullable<typeof next>["reservation"] | null, move = false) => {
     if (!last || repeating) return;
     haptic.tap();
     setRepeating(true);
@@ -77,6 +110,7 @@ export default function HomeStage() {
       const service = await queryClient.fetchQuery({ queryKey: ["service", last.serviceId], queryFn: () => getServiceById(last.serviceId) });
       setDisciplineId(service.disciplineId);
       setServiceId(service.id);
+      useReservationStore.setState({ replaceId: move ? last.id : null, partyCount: last.partySize ?? 1 });
       setPrefillDetails(isWhPlayerDetails(last.details) ? last.details : null);
       nextStage();
       nextStage();
@@ -89,6 +123,7 @@ export default function HomeStage() {
 
   const start = (disciplineId: number | null) => {
     haptic.tap();
+    useReservationStore.setState({ replaceId: null });
     setPrefillDetails(null);
     setDisciplineId(disciplineId);
     nextStage();
@@ -98,6 +133,17 @@ export default function HomeStage() {
     <div className="ds-enter relative z-[50] flex flex-col gap-5 px-5 py-3 pb-8 text-fg lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pb-12 lg:pt-4">
       <div className="flex flex-col gap-5">
         <HomeScreenHint bookings={reservationsQuery.data?.reservations.length ?? 0} />
+        {offers.map(item => (
+          <section key={item.serviceId + item.date} className="rounded-[18px] border border-accent/50 bg-app-elevated p-4">
+            <h2 className="font-display text-xl font-semibold uppercase">Освободилось место</h2>
+            <p className="mt-1 text-[15px]">{item.serviceTitle} · {formatClubDate(item.offerStart!)} · {formatClubTime(item.offerStart!)}</p>
+            <p className="mb-3 text-sm text-fg-2">После {formatClubTime(item.offerUntil!)} предложим следующему игроку. Наличие места проверим при записи.</p>
+            <div className="flex flex-wrap gap-2">
+              <DsButton variant="primary" onClick={() => void handleOffer(item, true)}>Выбрать время</DsButton>
+              <DsButton onClick={() => void handleOffer(item, false)}>Отказаться</DsButton>
+            </div>
+          </section>
+        ))}
         {pendingResults > 0 && (
           <button
             type="button"
@@ -130,6 +176,9 @@ export default function HomeStage() {
               </span>
               <ChevronRight className="size-5 shrink-0 text-fg-3" />
             </button>
+            {next.reservation?.status === "confirmed" && Date.parse(next.startsAt) > now && (
+              <button type="button" className="ds-press mt-2 min-h-11 w-full rounded-[14px] bg-app-elevated text-[15px] font-semibold text-accent" disabled={repeating} onClick={() => void repeat(next.reservation, true)}>Перенести запись</button>
+            )}
           </section>
         )}
 
@@ -154,7 +203,7 @@ export default function HomeStage() {
           {last && (
             <button
               type="button"
-              onClick={() => void repeat()}
+              onClick={() => void repeat(last)}
               disabled={repeating}
               className="ds-press flex min-h-12 w-full items-center gap-3 rounded-[14px] bg-[#111110] px-3 text-left text-fg disabled:opacity-60"
             >

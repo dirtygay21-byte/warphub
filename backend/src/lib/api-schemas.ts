@@ -158,6 +158,8 @@ export const apiModels = {
     ),
   }),
   CreateReservationBody: t.Object({
+    operationId: t.Optional(t.String({ format: 'uuid' })),
+    replaceId: t.Optional(t.String({ format: 'uuid' })),
     extraHours: t.Optional(t.Integer({ minimum: 0, maximum: 3 })),
     expectedExtraHours: t.Optional(t.Integer({ minimum: 0 })),
     serviceId: t.Number({ minimum: 1 }),
