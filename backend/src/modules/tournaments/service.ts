@@ -57,7 +57,7 @@ export type TournamentView = {
   /** все партии текущего раунда внесены — можно запускать следующий */
   roundComplete: boolean;
   players: { id: string; name: string; army: string | null; userId: string | null; dropped: boolean; me: boolean }[];
-  pairings: { round: number; games: { scoreHistory: Game['scoreHistory']; proposedBy: string | null; proposedA: number | null; proposedB: number | null; disputed: boolean; id: string; tableNo: number; playerA: string; playerB: string | null; result: Game['result']; vpA: number | null; vpB: number | null }[] }[];
+  pairings: { round: number; games: { id: string; tableNo: number; playerA: string; playerB: string | null; result: Game['result']; vpA: number | null; vpB: number | null }[] }[];
   standings: { rank: number; playerId: string; name: string; points: number; wins: number; draws: number; losses: number; vp: number; sos: number; me: boolean; dropped: boolean }[];
 };
 
@@ -80,7 +80,7 @@ function view(data: NonNullable<Awaited<ReturnType<typeof load>>>, event: { titl
     players: players.map((p) => ({ id: p.id, name: p.name, army: p.army, userId: p.userId, dropped: p.dropped, me: !!userId && p.userId === userId })),
     pairings: rounds.map((r) => ({
       round: r,
-      games: games.filter((g) => g.round === r).map((g) => ({ scoreHistory: g.scoreHistory, proposedBy: g.proposedBy, proposedA: g.proposedA, proposedB: g.proposedB, disputed: g.disputed, id: g.id, tableNo: g.tableNo, playerA: g.playerA, playerB: g.playerB, result: g.result, vpA: g.vpA, vpB: g.vpB })),
+      games: games.filter((g) => g.round === r).map((g) => ({ id: g.id, tableNo: g.tableNo, playerA: g.playerA, playerB: g.playerB, result: g.result, vpA: g.vpA, vpB: g.vpB })),
     })),
     standings: table.map((r) => {
       const p = byId.get(r.playerId)!;
@@ -207,13 +207,29 @@ export async function setGameResult(eventId: number, gameId: string, body: { res
   const vpA = vp(body.vpA);
   const vpB = vp(body.vpB);
   if (Number.isNaN(vpA) || Number.isNaN(vpB)) throw new TournamentError('BAD_INPUT', 'VP — целое число от 0 до 999');
-  await db.transaction(async tx => {
-    const [current] = await tx.select().from(tournamentsTable).where(eq(tournamentsTable.id, t.id)).for('update');
-    if (!current || current.status === 'finished') throw new TournamentError('BAD_STATE', 'Турнир завершён');
-    const [locked] = await tx.select().from(tournamentGamesTable).where(eq(tournamentGamesTable.id, g.id)).for('update');
-    if (!locked) throw new TournamentError('NOT_FOUND', 'Партия не найдена');
-    await saveResult(tx, eventId, current, locked, players, result, vpA, vpB, 'admin');
-  });
+  await db.update(tournamentGamesTable).set({ result, vpA, vpB, reportedAt: result ? new Date() : null }).where(eq(tournamentGamesTable.id, g.id));
+
+  // лига: только партии двух пользователей
+  const a = players.find((p) => p.id === g.playerA);
+  const b = players.find((p) => p.id === g.playerB);
+  await db.delete(gameResultsTable).where(eq(gameResultsTable.tournamentGameId, g.id));
+  if (result && a?.userId && b?.userId && a.userId !== b.userId && isLeagueGame(t.game)) {
+    const event = await eventOf(eventId);
+    await db.insert(gameResultsTable).values({
+      game: t.game,
+      serviceId: null,
+      tableId: null,
+      startsAt: new Date(event.startsAt.getTime() + (g.round - 1) * 60_000 + g.tableNo * 1000),
+      playerA: a.userId,
+      playerB: b.userId,
+      outcome: result,
+      status: 'confirmed',
+      confirmedAt: new Date(),
+      confirmedBy: 'admin',
+      note: 'Турнир',
+      tournamentGameId: g.id,
+    });
+  }
   invalidateLeagueCache();
   return getTournament(eventId, null);
 }
@@ -231,68 +247,4 @@ export async function deleteTournament(eventId: number) {
   if (t.status !== 'setup') throw new TournamentError('BAD_STATE', 'Турнир уже начат — его можно только завершить');
   await db.delete(tournamentsTable).where(and(eq(tournamentsTable.id, t.id), eq(tournamentsTable.status, 'setup')));
   return { ok: true };
-}
-
-type ResultTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-function history(g: Game, by: Game['scoreHistory'][number]['by'], a: number | null, b: number | null, result: Game['result'] = null) {
-  return [...g.scoreHistory, { by, a, b, result, at: new Date().toISOString() }];
-}
-
-async function saveResult(tx: ResultTx, eventId: number, t: Tournament, g: Game, players: Player[],
-  result: Game['result'], vpA: number | null, vpB: number | null, source: 'players' | 'admin') {
-  await tx.update(tournamentGamesTable).set({ scoreHistory: history(g, source, vpA, vpB, result), result, vpA, vpB, proposedBy: null, proposedA: null, proposedB: null, disputed: false, reportedAt: result ? new Date() : null }).where(eq(tournamentGamesTable.id, g.id));
-
-  // лига: только партии двух пользователей
-  const a = players.find((p) => p.id === g.playerA);
-  const b = players.find((p) => p.id === g.playerB);
-  await tx.delete(gameResultsTable).where(eq(gameResultsTable.tournamentGameId, g.id));
-  if (result && a?.userId && b?.userId && a.userId !== b.userId && isLeagueGame(t.game)) {
-    const event = await eventOf(eventId);
-    await tx.insert(gameResultsTable).values({
-      game: t.game,
-      serviceId: null,
-      tableId: null,
-      startsAt: new Date(event.startsAt.getTime() + (g.round - 1) * 60_000 + g.tableNo * 1000),
-      playerA: a.userId,
-      playerB: b.userId,
-      outcome: result,
-      status: 'confirmed',
-      confirmedAt: new Date(),
-      confirmedBy: source,
-      note: 'Турнир',
-      tournamentGameId: g.id,
-    });
-  }
-}
-
-export async function reviewGame(eventId: number, gameId: string, userId: string,
-  body: { action: 'submit' | 'confirm' | 'dispute'; a: number; b: number }) {
-  await db.transaction(async tx => {
-    const [t] = await tx.select().from(tournamentsTable).where(eq(tournamentsTable.eventId, eventId)).for('update');
-    if (!t || t.status !== 'running') throw new TournamentError('BAD_STATE', 'Турнир не идёт');
-    const [game] = await tx.select().from(tournamentGamesTable).where(and(
-      eq(tournamentGamesTable.id, gameId), eq(tournamentGamesTable.tournamentId, t.id))).for('update');
-    if (!game?.playerB || game.result || game.disputed) throw new TournamentError('BAD_STATE', 'Партия закрыта или передана судье');
-    const players = await tx.select().from(tournamentPlayersTable)
-      .where(inArray(tournamentPlayersTable.id, [game.playerA, game.playerB]));
-    const mine = players.find(p => p.userId === userId);
-    if (!mine || players.length !== 2 || players.some(p => !p.userId)) throw new TournamentError('BAD_INPUT', 'Результат вносит судья или участник пары');
-    const target = eq(tournamentGamesTable.id, game.id);
-    if (body.action === 'submit') {
-      if (game.proposedBy) throw new TournamentError('BAD_STATE', 'Счёт уже отправлен');
-      await tx.update(tournamentGamesTable).set({ scoreHistory: history(game, 'submit', body.a, body.b), proposedBy: mine.id, proposedA: body.a, proposedB: body.b }).where(target);
-      return;
-    }
-    if (!game.proposedBy || game.proposedBy === mine.id || game.proposedA !== body.a || game.proposedB !== body.b) {
-      throw new TournamentError('BAD_STATE', 'Проверьте актуальный счёт и участника');
-    }
-    if (body.action === 'dispute') {
-      await tx.update(tournamentGamesTable).set({ scoreHistory: history(game, 'dispute', body.a, body.b), disputed: true }).where(target);
-      return;
-    }
-    const result = body.a === body.b ? 'draw' : body.a > body.b ? 'a' : 'b';
-    await saveResult(tx, eventId, t, game, players, result, body.a, body.b, 'players');
-  });
-  invalidateLeagueCache();
-  return getTournament(eventId, userId);
 }

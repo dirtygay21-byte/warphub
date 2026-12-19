@@ -1,11 +1,11 @@
-import { getAvailability } from "@/apiUtils/booking";
+import { getAvailability, isWhPlayerDetails } from "@/apiUtils/booking";
 import { getDisciplines, getServices } from "@/apiUtils/disciplines";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
 import { useReservationStore } from "@/stores/useReservationStore";
 import { useQuery } from "@tanstack/react-query";
 import { Dices, Info, Swords } from "lucide-react";
-import { formatClubTimeRange } from "@/utils/clubTime";
+import { formatClubDate, formatClubTimeRange } from "@/utils/clubTime";
 import { useEffect, useMemo, useState } from "react";
 import DateSelector from "./TableSelection/DateSelector";
 import ScheduleUnavailableMessage from "./TableSelection/ScheduleUnavailableMessage";
@@ -25,7 +25,7 @@ import { DsButton, Skeleton } from "@/components/ui/ds";
 import { pluralizeRu } from "@/utils/plural";
 import BoostySubscriptionInfo from "@/components/booking/BoostySubscriptionInfo";
 import { boostyKindForService } from "@/components/booking/boosty";
-import { TABLE_CATEGORY_LABEL } from "@/components/booking/tableCategory";
+import { GAMES_BY_CATEGORY, TABLE_CATEGORY_LABEL } from "@/components/booking/tableCategory";
 
 const CLUB_VISIT_SLUG = "club_visit";
 
@@ -37,6 +37,7 @@ const intersectWeekdays = (base: number[], discipline?: number[]) =>
 
 export default function TableSelectionStage() {
   const {
+    moving,
     disciplineId,
     serviceId,
     selectedDate,
@@ -101,18 +102,22 @@ export default function TableSelectionStage() {
 
   const [visitorCount, setVisitorCount] = useState(() => useReservationStore.getState().partyCount || 1);
 
+  const movingGame = isWhPlayerDetails(moving?.details) ? moving.details.game ?? "40k" : null;
   const { openSessions, fullSessions, freeSlots } = useMemo(() => {
-    const sessions = availability?.sessions ?? [];
+    const sessions = (availability?.sessions ?? []).filter(session =>
+      (!moving || Date.parse(session.startsAt) !== Date.parse(moving.startsAt)) &&
+      (!movingGame || ((!session.tableCategory || GAMES_BY_CATEGORY[session.tableCategory].includes(movingGame)) &&
+        (session.players.find(player => player.game)?.game ?? "40k") === movingGame)));
     return {
       openSessions: sessions.filter((session) => session.freeSeats > 0),
       fullSessions: sessions.filter((session) => session.freeSeats <= 0),
       freeSlots: (availability?.slots ?? []).flatMap((slot, tableIndex) =>
-        slot.segments
+        (movingGame && slot.table.category && !GAMES_BY_CATEGORY[slot.table.category].includes(movingGame) ? [] : slot.segments)
           .filter((segment) => segment.freeSeats > 0)
           .map((segment) => ({
             tableId: slot.table.id,
             category: slot.table.category,
-            label: slot.table.category
+            label: moving && slot.table.name ? slot.table.name : slot.table.category
               ? `Свободный слот ${tableIndex + 1} · ${TABLE_CATEGORY_LABEL[slot.table.category]}`
               : `Свободный слот ${tableIndex + 1}`,
             segment,
@@ -121,14 +126,14 @@ export default function TableSelectionStage() {
           })),
       ),
     };
-  }, [availability]);
+  }, [availability, moving, movingGame]);
 
   const poolSlot = availability?.slots[0];
 
   const handlePoolSelect = (segmentIndex: number) => {
     if (!poolSlot || !service) return;
     const segment = poolSlot.segments[segmentIndex]!;
-    if (!useReservationStore.getState().replaceId) setPartyCount(1);
+    if (!moving) setPartyCount(1);
     setSelectedSlot({
       kind: "pool",
       window: { startsAt: segment.startsAt, endsAt: segment.endsAt },
@@ -146,7 +151,8 @@ export default function TableSelectionStage() {
     if (!poolSlot || !service || poolSlot.segments.length === 0) return;
     const first = poolSlot.segments[0]!;
     const last = poolSlot.segments[poolSlot.segments.length - 1]!;
-    setPartyCount(Math.min(visitorCount, maxVisitors));
+    if (visitorCount > maxVisitors) return;
+    setPartyCount(visitorCount);
     setSelectedSlot({
       kind: "pool",
       window: { startsAt: first.startsAt, endsAt: last.endsAt },
@@ -201,16 +207,25 @@ export default function TableSelectionStage() {
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-fg-3">
               Сколько человек придёт
             </p>
-            <SeatCountControl
+            {visitorCount > maxVisitors ? (
+              <div className="mt-2 space-y-3">
+                <p role="status" className="text-sm text-warn">
+                  Нужно мест · {visitorCount}. Доступно · {maxVisitors}. Выберите другой день или уменьшите число гостей.
+                </p>
+                <DsButton className="w-full" onClick={() => setVisitorCount(maxVisitors)}>
+                  Уменьшить до {maxVisitors}
+                </DsButton>
+              </div>
+            ) : <SeatCountControl
               disabled={false}
               maxPartyCount={maxVisitors}
-              selectedPartyCount={Math.min(visitorCount, maxVisitors)}
+              selectedPartyCount={visitorCount}
               onChange={(count) =>
                 setVisitorCount(Math.min(Math.max(count, 1), maxVisitors))
               }
-            />
+            />}
           </div>
-          <DsButton variant="primary" size="lg" onClick={handleClubVisitContinue} className="w-full">
+          <DsButton variant="primary" size="lg" disabled={visitorCount > maxVisitors} onClick={handleClubVisitContinue} className="w-full">
             Продолжить
           </DsButton>
         </section>
@@ -376,6 +391,13 @@ export default function TableSelectionStage() {
 
   return (
     <div className="ds-enter h-full w-full space-y-6 px-5 py-3 text-fg">
+      {moving && (
+        <div className="rounded-[16px] border border-white/10 bg-app-elevated px-4 py-3">
+          <p className="font-semibold">{moving.serviceTitle ?? selectedService?.title ?? "Запись"}{moving.tableName && " · " + moving.tableName}</p>
+          <p className="text-sm text-fg-2">Сейчас · {formatClubDate(moving.startsAt)} · {formatClubTimeRange(moving.startsAt, moving.endsAt)}</p>
+          {!!moving.tablemates?.length && <p className="mt-1 text-sm text-warn">Переносится только ваша запись. Остальные игроки остаются за прежним столом.</p>}
+        </div>
+      )}
       <div className="sticky top-[60px] z-40 -mx-5 bg-app/95 px-5 pb-3 pt-2 backdrop-blur">
         <DateSelector
           selectedDate={selectedDate}

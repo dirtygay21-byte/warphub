@@ -1,9 +1,7 @@
 import { apiRequest } from "@/apiUtils/general";
 
 /** Турнир ивента (этап 4, 15.11.2026): швейцарская система, 3/1/0, затем VP и очки соперников. */
-export type TournamentGameRow = {
-  scoreHistory?: { by: "admin" | "players" | "submit" | "dispute"; at: string; a: number | null; b: number | null; result: string | null }[];
-  proposedBy: string | null; proposedA: number | null; proposedB: number | null; disputed: boolean; id: string; tableNo: number; playerA: string; playerB: string | null; result: "a" | "b" | "draw" | null; vpA: number | null; vpB: number | null };
+export type TournamentGameRow = { id: string; tableNo: number; playerA: string; playerB: string | null; result: "a" | "b" | "draw" | null; vpA: number | null; vpB: number | null };
 
 export type Tournament = {
   eventId: number;

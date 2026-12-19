@@ -344,6 +344,7 @@ export default function Reservation() {
     timeline.push({ key: `res:${reservation.id}`, at: Date.parse(reservation.startsAt), el: (
       <ReservationCard
       reservation={reservation}
+      initiallyOpen={!decision && reservation.id === bookingId}
       intent={reservation.id === bookingId ? intent : undefined}
       isPast={isPastReservation(reservation)}
       onEdit={() => setReservationToEdit(reservation.id)}

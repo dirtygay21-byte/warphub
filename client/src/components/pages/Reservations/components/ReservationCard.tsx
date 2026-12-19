@@ -1,3 +1,4 @@
+import { canMoveBooking, useStartBooking } from "@/hooks/useStartBooking";
 import { EndOffer } from "./EndOffer";
 import { ExtraTimePlus } from "@/components/booking/ExtraTime";
 import { ExtensionSheet } from "./ExtensionSheet";
@@ -15,6 +16,7 @@ import {
 import clsx from "clsx";
 import {
   AtSign,
+  CalendarClock,
   ChevronDown,
   LoaderCircle,
   PencilLine,
@@ -40,6 +42,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 
 type ReservationCardProps = {
   reservation: Reservation;
+  initiallyOpen?: boolean;
   intent?: "extend" | "finish";
   isPast: boolean;
   serviceTitle?: string;
@@ -54,6 +57,7 @@ type ReservationCardProps = {
 
 export function ReservationCard({
   reservation,
+  initiallyOpen = false,
   intent,
   isPast,
   serviceTitle,
@@ -86,7 +90,8 @@ export function ReservationCard({
     new Date(reservation.startsAt).getTime() > now;
 
   // 31.10.2026: карточка свёрнута; нажатие раскрывает все подробности на месте (без отдельного экрана)
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
+  const { start, busy } = useStartBooking();
   const [billOpen, setBillOpen] = useState(false);
   // свайп влево (анимации 2.0): под карточкой «Изменить» и «Отменить» — те же действия, что в раскрытой карточке
   const swipeable = !offer && !isPast && !isInactive && !isServiceLoading;
@@ -291,6 +296,14 @@ export function ReservationCard({
         )}
         {billOpen && <BillSheet reservationId={reservation.id} title={serviceTitle ?? "Запись"} onClose={() => setBillOpen(false)} />}
 
+        {open && !isPast && !isInactive && canMoveBooking(reservation, now) && (
+          <div className="px-4 pb-2">
+            <DsButton variant="secondary" className="w-full" disabled={busy || isCancelling}
+              onClick={() => void start({ serviceId: reservation.serviceId, move: reservation })}>
+              <CalendarClock className="size-4" />Перенести запись
+            </DsButton>
+          </div>
+        )}
         {!offer && !isInactive && (
           <div className={clsx("grid gap-2 px-4 pb-4", canEdit && !isServiceLoading ? "grid-cols-2" : "grid-cols-1")}>
             {canEdit && !isServiceLoading && (

@@ -909,6 +909,14 @@ export async function createReservation(
           || original.serviceId !== input.serviceId || original.startsAt.getTime() === input.startsAt?.getTime()) {
         throw new BookingError('INVALID_TIME', 'Проверьте исходную запись и выберите другое время');
       }
+      const source = original.details as ReservationDetails | null;
+      const requested = input.details as ReservationDetails | undefined;
+      if (source?.kind === 'wh_player' && (source.game ?? '40k') !== (requested && 'game' in requested ? requested.game ?? '40k' : '40k')) {
+        throw new BookingError('INVALID_DETAILS', 'При переносе сохраните игровую систему');
+      }
+      if (original.tableId !== null && (original.partySize ?? 1) > 1) {
+        throw new BookingError('INVALID_DETAILS', 'Групповую бронь стола переносит администратор');
+      }
       const [bill] = await tx.select().from(reservationPricingTable).where(eq(reservationPricingTable.reservationId, original.id)).for('update');
       const [discount] = await tx.select().from(reservationDiscountsTable).where(eq(reservationDiscountsTable.reservationId, original.id)).limit(1);
       const [charge] = await tx.select().from(reservationChargesTable).where(and(eq(reservationChargesTable.reservationId, original.id), eq(reservationChargesTable.auto, false))).limit(1);
@@ -1477,6 +1485,7 @@ async function notifyAfterCancel(
 // ----------------------------------------------------------------------------
 
 export type UserReservationView = {
+  canMove?: boolean;
   id: string;
   userId: string;
   serviceId: number;
@@ -1648,6 +1657,18 @@ export async function listReservations(
 
   const query = db
     .select({
+      canMove: filters.userId ? sql<boolean>`case when
+        ${reservationsTable.status} = 'confirmed' and ${reservationsTable.startsAt} > now()
+        and ${servicesTable.isActive} and ${servicesTable.slug} <> 'dnd_game'
+        and (${servicesTable.slug} = 'club_visit' or ${servicesTable.poolCapacity} is not null
+          or ${servicesTable.seatsPerTable} is not null or ${servicesTable.tableCapacityProfile} is not null)
+        and (${reservationsTable.tableId} is null or ${reservationsTable.partySize} = 1)
+        then not exists (select 1 from ${reservationPricingTable} where ${reservationPricingTable.reservationId} = ${reservationsTable.id}
+              and (${reservationPricingTable.paidAmount} <> 0 or ${reservationPricingTable.membershipRequestedAt} is not null))
+          and not exists (select 1 from ${reservationDiscountsTable} where ${reservationDiscountsTable.reservationId} = ${reservationsTable.id})
+          and not exists (select 1 from ${reservationChargesTable} where ${reservationChargesTable.reservationId} = ${reservationsTable.id}
+              and ${reservationChargesTable.auto} = false)
+        else false end` : sql<boolean>`false`,
       id: reservationsTable.id,
       userId: reservationsTable.userId,
       serviceId: reservationsTable.serviceId,
@@ -1679,6 +1700,7 @@ export async function listReservations(
   const rows = await (filters.userId && filters.limit == null ? query : query.limit(limit));
 
   return rows.map((row) => ({
+    ...(filters.userId ? { canMove: row.canMove } : {}),
     id: row.id,
     userId: row.userId,
     serviceId: row.serviceId,

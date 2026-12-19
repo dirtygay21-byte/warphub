@@ -1,10 +1,9 @@
-import { apiRequest } from "@/apiUtils/general";
 import { RetryNotice } from "@/components/ui/RetryNotice";
 import { getEventTournament } from "@/apiUtils/tournaments";
-import { DsButton, LimeHero, LimeChip, SectionLabel, Segmented, Skeleton } from "@/components/ui/ds";
+import { LimeHero, LimeChip, SectionLabel, Segmented, Skeleton } from "@/components/ui/ds";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { haptic } from "@/utils/haptic";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
@@ -80,8 +79,6 @@ export default function TournamentPage() {
               )}
             </LimeHero>
 
-            {myGame?.playerB && !myGame.result && t.status === "running" &&
-              <ScoreReview key={myGame.id} game={myGame} tournament={t} />}
             <Segmented value={tab} onChange={setTab} options={[{ value: "pairs", label: "Пары" }, { value: "table", label: "Таблица" }]} />
 
             {tab === "pairs" && (
@@ -148,42 +145,4 @@ function PairRow({ t, g }: { t: Tournament; g: TournamentGameRow }) {
       <span className="shrink-0 text-[12.5px] font-semibold text-fg-3">{g.playerB === null ? "" : !g.result ? "идёт" : g.result === "draw" ? "ничья" : ""}</span>
     </div>
   );
-}
-
-function ScoreReview({ game, tournament }: { game: TournamentGameRow; tournament: Tournament }) {
-  const [scores, setScores] = useState(["", ""]);
-  const cache = useQueryClient();
-  const players = [game.playerA, game.playerB].map(id => tournament.players.find(p => p.id === id));
-  const review = useMutation({
-    mutationFn: (action: "submit" | "confirm" | "dispute") => apiRequest<Tournament>(
-      `/events/${tournament.eventId}/tournament/${game.id}/review`, {
-        method: "POST",
-        body: JSON.stringify({ action, a: game.proposedA ?? Number(scores[0]), b: game.proposedB ?? Number(scores[1]) }),
-      }),
-    onSuccess: data => {
-      cache.setQueryData(["tournament", tournament.eventId], data);
-      void cache.invalidateQueries({ queryKey: ["league"] });
-    },
-    onError: () => void cache.invalidateQueries({ queryKey: ["tournament", tournament.eventId] }),
-  });
-  const mine = players.find(p => p?.me);
-  if (!mine || players.some(p => !p?.userId)) return <p className="text-sm text-fg-2">Счёт вносит судья</p>;
-  const proposed = !!game.proposedBy;
-  return <section className="space-y-3 rounded-[18px] border border-white/10 bg-app-elevated p-4">
-    <SectionLabel>{game.disputed ? "Спор передан судье" : proposed ? "Проверьте счёт" : "Результат партии"}</SectionLabel>
-    {players.map((player, i) => <label key={player!.id} className="flex items-center justify-between gap-2 text-[15px]">
-      <span className="min-w-0 break-words">{player?.me ? "Вы" : player?.name}</span>
-      {proposed ? <strong>{i ? game.proposedB : game.proposedA}</strong> :
-        <input inputMode="numeric" placeholder="0–999" value={scores[i]} onChange={e => setScores(scores.map((s, j) => i === j ? e.target.value.replace(/\D/g, "").slice(0, 3) : s))}
-          className="h-11 w-24 rounded-[14px] bg-white/5 px-3 text-center" />}
-    </label>)}
-    {!game.disputed && (proposed ? game.proposedBy === mine.id ?
-      <p className="text-sm text-fg-2">Ждём подтверждения соперника</p> :
-      <div className="flex flex-wrap gap-2">
-        <DsButton variant="primary" disabled={review.isPending} onClick={() => review.mutate("confirm")}>Подтвердить</DsButton>
-        <DsButton disabled={review.isPending} onClick={() => review.mutate("dispute")}>Оспорить</DsButton>
-      </div> :
-      <DsButton variant="primary" disabled={review.isPending || scores.some(x => !x)} onClick={() => review.mutate("submit")}>Отправить сопернику</DsButton>)}
-    {review.isError && <p role="alert" className="text-sm text-danger">{review.error.message}</p>}
-  </section>;
 }

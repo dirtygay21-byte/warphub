@@ -381,7 +381,8 @@ function buildSeed(demoUsers, now = new Date()) {
   R(U.sergey, 1, D1, '16:00', { party: 4, createdH: 33 });
   R(U.ivan, 1, D1, '20:00', { party: 2, status: 'confirmed', createdH: 5 });
   // D2
-  R(U.ivan, 2, D2, '15:00', { table: 2, details: wh('Death Guard', 1000, 'player'), status: 'pending', createdH: 12 });
+  R(U.sergey, 2, D2, '15:00', { table: 2, details: wh('Necrons', 1000, 'player'), status: 'confirmed', createdH: 10 });
+  R(U.ivan, 2, D2, '15:00', { table: 2, details: wh('Death Guard', 1000, 'player'), status: 'confirmed', createdH: 12 });
   R(U.artem, 2, D2, '19:00', { table: 1, details: wh("T'au Empire", 1500, 'experienced'), createdH: 14 });
   R(U.anna, 6, D2, '14:00', { party: 5, details: paint('Tyranids', 'Termagants', 'club', false), createdH: 60 });
   R(U.maria, 1, D2, '13:00', { party: 2, createdH: 22 });
@@ -1056,25 +1057,6 @@ export function createFakeBackend({ users }) {
     ['GET', /^\/admin\/notifications\/catalog$/, 'admin', () => ({
       canEdit: true, config: { quietFrom: 22, quietTo: 9, dailyLimit: 2, images: false }, kinds: [],
     })],
-    ['POST', /^\/events\/(\d+)\/tournament\/([^/]+)\/review$/, 'user', ({ user, m, body }) => {
-      const t = tournamentSeed(Number(m[1]), user);
-      const game = t?.games.find(g => g.id === m[2]);
-      const me = t?.players.find(p => p.userId === user.id && [game?.playerA, game?.playerB].includes(p.id));
-      if (!game || !me || !game.playerB || game.result || game.disputed) fail(409, 'Партия закрыта');
-      if (body.action === 'submit') {
-        if (game.proposedBy) fail(409, 'Счёт уже отправлен');
-        Object.assign(game, { proposedBy: me.id, proposedA: body.a, proposedB: body.b });
-      } else {
-        if (!game.proposedBy || game.proposedBy === me.id || game.proposedA !== body.a || game.proposedB !== body.b) fail(409, 'Проверьте счёт');
-        if (body.action === 'dispute') game.disputed = true;
-        else Object.assign(game, { result: body.a === body.b ? 'draw' : body.a > body.b ? 'a' : 'b', vpA: body.a, vpB: body.b,
-          proposedBy: null, proposedA: null, proposedB: null });
-      }
-      (game.scoreHistory ??= []).push({ by: body.action === 'confirm' ? 'players' : body.action,
-        at: iso(new Date()), a: body.a, b: body.b, result: game.result });
-      return tournamentView(Number(m[1]), user);
-    }],
-
     // --- публичные ---
     ['GET', /^\/booking-options$/, 'public', () => ({ ...OPTIONS, allowedWeekdays: CFG.allowedWeekdays, timeZone: CFG.timeZone, timezoneOffsetMinutes: CFG.tzMin })],
     ['GET', /^\/disciplines$/, 'public', () => [...S.disciplines].sort((a, b) => a.sortOrder - b.sortOrder)],
@@ -1225,7 +1207,18 @@ export function createFakeBackend({ users }) {
         return e ? [{ ...publicEventView(e), isRegistered: true, partySize: r.partySize }] : [];
       }).sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
       return {
-        reservations: listReservations({ userId: user.id }),
+        reservations: listReservations({ userId: user.id }).map(r => ({
+          ...r,
+          canMove: r.status === 'confirmed' && Date.parse(r.startsAt) > Date.now() &&
+            r.serviceSlug !== 'dnd_game' && (!r.tableId || r.partySize === 1),
+          tablemates: r.tableId && r.status !== 'cancelled' ? S.reservations.filter(other =>
+            other.tableId === r.tableId && other.serviceId === r.serviceId && other.userId !== r.userId &&
+            iso(other.startsAt) === r.startsAt && other.status !== 'cancelled').map(other => ({
+              firstName: userById(other.userId)?.firstName ?? 'Игрок', username: userById(other.userId)?.username,
+              game: other.details?.game ?? '40k', army: other.details?.army, points: other.details?.points,
+              experienceLevel: other.details?.experienceLevel, experienceLabel: expLabel(other.details?.experienceLevel),
+            })) : [],
+        })),
         events, event: events.find(e => Date.parse(e.startsAt) > Date.now()) ?? null,
       };
     }],
@@ -1237,7 +1230,8 @@ export function createFakeBackend({ users }) {
       const ops = (S.operations ??= new Map());
       if (key && ops.has(key)) return ops.get(key);
       const previous = body.replaceId && S.reservations.find(r => r.id === body.replaceId && r.userId === user.id);
-      if (body.replaceId && (!previous || previous.status !== 'confirmed')) fail(409, 'Бронь изменилась');
+      if (body.replaceId && (!previous || previous.status !== 'confirmed' || previous.serviceId !== body.serviceId ||
+        Date.parse(body.startsAt) === previous.startsAt.getTime())) fail(409, 'Бронь изменилась');
       if (previous) previous.status = 'cancelled';
       try {
         const result = createReservation(user, body);

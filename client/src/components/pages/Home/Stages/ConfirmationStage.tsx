@@ -99,7 +99,7 @@ export default function ConfirmationStage({
         <>
           {/* итоговый билет (17.11.2026): падает, корешок отрывается, штамп клуба — см. booking/ConfirmTicket.tsx */}
           <div className="pt-3 text-center">
-            <h2 className="font-display text-[34px] font-bold uppercase leading-none">{lastBooking?.joined ? "Ты в игре!" : "Ты записан!"}</h2>
+            <h2 className="font-display text-[34px] font-bold uppercase leading-none">{lastBooking?.moved ? "Запись перенесена" : lastBooking?.joined ? "Ты в игре!" : "Ты записан!"}</h2>
             <p className="cf-late mt-2 text-sm text-fg-2">Мы напомним тебе за 1 час до начала игры.</p>
           </div>
           <div className="relative mt-4">
@@ -161,10 +161,10 @@ export default function ConfirmationStage({
             Попробовать снова
           </DsButton>
         )}
-        {isSuccess && supportsExtraTime(apiService?.slug) && (
+        {isSuccess && (
           <p className="text-[13px] text-fg-2">
-            Заигрались? Если после вас стол свободен, добавьте время прямо в{" "}
-            <button type="button" className="font-semibold text-accent underline underline-offset-2" onClick={handleMyRecordsClick}>«Моих записях»</button>.
+            Чтобы изменить время, раскройте запись в «Моих записях». Для доступных броней там есть «Перенести запись».
+            {supportsExtraTime(apiService?.slug) && " Если стол свободен, там же можно продлить игру."}
           </p>
         )}
         {/* этап 2 (15.11.2026): один за столом на двоих — позвать соперника в чат Telegram */}

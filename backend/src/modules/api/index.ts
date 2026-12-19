@@ -45,7 +45,7 @@ import {
 import { handleMinigame } from '../minigames/http';
 import { testUserNotification } from '../notifications/service';
 import { joinWaitlist, leaveWaitlist, myWaitlist, WaitlistError } from '../booking/waitlist';
-import { getTournament, reviewGame, TournamentError } from '../tournaments/service';
+import { getTournament } from '../tournaments/service';
 import { confirmResult, disputeResult, getLeagueTable, LeagueError, listMyResults, myLeagueStats, reportResult, resultCardPng } from '../league/service';
 
 function mapLeagueError(error: unknown) {
@@ -515,17 +515,6 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     detail: { summary: 'Игры, где ждут соперника, на 7 дней (доска «Ищут соперника»)' },
   })
   // турнир ивента (этап 4, 15.11.2026): пары и таблица; null — у ивента нет турнира
-  .post('/events/:id/tournament/:game/review', async ({ params, user, body }) => {
-    try { return await reviewGame(params.id, params.game, user.id, body); }
-    catch (error) {
-      if (error instanceof TournamentError) return status(409, { error: error.message });
-      throw error;
-    }
-  }, {
-    params: t.Object({ id: t.Numeric(), game: t.String({ format: 'uuid' }) }),
-    body: t.Object({ action: t.Union([t.Literal('submit'), t.Literal('confirm'), t.Literal('dispute')]),
-      a: t.Integer({ minimum: 0, maximum: 999 }), b: t.Integer({ minimum: 0, maximum: 999 }) }),
-  })
   .get('/events/:id/tournament', async ({ user, params }) => (await getTournament(params.id, user.id)) ?? null, {
     params: t.Object({ id: t.Numeric() }),
     detail: { tags: ['Events'], summary: 'Турнир ивента: участники, пары по раундам, таблица' },

@@ -39,7 +39,23 @@ async function scenario(id, user, run) {
     assert.deepEqual(errors,[]);
     console.log('OK',id);
     checks.push(id);
+  } catch (e) {
+    await page.screenshot({path:path.join(output,id+'-failed.png')}).catch(()=>{});
+    throw e;
   } finally { await page.context().close(); }
+}
+const center = locator => locator.evaluate(el => el.scrollIntoView({block:'center'}));
+async function openMove({page,visit,click,wait,shot}, title, capture=false) {
+  await visit('/reservations');
+  const row=page.locator('article').filter({hasText:title}).first();
+  const expand=row.getByLabel('Раскрыть запись');
+  await center(expand);
+  await expand.click({position:{x:37,y:28}});
+  await wait();
+  await center(row.getByText('Перенести запись'));
+  if(capture) await shot('wh-expanded');
+  await click('Перенести запись');
+  await wait(550);
 }
 try {
   await scenario('login',2002,async ({page,visit,visible,shot,click,unavailable})=>{
@@ -101,8 +117,7 @@ try {
       hits++;
       await route.fulfill({response,json:{...json,slots:[],dateAllowed:true}});
     });
-    await visit('/');
-    await click('Перенести запись');
+    await openMove({page,visit,click,wait,shot}, 'Посещение клуба');
     const options=page.locator('details').filter({hasText:'Лист ожидания'});
     await options.locator('summary').click();
     await options.locator('select').nth(0).selectOption('2');
@@ -117,12 +132,52 @@ try {
     await page.getByText('Ждём место — напишем в боте').click();
     await page.getByText('Всё занято? Напишем, если освободится').waitFor();
   });
-  await scenario('transfer',2002,async ({page,visit,click,shot,wait,visible})=>{
+  await scenario('limited-seats',2002,async ({page,visit,click,shot,wait,visible})=>{
+    await page.route(base+'/api/services/*/availability?*',async route=>{
+      const response=await route.fetch();
+      const json=await response.json();
+      for(const slot of json.slots) for (const segment of slot.segments) segment.freeSeats=1;
+      await route.fulfill({response,json});
+    });
+    await openMove({page,visit,click,wait,shot}, 'Посещение клуба');
+    await visible('Уменьшить до 1').waitFor();
+    assert(await visible('Продолжить').isDisabled());
+    await shot('limited');
+    await click('Уменьшить до 1');
+    assert(await visible('Продолжить').isEnabled());
+  });
+  await scenario('transfer-wh',2002,async ({page,visit,click,shot,wait,visible})=>{
     await visit('/');
-    await visible('Перенести запись').waitFor();
+    assert.equal(await visible('Перенести запись').count(),0);
     await shot('home');
-    await click('Перенести запись');
-    await wait(400);
+    await openMove({page,visit,click,wait,shot}, 'Игра Warhammer',true);
+    await page.getByText(/Переносится только ваша запись/).waitFor();
+    await shot('wh-picker');
+    const slot=page.locator('button').filter({hasText:'Свободно'}).first();
+    await center(slot);
+    await shot('wh-table');
+    await slot.click();
+    await wait(700);
+    await visible('Подтвердить перенос').waitFor();
+    await shot('wh-details');
+    await visible('При переносе сохраняется прежняя игра').waitFor();
+    await center(visible('Армия'));
+    await shot('wh-army');
+    await center(visible('Подтвердить перенос'));
+    await visible('Соперник останется в прежней игре.').waitFor();
+    await shot('wh-confirm');
+    const post=page.waitForRequest(r=>r.url()===base+'/api/reservations'&&r.method()==='POST');
+    await click('Подтвердить перенос');
+    const data=(await post).postDataJSON();
+    assert(data.replaceId && data.operationId);
+    assert.equal(data.details.army,'Death Guard');
+    assert.equal(data.details.points,1000);
+    assert.equal(data.details.game,'40k');
+    await visible('Запись перенесена').waitFor();
+    await shot('wh-ticket');
+  });
+  await scenario('transfer',2002,async ({page,visit,click,shot,wait,visible})=>{
+    await openMove({page,visit,click,wait,shot}, 'Посещение клуба');
     await shot('slot');
     await click('Продолжить');
     await visible('Подтвердить перенос').waitFor();
@@ -131,34 +186,16 @@ try {
     await click('Подтвердить перенос');
     const data=(await post).postDataJSON();
     assert(data.replaceId && data.operationId);
-    await visible('Подтверждение записи').waitFor();
+    assert.equal(data.partySize,2);
+    await visible('Запись перенесена').waitFor();
     await shot('confirmation');
   });
-  await scenario('tournament',2002,async ({page,visit,visible,click,shot})=>{
+  await scenario('tournament',2002,async ({page,visit,visible,shot})=>{
     await visit('/tournament/2');
-    const inputs=page.locator('input[placeholder="0–999"]');
-    await inputs.nth(0).fill('72');
-    await inputs.nth(1).fill('65');
-    await shot('score');
-    await click('Отправить сопернику');
-    await visible('Ждём подтверждения соперника').waitFor();
-    await shot('score-pending');
-  });
-  await scenario('opponent',1001,async ({visit,visible,click,shot})=>{
-    await visit('/tournament/2');
-    await visible('Оспорить').waitFor();
-    await shot('opponent');
-    await click('Оспорить');
-    await visible('Спор передан судье').waitFor();
-    await shot('dispute');
-  });
-  await scenario('judge',1001,async ({page,visit,shot})=>{
-    await visit('/admin/tournament/2');
-    const history=page.locator('summary').filter({hasText:'История счёта'}).first();
-    await history.click();
-    await history.evaluate(el=>el.scrollIntoView({block:'center'}));
-    await page.evaluate(()=>window.scrollBy(0,-62));
-    await shot('judge');
+    await visible('Пары').waitFor();
+    await visible('Таблица').waitFor();
+    assert.equal(await page.locator('input').count(),0);
+    await shot('tournament');
   });
   await scenario('history',2002,async ({page,visit,click,shot,wait})=>{
     await page.route(base+'/api/reservations/my',async r=>{
@@ -178,14 +215,41 @@ try {
     await more.click();await wait();
     assert.equal(await more.count(),0);
   });
-  await scenario('queue',2002,async ({page,visit,shot,visible,click})=>{
-    const start=new Date(Date.now()+86400000);
+  for (const action of ['move','new','close']) await scenario('queue-'+action,2002,async ({page,visit,shot,visible,click,wait})=>{
+    const start=new Date();
+    start.setUTCDate(start.getUTCDate()+(5-start.getUTCDay()+7)%7+7);
+    start.setUTCHours(13,0,0,0);
+    const offerUntil=new Date(Date.now()+900000).toISOString();
+    let writes=0;
+    page.on('request',r=>{if(r.method()!=='GET' && /api\/(reservations|waitlist)/.test(r.url())) writes++;});
     await page.route(base+'/api/waitlist/my',r=>r.fulfill({json:[{date:start.toISOString().slice(0,10),serviceId:1,serviceTitle:'Посещение клуба',
-      offerStart:start.toISOString(),offerUntil:new Date(Date.now()+900000).toISOString()}]}));
+      partySize:2,offerStart:start.toISOString(),offerUntil}]}));
     await visit('/');
-    await visible('Выбрать время').waitFor();
-    await shot('offer'); await click('Выбрать время');
-    await visible('Продолжить').waitFor();
+    const dialog=page.getByRole('dialog',{name:'Освободилось место'});
+    await dialog.waitFor();
+    if(action==='close'){
+      const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+      await dialog.getByLabel('Закрыть предложение').click();
+      await wait();
+      assert.equal(await dialog.count(),0);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),height);
+      await click('Мои записи');
+      await click('Главная');
+      await wait(850);
+      assert.equal(await dialog.count(),0);
+    }else{
+      if(action==='move'){
+        await dialog.locator('select').selectOption({index:1});
+        await shot('offer-move');
+        await click('Перейти к переносу');
+        await visible('Перенос записи').waitFor();
+      }else{
+        await shot('offer');
+        await click('Выбрать время');
+      }
+      await visible('Продолжить').waitFor();
+    }
+    assert.equal(writes,0);
   });
   for (const [id,route,endpoints] of [
     ['rewards','/games',['minigames/rewards/my']],

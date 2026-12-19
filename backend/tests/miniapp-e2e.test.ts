@@ -3,13 +3,12 @@ import { eq } from 'drizzle-orm';
 import { db } from '../src/db';
 import {
   usersTable, tablesTable, disciplinesTable, servicesTable, reservationsTable, eventsTable,
-  eventsTablesTable, tournamentsTable, tournamentPlayersTable, tournamentGamesTable, notificationOutboxTable,
+  eventsTablesTable, notificationOutboxTable,
 } from '../src/db/schema';
 import { createEvent, updateEvent, registerForEvent, cancelEventRegistration, listUserEvents } from '../src/modules/events/service';
 import { getUserReservations, createReservation, cancelReservation } from '../src/modules/booking/service';
 import { joinWaitlist, leaveWaitlist, myWaitlist } from '../src/modules/booking/waitlist';
 import { clubDateKey, processOutbox } from '../src/modules/notifications/hub';
-import { reviewGame, getTournament, setGameResult } from '../src/modules/tournaments/service';
 import { publicRosterShares, publishShare, activeShares, revokeShare } from '../src/modules/roster/shares';
 
 const suite = process.env.WARPHUB_E2E === '1' ? describe : describe.skip;
@@ -91,6 +90,31 @@ suite('Mini App · проверка целостности', () => {
     expect((await getUserReservations(a!.id)).reservations.length).toBeGreaterThan(50);
   });
 
+  test('Warhammer transfer preserves the player details and leaves the opponent at the original table', async () => {
+    const [a,b] = await players();
+    const [disc] = await db.insert(disciplinesTable).values({ slug:'wh', title:'Move game' }).returning();
+    const [service] = await db.insert(servicesTable).values({ disciplineId:disc!.id, title:'Audit Warhammer',
+      slug:'wh_game', duration:180, seatsPerTable:2 }).returning();
+    const [one,two] = await db.insert(tablesTable).values([{ name:'Move A',category:'wh' },{ name:'Move B',category:'wh' }]).returning();
+    const details = { game:'40k', army:'Death Guard', points:1000, experienceLevel:'player' };
+    const game = { userId:a!.id, serviceId:service!.id, tableId:one!.id, partySize:1,
+      seatClubArmyOptions:[false], startsAt:hour(0), details };
+    const original = await createReservation(game);
+    const opponent = await createReservation({...game, userId:b!.id, details:{ ...details, army:'Necrons' }});
+    const old = (await getUserReservations(a!.id)).reservations.find(r=>r.id===original.id)!;
+    expect(old.canMove).toBe(true);
+    expect(old.tablemates).toHaveLength(1);
+    const move = {...game, tableId:two!.id, startsAt:hour(4), replaceId:original.id, operationId:crypto.randomUUID()};
+    await expect(createReservation({...move,details:{ ...details,game:'aos' }})).rejects.toThrow();
+    const next = await createReservation(move);
+    const mine = (await getUserReservations(a!.id)).reservations;
+    expect(mine.find(r=>r.id===original.id)).toMatchObject({ status:'cancelled',canMove:false });
+    expect(mine.find(r=>r.id===next.id)).toMatchObject({ status:'confirmed',tableId:two!.id,details });
+    const theirs = (await getUserReservations(b!.id)).reservations.find(r=>r.id===opponent.id)!;
+    expect(theirs).toMatchObject({ status:'confirmed',tableId:one!.id });
+    expect(theirs.tablemates).toHaveLength(0);
+  });
+
   test('delivery retries after an outage, leases work and stop after success', async () => {
     // A separate time range prevents processing jobs from other test scenarios.
     const start = new Date('2001-02-01T12:00:00Z');
@@ -115,27 +139,6 @@ suite('Mini App · проверка целостности', () => {
     expect(await run(12)).toBe(1);
     expect(await item()).toHaveLength(0);
     expect(await run(20)).toBe(0);
-  });
-
-  test('opponent confirmation, spectator exclusion, dispute and pending round',async () => {
-    const [a,b,c] = await players(), id=await event(3);
-    const [t] = await db.insert(tournamentsTable).values({eventId:id, game:'40k', rounds:2, status:'running', seed:1}).returning();
-    const [x,y] = await db.insert(tournamentPlayersTable).values([a!,b!].map(p=>({tournamentId:t!.id,userId:p.id,name:p.firstName}))).returning();
-    const [g] = await db.insert(tournamentGamesTable).values({tournamentId:t!.id,round:1,tableNo:1,playerA:x!.id,playerB:y!.id}).returning();
-    const score={a:72,b:65};
-    await reviewGame(id,g!.id,a!.id,{...score,action:'submit'});
-    for(const p of [c!,a!])await expect(reviewGame(id,g!.id,p.id,{...score,action:'confirm'})).rejects.toThrow();
-    await expect(reviewGame(id,g!.id,b!.id,{...score,b:70,action:'confirm'})).rejects.toThrow();
-    const reviewed=await reviewGame(id,g!.id,b!.id,{...score,action:'confirm'});
-    expect(reviewed!.roundComplete).toBe(true);
-    const [next] = await db.insert(tournamentGamesTable).values({tournamentId:t!.id,round:2,tableNo:1,playerA:x!.id,playerB:y!.id}).returning();
-    await reviewGame(id,next!.id,a!.id,{...score,action:'submit'});
-    await reviewGame(id,next!.id,b!.id,{...score,action:'dispute'});
-    expect((await getTournament(id,null))!.roundComplete).toBe(false);
-    await expect(reviewGame(id,next!.id,b!.id,{...score,action:'confirm'})).rejects.toThrow();
-    const judged = await setGameResult(id,next!.id,{result:'draw',vpA:68,vpB:68});
-    expect(judged!.pairings.find(r => r.round === 2)!.games[0]!.scoreHistory.map(x => x.by)).toEqual(['submit','dispute','admin']);
-    expect(judged!.roundComplete).toBe(true);
   });
 
   test('snapshot is view-only text and only its owner can revoke it',async () => {

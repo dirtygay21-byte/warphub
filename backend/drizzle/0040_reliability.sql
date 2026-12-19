@@ -17,12 +17,6 @@ CREATE TABLE IF NOT EXISTS roster_shares (
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS shares_by_owner ON roster_shares(user_id, expires_at);
 --> statement-breakpoint
-ALTER TABLE tournament_games ADD COLUMN IF NOT EXISTS score_history jsonb NOT NULL DEFAULT '[]'::jsonb,
-  ADD COLUMN IF NOT EXISTS proposed_by uuid,
-  ADD COLUMN IF NOT EXISTS proposed_a integer,
-  ADD COLUMN IF NOT EXISTS proposed_b integer,
-  ADD COLUMN IF NOT EXISTS disputed boolean NOT NULL DEFAULT false;
---> statement-breakpoint
 ALTER TABLE booking_waitlist ADD COLUMN IF NOT EXISTS party_size integer NOT NULL DEFAULT 1,
   ADD COLUMN IF NOT EXISTS earliest_hour integer NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS offered_at timestamptz,

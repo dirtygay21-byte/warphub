@@ -90,6 +90,7 @@ export function PlayerInfoForm({
   options,
   playerName,
   lockedGame,
+  moving = false,
   games,
   training = false,
 }: {
@@ -98,6 +99,7 @@ export function PlayerInfoForm({
   options: BookingOptions;
   playerName?: string;
   lockedGame?: string | null;
+  moving?: boolean;
   /** тренировка (21.11.2026): без выбора армии и очков — пожелание текстом; ростер из WarpBuilder — по желанию */
   training?: boolean;
   /** игры, доступные за выбранным столом (категория стола); по умолчанию — все */
@@ -127,7 +129,7 @@ export function PlayerInfoForm({
         </Field>
       )}
 
-      <Field label="Игра" hint={lockedGame ? "Как у соперника за этим столом" : undefined}>
+      <Field label="Игра" hint={moving ? "При переносе сохраняется прежняя игра" : lockedGame ? "Как у соперника за этим столом" : undefined}>
         {lockedGame ? (
           <div className="flex min-h-12 items-center rounded-xl border border-accent/40 bg-accent/10 px-3.5 py-3 text-[15px] font-semibold text-fg">
             {options.games.find((g) => g.value === lockedGame)?.label ?? lockedGame}

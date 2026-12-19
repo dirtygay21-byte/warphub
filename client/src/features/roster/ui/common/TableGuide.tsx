@@ -44,9 +44,10 @@ export function TableGuide({ system, round, players, rosters }: Props) {
           <summary className="min-h-11 cursor-pointer py-3 text-[15px] font-semibold">{pins.includes(step.diagram) ? '★ ' : ''}{step.title}</summary>
           {step.points.map((line,i) => <p key={i} className="mb-2 text-sm text-fg-2"><Rich text={line} /></p>)}
           {step.note && <p className="text-sm text-warn"><Rich text={step.note} /></p>}
-          <button type="button" className="min-h-11 text-sm font-semibold text-accent" onClick={() => setPins(prev => prev.includes(step.diagram) ? prev.filter(id => id !== step.diagram) : [...prev,step.diagram])}>
+          <button type="button" aria-pressed={pins.includes(step.diagram)} className="min-h-11 text-sm font-semibold text-accent" onClick={() => setPins(prev => prev.includes(step.diagram) ? prev.filter(id => id !== step.diagram) : [...prev,step.diagram])}>
             {pins.includes(step.diagram) ? 'Открепить' : 'Закрепить вверху'}
           </button>
+          <p className="mb-3 text-xs text-fg-3">Закреплённые подсказки идут первыми, пока открыт экран партии.</p>
         </details>)}
         {!visible.length && <p className="text-sm text-fg-2">Совпадений нет</p>}
         <p className="text-xs text-fg-3">{game.source}</p>

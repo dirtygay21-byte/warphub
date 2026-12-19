@@ -1,4 +1,4 @@
-import { jsonb, boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 import { eventsTable } from './events';
 import { usersTable } from './users';
 
@@ -54,13 +54,6 @@ export const tournamentGamesTable = pgTable(
     result: varchar('result', { length: 8, enum: ['a', 'b', 'draw'] }),
     vpA: integer('vp_a'),
     vpB: integer('vp_b'),
-    scoreHistory: jsonb('score_history').$type<{
-      by: 'admin' | 'players' | 'submit' | 'dispute'; at: string; a: number | null; b: number | null; result: string | null;
-    }[]>().notNull().default([]),
-    proposedBy: uuid('proposed_by'),
-    proposedA: integer('proposed_a'),
-    proposedB: integer('proposed_b'),
-    disputed: boolean('disputed').notNull().default(false),
     reportedAt: timestamp('reported_at', { withTimezone: true }),
     note: text('note'),
   },

@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useReservationStore } from "@/stores/useReservationStore";
 import { ChevronLeft } from "lucide-react";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { s3Url } from "@/utils/s3utils";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +25,8 @@ export default function Header() {
   const { currentStage, previousStage } = useRegistrationStageStore();
   const { pathname } = useLocation();
   const { user } = useAuthStore();
-  const { resetReservation, setSelectedTable, disciplineId } = useReservationStore();
+  const navigate = useNavigate();
+  const { moving, resetReservation, setSelectedTable, disciplineId } = useReservationStore();
   // у D&D свой порядок экранов — полосу шагов не показываем
   const disciplinesQuery = useQuery({ queryKey: ["disciplines"], queryFn: getDisciplines });
   const isDnd = disciplinesQuery.data?.find((d) => d.id === disciplineId)?.slug === "dnd";
@@ -43,6 +44,12 @@ export default function Header() {
         resetReservation();
         break;
       case "TableSelection":
+        if (moving) {
+          resetReservation();
+          useRegistrationStageStore.getState().resetStages();
+          navigate("/reservations?booking=" + moving.id, { replace: true });
+          return;
+        }
         setSelectedTable(null);
         break;
     }
@@ -95,7 +102,8 @@ export default function Header() {
               <ChevronLeft className="size-8" />
             </button>
             <p className="text-[16px] font-semibold text-fg">
-              {STAGE_TITLES[currentStage]}
+              {moving && currentStage === "TableSelection" ? "Перенос записи" :
+                moving && currentStage === "ServiceDetails" ? "Проверьте перенос" : STAGE_TITLES[currentStage]}
             </p>
           </div>
         )}
