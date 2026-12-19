@@ -131,7 +131,7 @@ export function repair40kData(dir, curated, { check = false, appliers, snapshotD
     if (!check) fs.writeFileSync(path.join(fdir, f), after);
   }
   const indexAfter = JSON.stringify(index, null, 1);
-  if (indexAfter !== indexBefore) {
+  if (indexAfter !== indexBefore.replace(/\r\n/g, '\n')) {
     changedFiles.push('index.json');
     if (!check) fs.writeFileSync(indexPath, indexAfter);
   }

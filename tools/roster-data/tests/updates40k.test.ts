@@ -72,6 +72,12 @@ test('включённые обновления whrules-981, whrules-995-custode
     const res = repair40kData(dir, curated, { appliers: WHRULES_APPLIERS });
     assert.deepEqual(res.changedFiles, []);
     assert.deepEqual(snapshotOf(dir), before);
+    // A Windows checkout may have CRLF. A no-op repair must preserve its bytes.
+    const indexPath = path.join(dir, 'index.json');
+    const windows = before['index.json']!.replace(/\r?\n/g, '\r\n');
+    fs.writeFileSync(indexPath, windows);
+    assert.deepEqual(repair40kData(dir, curated, { appliers: WHRULES_APPLIERS }).changedFiles, []);
+    assert.equal(fs.readFileSync(indexPath, 'utf8'), windows);
     // все включённые обновления curated, по порядку (07.11.2026: + полные конвертации фракций из wh-rules 995)
     const expected = curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id);
     if (curated.officialUpdates?.enabled) {
