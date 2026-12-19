@@ -2,7 +2,7 @@ import { bandFor, canAttach, computeRoster, copyKey, makeLookup, unitLoadoutFull
 import { newUnit } from './roster';
 import { BATTLE_SIZES, BATTLE_SIZE_ORDER } from './rules';
 import type { DataIndex, Datasheet, FactionData, Roster, RosterUnit, CostBand } from './types';
-import { modelGroups, optionsOf } from './wargear';
+import { compositionEditor, modelGroups, optionsOf, sameModelName } from './wargear';
 
 const key = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[\p{M}’']/gu, '').replace(/[^\p{L}\d]/gu, '');
 const number = (s: string) => Number(s.replace(/[,\s]/g, ''));
@@ -85,10 +85,32 @@ function modelCount(row: Entry, ds: Datasheet) {
   const names = [...ds.stats.map(s => s.name), ...modelGroups(ds, 0).map(g => g.name), ds.name];
   let total = 0;
   for (const detail of row.details) {
-    const m = detail.match(/^(\d+)x\s+([^:]+):?$/i);
-    if (m && names.some(n => key(n).replace(/s$/, '') === key(m[2]!).replace(/s$/, ''))) total += Number(m[1]);
+    const m = detail.match(/^(\d+)x\s+([^:]+)(?::.*)?$/i);
+    if (m && names.some(n => sameModelName(n, m[2]!))) total += Number(m[1]);
   }
   return total || undefined;
+}
+
+// Accept only a complete allocation. A missing group must be legal at zero models.
+function readComposition(entry: Entry, ds: Datasheet, models: number) {
+  const editor = compositionEditor(ds, models);
+  if (!editor) return;
+  const counts = Object.fromEntries(editor.groups.map(g => [g.name, 0]));
+  const details: string[] = [];
+  for (const line of entry.details) {
+    const parts = line.includes(':') ? [line] : line.split(/,\s*(?=\d+x )/i);
+    const groups = parts.map(part => {
+      const match = part.match(/^(\d+)x\s+([^:]+)(?::.*)?$/i);
+      if (!match) return;
+      const candidates = editor.groups.filter(g => sameModelName(g.name, match[2]!));
+      if (candidates.length === 1) return { name: candidates[0]!.name, n: Number(match[1]) };
+    });
+    if (groups.every(g => g != null)) {
+      if (/:\s*\S/.test(line)) details.push(line);
+      for (const g of groups) counts[g.name] = (counts[g.name] ?? 0) + g.n;
+    } else details.push(line);
+  }
+  if (compositionEditor(ds, models, counts)?.confirmed) return { counts, details };
 }
 
 // Apply substitutions only when the engine reproduces the complete weapon list.
@@ -127,7 +149,7 @@ function restoreGear(entry: Entry, ds: Datasheet, unit: RosterUnit, band: CostBa
   return true;
 }
 
-export interface Choice { id?: string; size?: string; enhancement?: string }
+export interface Choice { id?: string; size?: string; enhancement?: string; modelCounts?: Record<string, number> | null }
 export function previewList(list: Parsed, f: FactionData, draft: Roster, choices: Choice[], lang: 'ru' | 'en') {
   const roster: Roster = { ...draft, name: list.name.slice(0, 80) || draft.name, units: [] };
   const headers = list.headers.map(h => h.replace(/\s*\(\d+ Detachment Points?\)$/i, ''));
@@ -169,7 +191,11 @@ export function previewList(list: Parsed, f: FactionData, draft: Roster, choices
     if (ready && band) {
       unit.size = size;
       unit.enhancementId = selected && selected !== '-' ? selected : null;
-      gear = restoreGear(entry, ds, unit, band, options.find(o => o.label === size)!.models);
+      const models = options.find(o => o.label === size)!.models;
+      const parsed = readComposition(entry, ds, models);
+      const counts = choice?.modelCounts === undefined ? parsed?.counts : choice.modelCounts;
+      if (counts && compositionEditor(ds, models, counts)?.confirmed) unit.modelCounts = counts;
+      gear = restoreGear(parsed ? { ...entry, details: parsed.details } : entry, ds, unit, band, models);
       roster.units.push(unit);
       if (entry.details.some(d => /(?:^|,\s*)warlord(?:,|$)/i.test(d))) roster.warlordUid = uid;
     }

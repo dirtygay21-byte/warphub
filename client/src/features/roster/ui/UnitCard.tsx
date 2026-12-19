@@ -3,6 +3,7 @@ import { UnitPhotoBlock, UnitThumbButton } from './common/UnitPhoto';
 import { useState, type ReactNode } from 'react';
 import { missingLeaderTarget, optionalWargear, paidWargear, sizePreview, type ComputedRoster, type ComputedUnit, type DataLookup, type Issue } from '../engine/compute';
 import type { Datasheet, Roster, RosterUnit, Weapon } from '../engine/types';
+import { ModelCounts } from './ModelCounts';
 import { exactComposition, optionsOf, uniformOption, withoutUnavailablePicks, whoText, type ParsedOption } from '../engine/wargear';
 import { linkLabel, OUTDATED_MARK, outdatedNote, ruleLabel, selectableEnhancement, visibleStratagem } from '../engine/source';
 import { groupDetRules, groupOf, roleOf, unitAppliedRules } from '../engine/group';
@@ -21,7 +22,7 @@ import { RuleRichText } from './common/RulePopover';
 import { isWarphub, ruAbility, ruDatasheet, ruDetachmentRuleById, ruEnhancement, ruName, ruPlain, ruRule, ruStratagem, WARPHUB_LABEL, type RuOverlay, type RuText } from '../ru';
 import type { Glossary } from '../glossary';
 import { isSicarius, bodyguardAdditions } from '../engine/attachments';
-import { activeEnhancement, cardEffects, modelDefence, effectMembers, forProfile, type CardEffect } from '../engine/cardEffects';
+import { activeEnhancement, cardEffects, defenceSummary, modelDefence, effectMembers, forProfile, type CardEffect } from '../engine/cardEffects';
 import { findAbility, findKeyword, splitWeaponKeywords } from '../glossary';
 
 /** В выгрузке дальность и навык — голые числа («24», «3»); на карточке инфолиста — «24″» и «3+». */
@@ -229,6 +230,7 @@ export function UnitDetails({
             <p className="text-[13px] text-fg-3">{t(`С учётом снаряжения и улучшений · №${c.copy} · ${c.total} очк.`, `Including wargear and enhancements · #${c.copy} · ${c.total} pts`)}</p>
           )}
 
+          <ModelCounts c={c} onChange={modelCounts => onPatch({ modelCounts })} />
           {!!c.band?.addons.length && (
             <Field label={t('Дополнительно', 'Extras')}>
               <div className="space-y-2">
@@ -534,7 +536,7 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
   const en = useEn();
   const t = useT();
   const ds = c.ds!;
-  const modelCounts = exactComposition(ds, c.models);
+  const modelCounts = exactComposition(ds, c.models, c.unit.modelCounts);
   const [allWeapons, setAllWeapons] = useState(false);
   // армейское правило (faction) — в строке «Действует на юнит» с пометкой АРМИЯ; здесь — основные способности
   const tagAbilities = ds.abilities.filter((a) => a.type === 'core');
@@ -583,7 +585,7 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
                       {m.name}
                       {!!m.keywords?.length && <span className="block text-fg-3">{m.keywords.join(', ')}</span>}
                       {m.defenceSource && (
-                        <span className="block text-accent">{m.defenceSource} · {t('Неуязвимый спас-бросок 4+ и Игнорирование ран 5+', '4+ invulnerable save and Feel No Pain 5+')}</span>
+                        <span className="block text-accent">{defenceSummary(m.defence, en)}</span>
                       )}
                     </td>
                   </tr>
@@ -603,7 +605,7 @@ function Profile({ c, cr, L, detachmentIds, part }: { c: ComputedUnit; cr: Compu
             ))}
           </table>
         )}
-        {modelCounts.length > 1 && (
+        {(modelCounts.length > 1 || (c.unit.modelCounts && modelCounts.length > 0)) && (
           <p className="mt-1 text-xs text-fg-2">{modelCounts.map((g) => `${g.count}× ${g.name}`).join(' · ')}</p>
         )}
         {ds.invulnNote && <p className="text-xs text-fg-3">{ru ? invulnNoteRu(ds.invulnNote) : ds.invulnNote}</p>}

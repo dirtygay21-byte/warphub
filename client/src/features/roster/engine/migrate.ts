@@ -76,6 +76,7 @@ export function migrateUnit(unit: RosterUnit, m: IdMigration, ds: Datasheet): Ro
   return {
     ...unit,
     datasheetId: ds.id,
+    modelCounts: undefined,
     size,
     addons: addons.keep,
     wargear: wargear.keep,
@@ -115,7 +116,7 @@ export function migrateRoster(roster: Roster, L: DataLookup): MigrationResult {
     const to = ds.costs[0]?.options[0]?.label;
     if (!to) return u;
     const prev = u.migration;
-    return { ...u, size: to, migration: { from: prev?.from ?? u.datasheetId, reason: prev?.reason ?? ('size' as const), note: prev?.note ?? SIZE_NOTE, dropped: { ...(prev?.dropped ?? {}), size: u.size } } };
+    return { ...u, size: to, modelCounts: undefined, migration: { from: prev?.from ?? u.datasheetId, reason: prev?.reason ?? ('size' as const), note: prev?.note ?? SIZE_NOTE, dropped: { ...(prev?.dropped ?? {}), size: u.size } } };
   });
   if (units.some((u, i) => u !== next.units[i])) {
     next = { ...next, units };

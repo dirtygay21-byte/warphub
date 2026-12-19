@@ -316,6 +316,8 @@ export interface RosterUnit {
   datasheetId: string;
   /** label выбранного размера (совпадает между полосами стоимости) */
   size: string;
+  /** Подтверждённое игроком распределение моделей между группами инфолиста. */
+  modelCounts?: Record<string, number>;
   addons: Record<string, number>;
   wargear: Record<string, number>;
   /** устаревшее: снаряжение, заданное вручную счётчиками (до появления проверки вариантов) */

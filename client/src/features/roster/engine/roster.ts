@@ -48,7 +48,11 @@ export function withUnit(r: Roster, ds: Datasheet, canBeWarlord: boolean, unit: 
 }
 
 export function updateUnit(r: Roster, uidv: string, patch: Partial<RosterUnit>): Roster {
-  return touch({ ...r, units: r.units.map((u) => (u.uid === uidv ? { ...u, ...patch } : u)) });
+  return touch({ ...r, units: r.units.map((u) => (u.uid === uidv ? {
+    ...u,
+    ...(patch.size !== undefined && patch.size !== u.size ? { modelCounts: undefined } : {}),
+    ...patch,
+  } : u)) });
 }
 
 export function removeUnit(r: Roster, uidv: string): Roster {
@@ -69,6 +73,7 @@ export function duplicateUnit(r: Roster, uidv: string): Roster {
     houndpackCharacter: undefined,
     enhancementId: null,
     attachedTo: null,
+    ...(src.modelCounts && { modelCounts: { ...src.modelCounts } }),
     addons: { ...src.addons },
     wargear: { ...src.wargear },
     picks: src.picks ? Object.fromEntries(Object.entries(src.picks).map(([k, v]) => [k, [...v]])) : null,
@@ -179,6 +184,7 @@ export function sanitizeRoster(raw: unknown): Roster | null {
             uid: str(u.uid) || uid(),
             datasheetId: u.datasheetId,
             size: str(u.size),
+            ...(isObj(u.modelCounts) && { modelCounts: counts(u.modelCounts) }),
             addons: counts(u.addons),
             wargear: counts(u.wargear),
             weapons: isObj(u.weapons) ? counts(u.weapons) : null,

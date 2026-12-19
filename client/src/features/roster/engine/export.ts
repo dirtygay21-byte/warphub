@@ -1,3 +1,4 @@
+import { modelDefence } from './cardEffects';
 import { exactComposition } from './wargear';
 import { BATTLE_SIZES } from './rules';
 import { paidWargear, roleGroup, type ComputedRoster, type ComputedUnit, type DataLookup } from './compute';
@@ -20,8 +21,8 @@ function unitLines(c: ComputedUnit, roster: Roster, extra: string[] = []): strin
   const opt = c.band?.options.find((o) => o.label === c.unit.size);
   if (opt && (c.band!.options.length > 1 || opt.models > 1)) lines.push(`• ${opt.label}`);
   if (opt && /^\d+ models?$/i.test(opt.label)) {
-    const groups = exactComposition(ds, opt.models);
-    if (groups.length > 1) lines.push('  ' + groups.map((g) => `${g.count}x ${g.name}`).join(', '));
+    const groups = exactComposition(ds, opt.models, c.unit.modelCounts);
+    if (groups.length > 1 || (c.unit.modelCounts && groups.length)) lines.push('  ' + groups.map((g) => `${g.count}x ${g.name}`).join(', '));
   }
   for (const [label, n] of Object.entries(c.unit.addons)) if (n > 0) lines.push(`• ${n}x ${label}`);
   const weapons = Object.entries(c.loadout).filter(([, n]) => n > 0);
@@ -102,6 +103,16 @@ export function exportCompact(roster: Roster, L: DataLookup, cr: ComputedRoster)
       if (opt && opt.models > 1) bits.push(String(opt.models));
       if (roster.warlordUid === x.unit.uid) bits.push('Warlord');
       if (x.enhancement) bits.push(x.enhancement.name);
+      const profiles = modelDefence(x, cr);
+      for (const profile of profiles) {
+        if (!profile.defence.length) continue;
+        const fnp = Math.min(...profile.defence.map(g => g.fnp ?? Infinity));
+        const values = [
+          profile.defence.some(g => g.inv) && profile.inv + '++',
+          Number.isFinite(fnp) && 'FNP ' + fnp + '+',
+        ].filter(Boolean);
+        bits.push((profiles.length > 1 ? profile.name + ' ' : '') + values.join(' '));
+      }
       for (const [label, n] of [...Object.entries(x.unit.addons), ...Object.entries(paidWargear(x))]) if (n > 0) bits.push(`${n}× ${label}`);
       return `${prefix}${x.ds!.name}${bits.length ? ` (${bits.join(', ')})` : ''} — ${x.total}`;
     };

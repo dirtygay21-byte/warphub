@@ -9,7 +9,7 @@ function targetPoints(id: string, c: ComputedUnit, vp: number, bonus: number, ch
   if (id === 'assassination' && !ds.character) return 0;
   const wounds = ds.stats.map(s => Number(s.W));
   if (!wounds.length || wounds.some(w => !Number.isInteger(w) || w < 1)) return null;
-  const profiles = countedProfiles(ds, models);
+  const profiles = countedProfiles(ds, models, unit.modelCounts);
   if (profiles.length) {
     let total = 0;
     for (const { stat, count } of profiles) {
