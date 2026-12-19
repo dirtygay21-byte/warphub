@@ -209,6 +209,21 @@ test('GW MFM: пробное применение снимка, повторны
   assert.deepEqual(ghostglaive.profiles.map((profile: { name: string; A: string }) => [profile.name, profile.A]),
     [['Titanic ghostglaive', '8']]);
   assert.deepEqual(findUnit('CSM', 'Knight Desecrator').weapons, findUnit('QT', 'Knight Desecrator').weapons);
+  const bikers = findUnit('CSM', 'Chaos Bikers').weapons.find((w: { name: string }) => w.name === 'Combi-weapon').profiles[0];
+  assert.deepEqual([bikers.S, bikers.AP], ['5', '-1']);
+  const claw = findUnit('CSM', 'Nemesis Claw').weapons.find((w: { name: string }) => w.name === 'Close combat weapon');
+  assert.equal(claw.profiles[0].S, '5');
+  const yarrick = findUnit('AM', 'Commissar Yarrick');
+  const revised = yarrick.abilities.map((a: { name: string }) => a.name);
+  assert.ok(!revised.includes('Hero of Hades Hive'));
+  for (const ability of ['Counterstrategist', 'Decisive Command', 'Inspiring Hero (Aura)']) assert.ok(revised.includes(ability));
+  const intermediate = snapshot.items.find((item: { superseded?: unknown }) => item.superseded);
+  yarrick.abilities = structuredClone(intermediate.superseded);
+  assert.equal(run().changed, 1);
+  assert.deepEqual(yarrick.abilities, intermediate.value);
+  const lion = findUnit('SM', "Lion El'Jonson");
+  assert.ok(!lion.abilities.some((a: { name: string }) => a.name === 'The Watchers'));
+  assert.ok(!lion.abilities.some((a: { text: string }) => a.text.includes('DARK ANGELS')));
   const stratagem = (army: string, id: string) => files[`${army}.json`].stratagems
     .find((st: { id: string }) => st.id === id);
   const subs = stratagem('TYR', '000008422007');

@@ -223,6 +223,20 @@
     "dataVersion": 995
    },
    {
+    "id": "whrules-1008-linked-sizes",
+    "scope": [
+     "AE"
+    ],
+    "dataVersion": 1008
+   },
+   {
+    "id": "whrules-1008-datasheets",
+    "scope": [
+     "SM"
+    ],
+    "dataVersion": 1008
+   },
+   {
     "id": "warmind-leaders",
     "scope": [
      "AS",
@@ -7345,16 +7359,16 @@
    },
    "summary": {
     "datasheets": {
-     "ours": 285,
+     "ours": 287,
      "site": 217,
-     "matched": 222,
-     "same": 222,
+     "matched": 224,
+     "same": 224,
      "points": 0,
      "sizes": 0,
      "tiers": 0,
      "legends": 0,
      "renamed": 0,
-     "newOnSite": 2,
+     "newOnSite": 0,
      "removedOnSite": 0,
      "outdated": 63,
      "otherFactionOnSite": 0,
@@ -7656,24 +7670,9 @@
     "otherFactionOnSite": [],
     "legendsNotOnSite": [],
     "unmatched": [],
-    "newOnSite": [
-     {
-      "siteId": "variant-damned-legionnaires",
-      "name": "Damned Legionnaires",
-      "faction": "space-marines",
-      "legends": false,
-      "points": "1-1: 10=165 | 2-+: 10=180"
-     },
-     {
-      "siteId": "blood-angels-chaplain-with-jump-pack",
-      "name": "Blood Angels Chaplain with Jump Pack",
-      "faction": "blood-angels",
-      "legends": false,
-      "points": "1-+: 1=75"
-     }
-    ],
+    "newOnSite": [],
     "noPointsOnSite": [],
-    "same": 222,
+    "same": 224,
     "pairs": [
      {
       "id": "000002100",
@@ -8784,12 +8783,22 @@
       "id": "000004132",
       "siteFaction": "space-wolves",
       "siteId": "wulfen-with-storm-shields"
+     },
+     {
+      "id": "whr:blood-angels:blood-angels-chaplain-with-jump-pack",
+      "siteFaction": "blood-angels",
+      "siteId": "blood-angels-chaplain-with-jump-pack"
+     },
+     {
+      "id": "whr:space-marines:variant-damned-legionnaires",
+      "siteFaction": "space-marines",
+      "siteId": "variant-damned-legionnaires"
      }
     ],
     "counts": {
-     "ours": 285,
+     "ours": 287,
      "site": 217,
-     "matched": 222
+     "matched": 224
     },
     "wargear": {
      "same": 29,

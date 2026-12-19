@@ -34,9 +34,15 @@ TB('изменённые файлы совпадают с одобренным �
   for (const f of names) assert.equal(JSON.stringify(disk(`f/${f}`)), JSON.stringify(EXPECT![f]), f);
 });
 
-TB('index.json: добавлены только записи updates — 981 из одобренного отчёта, 995-custodes, 995-points и 995-wargear', () => {
+TB('index.json: обновления и счётчики армии с добавленными инфолистами воспроизводимы', () => {
   const { updates, ...rest } = disk('index.json');
-  assert.deepEqual(rest, BASE.index);
+  const expected = structuredClone(BASE.index);
+  const sm = disk('f/SM.json');
+  const meta = expected.factions.find((f: { id: string }) => f.id === 'SM');
+  meta.units = sm.datasheets.filter((d: { group: string }) => d.group === 'own').length;
+  meta.detachments = sm.detachments.length;
+  assert.deepEqual(rest, expected);
+  assert.deepEqual(disk('index.json'), EXPECT_INDEX);
   assert.deepEqual(updates.filter((u: { kind: string }) => u.kind !== 'official').map((u: { id: string }) => u.id), curated.updates.items.filter((u: { enabled: boolean }) => u.enabled).map((u: { id: string }) => u.id));
   assert.deepEqual(updates[0], R.scope.indexUpdate);
   assert.deepEqual(updates, EXPECT_INDEX!.updates);

@@ -505,7 +505,7 @@ export function parseOption(text: string, index: number, groups: string[], known
 // ---------- состав отряда ----------
 
 /** Типы моделей и их число при выбранном размере отряда. */
-type CompositionSheet = Pick<Datasheet, 'composition' | 'stats'> & Partial<Pick<Datasheet, 'loadout'>>;
+type CompositionSheet = Pick<Datasheet, 'composition' | 'stats'> & Partial<Pick<Datasheet, 'loadout' | 'linkedSizes'>>;
 type Counts = Record<string, number>;
 
 // A footnote may require a minimum number of the other group for the last optional model.
@@ -543,6 +543,8 @@ export function modelGroups(sheet: CompositionSheet, models: number, counts?: Co
   };
   const raw = options.find(fits) ?? options[options.length - 1] ?? [];
   if (counts && validCounts(raw, models, counts)) return raw.map(g => ({ ...g, count: counts[g.name]! }));
+  const preset = ds.linkedSizes?.find(s => s.models === models)?.compositions?.[0]?.counts;
+  if (preset && validCounts(raw, models, preset)) return raw.map(g => ({ ...g, count: preset[g.name]! }));
   const sumMin = raw.reduce((s, g) => s + g.min, 0);
   const sumMax = raw.reduce((s, g) => s + g.max, 0);
   const t = sumMax > sumMin ? Math.min(1, Math.max(0, (models - sumMin) / (sumMax - sumMin))) : 0;

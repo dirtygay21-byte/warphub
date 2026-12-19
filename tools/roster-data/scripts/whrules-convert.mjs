@@ -1161,7 +1161,60 @@ applyWhrulesFactionConvert.load = (file, dir) => {
 };
 
 /** Обработчики обновлений этого модуля — передаются в repair40kData (import-wahapedia.mjs, repair-40k-data.mjs). */
-export const WHRULES_APPLIERS = { 'whrules-faction': applyWhrulesFaction, 'whrules-faction-convert': applyWhrulesFactionConvert };
+// Append reviewed additions only. Older ids and the ordering used by GW snapshot anchors stay intact.
+export function applyAdditionalDatasheets(files, full, update, index) {
+  if (full.fingerprint !== update.fingerprint) throw new Error('datasheets: fingerprint');
+  let changed = 0;
+  for (const army of update.scope) {
+    const F = files[army + '.json'];
+    const entries = update.units.filter(u => u.army === army);
+    const ids = new Set(entries.map(u => newId(u.faction, u.slug)));
+    const existing = F.datasheets.filter(d => !ids.has(d.id));
+    const converter = makeConverter({
+      full, olds: [{ ...F, datasheets: existing }], ourIdOf: new Map(),
+      armyFactions: [...new Set(entries.map(u => u.faction))], factionOf: () => army,
+      sourceOf: f => CHAPTER_OF[f] ?? full.factions[f].name,
+    });
+    const additions = entries.map(({ faction, slug }) => {
+      const site = full.factions[faction].datasheets.find(d => d.id === slug);
+      if (!site || !site.points?.length) throw new Error('Missing datasheet: ' + slug);
+      return { data: converter.convertDs(faction, site, 'own'), faction, slug };
+    });
+    const list = additions.map(x => x.data);
+    const pool = [...existing.filter(d => d.group === 'own'), ...list];
+    converter.resolveLeads(list, pool);
+    if (converter.unresolved.length) throw new Error(JSON.stringify(converter.unresolved));
+    const vocab = new Set(pool.flatMap(d => [...d.keywords, ...d.factionKeywords, d.name].map(k => k.toUpperCase())));
+    converter.link(list, {
+      vocab, dets: F.detachments.filter(d => !d.outdated),
+      enhs: F.enhancements.filter(e => !e.outdated), strats: F.stratagems.filter(s => s.detachment && !s.outdated),
+    }, F);
+    for (const [i, { data, slug }] of additions.entries()) {
+      if (entries[i].noEnhancements) data.enhancements = [];
+      if (data.abilities.some(a => a.ref && !F.rules[a.ref])) throw new Error('Missing rule: ' + slug);
+      data.costsSince = full.source.mfm;
+      const pos = F.datasheets.findIndex(d => d.id === data.id);
+      if (pos < 0) F.datasheets.push(data);
+      else {
+        const old = F.datasheets[pos];
+        if (old.name !== data.name || !old.costsSince) throw new Error('Conflicting datasheet: ' + data.id);
+        if (JSON.stringify(old) === JSON.stringify(data)) continue;
+        F.datasheets[pos] = data;
+      }
+      changed++;
+    }
+    const meta = index.factions?.find(f => f.id === army);
+    if (meta) {
+      meta.units = pool.length;
+      meta.detachments = F.detachments.length;
+    }
+  }
+  return { changed, lines: ['Инфолисты: ' + changed] };
+}
+applyAdditionalDatasheets.load = loadFull;
+applyAdditionalDatasheets.afterOfficial = true;
+
+export const WHRULES_APPLIERS = { 'whrules-datasheets': applyAdditionalDatasheets, 'whrules-faction': applyWhrulesFaction, 'whrules-faction-convert': applyWhrulesFactionConvert };
 
 /**
  * Сухой прогон. По умолчанию — данные из dir; files — { "<id>.json": данные } (например, данные до обновления

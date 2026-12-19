@@ -1,0 +1,1885 @@
+{
+ "schema": "whrules-glossary/1",
+ "source": {
+  "site": "https://wh-rules.ru",
+  "ruleSet": "rs-7235c4dedf18ec1b2d212f8961965bf5d70141e368bda5e8c6d6d8efe9b5a067",
+  "dataVersion": 1008,
+  "mfm": "1.7",
+  "date": "2026-12-10",
+  "extractedAt": "2026-12-19T19:14:53.624Z"
+ },
+ "assets": {
+  "data/glossary.js": "085491320843aa36c1dae9d1f5a921e7fe9ab884011b67bdf996d6cb53c77e55",
+  "data/ownWeaponAbilities.js": "4d7c80984bbf955365a095965d3ba516c33434d5dcbb2081e6013a9268cb74c3",
+  "data/reference.js": "167996c3c6ec0184ff2590392c5fb0f8c0ec059324c911c5d70f8e2e08e790eb"
+ },
+ "omitted": [
+  "flavor (художественный текст)"
+ ],
+ "coreAbilities": [
+  {
+   "num": "24.03",
+   "name": "[ANTI]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability always takes the form **[ANTI-X Y+]**. Each time an attack is made with an **[ANTI]** weapon, if the target unit has the keyword denoted by **X**, an unmodified **[gloss:wound-roll:wound roll]** of Y+ is a **[gloss:critical-wound:critical wound]**.",
+    "example": "An attack made with an **[ANTI-VEHICLE 4+]** weapon against a VEHICLE unit will result in a **critical wound** on an unmodified **wound roll** of 4+, while an attack made with an **[ANTI-PSYKER 2+]** weapon against a [gloss:psyker:PSYKER] unit will result in a **critical wound** on an unmodified **wound roll** of 2+."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **[ANTI-X Y+]**. Каждый раз, когда совершается атака оружием **[ANTI]**, если целевой юнит имеет **[gloss:keywords:ключевое слово]**, обозначенное **X**, **немодифицированный** (unmodified) **[gloss:wound-roll:бросок на ранение]** Y+ считается **[gloss:critical-wound:критическим ранением]**.",
+    "example": "Атака, совершённая оружием **[ANTI-VEHICLE 4+]** против юнита [gloss:vehicle:VEHICLE], приведёт к **критическому ранению** (critical wound) при **немодифицированном** броске на ранение 4+. В то время как атака, совершённая оружием **[ANTI-PSYKER 2+]** против юнита [gloss:psyker:PSYKER], приведёт к **критическому ранению** при немодифицированном броске на ранение 2+."
+   }
+  },
+  {
+   "num": "24.04",
+   "name": "[ASSAULT]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Units containing one or more models with an **[ASSAULT]** weapon can shoot using **[gloss:assault-shooting:assault shooting]** (10.05)."
+   },
+   "ru": {
+    "fullText": "Юниты, содержащие одну или несколько моделей с оружием **[ASSAULT]**, могут стрелять, используя **[gloss:assault-shooting:штурмовую стрельбу]** (10.05)."
+   }
+  },
+  {
+   "num": "24.05",
+   "name": "[BLAST]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time you gather **[gloss:attack-dice:attack dice]** for a **[BLAST]** weapon, add one additional **attack dice** for every five models that were in the target unit in the [gloss:select-targets:Select Targets] step (rounding down).\n\nIf this ability takes the form **[BLAST X]**, each time you gather **attack dice** for such a weapon, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down) instead.",
+    "example": "If a **[BLAST 2]** weapon with an **A** characteristic of 3 targets a unit containing 12 models, you would gather four additional **attack dice** for that weapon (for a total of seven for that weapon)."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда вы выбираете **[gloss:attack-dice:кубики атаки]** для оружия **[BLAST]**, добавьте один дополнительный **кубик атаки** за каждые **пять** моделей, которые находились в целевом юните на шаге «**[gloss:select-targets:Выбор целей]**» (округляя в меньшую сторону).\n\nЕсли эта способность имеет вид **[BLAST X]**, то каждый раз, когда вы выбираете **кубики атаки** для такого оружия, вместо этого добавьте **X** дополнительных **кубиков атаки** за каждые пять моделей, которые находились в целевом юните на шаге «Выбор целей» (округление в меньшую сторону).",
+    "example": "Если оружие **[BLAST 2]** с характеристикой **A** (количество атак) 3 нацелено на юнит, содержащий 12 моделей, вы добавите четыре дополнительных **кубика атаки** для этого оружия (всего семь **кубиков атаки** для этого оружия)."
+   }
+  },
+  {
+   "num": "24.06",
+   "name": "[CLEAVE]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability always takes the form **[CLEAVE X]**. Each time you gather **[gloss:attack-dice:attack dice]** for a **[CLEAVE]** weapon, if you only selected one target for all of that weapon's attacks, add **X** additional **attack dice** for every five models that were in the target unit in the Select Targets step (rounding down).",
+    "example": "If a **[CLEAVE 1]** weapon with an **A** characteristic of 3 targets one unit containing 16 models, you would gather three additional **attack dice** for that weapon (for a total of six for that weapon)."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **[CLEAVE X]**. Каждый раз, когда вы выбираете **[gloss:attack-dice:кубики атаки]** для оружия **[CLEAVE]**, если вы выбрали только одну цель для всех атак этого оружия, добавьте **X** дополнительных **кубиков атаки** за каждые **пять** моделей, которые находились в целевом юните на шаге «Выбор целей» (округление в меньшую сторону).",
+    "example": "Если оружие **[CLEAVE 1]** с характеристикой **A** (количество атак) 3 нацелено на один юнит, содержащий 16 моделей, вы добавите три дополнительных **кубика атаки** для этого оружия (всего шесть **кубиков атаки** для этого оружия)."
+   }
+  },
+  {
+   "num": "24.07",
+   "name": "[CLOSE-QUARTERS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Units containing one or more models with a **[CLOSE-QUARTERS]** weapon can shoot using **[gloss:close-quarters:close-quarters shooting]** (10.06).\n\nWhen using another **shooting type**, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select **one** of the following to make attacks with:\n▪ One or more of its **[CLOSE-QUARTERS]** weapons.\n▪ One or more of its other ranged weapons."
+   },
+   "ru": {
+    "fullText": "Юниты, содержащие одну или несколько моделей с оружием **[CLOSE-QUARTERS]**, могут стрелять, используя **[gloss:close-quarters:стрельбу в тесном бою]** (10.06).\n\nПри использовании другого **типа стрельбы** для каждой модели в этом юните (за исключением моделей MONSTER/VEHICLE) вы можете выбрать **только одно** из следующего для совершения атак:\n▪ Одно или несколько его видов оружия **[CLOSE-QUARTERS]**.\n▪ Одно или несколько его других видов дистанционного оружия."
+   }
+  },
+  {
+   "num": "24.08",
+   "name": "Deadly Demise",
+   "type": "unit",
+   "en": {
+    "fullText": "This ability always takes the form **Deadly Demise X**. Each time a model with this ability is **[gloss:destroyed:destroyed]**, after the units embarked within it (if any) have made their **[gloss:emergency-disembark-move:emergency disembark moves]**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **[gloss:mortal-wound:mortal wounds]** denoted by **X** (if this is a random number, roll separately for each unit within 6\")."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **Deadly Demise X**. Каждый раз, когда модель с этой способностью **[gloss:destroyed:уничтожена]**, после того как юниты, находящиеся внутри неё (если таковые имеются), совершили свои **[gloss:emergency-disembark-move:аварийные манёвры высадки]**, бросьте один D6. На 6 эта модель получает **Deadly Demise**; каждый юнит в пределах 6\" от этой модели получает количество **[gloss:mortal-wound:смертельных ран]**, обозначенное **X** (если это случайное число, бросьте отдельно для каждого юнита в пределах 6\")."
+   }
+  },
+  {
+   "num": "24.09",
+   "name": "Deep Strike",
+   "type": "unit",
+   "en": {
+    "fullText": "Each time this unit makes an **[gloss:ingress-move:ingress move]** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent's deployment zone."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда этот юнит совершает **[gloss:ingress-move:манёвр вторжением]** (20.04), если каждая модель в этом юните имеет эту способность, он может быть размещён в любом месте поля боя, находящемся на расстоянии более 8\" по горизонтали от всех вражеских юнитов, даже если это находится в **зоне развёртывания** (deployment zone) вашего противника."
+   }
+  },
+  {
+   "num": "24.10",
+   "name": "[DEVASTATING WOUNDS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack made with a **[DEVASTATING WOUNDS]** weapon results in a **[gloss:critical-wound:critical wound]**, the attack sequence for that attack ends and the target unit suffers a number of **[gloss:mortal-wound:mortal wounds]** equal to the **[gloss:damage-roll:D]** characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.\n\n**Mortal wounds** inflicted by **[DEVASTATING WOUNDS]** weapons can damage a maximum of one model for each **critical wound**; any remaining **mortal wounds** inflicted by that attack are lost.",
+    "example": "An attack made with a **[DEVASTATING WOUNDS]** weapon with a **D** characteristic of 3 results in a **critical wound** against an Intercessor Squad, so inflicts **3 mortal wounds**. The first 2 **mortal wounds** are sufficient to **destroy** 1 Intercessor model, so the remaining **mortal wound** is lost."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака, совершённая оружием **[DEVASTATING WOUNDS]**, приводит к **[gloss:critical-wound:критическому ранению]**, последовательность атаки для этой атаки завершается, и целевой юнит получает количество **[gloss:mortal-wound:смертельных ран]**, равное характеристике **[gloss:damage-roll:D]** (урон) этого оружия. Они наносятся после отыгрыша любого обычного урона, нанесённого этими атаками.\n\n**Смертельные раны** (mortal wounds), нанесённые оружием **[DEVASTATING WOUNDS]**, могут повредить не более одной модели за каждое **критическое ранение** (critical wound); любые оставшиеся **смертельные раны**, нанесённые этой атакой, теряются.",
+    "example": "Атака, совершённая оружием **[DEVASTATING WOUNDS]** с характеристикой **D** (урон) 3, приводит к **критическому ранению** (critical wound) против отряда Интерцессоров (Intercessor Squad), поэтому наносит **3 смертельные раны** (mortal wounds). Первые 2 **смертельные раны** достаточно для уничтожения 1 модели Интерцессора, поэтому оставшаяся **смертельная рана** теряется."
+   }
+  },
+  {
+   "num": "24.11",
+   "name": "[EXTRA ATTACKS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time a unit containing one or more models with an **[EXTRA ATTACKS]** weapon fights, those models will make attacks with those weapons in addition to any others. In the [gloss:select-weapons:Select Weapons] step (04.01), for each of those models, you must select:\n▪ All of that model's **[EXTRA ATTACKS]** weapons.\n▪ One of that model's other melee weapons, if possible."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда юнит, содержащий одну или несколько моделей с оружием **[EXTRA ATTACKS]**, сражается, эти модели совершают атаки этим оружием в дополнение к любым другим. На шаге «**[gloss:select-weapons:Выбор оружия]**» (04.01) для каждой из этих моделей вы должны выбрать:\n▪ Все виды оружия **[EXTRA ATTACKS]** этой модели.\n▪ Одно другое оружие ближнего боя этой модели, если возможно."
+   }
+  },
+  {
+   "num": "24.12",
+   "name": "Feel No Pain",
+   "type": "unit",
+   "en": {
+    "fullText": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **Feel No Pain X+**. Каждый раз, когда модель с этой способностью должна потерять рану, бросьте один D6: на **X+** эта рана не теряется."
+   }
+  },
+  {
+   "num": "24.13",
+   "name": "Fights First",
+   "type": "unit",
+   "en": {
+    "fullText": "While every model in a unit has this ability, that unit is a **[gloss:fights-first:Fights First]** unit.\n\nSee the Resolve Fights First Combats step in the Fight phase (12.04)."
+   },
+   "ru": {
+    "fullText": "Пока каждая модель в юните обладает этой способностью, этот юнит является юнитом «**[gloss:fights-first:Атакует первым]**».\n\nСм. шаг «Отыграть схватки с «Первым ударом»» в фазе ближнего боя (12.04)."
+   }
+  },
+  {
+   "num": "24.14",
+   "name": "Firing Deck",
+   "type": "unit",
+   "en": {
+    "fullText": "This ability always takes the form **Firing Deck X**. In your Shooting phase, each time this TRANSPORT is **[gloss:selected-to-shoot:selected to shoot]**, if one or more units are embarked within it, resolve the following sequence:\n1. Select up to **X** models embarked within this TRANSPORT (excluding models whose units have already been **selected to shoot** this phase).\n2. For each selected model, select one of its ranged weapons (excluding **[ONE SHOT]** weapons).\n3. Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.\n4. Until the end of the turn, units embarked within this TRANSPORT are **[gloss:not-eligible-to-shoot:not eligible to shoot]**."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **Firing Deck X**. В вашу фазу стрельбы, каждый раз, когда этот TRANSPORT **[gloss:selected-to-shoot:выбран для стрельбы]**, если один или несколько юнитов находятся внутри него, отыграйте следующую последовательность действий:\n1. Выберите до **X** моделей, находящихся внутри этого TRANSPORT (за исключением моделей, чьи юниты уже **были выбраны для стрельбы** в этой фазе).\n2. Для каждой выбранной модели выберите **одно** из её видов дистанционного оружия (за исключением оружия **[ONE SHOT]**).\n3. Пока этот TRANSPORT не отыграет все свои атаки, он имеет всё это выбранное оружие **в дополнение** к своему другому оружию.\n4. До конца хода юниты, находящиеся внутри этого TRANSPORT, **[gloss:not-eligible-to-shoot:не могут стрелять]**."
+   }
+  },
+  {
+   "num": "24.15",
+   "name": "[HAZARDOUS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time a unit is **[gloss:selected-to-shoot:selected to shoot]** or **[gloss:selected-to-fight:selected to fight]**, after that unit has resolved all of its attacks, make a number of **[gloss:hazard-roll:hazard rolls]** (06.03) for that unit equal to the number of **[HAZARDOUS]** weapons you selected in the Select Weapons step."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда юнит **[gloss:selected-to-shoot:выбран для стрельбы]** или **[gloss:selected-to-fight:выбран для ближнего боя]**, после того как этот юнит отыграл все свои атаки, совершите количество **[gloss:hazard-roll:бросков на опасность]** (06.03) для этого юнита, равное количеству оружия **[HAZARDOUS]**, которое вы выбрали на шаге «Выбор оружия» (Select Weapons step)."
+   }
+  },
+  {
+   "num": "24.16",
+   "name": "[HEAVY]",
+   "type": "weapon",
+   "en": {
+    "fullText": "In your Shooting phase, each time an attack is made with a **[HEAVY]** weapon, add 1 to the **[gloss:hit-roll:hit roll]** if all of the following apply to the attacking unit:\n▪ That unit is **[gloss:unengaged:unengaged]**.\n▪ That unit was not set up on the battlefield this turn.\n▪ No model in that unit has moved more than 3\" this turn."
+   },
+   "ru": {
+    "fullText": "В вашу фазу стрельбы каждый раз, когда атака совершается оружием **[HEAVY]**, добавьте 1 к **[gloss:hit-roll:броску на попадание]**, если для атакующего юнита выполняются все следующие условия:\n▪ Этот юнит не **[gloss:unengaged:связан ближним боем]**.\n▪ Этот юнит не был размещён на поле боя в этот ход.\n▪ Ни одна модель в этом юните не перемещалась более чем на 3\" в этот ход."
+   }
+  },
+  {
+   "num": "24.17",
+   "name": "Hover",
+   "type": "unit",
+   "en": {
+    "fullText": "Each time this unit **[gloss:take-to-the-skies:takes to the skies]** (21.03), do not subtract 2\" from the **[gloss:maximum-distance:maximum distance]**."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда этот юнит **[gloss:take-to-the-skies:взлетает]** (21.03), не вычитайте 2\" из **[gloss:maximum-distance:максимальной дистанции]**."
+   }
+  },
+  {
+   "num": "24.18",
+   "name": "[IGNORES COVER]",
+   "type": "weapon",
+   "en": {
+    "fullText": "When an **[IGNORES COVER]** attack targets a unit:\n▪ If that unit has **Stealth**, **[IGNORES COVER]** has no effect.\n▪ Otherwise, that unit cannot have the **[gloss:benefit-of-cover:benefit of cover]** against that attack (13.08), including from other rules that give a model or unit the **benefit of cover**."
+   },
+   "ru": {
+    "fullText": "Когда атака с **[IGNORES COVER]** нацелена на юнит:\n▪ Если у этого юнита есть **Stealth**, **[IGNORES COVER]** не действует.\n▪ В противном случае этот юнит не может получить **[gloss:benefit-of-cover:преимущество укрытия]** против этой атаки (13.08), в том числе по другим правилам, которые дают модели или юниту **преимущество укрытия**."
+   }
+  },
+  {
+   "num": "24.19",
+   "name": "[INDIRECT FIRE]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Units containing one or more models with an **[INDIRECT FIRE]** weapon can shoot using **[gloss:indirect-shooting:indirect shooting]** (10.07)."
+   },
+   "ru": {
+    "fullText": "Юниты, содержащие одну или несколько моделей с оружием **[INDIRECT FIRE]**, могут стрелять, используя **[gloss:indirect-shooting:стрельбу непрямой наводкой]** (10.07)."
+   }
+  },
+  {
+   "num": "24.20",
+   "name": "Infiltrators",
+   "type": "unit",
+   "en": {
+    "fullText": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent's deployment zone and all enemy units."
+   },
+   "ru": {
+    "fullText": "Во время **развёртывания** (deployment), если каждая модель в юните имеет эту способность, он может быть размещён в любом месте поля боя, находящемся на расстоянии более 8\" по горизонтали от **зоны развёртывания** вашего противника и всех вражеских юнитов."
+   }
+  },
+  {
+   "num": "24.21",
+   "name": "[LANCE]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack is made with a **[LANCE]** weapon, if the attacking model's unit made a **[gloss:charge-move:charge move]** this turn, add 1 to the **[gloss:wound-roll:wound roll]**."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака совершается оружием **[LANCE]**, если атакующий юнит совершил **[gloss:charge-move:манёвр нападения]** в этот ход, добавьте 1 к **[gloss:wound-roll:броску на ранение]**."
+   }
+  },
+  {
+   "num": "24.22",
+   "name": "Leader",
+   "type": "unit",
+   "en": {
+    "fullText": "Before the battle, in the Muster Armies step, for each **leader** and **support** unit in your army, you can select one friendly **bodyguard** unit that unit can **lead**. That unit will then **lead** that **bodyguard** unit for the battle and form an **attached** unit with it.\n\nUnless otherwise stated, each **bodyguard** unit can only have one **leader** unit and one **support** unit attached to it.\n\nSee Attached Units (19)."
+   },
+   "ru": {
+    "fullText": "До битвы, на шаге «Формирование армий» (Muster Armies step), для каждого отряда **лидера** и **поддержки** в вашей армии вы можете выбрать один дружественный отряд **телохранителей**, который он может **возглавлять**. Этот отряд будет **возглавлять** этот отряд **телохранителей** в битве и создаст с ним **объединённый** отряд.\n\nЕсли не указано иное, каждый отряд **телохранителей** может иметь только один присоединённый отряд **лидера** и один отряд **поддержки**.\n\nСм. «Составные юниты» (Attached Units) (19)."
+   }
+  },
+  {
+   "num": "24.23",
+   "name": "[LETHAL HITS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack made with a **[LETHAL HITS]** weapon results in a **[gloss:critical-hit:critical hit]**, you can choose for that attack to automatically wound the target."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака, совершённая оружием **[LETHAL HITS]**, приводит к **[gloss:critical-hit:критическому попаданию]**, вы можете выбрать, чтобы эта атака автоматически ранила цель."
+   }
+  },
+  {
+   "num": "24.24",
+   "name": "Lone Operative",
+   "type": "unit",
+   "en": {
+    "fullText": "Unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within 12\" of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within 12\" of this unit.\n\nIf this ability takes the form **Lone Operative X\"**, unless part of an **attached** unit, this unit is not **visible** to enemy models unless they are within **X\"** of this unit, and it cannot be targeted by **[INDIRECT FIRE]** weapons unless the attacking model is within **X\"** of this unit."
+   },
+   "ru": {
+    "fullText": "Если только он не является частью **составного юнита** (attached unit), этот юнит **не видим** (not visible) для вражеских моделей, если только они не находятся в пределах 12\" от этого юнита, и он не может быть выбран целью для оружия **[INDIRECT FIRE]**, если только атакующая модель не находится в пределах 12\" от этого юнита.\n\nЕсли эта способность имеет вид **Lone Operative X\"**, то, если только он не является частью составного юнита, этот юнит не видим для вражеских моделей, если только они не находятся в пределах **X\"** от этого юнита, и он не может быть выбран целью для оружия **[INDIRECT FIRE]**, если только атакующая модель не находится в пределах **X\"** от этого юнита."
+   }
+  },
+  {
+   "num": "24.25",
+   "name": "[MELTA]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability always takes the form **[MELTA X]**. Each time a model makes an attack with a **[MELTA]** weapon, if the target unit was within half range of that weapon in the Select Targets step, until the attacking unit's attacks have been resolved, add **X** to that weapon's **[gloss:damage-roll:D]** characteristic.",
+    "example": "A model targets a unit that is within half range of a **[MELTA 2]** weapon with a **D** characteristic of D6. While resolving those attacks, that weapon has a **D** characteristic of D6+2."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **[MELTA X]**. Каждый раз, когда модель совершает атаку оружием **[MELTA]**, если целевой юнит находился в **пределах половины дальности** этого оружия на шаге «Выбор целей», то до тех пор, пока атаки атакующего юнита не будут отыграны, **добавьте X** к характеристике **[gloss:damage-roll:D]** (урон) этого оружия.",
+    "example": "Модель нацеливается на юнит, который находится в пределах половины дальности оружия **[MELTA 2]** с характеристикой **D** (урон) D6. При отыгрыше этих атак это оружие имеет характеристику **D**, равную D6+2."
+   }
+  },
+  {
+   "num": "24.26",
+   "name": "[ONE SHOT]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each weapon with this ability can only be selected to make attacks with once per battle.\n\nIf a **[gloss:destroyed:destroyed]** model is returned to a unit, all of its **[ONE SHOT]** weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.\n\nIf a new unit is added to an army, all **[ONE SHOT]** weapons in that unit can be selected to make attacks with once per battle."
+   },
+   "ru": {
+    "fullText": "Каждое оружие с этой способностью может быть выбрано для совершения атак только **один раз за игру** (once per battle).\n\nЕсли **[gloss:destroyed:уничтоженная]** модель возвращена в юнит, всё её оружие **[ONE SHOT]**, которое уже было выбрано для совершения атак в ходе битвы, **не может** быть выбрано для совершения атак снова.\n\nЕсли новый юнит добавлен в армию, всё оружие **[ONE SHOT]** в этом юните может быть выбрано для совершения атак **один раз за игру** (once per battle)."
+   }
+  },
+  {
+   "num": "24.27",
+   "name": "[PISTOL]",
+   "type": "weapon",
+   "en": {
+    "fullText": "**[PISTOL]** and **[CLOSE-QUARTERS]** are identical for all rules purposes. See **[CLOSE-QUARTERS]**."
+   },
+   "ru": {
+    "fullText": "**[PISTOL]** и **[CLOSE-QUARTERS]** идентичны для всех целей правил. См. **[CLOSE-QUARTERS]**."
+   }
+  },
+  {
+   "num": "24.28",
+   "name": "[PRECISION]",
+   "type": "weapon",
+   "en": {
+    "fullText": "While resolving attacks made with one or more **[PRECISION]** weapons, at the start of the [gloss:allocation-order:Allocation Order] step (05.03), if the target unit contains one or more **[gloss:character:CHARACTER]** models **[gloss:visible:visible]** to one or more of the attacking models, the active player can select one allocation group that contains one of those **visible CHARACTER** models. If they do, until those attacks are resolved, or until that **CHARACTER** group is **destroyed** (whichever happens first), that **CHARACTER** group is the current allocation group."
+   },
+   "ru": {
+    "fullText": "При отыгрыше атак, совершаемых одним или несколькими видами оружия **[PRECISION]**, в начале шага «**[gloss:allocation-order:Порядок назначения]**» (05.03), если целевой юнит содержит одну или несколько моделей **[gloss:character:CHARACTER]**, **[gloss:visible:видимых]** для одной или нескольких атакующих моделей, активный игрок может выбрать одну **группу назначения** (allocation group), которая содержит одну из этих **видимых моделей CHARACTER**. Если он это делает, то, пока эти атаки не будут отыграны, или пока эта группа CHARACTER не будет **уничтожена** (destroyed) (в зависимости от того, что наступит раньше), эта группа CHARACTER является **текущей группой назначения** (current allocation group)."
+   }
+  },
+  {
+   "num": "24.29",
+   "name": "[PSYCHIC]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack is made with a **[PSYCHIC]** weapon, you can ignore any or all modifiers to that attack's **[gloss:ballistic-skill:BS]** or **[gloss:weapon-skill:WS]** characteristic and any or all modifiers to the **[gloss:hit-roll:hit roll]**. Attacks made with **[PSYCHIC]** weapons are known as **[gloss:psychic:psychic attacks]** (this can be important for the triggering of other rules)."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака совершается оружием **[PSYCHIC]**, вы можете игнорировать **любые** или все модификаторы характеристик **[gloss:ballistic-skill:BS]** или **[gloss:weapon-skill:WS]** этой атаки, а также любые или все модификаторы **[gloss:hit-roll:броска на попадание]**. Атаки, совершённые оружием **[PSYCHIC]**, известны как **[gloss:psychic:психические атаки]** (это может быть важно для срабатывания других правил)."
+   }
+  },
+  {
+   "num": "24.30",
+   "name": "[RAPID FIRE]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability always takes the form **[RAPID FIRE X]**. Each time you gather **[gloss:attack-dice:attack dice]** for a **[RAPID FIRE]** weapon, add **X** additional **attack dice** if the target unit was within half range of that weapon in the Select Targets step.",
+    "example": "If a **[RAPID FIRE 1]** weapon with an **A** characteristic of 1 targets a unit that is within half range, you would gather one additional **attack dice** for that weapon (for a total of two for that weapon)."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **[RAPID FIRE X]**. Каждый раз, когда вы выбираете **[gloss:attack-dice:кубики атаки]** для оружия **[RAPID FIRE]**, добавьте **X** дополнительных **кубиков атаки**, если целевой юнит находился в **пределах половины дальности** этого оружия на шаге «Выбор целей».",
+    "example": "Если оружие **[RAPID FIRE 1]** с характеристикой **A** (количество атак) 1 нацелено на юнит, который находится в пределах половины дальности, вы добавите один дополнительный **кубик атаки** для этого оружия (всего два **кубика атаки** для этого оружия)."
+   }
+  },
+  {
+   "num": "24.31",
+   "name": "Scouts",
+   "type": "unit",
+   "en": {
+    "fullText": "This ability always takes the form **Scouts X\"**. In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do **one** of the following:\n▪ If that unit is in **[gloss:strategic-reserves:strategic reserves]**, you can set up that unit anywhere that is wholly within your deployment zone.\n▪ If that unit is wholly within your deployment zone, it can make a **scout move** (see below).\n▪ If that unit is embarked within a **DEDICATED TRANSPORT** that is wholly within your deployment zone, and if every model embarked within that **DEDICATED TRANSPORT** has the **Scouts** ability, that **DEDICATED TRANSPORT** can make a **scout move**."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **скаут X\"** (Scouts X\"). На шаге «**Отыгрыш предбоевых способностей**» (Resolve Pre-battle Abilities step), если **каждая модель** в юните имеет эту способность, вы можете сделать **одно** из следующего:\n▪ Если этот юнит находится в **[gloss:strategic-reserves:стратегическом резерве]**, вы можете разместить этот юнит в любом месте, полностью находящемся в пределах вашей **зоны развёртывания** (deployment zone).\n▪ Если этот юнит полностью находится в пределах вашей зоны развёртывания, он может совершить **разведывательный манёвр** (scout move) (см. ниже).\n▪ Если этот юнит находится внутри **DEDICATED TRANSPORT**, который полностью находится в пределах вашей зоны развёртывания, и если каждая модель, находящаяся внутри этого DEDICATED TRANSPORT, имеет способность **скаут** (Scouts), то этот DEDICATED TRANSPORT может совершить **разведывательный манёвр** (scout move)."
+   }
+  },
+  {
+   "num": "24.32",
+   "name": "Scout Move",
+   "type": "unit",
+   "en": {
+    "fullText": "◈ MAXIMUM DISTANCE | The X\" in Scouts X\".\n◈ ELIGIBLE IF | It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\n◈ EFFECT | Your unit moves as described in Moving (03).\n◈ AFTER MOVING | Your unit must be more than 8\" horizontally from all enemy units."
+   },
+   "ru": {
+    "fullText": "◈ МАКСИМАЛЬНАЯ ДИСТАНЦИЯ | X\" из «скаут X\"».\n◈ ДОПУСТИМО, ЕСЛИ | Это шаг «Отыгрыш предбоевых способностей» (Resolve Pre-battle Abilities step), и ваш юнит полностью находится в пределах вашей зоны развёртывания.\n◈ ЭФФЕКТ | Ваш юнит перемещается, как описано в разделе «Перемещение» (Moving) (03).\n◈ ПОСЛЕ МАНЁВРА | Ваш юнит должен находиться на расстоянии более 8\" по горизонтали от всех вражеских юнитов."
+   }
+  },
+  {
+   "num": "24.33",
+   "name": "Stealth",
+   "type": "unit",
+   "en": {
+    "fullText": "If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the **[gloss:benefit-of-cover:benefit of cover]** against that attack (13.08)."
+   },
+   "ru": {
+    "fullText": "Если каждая модель в юните имеет эту способность, каждый раз, когда дистанционная атака направлена на этот юнит, этот юнит получает **[gloss:benefit-of-cover:преимущество укрытия]** от этой атаки (13.08)."
+   }
+  },
+  {
+   "num": "24.34",
+   "name": "Support",
+   "type": "unit",
+   "en": {
+    "fullText": "Before the battle, in the Muster Armies step, for each **leader** and **support** unit in your army, you can select one friendly **bodyguard** unit that unit can **lead**. That unit will then **lead** that **bodyguard** unit for the battle and form an **attached** unit with it.\n\nUnless otherwise stated, each **bodyguard** unit can only have one **leader** unit and one **support** unit attached to it.\n\nSee Attached Units (19)."
+   },
+   "ru": {
+    "fullText": "До битвы, на шаге «Формирование армий» (Muster Armies step), для каждого отряда **лидера** и **поддержки** в вашей армии вы можете выбрать один дружественный отряд **телохранителей**, который он может **возглавлять**. Этот отряд будет **возглавлять** этот отряд **телохранителей** в битве и создаст с ним **объединённый** отряд.\n\nЕсли не указано иное, каждый отряд **телохранителей** может иметь только один присоединённый отряд **лидера** и один отряд **поддержки**.\n\nСм. «Составные юниты» (Attached Units) (19)."
+   }
+  },
+  {
+   "num": "24.35",
+   "name": "Super-heavy Walker",
+   "type": "unit",
+   "en": {
+    "fullText": "Each time a unit with this ability makes a **[gloss:normal-move:normal]**, **[gloss:advance:advance]** or **[gloss:fall-back-move:fall-back move]**:\n▪ Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of **[gloss:terrain-feature:terrain features]** that are 4\" or less in height.\n▪ Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 **[gloss:mortal-wound:mortal wounds]**."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда юнит с этой способностью совершает **[gloss:normal-move:обычный манёвр]** (normal move), **[gloss:advance:ускорение]** или **[gloss:fall-back-move:отступление]**:\n▪ Модели в этом юните могут перемещаться сквозь вражеские модели (включая модели MONSTER/VEHICLE, кроме моделей TITANIC) и могут перемещаться горизонтально сквозь части **элементов укрытий** (terrain features) высотой 4\" и менее.\n▪ Перед манёвром этого юнита вы можете выбрать, чтобы все модели в этом юните имели ключевое слово MOBILE до окончания этого манёвра. Если вы делаете это, то когда этот манёвр заканчивается, бросьте один D6. На 1 этот юнит получает D3 **[gloss:mortal-wound:смертельных ранений]**."
+   }
+  },
+  {
+   "num": "24.36",
+   "name": "[SUSTAINED HITS]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability always takes the form **[SUSTAINED HITS X]**. Each time an attack made with a **[SUSTAINED HITS]** weapon results in a **[gloss:critical-hit:critical hit]**, that attack results in a number of additional hits on the target as denoted by **X**.",
+    "example": "An attack made with a **[SUSTAINED HITS 2]** weapon results in a **critical hit**. That attack therefore hits the target three times (once from the **critical hit**, and twice more from the **[SUSTAINED HITS 2]** ability)."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **[SUSTAINED HITS X]**. Каждый раз, когда атака, совершённая оружием **[SUSTAINED HITS]**, приводит к **[gloss:critical-hit:критическому попаданию]**, эта атака приводит к дополнительному количеству попаданий по цели, обозначенному **X**.",
+    "example": "Атака, совершённая оружием **[SUSTAINED HITS 2]**, приводит к **критическому попаданию** (critical hit). Следовательно, эта атака попадает в цель три раза (один раз от **критического попадания** и ещё два раза от способности **[SUSTAINED HITS 2]**)."
+   }
+  },
+  {
+   "num": "24.37",
+   "name": "[TORRENT]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack is made with a **[TORRENT]** weapon, that attack automatically hits the target.\n\n**[TORRENT]** weapons cannot have **[INDIRECT FIRE]** or **[PRECISION]**."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака совершается оружием **[TORRENT]**, эта атака автоматически попадает в цель.\n\nОружие **[TORRENT]** не может иметь **[INDIRECT FIRE]** или **[PRECISION]**."
+   }
+  },
+  {
+   "num": "24.38",
+   "name": "[TWIN-LINKED]",
+   "type": "weapon",
+   "en": {
+    "fullText": "Each time an attack is made with a **[TWIN-LINKED]** weapon, you can re-roll the **[gloss:wound-roll:wound roll]**."
+   },
+   "ru": {
+    "fullText": "Каждый раз, когда атака совершается оружием **[TWIN-LINKED]**, вы можете перебросить **[gloss:wound-roll:бросок на ранение]**."
+   }
+  },
+  {
+   "num": "24.39",
+   "name": "Damaged",
+   "type": "unit",
+   "en": {
+    "fullText": "This ability always takes the form **Damaged X**. While a model's remaining wounds are equal to or less than **X**, that model is **[gloss:damaged:damaged]**:\n▪ While a model is **damaged**, that model's attacks have -1 to **[gloss:hit-roll:hit rolls]**."
+   },
+   "ru": {
+    "fullText": "Эта способность всегда имеет вид **Damaged X**. Пока оставшиеся раны модели равны или меньше **X**, эта модель **[gloss:damaged:повреждена]**:\n▪ Пока модель **повреждена**, атаки этой модели имеют -1 к **[gloss:hit-roll:броску на попадание]**."
+   }
+  },
+  {
+   "num": "",
+   "name": "[BUBBLECHUKKA]",
+   "type": "weapon",
+   "en": {
+    "fullText": "This ability is unique to the bubblechukka. Before selecting targets for one or more models equipped with a **[BUBBLECHUKKA]** weapon, roll one D6 to determine which profile those models make attacks with: **1-2** big bubble; **3-4** wobbly bubble; **5-6** dense bubble."
+   },
+   "ru": {
+    "fullText": "Эта способность уникальна для «баблчукки». Прежде чем выбрать цели для одной или нескольких моделей с оружием **[BUBBLECHUKKA]**, бросьте один D6, чтобы определить, каким профилем эти модели совершают атаки: **1-2** big bubble; **3-4** wobbly bubble; **5-6** dense bubble."
+   }
+  }
+ ],
+ "glossary": {
+  "ability": {
+   "term": "Abilities",
+   "en": "Special rules a unit has, listed on its datasheet or granted by its army or Detachment.",
+   "ru": "Особые правила юнита, указанные в его листе данных или дарованные армией либо отрядом (Detachment)."
+  },
+  "ac-dreadful-foe": {
+   "term": "Dreadful foe",
+   "en": "Auric Champions: in your Command phase you can select one enemy unit to be a dreadful foe until the start of your next Command phase. Friendly ADEPTUS CUSTODES CHARACTER models’ attacks that target it have +1 to wound rolls.",
+   "ru": "Auric Champions: в вашей фазе командования можно выбрать один вражеский юнит грозным врагом до начала вашей следующей фазы командования. Атаки моделей ADEPTUS CUSTODES CHARACTER по нему имеют +1 к броскам на ранение."
+  },
+  "ac-favoured-katah": {
+   "term": "Favoured Ka’tah",
+   "en": "A detachment tagged Unique: Shield Host names one ka’tah ability as its Favoured Ka’tah. When a unit uses that ability, it also gets the additional effect the detachment lists.",
+   "ru": "Детачмент с тегом Unique: Shield Host называет одну способность ка’тах своим излюбленным ка’тахом. Когда юнит использует эту способность, он получает и дополнительный эффект, указанный в детачменте."
+  },
+  "ac-katah-ability": {
+   "term": "Ka’tah ability",
+   "en": "One of the six abilities of Martial Ka’tah — Conversai, Calistus, Salvus, Dacatarai, Kaptaris, Rendax. Each says when it can be used, on which readied unit, and what it does; using one ends that unit being readied.",
+   "ru": "Одна из шести способностей Martial Ka’tah — Conversai, Calistus, Salvus, Dacatarai, Kaptaris, Rendax. Каждая говорит, когда её можно использовать, для какого юнита наготове и что она делает; использовав её, юнит перестаёт быть наготове."
+  },
+  "ac-mark": {
+   "term": "Mark (Blade Champion)",
+   "en": "At the start of the first battle round, the Blade Champion selects one enemy unit to be his mark. His attacks that target it have +1 to wound rolls; when it is destroyed, he selects a new one.",
+   "ru": "В начале первого раунда боя Blade Champion выбирает один вражеский юнит своей меткой. Его атаки по ней имеют +1 к броскам на ранение; когда она уничтожена, он выбирает новую."
+  },
+  "ac-prosecuted": {
+   "term": "Prosecuted",
+   "en": "Null Maiden Vigil (Psy-chaff Volley): an enemy unit hit by the stratagem’s attacks is prosecuted until the end of the turn; attacks that target a prosecuted unit have +1 AP.",
+   "ru": "Null Maiden Vigil (Psy-chaff Volley): вражеский юнит, по которому попали атаки этой стратагемы, преследуем до конца хода; атаки по преследуемому юниту имеют +1 к AP."
+  },
+  "ac-readied": {
+   "term": "Readied",
+   "en": "Martial Ka’tah: at the start of your Command phase, friendly ADEPTUS CUSTODES units with the ability are readied. While a unit is readied, you can have it use one ka’tah ability; once it does, it is no longer readied — one ka’tah ability per unit per battle round.",
+   "ru": "Martial Ka’tah: в начале вашей фазы командования дружественные юниты ADEPTUS CUSTODES с этой способностью становятся наготове. Пока юнит наготове, он может использовать одну способность ка’тах; после этого он больше не наготове — одна способность ка’тах на юнит за раунд боя."
+  },
+  "action": {
+   "term": "Action",
+   "en": "A special activity a unit can start (defined by mission packs and other rules). After starting it, the unit usually can’t shoot or charge that turn and mustn’t move (beyond pile-in/consolidate) or leave the battlefield, or it won’t complete; completing it triggers its effect.",
+   "ru": "Особое действие (action), которое юнит может начать (задаётся паками миссий и другими правилами). После начала юнит обычно не может стрелять или нападать в этот ход и не должен перемещаться (кроме сближения и консолидации) или покидать поле боя — иначе действие не завершится; при завершении срабатывает его эффект."
+  },
+  "active-player": {
+   "term": "Active Player",
+   "en": "Normally the player taking their turn. Between turns it is the player who goes first each round. When a unit is selected to move, shoot or fight, its controller is active for that move or those attacks (01.03).",
+   "ru": "Обычно это игрок, чей сейчас ход. Между ходами это игрок, который ходит первым в каждом раунде. При выборе юнита для манёвра, стрельбы или боя контролирующий его игрок становится активным на время манёвра или атак (01.03)."
+  },
+  "advance": {
+   "term": "Advance",
+   "en": "A move made instead of a Normal move that adds an Advance roll to the unit’s Move; it usually can’t shoot or charge afterwards.",
+   "ru": "Манёвр вместо обычного, добавляющий к движению юнита бросок продвижения; после него обычно нельзя стрелять или нападать."
+  },
+  "advance-move": {
+   "term": "Advance Move",
+   "en": "A move a unit makes instead of a Normal move: its maximum distance is its Move (M) plus an Advance roll (one D6). It must start and end unengaged, and afterwards can’t declare a charge or start an action that turn (and usually can’t shoot).",
+   "ru": "Манёвр, который юнит совершает вместо обычного: максимальная дистанция — его характеристика движения (M) плюс бросок продвижения (один D6). Юнит должен начинать и заканчивать манёвр не связанным боем, а после него не может в этот ход объявлять нападение или начинать действие (и обычно не может стрелять)."
+  },
+  "advance-roll": {
+   "term": "Advance Roll",
+   "en": "A D6 added to a unit’s Move characteristic when it Advances.",
+   "ru": "D6, добавляемый к характеристике движения юнита при продвижении."
+  },
+  "after-moving": {
+   "term": "After Moving",
+   "en": "Conditions and extra rules of a move type that are checked or resolved once the move is complete.",
+   "ru": "Условия и дополнительные правила типа манёвра, которые проверяются или отыгрываются после завершения перемещения."
+  },
+  "aircraft": {
+   "term": "Aircraft",
+   "en": "A keyword for flying craft, which follow their own movement restrictions and rules.",
+   "ru": "Ключевое слово летающих аппаратов, к которым применяются отдельные ограничения и правила перемещения."
+  },
+  "allocation-group": {
+   "term": "Allocation Group",
+   "en": "A group of models in the target unit, formed before save rolls, that sets the order attacks are allocated and damage is dealt.",
+   "ru": "Группа моделей целевого юнита, сформированная перед спас-бросками, задающая порядок распределения атак и нанесения урона."
+  },
+  "allocation-order": {
+   "term": "Allocation Order",
+   "en": "The defender orders the target’s model groups before save rolls. Non-CHARACTER groups go before CHARACTER groups. Within those restrictions, groups with wounded models go first (05.03).",
+   "ru": "Перед спас-бросками защищающийся игрок определяет порядок групп моделей цели. Группы без CHARACTER идут перед группами CHARACTER. Внутри этих ограничений первыми идут группы с ранеными моделями (05.03)."
+  },
+  "am-order": {
+   "term": "Order",
+   "en": "A battlefield order an OFFICER model issues to an eligible friendly unit within range, per the Voice of Command ability (or a similar ability): **Move! Move! Move!**, **Fix Bayonets!**, **Take Aim!**, **First Rank, Fire! Second Rank, Fire!**, **Take Cover!** or **Duty and Honour!**. A unit can only be affected by one Order at a time, and Orders cannot be issued to Battle-shocked units.",
+   "ru": "Боевой приказ, который модель OFFICER отдаёт подходящему дружественному юниту в пределах дистанции по способности Voice of Command (или похожей способности): **Move! Move! Move!**, **Fix Bayonets!**, **Take Aim!**, **First Rank, Fire! Second Rank, Fire!**, **Take Cover!** или **Duty and Honour!**. Юнит одновременно может быть затронут только одним приказом, а юнитам в боевом шоке приказы отдавать нельзя."
+  },
+  "armour-penetration": {
+   "term": "Armour Penetration (AP)",
+   "en": "A weapon characteristic that worsens the target’s saving throw (e.g. AP -1 subtracts 1 from the save).",
+   "ru": "Характеристика оружия, ухудшающая спас-бросок цели (например, AP -1 вычитает 1 из спас-броска)."
+  },
+  "army": {
+   "term": "Army",
+   "en": "All the units and models a player brings to a game, chosen within the mission’s and army-building restrictions.",
+   "ru": "Все юниты и модели игрока, выбранные для партии в рамках ограничений миссии и правил сборки армии."
+  },
+  "army-faction": {
+   "term": "Army Faction",
+   "en": "The one faction keyword noted on your army roster; it determines which units and detachments your army can include.",
+   "ru": "Одно ключевое слово фракции, записанное в вашем списке армии; определяет, какие юниты и детачменты может включать армия."
+  },
+  "army-roster": {
+   "term": "Army Roster",
+   "en": "The written (or app-based) record of your army: its faction, detachments, units, wargear, enhancements and points.",
+   "ru": "Запись вашей армии (на бумаге или в приложении): её фракция, детачменты, юниты, снаряжение, улучшения и очки."
+  },
+  "army-rules": {
+   "term": "Army Rules",
+   "en": "Rules that apply to your whole army, determined by its Faction.",
+   "ru": "Правила, применяемые ко всей вашей армии, определяемые её фракцией."
+  },
+  "assault-disembark-move": {
+   "term": "Assault Disembark Move",
+   "en": "A rule can allow this move from a TRANSPORT on the battlefield. The unit must not have embarked this phase, and the transport must not have advanced or fallen back this phase. Set up wholly within 3\". The move itself does not prevent a charge (18.06).",
+   "ru": "Этот манёвр требует разрешающего правила. Юнит не должен был погружаться в эту фазу, а его TRANSPORT на поле боя не должен был совершать рывок или отступление в эту фазу. Выставьте юнит полностью в пределах 3\". Сама высадка не мешает объявить чардж (18.06)."
+  },
+  "assault-shooting": {
+   "term": "Assault Shooting",
+   "en": "The shooting type for a unit not in engagement range that Advanced this turn and has [ASSAULT] weapons.",
+   "ru": "Тип стрельбы для юнита вне радиуса связывания, который совершил продвижение и имеет оружие [ASSAULT]."
+  },
+  "attached-unit": {
+   "term": "Attached Unit",
+   "en": "The single unit formed when a Leader (CHARACTER) and/or Support units join a Bodyguard unit; they act as one unit.",
+   "ru": "Юнит, образованный, когда лидер (CHARACTER) и/или юниты поддержки присоединяются к юниту-телохранителю; они действуют как один юнит."
+  },
+  "attack-dice": {
+   "term": "Attacks (A)",
+   "en": "Each attack die represents one attack. Gather D6 equal to the number of attacks the weapon is making against the selected target (04.03).",
+   "ru": "Каждый кубик атаки представляет одну атаку. Возьмите столько D6, сколько атак оружие совершает против выбранной цели (04.03)."
+  },
+  "attack-sequence": {
+   "term": "Attack Sequence",
+   "en": "Resolve hit rolls, wound rolls, save rolls and then damage. Resolve the dice for each step simultaneously (05).",
+   "ru": "Последовательно выполните броски на попадание, броски на ранение, спас-броски и нанесение урона. Кубики каждого шага бросайте одновременно (05)."
+  },
+  "attacker": {
+   "term": "Attacker",
+   "en": "One of the two battle roles in a mission, decided by a roll-off; the layout labels the Attacker’s battlefield edges.",
+   "ru": "Одна из двух боевых ролей в миссии, определяемая перебросом; расстановка обозначает края поля боя Атакующего."
+  },
+  "aura": {
+   "term": "Aura Ability",
+   "en": "An ability that affects units within a stated range of the model that has it.",
+   "ru": "Способность, действующая на юниты в пределах указанного расстояния от модели, обладающей ею."
+  },
+  "ballistic-skill": {
+   "term": "Ballistic Skill (BS)",
+   "en": "A ranged weapon characteristic: the D6 result needed for its hit rolls.",
+   "ru": "Характеристика дальнобойного оружия: результат D6, нужный для его бросков на попадание."
+  },
+  "base": {
+   "term": "Base",
+   "en": "Distances are normally measured to and from the closest point of a model’s base. For a FRAME model, use the closest point of the whole model, even if it has a base (17.02).",
+   "ru": "Дистанции обычно измеряют до ближайшей точки базы модели и от неё. Для модели с FRAME используйте ближайшую точку всей модели, даже если у неё есть база (17.02)."
+  },
+  "base-contact": {
+   "term": "Base Contact",
+   "en": "Two models are in Base Contact (base-to-base) when their bases (or hulls) are touching. Models can also be in base contact with terrain.",
+   "ru": "Две модели находятся в контакте баз (база к базе), когда их базы (или корпуса) соприкасаются. Модель может быть в контакте баз и с элементом ландшафта."
+  },
+  "battle-round": {
+   "term": "Battle Round",
+   "en": "One battle round includes one turn for each player. The mission sets the number of rounds (07.03).",
+   "ru": "В одном боевом раунде каждый игрок делает по одному ходу. Число раундов задаёт миссия (07.03)."
+  },
+  "battle-shock": {
+   "term": "Battle-shock",
+   "en": "In your Command phase, make one battle-shock roll for each unit in your army that is already battle-shocked or is at or below half-strength. A unit that was battle-shocked at the start of this step recovers on a success (08.03).",
+   "ru": "В свою командную фазу пройдите одну проверку боевого шока за каждый юнит своей армии, который уже подвержен боевому шоку или у которого осталась половина численности либо меньше. Успех снимает боевой шок с юнита, подверженного ему в начале шага (08.03)."
+  },
+  "battle-shock-test": {
+   "term": "Battle-shock Test",
+   "en": "Make a leadership roll for the unit. On a failure the unit and every model in it become battle-shocked (01.07).",
+   "ru": "Пройдите проверку лидерства за юнит. При провале юнит и каждая его модель подвержены боевому шоку (01.07)."
+  },
+  "battle-shocked": {
+   "term": "Battle-shocked",
+   "en": "While a unit is battle-shocked, its models have OC “–”, its controller cannot target it with Stratagems, and it cannot start or complete actions unless a rule allows it. It can recover by passing its roll in its Battle-shock step (08.03).",
+   "ru": "Пока юнит подвержен боевому шоку, OC его моделей равна «–», контролирующий игрок не может выбирать его целью стратагем, а юнит не может начать или завершить действие без специального разрешения. Боевой шок можно снять успешной проверкой на своём шаге боевого шока (08.03)."
+  },
+  "battlefield": {
+   "term": "Battlefield",
+   "en": "The playing surface, set with terrain, on which the armies are deployed and the battle is fought.",
+   "ru": "Игровая поверхность с террейном, на которой размещаются армии и идёт сражение."
+  },
+  "bearer": {
+   "term": "Bearer",
+   "en": "The single model in a unit that carries a particular item of wargear (or an Enhancement). Its ability applies through that model and lasts only while the bearer is not destroyed.",
+   "ru": "Одна модель в юните, несущая конкретный предмет снаряжения (или улучшение). Его способность действует через эту модель и только пока носитель не уничтожен."
+  },
+  "beasts": {
+   "term": "BEASTS",
+   "en": "A model/unit keyword for beasts and cavalry-like creatures; for movement and terrain they follow the same rules as INFANTRY.",
+   "ru": "Ключевое слово модели или юнита для зверей и подобных кавалерии существ; в движении и террейне действуют так же, как INFANTRY."
+  },
+  "below-starting-strength": {
+   "term": "Below Starting Strength",
+   "en": "A unit that started with one model is below starting strength if it has fewer wounds left than its W characteristic. For a unit that started with two or more models, compare the remaining model count with its starting strength (01.02.01).",
+   "ru": "Юнит с начальной численностью 1 ниже начальной численности, когда у модели осталось меньше ран, чем её W. У юнита с начальной численностью 2 или больше считайте модели: их должно остаться меньше, чем в начале первого раунда (01.02.01)."
+  },
+  "benefit-of-cover": {
+   "term": "Benefit of Cover",
+   "en": "Worsen the BS of the ranged attack by 1 if every target model qualifies. Each must either be INFANTRY, BEASTS or SWARM within a terrain area, or be less than fully visible to the attacker because of intervening terrain features or obscuring terrain areas (13.08).",
+   "ru": "Ухудшите BS дистанционной атаки на 1, если каждая модель цели подходит хотя бы по одному условию. Модель INFANTRY, BEASTS или SWARM находится на участке укрытия либо атакующая модель видит её не полностью из-за элементов ландшафта или загораживающих участков (13.08)."
+  },
+  "best-team": {
+   "term": "Best Team",
+   "en": "The team ranked first at a Teams Event — usually the single team left undefeated at its end.",
+   "ru": "Команда, занявшая первое место на командном ивенте, — обычно единственная команда без поражений к его концу."
+  },
+  "bodyguard": {
+   "term": "Bodyguard",
+   "en": "A unit that a Leader and/or Support units can be attached to, forming an Attached unit.",
+   "ru": "Юнит, к которому могут присоединиться лидер и/или юниты поддержки, образуя присоединённый юнит."
+  },
+  "bs-ws": {
+   "term": "BS/WS",
+   "en": "The characteristic a hit roll is made against — Ballistic Skill (BS) for ranged attacks, Weapon Skill (WS) for melee attacks.",
+   "ru": "Характеристика, против которой совершается бросок на попадание — Ballistic Skill (BS) для дистанционных атак, Weapon Skill (WS) для атак ближнего боя."
+  },
+  "bt-templar-vow": {
+   "term": "Templar Vow",
+   "en": "The Vow-sworn Crusaders detachment can choose one of three Vows at the start of the first battle round. It applies to friendly ADEPTUS ASTARTES units until the end of the battle.",
+   "ru": "Детачмент Vow-sworn Crusaders может выбрать один из трёх обетов в начале первого боевого раунда. Он действует на дружественные юниты ADEPTUS ASTARTES до конца битвы."
+  },
+  "character": {
+   "term": "CHARACTER",
+   "en": "A model/unit keyword, usually a leader or hero. A CHARACTER can often join a Bodyguard unit as a Leader, and when attacks are allocated each CHARACTER model forms its own group.",
+   "ru": "Ключевое слово модели или юнита — обычно лидер или герой. CHARACTER часто может присоединиться к юниту-телохранителю как лидер, а при распределении атак каждая модель CHARACTER образует отдельную группу."
+  },
+  "charge": {
+   "term": "Charge",
+   "en": "An attempt in the Charge phase to move a unit into Engagement Range of one or more enemy units.",
+   "ru": "Попытка в фазе нападения переместить юнит в радиус связывания одного или нескольких вражеских юнитов."
+  },
+  "charge-move": {
+   "term": "Charge Move",
+   "en": "Move up to the charge roll. Each model must end closer to a charge target, within 1\" of a target if possible, and engaged with a target if possible. The unit must end engaged with every charge target and no other enemy. Its models then have Fights First until the end of the turn (11.04).",
+   "ru": "Переместите юнит на расстояние до результата броска на чардж. Каждая модель должна закончить ближе к цели чарджа, в пределах 1\" от цели, если возможно, и связанной боем с целью, если возможно. Юнит должен закончить в бою со всеми целями чарджа и без других врагов. Его модели получают Fights First до конца хода (11.04)."
+  },
+  "charge-roll": {
+   "term": "Charge Roll",
+   "en": "2D6 rolled to determine how far a charging unit can move.",
+   "ru": "2D6, бросаемые, чтобы определить, как далеко может переместиться нападающий юнит."
+  },
+  "charge-target": {
+   "term": "Charge Target",
+   "en": "An enemy unit selected before making the charge move, after the charge roll. It must be within 12\" of the charging unit and within its maximum charge distance (11.04).",
+   "ru": "Вражеский юнит, выбранный после броска на чардж, перед самим манёвром. Он должен находиться в пределах 12\" от атакующего юнита и в пределах максимальной дистанции его чарджа (11.04)."
+  },
+  "close-quarters": {
+   "term": "Close-quarters Shooting",
+   "en": "Shooting by an engaged unit that did not advance this turn and has a [CLOSE-QUARTERS] weapon or is a MONSTER/VEHICLE unit. The weapon and model determine which targets it can attack (10.06).",
+   "ru": "Стрельба связанного боем юнита, который не совершал рывок в этот ход и имеет оружие [CLOSE-QUARTERS] либо является юнитом MONSTER/VEHICLE. Доступные цели зависят от модели и оружия (10.06)."
+  },
+  "codex": {
+   "term": "Codex",
+   "en": "A faction’s book of background, datasheets and rules for its models and playstyles.",
+   "ru": "Книга фракции с предысторией, таблицами данных и правилами её моделей и стилей игры."
+  },
+  "coherency": {
+   "term": "Unit Coherency",
+   "en": "A unit with multiple models must form a single connected group. Every model must be within 2\" horizontally and 5\" vertically of at least one other model in its unit, and within 9\" horizontally and 5\" vertically of every other model in its unit (03.03).",
+   "ru": "Юнит из нескольких моделей должен образовывать одну связную группу. Каждая модель должна находиться в пределах 2\" по горизонтали и 5\" по вертикали хотя бы от одной другой модели своего юнита и в пределах 9\" по горизонтали и 5\" по вертикали от каждой другой модели этого юнита (03.03)."
+  },
+  "combat-disembark": {
+   "term": "Combat Disembark",
+   "en": "Use this mode if the unit did not embark this phase, its TRANSPORT is on the battlefield and did not advance or fall back this phase, and neither Rapid nor Tactical Disembark applies. Make one hazard roll per passenger model and set the unit up wholly within 6\". It may engage enemies engaged with its transport. It becomes battle-shocked and cannot declare a charge this turn (18.04).",
+   "ru": "Этот режим применяют, если юнит не погружался в эту фазу, его TRANSPORT на поле боя не совершал рывок или отступление в эту фазу и другие режимы высадки неприменимы. Сделайте бросок на опасность за каждую модель пассажиров и выставьте юнит полностью в пределах 6\". Он может вступить в бой с врагами, связанными боем с транспортом. Юнит получает боевой шок и в этот ход не может объявлять чардж (18.04)."
+  },
+  "command-points": {
+   "term": "Command Points",
+   "en": "A resource (CP) spent to use Stratagems. Players usually gain 1 CP each Command phase.",
+   "ru": "Ресурс (командные очки, CP), тратящийся на стратагемы. Обычно игроки получают 1 CP каждую командную фазу."
+  },
+  "consolidation": {
+   "term": "Consolidate",
+   "en": "A move of up to 3\" a unit that was eligible to fight makes in the Consolidate step; moved models must end closer to the nearest enemy unit (engaged if possible) or to a nearby objective.",
+   "ru": "Консолидация — манёвр до 3\", который юнит, имевший право сражаться, совершает на шаге консолидации; перемещаемые модели должны закончить ближе к ближайшему вражескому юниту (в связывании боем, если возможно) или к близкой цели."
+  },
+  "consolidation-mode": {
+   "term": "Consolidation Mode",
+   "en": "The mode chosen before a Consolidation move; it sets which enemies or objective markers the unit must move toward.",
+   "ru": "Режим, выбираемый перед манёвром консолидации; определяет, к каким врагам или маркерам цели должен двигаться юнит."
+  },
+  "controlling-player": {
+   "term": "Controlling Player",
+   "en": "The player who controls a given model or unit — the one whose army it belongs to.",
+   "ru": "Игрок, который контролирует данную модель или юнит — тот, в чьей армии он находится."
+  },
+  "controlling-unit": {
+   "term": "Controlling Unit",
+   "en": "If a player controls an objective, each of their units within range that contains a model with OC 1 or more is controlling it (14.02).",
+   "ru": "Если игрок контролирует цель, каждый его юнит в пределах дальности цели, содержащий хотя бы одну модель с OC 1 или больше, контролирует эту цель (14.02)."
+  },
+  "core-abilities": {
+   "term": "Core Abilities",
+   "en": "Named abilities (e.g. Leader, Scouts, Fights First) listed on a unit’s datasheet, defined in Section 24 of the core rules.",
+   "ru": "Именованные способности (напр. Leader, Scouts, Fights First), указанные в листе данных юнита и определённые в разделе 24 основных правил."
+  },
+  "core-stratagems": {
+   "term": "Core Stratagems",
+   "en": "The set of stratagems available to every player regardless of army; codexes and other publications may add more.",
+   "ru": "Набор стратагем, доступный каждому игроку независимо от армии; кодексы и другие издания могут добавлять свои."
+  },
+  "critical-hit": {
+   "term": "Critical Hit",
+   "en": "Normally an unmodified hit roll of 6 scores a critical hit. Special rules can change this. In snap shooting a 6 hits but is not a critical hit (15.09).",
+   "ru": "Обычно немодифицированный бросок на попадание с результатом 6 даёт критическое попадание. Специальные правила могут это изменить. При стрельбе навскидку 6 даёт обычное попадание (15.09)."
+  },
+  "critical-wound": {
+   "term": "Critical Wound",
+   "en": "An unmodified wound roll of 6 normally scores a critical wound. An [ANTI] weapon can also score critical wounds on its stated roll against a target with the specified keyword. Critical wounds trigger abilities such as [DEVASTATING WOUNDS] (24.03).",
+   "ru": "Немодифицированный бросок на ранение с результатом 6 обычно даёт критическое ранение. Оружие с [ANTI] также наносит критические ранения на указанный результат против целей с соответствующим ключевым словом. Критические ранения активируют способности вроде [DEVASTATING WOUNDS] (24.03)."
+  },
+  "csm-dark-pact": {
+   "term": "Dark Pact",
+   "en": "Heretic Astartes: each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. It first takes a Leadership test — if that is failed, it suffers D3 mortal wounds — then its weapons gain [LETHAL HITS] or [SUSTAINED HITS 1], your choice, until the end of the phase.",
+   "ru": "Heretic Astartes: каждый раз, когда юнит с этой способностью выбран для стрельбы или боя, он может заключить Dark Pact. Сначала он проходит проверку лидерства — при провале получает D3 смертельных ран, — затем его оружие получает [LETHAL HITS] или [SUSTAINED HITS 1], на ваш выбор, до конца фазы."
+  },
+  "damage-roll": {
+   "term": "Damage (D)",
+   "en": "The amount of damage an unsaved wound inflicts, from the weapon’s Damage (D) characteristic.",
+   "ru": "Величина урона от неспасённого ранения, определяемая характеристикой урона (D) оружия."
+  },
+  "damaged": {
+   "term": "Damaged",
+   "en": "A unit ability, Damaged X: while a model’s remaining wounds are X or fewer, it is Damaged and subtracts 1 from its hit rolls.",
+   "ru": "Способность юнита, Damaged X: пока оставшиеся раны модели равны X или меньше, она повреждена и вычитает 1 из своих бросков на попадание."
+  },
+  "datasheet": {
+   "term": "Datasheet",
+   "en": "The rules card for a unit: its characteristics, wargear, abilities and keywords. Different units can share the same datasheet.",
+   "ru": "Карточка правил юнита: его характеристики, снаряжение, способности и ключевые слова. Разные юниты могут использовать один и тот же лист данных."
+  },
+  "declare-battle-formations": {
+   "term": "Declare Battle Formations",
+   "en": "A pre-battle step where players declare relevant battle formations, including units that start the battle embarked in a Transport.",
+   "ru": "Шаг перед битвой, на котором игроки объявляют соответствующие боевые построения, включая юниты, начинающие битву внутри транспорта."
+  },
+  "declare-charge": {
+   "term": "Declare a Charge",
+   "en": "Select an eligible friendly unit that has not declared a charge this phase. Roll 2D6, then choose whether to attempt the move. Select charge targets before moving (11.04).",
+   "ru": "Выберите подходящий дружественный юнит, который ещё не объявлял чардж в эту фазу. Бросьте 2D6, затем решите, совершать ли манёвр. Цели чарджа выбираются перед перемещением (11.04)."
+  },
+  "declared-charge": {
+   "term": "Declared a Charge",
+   "en": "A unit has declared a charge if it was selected to charge in the current phase.",
+   "ru": "Юнит объявил нападение, если был выбран для отыгрыша нападения в текущей фазе."
+  },
+  "defender": {
+   "term": "Defender",
+   "en": "One of the two battle roles: the Defender deploys their units first, and the layout labels the Defender’s battlefield edge.",
+   "ru": "Одна из двух боевых ролей: Защищающийся развёртывает свои юниты первым, и расстановка обозначает его край поля боя."
+  },
+  "dense-terrain": {
+   "term": "Dense Terrain",
+   "en": "A terrain area containing a dense terrain feature is obscuring. Two models cannot see each other if every line of sight between them crosses one or more obscuring terrain areas that neither model is within (13.10).",
+   "ru": "Участок с плотным элементом ландшафта считается загораживающим. Две модели не видят друг друга, если каждая линия обзора между ними проходит через один или несколько загораживающих участков, в которых нет ни одной из этих моделей (13.10)."
+  },
+  "deployment-zone": {
+   "term": "Deployment Zone",
+   "en": "The area of the battlefield in which a player sets up their army before the battle begins.",
+   "ru": "Область поля боя, в которой игрок размещает свою армию до начала битвы."
+  },
+  "desperate-escape": {
+   "term": "Desperate Escape",
+   "en": "Before a fall-back move in Desperate Escape mode, make one hazard roll per model. If a stratagem or ability instructs the unit to make a Desperate Escape test, it must use that mode and also make a battle-shock roll (09.07.01).",
+   "ru": "Перед отступлением в режиме отчаянного бегства сделайте по одному броску на опасность за каждую модель. Если стратагема или способность прямо требует проверки отчаянного бегства, юнит обязан использовать этот режим и также пройти проверку боевого шока (09.07.01)."
+  },
+  "destroyed": {
+   "term": "Destroyed",
+   "en": "A model is destroyed when its wounds are reduced to 0; it is removed from play.",
+   "ru": "Модель уничтожена, когда её раны снижаются до 0; она убирается из игры."
+  },
+  "detachment-rule": {
+   "term": "Detachment Rule",
+   "en": "A special rule your army gains from a Detachment you selected for it.",
+   "ru": "Особое правило, которое ваша армия получает от выбранного для неё детачмента."
+  },
+  "detachments": {
+   "term": "Detachment",
+   "en": "The set of rules, Enhancements and Stratagems chosen for your army from its Faction.",
+   "ru": "Набор правил, усилений и стратагем, выбранный для вашей армии на этапе создания ростера."
+  },
+  "detection-range": {
+   "term": "Detection Range",
+   "en": "A Hidden model can only be seen by enemy models within its detection range. Unless stated otherwise it is 15\" (and drops by 3\" while the model has gone to ground).",
+   "ru": "Скрытая модель видима только вражеским моделям в пределах её радиуса обнаружения. Если не указано иное, он равен 15\" (и уменьшается на 3\", пока модель залегла)."
+  },
+  "dice": {
+   "term": "Dice",
+   "en": "Six-sided dice (D6) used for the rolls, tests and random values throughout the rules.",
+   "ru": "Шестигранные кубики (D6), используемые для бросков, проверок и случайных значений в правилах."
+  },
+  "disembark": {
+   "term": "Disembark",
+   "en": "An embarked unit can disembark in its Movement phase if it did not embark this phase and its TRANSPORT on the battlefield did not advance or fall back this phase. Set up wholly within 3\" for Rapid or Tactical Disembark, or 6\" for Combat Disembark. Only Combat Disembark allows engagement with enemies engaged with that transport (18.04).",
+   "ru": "Пассажиры могут высадиться в свою фазу движения, если не погружались в эту фазу, а их TRANSPORT на поле боя в эту фазу не совершал рывок или отступление. При стремительной или тактической высадке выставьте их полностью в пределах 3\", при боевой — 6\". Только при боевой высадке разрешено вступить в бой с врагами, уже связанными боем с этим транспортом (18.04)."
+  },
+  "disembark-mode": {
+   "term": "Disembark Mode",
+   "en": "The mode chosen before a Disembark move; it sets the set-up distance and the restrictions that follow disembarking.",
+   "ru": "Режим, выбираемый перед манёвром высадки; определяет дистанцию выставления и ограничения после высадки."
+  },
+  "duplicated": {
+   "term": "Duplicated",
+   "en": "Multiple instances of the same core or weapon ability do not stack, even if their numbers or keywords differ. The controlling player chooses which applies. For a weapon ability, choose in the Select Weapons step. Scouts has an additional restriction when the distances differ (24.02).",
+   "ru": "Несколько экземпляров одной базовой способности или способности оружия не суммируются, даже если числа или ключевые слова различаются. Контролирующий игрок выбирает действующий экземпляр. Для способности оружия выбор делают на шаге выбора оружия. У Scouts есть дополнительное ограничение, если дистанции различаются (24.02)."
+  },
+  "during-deployment": {
+   "term": "During Deployment",
+   "en": "While setting up your army before the battle begins — the deployment step, where units are placed in your deployment zone.",
+   "ru": "Во время расстановки армии перед началом битвы — шаг развёртывания, когда юниты размещаются в вашей зоне развёртывания."
+  },
+  "eligible-to-act": {
+   "term": "Eligible to Start an Action",
+   "en": "A unit can start an Action only if it is eligible — e.g. not battle-shocked and, usually, not within Engagement Range.",
+   "ru": "Юнит может начать действие, только если он подходит — например, не подвержен боевому шоку и, как правило, не в радиусе связывания."
+  },
+  "eligible-to-charge": {
+   "term": "Eligible to Declare a Charge",
+   "en": "Normally the unit must be on the battlefield, unengaged and within 12\" of an enemy, and must not have advanced or fallen back this turn (11.02).",
+   "ru": "Обычно юнит должен находиться на поле боя вне ближнего боя, в пределах 12\" от врага. В этот ход он не должен был совершать рывок или отступать (11.02)."
+  },
+  "eligible-to-consolidate": {
+   "term": "Eligible to Consolidate",
+   "en": "A unit can consolidate in the Fight phase if it was eligible to fight this phase, even if it made no attacks (12.08).",
+   "ru": "Юнит может совершить консолидацию в фазу боя, если имел право сражаться в эту фазу, даже если он не совершал атак (12.08)."
+  },
+  "eligible-to-embark": {
+   "term": "Eligible to Embark",
+   "en": "After a normal, advance or fall-back move, every model must be within 3\" of an eligible friendly TRANSPORT with enough capacity. The unit must not have been set up this turn unless a rule explicitly allows it to embark (18.02).",
+   "ru": "После обычного манёвра, рывка или отступления каждая модель должна быть в пределах 3\" от подходящего дружественного TRANSPORT, в котором хватает мест. Юнит, выставленный в этот ход, может погрузиться только с прямого разрешения правила (18.02)."
+  },
+  "eligible-to-fight": {
+   "term": "Eligible to Fight",
+   "en": "A unit that has not been selected to fight this phase is eligible if it is engaged now, was engaged at the start of the Fight step, or made a charge move this turn (12.04).",
+   "ru": "Юнит, который ещё не выбирали для боя в эту фазу, может сражаться, если он связан боем сейчас, был связан боем в начале шага боя или совершил манёвр чарджа в этот ход (12.04)."
+  },
+  "eligible-to-move": {
+   "term": "Eligible to Move",
+   "en": "A unit can make a move if it is in a suitable state and no rule forbids the chosen move type.",
+   "ru": "Юнит может совершить манёвр, если он в подходящем состоянии и правила не запрещают выбранный тип манёвра."
+  },
+  "eligible-to-pile-in": {
+   "term": "Eligible to Pile In",
+   "en": "A unit can make a pile-in move in the Fight phase if it is in engagement range, charged this turn, or was selected for an overrun fight.",
+   "ru": "Юнит может совершить манёвр сближения в фазу боя, если он в радиусе связывания, совершил нападение в этот ход или выбран для рукопашной с прорывом."
+  },
+  "eligible-to-shoot": {
+   "term": "Eligible to Shoot",
+   "en": "A unit is eligible to shoot if it is on the battlefield and has not already been selected to shoot this phase.",
+   "ru": "Юнит может стрелять, если он находится на поле боя и ещё не был выбран для стрельбы в этой фазе."
+  },
+  "embark": {
+   "term": "Embark",
+   "en": "After a normal, advance or fall-back move, a unit can embark if every model is within 3\" of an eligible friendly TRANSPORT with enough capacity. The unit must not have been set up this turn (18.02).",
+   "ru": "После обычного манёвра, рывка или отступления юнит может погрузиться, если каждая его модель находится в пределах 3\" от подходящего дружественного TRANSPORT и внутри хватает мест. Юнит не должен был выставляться на поле в этот ход (18.02)."
+  },
+  "embarked": {
+   "term": "Embarked",
+   "en": "The state of a unit inside a Transport and not on the battlefield.",
+   "ru": "Состояние юнита, находящегося внутри транспорта и не на поле боя."
+  },
+  "emergency-disembark-move": {
+   "term": "Emergency Disembark Move",
+   "en": "The mandatory disembark of passengers before a destroyed Transport is removed from the battlefield.",
+   "ru": "Обязательный манёвр высадки пассажиров перед удалением уничтоженного транспорта с поля боя."
+  },
+  "end-of-turn-step": {
+   "term": "End of Turn Step",
+   "en": "The final step of a player’s turn, where ‘end of turn’ effects are resolved and rules that end at that moment are checked.",
+   "ru": "Финальный шаг хода игрока, где отыгрываются эффекты «в конце хода» и проверяются правила, завершающиеся в этот момент."
+  },
+  "enemy": {
+   "term": "Enemy",
+   "en": "A unit or model belonging to an opposing army.",
+   "ru": "Юнит или модель, принадлежащие армии противника."
+  },
+  "engaged": {
+   "term": "Engaged",
+   "en": "A unit with a model within Engagement Range (2\" horizontally and 5\" vertically) of an enemy model; the two units are then engaged with each other. Engaged units can fight but generally can’t shoot or make a Normal move, and must Fall Back to leave.",
+   "ru": "Юнит, у которого модель находится в радиусе связывания (2\" по горизонтали и 5\" по вертикали) от вражеской модели; тогда оба юнита связаны боем друг с другом. Связанные боем юниты могут сражаться, но обычно не могут стрелять или совершать обычный манёвр, а чтобы выйти — должны отойти."
+  },
+  "engagement-range": {
+   "term": "Engagement Range",
+   "en": "The zone within 2\" horizontally and 5\" vertically of a model, used for combat and movement restrictions.",
+   "ru": "Зона в пределах 2\" по горизонтали и 5\" по вертикали от модели, определяющая ограничения боя и движения."
+  },
+  "engaging-consolidation": {
+   "term": "Engaging Consolidation",
+   "en": "A Consolidation mode for a unit not in engagement range with enemies nearby, letting it move into engagement range.",
+   "ru": "Режим консолидации для юнита вне радиуса связывания при наличии рядом врагов; позволяет войти с ними в радиус связывания."
+  },
+  "enhancement": {
+   "term": "Enhancement",
+   "en": "An Enhancement normally goes to one CHARACTER model in a unit. Each recipient unit must be different, and EPIC HERO models cannot receive one. An Upgrade can also go to a non-CHARACTER unit and can be taken up to three times (25.04).",
+   "ru": "Обычно улучшение получает одна модель CHARACTER в юните. Каждое улучшение получает отдельный юнит, а модели EPIC HERO получать их не могут. Улучшение с пометкой Upgrade можно также дать юниту без CHARACTER и взять до трёх раз (25.04)."
+  },
+  "exposed-terrain": {
+   "term": "Exposed Terrain",
+   "en": "A terrain category that gives little protection and can be crossed without hindrance.",
+   "ru": "Категория террейна, дающая слабую защиту и преодолеваемая без помех."
+  },
+  "faction-abilities": {
+   "term": "Faction Abilities",
+   "en": "Rules shared by every unit of a given Faction.",
+   "ru": "Правила, общие для всех юнитов данной фракции."
+  },
+  "faction-ability": {
+   "term": "Faction Ability",
+   "en": "An ability shared by units of a given faction, listed in the Faction Abilities section of the datasheet.",
+   "ru": "Способность, общая для юнитов определённой фракции, указанная в разделе способностей фракции таблицы данных."
+  },
+  "faction-keyword": {
+   "term": "Faction Keyword",
+   "en": "The keyword linking a unit to its faction; you note one on your army roster as your army faction when mustering.",
+   "ru": "Ключевое слово, связывающее юнит с его фракцией; при сборе армии одно из них записывается в список армии как фракция армии."
+  },
+  "failed-charge": {
+   "term": "Failed Charge",
+   "en": "After declaring a charge and rolling 2D6, the unit stays where it is if it cannot make a legal charge move or if its player chooses not to move. A target must be within the maximum charge distance even if a model could reach its engagement range from farther away (11.02).",
+   "ru": "После объявления чарджа и броска 2D6 юнит остаётся на месте, если допустимый манёвр невозможен или игрок решил его не совершать. Сама цель должна быть в пределах максимальной дистанции чарджа, даже если модель могла бы вступить с ней в бой с большего расстояния (11.02)."
+  },
+  "fall-back-mode": {
+   "term": "Fall-back Mode",
+   "en": "The mode chosen before a Fall-back move; options include Ordered Retreat and Desperate Escape.",
+   "ru": "Режим, выбираемый перед манёвром отступления; возможные режимы — упорядоченное отступление и отчаянный побег."
+  },
+  "fall-back-move": {
+   "term": "Fall Back",
+   "en": "A move an engaged unit makes to leave Engagement Range, up to its Move (M). It must end unengaged and can’t shoot, declare a charge or start an action that turn; a battle-shocked unit must use Desperate Escape, risking losses.",
+   "ru": "Манёвр, которым связанный боем юнит выходит из радиуса связывания, на величину до своей характеристики движения (M). Он должен закончить не связанным боем и не может в этот ход стрелять, объявлять нападение или начинать действие; юнит под боевым шоком вынужден идти «отчаянным побегом», рискуя потерями."
+  },
+  "fight-type": {
+   "term": "Fight Type",
+   "en": "After selecting a unit to fight, choose one fight type it can use, such as a normal fight or an overrun fight (12.04).",
+   "ru": "Выбрав юнит для боя, выберите один доступный ему вид боя, например обычный бой или оверран (12.04)."
+  },
+  "fights-first": {
+   "term": "Fights First",
+   "en": "An ability (24.13): units that have it are selected to fight in the Fight phase’s first step (Resolve Fights First Combats), before units without it fight in the Resolve Remaining Combats step.",
+   "ru": "Способность (24.13): юниты с ней выбираются для боя на первом шаге фазы боя (отыгрыш схваток с «Первым ударом»), раньше, чем юниты без неё сражаются на шаге отыгрыша оставшихся схваток."
+  },
+  "fly": {
+   "term": "FLY",
+   "en": "A model keyword; models with FLY, and the units they are part of, are treated as able to fly.",
+   "ru": "Ключевое слово модели; модели с FLY и юниты, частью которых они являются, считаются способными летать."
+  },
+  "flying-unit": {
+   "term": "Flying Unit",
+   "en": "A model with the FLY keyword, or a unit that contains such a model.",
+   "ru": "Модель с ключевым словом FLY или юнит, содержащий такую модель."
+  },
+  "footprint": {
+   "term": "Footprint",
+   "en": "The area a terrain area takes up on the battlefield — the ground inside the boundary (such as the mat) it’s placed on, seen from directly above.",
+   "ru": "Площадь, которую участок укрытия занимает на поле боя — земля в пределах его границы (например, мата), если смотреть строго сверху."
+  },
+  "force-disposition": {
+   "term": "Force Disposition",
+   "en": "A battle-plan affiliation granted by your detachments; the two players’ Force Dispositions together determine the Primary Mission.",
+   "ru": "Тип боевого расписания, который дают ваши детачменты; сочетание диспозиций сил обоих игроков определяет основную миссию."
+  },
+  "forming-attached-units": {
+   "term": "Forming Attached Units",
+   "en": "The rules for attaching Leader and Support units to a Bodyguard unit they can join, forming a single Attached unit.",
+   "ru": "Правила присоединения отрядов лидера и поддержки к юниту-телохранителю, к которому они могут присоединиться, образуя один составной юнит."
+  },
+  "fortification": {
+   "term": "Fortification",
+   "en": "A keyword for static, defensive pieces that usually have their own restrictions on actions and movement.",
+   "ru": "Ключевое слово неподвижных оборонительных объектов, обычно имеющих отдельные ограничения на действия и перемещение."
+  },
+  "frame": {
+   "term": "FRAME",
+   "en": "A keyword for large models for which distances are measured to and from the nearest point of the model itself, not necessarily its base.",
+   "ru": "Ключевое слово крупных моделей, для которых расстояния измеряются до ближайшей точки самой модели и от неё, а не обязательно от базы."
+  },
+  "friendly": {
+   "term": "Friendly",
+   "en": "A unit or model from your own army; models in the same army are friendly to each other.",
+   "ru": "Юнит или модель из вашей собственной армии; модели одной армии союзны друг другу."
+  },
+  "fully-visible": {
+   "term": "Fully Visible",
+   "en": "Every part of the model facing the observer must be visible. For a unit, every model must be fully visible. Ignore other models in the observing and observed units when tracing line of sight (06.01).",
+   "ru": "Должны быть видны все части модели, обращённые к наблюдателю. Юнит полностью виден, если полностью видна каждая его модель. При проверке линии обзора игнорируйте другие модели наблюдающего и наблюдаемого юнитов (06.01)."
+  },
+  "go-to-ground": {
+   "term": "Go to Ground",
+   "en": "A state, not an Action: a Hidden model concealed by Dense terrain that made no ranged attacks this or the previous turn has gone to ground; while it has, subtract 3\" from that model’s detection range, making it harder to spot.",
+   "ru": "Состояние, а не действие: скрытая модель, укрытая плотным укрытием, не стрелявшая в этот и прошлый ход, считается залёгшей; пока она залегла, из её радиуса обнаружения вычитается 3\", и её труднее обнаружить."
+  },
+  "ground-level": {
+   "term": "Ground Level",
+   "en": "The lowest level of the battlefield or a terrain feature, used to check whether a model is on the ground.",
+   "ru": "Нижний уровень поля боя или элемента террейна, относительно которого проверяется, находится ли модель на земле."
+  },
+  "half-strength": {
+   "term": "Half-strength",
+   "en": "For a unit that started with one model, compare its remaining wounds with half its W characteristic. Otherwise compare its remaining models with half its starting strength. Exactly half is **at half-strength**. Fewer is **below half-strength**. For 5 starting models, 3 is above half and 2 is below (01.02.01).",
+   "ru": "Если начальная численность юнита равна 1, сравните оставшиеся раны с половиной W. В остальных случаях сравните число оставшихся моделей с половиной начальной численности. **Ровно половина** и **меньше половины** — разные условия. Из 5 моделей 3 — ещё больше половины, 2 — уже меньше (01.02.01)."
+  },
+  "hazard-roll": {
+   "term": "Hazardous Test",
+   "en": "Roll one D6 for each required hazard roll. On a 1–2 the unit suffers 1 mortal wound, or 3 if every model in it is a MONSTER or VEHICLE (06.03).",
+   "ru": "За каждый требуемый бросок на опасность бросьте один D6. На 1–2 юнит получает 1 смертельную рану или 3, если каждая его модель — MONSTER или VEHICLE (06.03)."
+  },
+  "heal": {
+   "term": "Heal",
+   "en": "When a unit heals, restore one wound at a time to a wounded model. If all surviving models are at full wounds, revive a destroyed non-CHARACTER model with one wound. When a rule heals a particular model, excess healing is lost (02.02.04).",
+   "ru": "Когда юнит восстанавливает раны, возвращайте по одной ране раненой модели. Если у всех выживших моделей полные раны, верните уничтоженную модель без ключевого слова CHARACTER с одной раной. Если правило лечит конкретную модель, лишнее лечение пропадает (02.02.04)."
+  },
+  "heroic-intervention": {
+   "term": "Heroic Intervention",
+   "en": "At the end of the opposing Charge phase, select a friendly unengaged unit within 12\" of an enemy. A VEHICLE must also be a CHARACTER or WALKER. Before rolling the charge, choose Leap to Defend (1 CP) against a unit that charged this phase, or Into the Fray (2 CP) against enemies within 6\". Into the Fray caps the modified roll at 6. Targets must be within the charge distance (15.11).",
+   "ru": "В конце фазы чарджа противника выберите дружественный юнит вне ближнего боя в пределах 12\" от врага. Для VEHICLE также требуется CHARACTER или WALKER. До броска на чардж выберите Leap to Defend (1 CP) против юнитов, совершивших манёвр чарджа в эту фазу, или Into the Fray (2 CP) против врагов в пределах 6\". При Into the Fray результат после модификаторов не может превышать 6. Цели должны быть в пределах дистанции чарджа (15.11)."
+  },
+  "hidden": {
+   "term": "Hidden",
+   "en": "A terrain rule (13.09): an INFANTRY/BEASTS/SWARM model within a terrain area with light/dense terrain features whose unit made no ranged attacks this or the previous turn is Hidden — visible only to enemy models within its detection range (15\" unless stated otherwise).",
+   "ru": "Правило укрытий (13.09): модель с ключевым словом INFANTRY/BEASTS/SWARM в области укрытия с лёгкими/плотными элементами, чей юнит не совершал дальних атак в этом и прошлом ходу, находится в скрытности — видима только вражеским моделям в пределах её радиуса обнаружения (15\", если не указано иное)."
+  },
+  "hit-roll": {
+   "term": "Hit Roll",
+   "en": "A D6 roll to see if an attack hits, compared to the weapon’s Ballistic Skill or Weapon Skill.",
+   "ru": "Бросок D6, определяющий, попала ли атака: сверяется с навыком стрельбы или ближнего боя оружия."
+  },
+  "ik-bondsman": {
+   "term": "Bondsman",
+   "en": "Imperial Knights: some models have a Bondsman ability. In your Command phase each of them can use it on one friendly ARMIGER model within 12\" that no Bondsman ability already affects; that model is affected until the start of your next Command phase.",
+   "ru": "Imperial Knights: у некоторых моделей есть способность Bondsman. В вашей фазе командования каждая из них может применить её к одной дружественной модели ARMIGER в пределах 12\", которую ещё не затрагивает способность Bondsman; эффект длится до начала вашей следующей фазы командования."
+  },
+  "inch": {
+   "term": "Inch (\")",
+   "en": "The unit of distance in Warhammer 40,000; one inch is 2.54 cm.",
+   "ru": "Единица измерения дистанций в Warhammer 40,000; один дюйм равен 2,54 см."
+  },
+  "indirect-shooting": {
+   "term": "Indirect Shooting",
+   "en": "An unengaged unit with an [INDIRECT FIRE] weapon that did not advance this turn can use indirect shooting. Its [INDIRECT FIRE] weapons can target units the attacking model cannot see (10.07).",
+   "ru": "Юнит вне ближнего боя с оружием [INDIRECT FIRE] может вести непрямую стрельбу, если он не совершал рывок в этот ход. Его оружие [INDIRECT FIRE] может атаковать цели, которых атакующая модель не видит (10.07)."
+  },
+  "infantry": {
+   "term": "INFANTRY",
+   "en": "A model/unit keyword for foot soldiers — the most common troop type.",
+   "ru": "Ключевое слово модели или юнита для пеших солдат — самого распространённого типа войск."
+  },
+  "infiltrators": {
+   "term": "Infiltrators",
+   "en": "A unit ability (24.20): during deployment, if every model in the unit has it, the unit can be set up anywhere on the battlefield more than 8\" horizontally from the enemy deployment zone and all enemy units.",
+   "ru": "Способность юнита (24.20): при развёртывании, если ею обладает каждая модель юнита, юнит можно выставить где угодно на поле боя дальше 8\" по горизонтали от зоны развёртывания противника и всех вражеских юнитов."
+  },
+  "inflict-damage": {
+   "term": "Inflict Damage",
+   "en": "The attack step where unsaved wounds reduce the target’s Wounds characteristic; a model is destroyed when reduced to 0.",
+   "ru": "Шаг атаки, на котором неспасённые ранения уменьшают характеристику ран цели; модель уничтожается при снижении до 0."
+  },
+  "ingress-move": {
+   "term": "Ingress Move",
+   "en": "The move a Strategic Reserves unit makes to arrive on the battlefield: it is set up wholly within 6\" of a battlefield edge and more than 8\" horizontally from all enemy units (and not in the enemy deployment zone before the third battle round).",
+   "ru": "Манёвр, которым юнит из стратегических резервов прибывает на поле боя: он выставляется полностью в пределах 6\" от края поля боя и дальше 8\" по горизонтали от всех вражеских юнитов (а до третьего раунда боя — не в зоне развёртывания противника)."
+  },
+  "invulnerable-save": {
+   "term": "Invulnerable Save (InSv)",
+   "en": "A saving throw that can be used against any attack, ignoring the attack’s Armour Penetration.",
+   "ru": "Спас-бросок, который можно использовать против любой атаки, игнорируя её бронепробитие."
+  },
+  "keywords": {
+   "term": "Keywords",
+   "en": "The words listed in a unit’s Keywords section (and its datasheet name) that rules, abilities and restrictions interact with — e.g. INFANTRY, VEHICLE, a faction keyword.",
+   "ru": "Слова, перечисленные в разделе «Ключевые слова» юнита (и название его листа данных), с которыми взаимодействуют правила, способности и ограничения — например INFANTRY, VEHICLE."
+  },
+  "lead": {
+   "term": "Lead",
+   "en": "To attach a Leader or Support unit to a Bodyguard unit it is allowed to join, so the two form a single Attached unit for the battle.",
+   "ru": "Присоединить отряд-лидер или отряд поддержки к разрешённому ему отряду-телохранителю, чтобы они образовали на всю битву единый объединённый отряд."
+  },
+  "leader": {
+   "term": "Leader",
+   "en": "A CHARACTER unit that can be attached to a Bodyguard unit to lead it.",
+   "ru": "Юнит-CHARACTER, который может присоединиться к юниту-телохранителю (Bodyguard), возглавив его."
+  },
+  "leadership": {
+   "term": "Leadership (Ld)",
+   "en": "A model characteristic used for Leadership tests, such as Battle-shock tests.",
+   "ru": "Характеристика модели, используемая для тестов на лидерство, например проверок на боевой шок."
+  },
+  "leadership-roll": {
+   "term": "Leadership Roll",
+   "en": "The controlling player rolls 2D6; the roll succeeds if the result equals or beats one or more of the unit’s Leadership (Ld) characteristics, otherwise it fails, and the rule that called for it says what success or failure does. Battle-shock tests are Leadership rolls.",
+   "ru": "Контролирующий игрок бросает 2D6; проверка успешна, если результат равен одной или нескольким характеристикам лидерства (Ld) юнита или превышает их, иначе — провалена, а вызвавшее её правило описывает последствия успеха или провала. Проверки боевого шока — это проверки лидерства."
+  },
+  "leadership-test": {
+   "term": "Leadership Test",
+   "en": "Roll 2D6 for the unit. The test succeeds if the result equals or exceeds at least one Ld characteristic in the unit (01.06).",
+   "ru": "Бросьте 2D6 за юнит. Проверка успешна, если результат равен хотя бы одной характеристике Ld в юните или превышает её (01.06)."
+  },
+  "level-of-control": {
+   "term": "Level of Control",
+   "en": "A player’s total control over an objective at the end of a phase or turn — the sum of the Objective Control characteristics of all their models within range of it. The player with the higher level of control controls the objective.",
+   "ru": "Суммарный контроль игрока над целью в конце фазы или хода — сумма характеристик Контроля цели всех его моделей в пределах дальности этой цели. Цель контролирует тот игрок, у кого уровень контроля выше."
+  },
+  "light-terrain": {
+   "term": "Light Terrain",
+   "en": "A terrain category: light terrain can provide cover from incoming attacks, but will not slow an enemy’s advance or offer lasting defence (e.g. barricades, low walls).",
+   "ru": "Категория укрытий: лёгкие укрытия могут обеспечить укрытие от направленных атак, но не замедляют продвижение врага и не дают долговременной защиты (например, баррикады, невысокие стены)."
+  },
+  "line-of-sight": {
+   "term": "Line of Sight",
+   "en": "A straight line 1 mm wide from any part of the observing model to any part of the observed model. Ignore other models in both units when tracing it (06.01).",
+   "ru": "Прямая шириной 1 мм от любой части наблюдающей модели до любой части наблюдаемой. При её проведении игнорируйте остальные модели обоих юнитов (06.01)."
+  },
+  "lone-operative": {
+   "term": "Lone Operative",
+   "en": "Unless part of an attached unit, this unit is not visible to enemy models beyond 12\" and cannot be targeted by [INDIRECT FIRE] weapons from beyond 12\". Lone Operative X\" uses X instead (24.24).",
+   "ru": "Если юнит не входит в составной юнит, вражеские модели дальше 12\" его не видят и не могут выбирать его целью оружия [INDIRECT FIRE]. Для Lone Operative X\" вместо 12\" используйте X (24.24)."
+  },
+  "maximum-distance": {
+   "term": "Maximum Distance",
+   "en": "The greatest distance a model can be moved by a given move.",
+   "ru": "Наибольшее расстояние, на которое модель может переместиться данным манёвром."
+  },
+  "melee-attacks": {
+   "term": "Melee Attacks",
+   "en": "Attacks a model makes with a melee weapon when its unit is selected to fight; targets must usually be in engagement range.",
+   "ru": "Атаки, которые модель совершает оружием ближнего боя, когда её юнит выбран для боя; цели обычно должны быть в радиусе связывания."
+  },
+  "melee-weapons": {
+   "term": "Melee Weapons",
+   "en": "Weapons used to make melee attacks; a weapon with a Range of ‘Melee’ is a melee weapon.",
+   "ru": "Оружие для атак ближнего боя; оружие с дальностью «Melee» является оружием ближнего боя."
+  },
+  "mission": {
+   "term": "Mission",
+   "en": "The scenario for a game: it sets deployment, extra rules and victory conditions.",
+   "ru": "Сценарий партии: задаёт развёртывание, дополнительные правила и условия победы."
+  },
+  "model": {
+   "term": "Model",
+   "en": "A single miniature on the battlefield — an infantry trooper, vehicle, monster or other game piece.",
+   "ru": "Одна миниатюра на поле боя: пехотинец, техника, монстр или иной игровой элемент."
+  },
+  "modifier": {
+   "term": "Modifier",
+   "en": "A rule that increases or decreases a characteristic or roll. Modifiers are applied after re-rolls.",
+   "ru": "Правило, увеличивающее или уменьшающее характеристику или бросок. Модификаторы применяются после переброски."
+  },
+  "monster-vehicle": {
+   "term": "MONSTER / VEHICLE",
+   "en": "Model keywords; if every model in a unit is a MONSTER or VEHICLE, a failed hazard roll inflicts 3 mortal wounds instead of 1.",
+   "ru": "Ключевые слова моделей; если все модели в юните — MONSTER или VEHICLE, проваленный опасный бросок наносит 3 смертельные раны вместо 1."
+  },
+  "mortal-wound": {
+   "term": "Mortal Wounds",
+   "en": "Damage inflicted directly on a unit that can’t be reduced by saving throws. They are dealt one at a time — each removes 1 wound from a model in the unit, spilling over to the next model until all are inflicted or the unit is destroyed.",
+   "ru": "Урон, наносимый напрямую юниту, который нельзя уменьшить спас-бросками. Наносятся по одной — каждая снимает 1 рану с модели юнита и переходит на следующую модель, пока все не нанесены или юнит не будет уничтожен."
+  },
+  "move-characteristic": {
+   "term": "Move (M)",
+   "en": "The maximum distance in inches this model can travel in a normal or fall-back move. For an advance move, add the advance roll to its M (09.06).",
+   "ru": "Максимальная дистанция в дюймах, на которую модель может переместиться при обычном манёвре или отступлении. При рывке прибавьте результат броска на рывок к её M (09.06)."
+  },
+  "move-type": {
+   "term": "Move Type",
+   "en": "The kind of move being made; each has its own distance and restrictions. In your Movement phase: normal, advance or fall-back move. In the Charge phase: charge move. In the Fight phase: pile-in and consolidation moves. From a transport: disembark, emergency disembark, assault disembark and shock disembark moves. From reserves: ingress move. Others: surge move and scout move. A rule can name its own move type, which it then describes.",
+   "ru": "Вид совершаемого манёвра; у каждого своя дистанция и ограничения. В вашей фазе движения: обычный манёвр, продвижение или отступление. В фазе нападения: манёвр нападения. В фазе боя: манёвр сближения и манёвр консолидации. Из транспорта: манёвр высадки, экстренный, штурмовой и ударный манёвры высадки. Из резервов: манёвр прибытия. Другие: стремительный манёвр и разведывательный манёвр. Правило может ввести свой тип манёвра и тогда само его описывает."
+  },
+  "muster-armies": {
+   "term": "Muster Armies",
+   "en": "The army-preparation step where players choose their armies and declare related army-composition decisions.",
+   "ru": "Шаг подготовки к битве, на котором игроки выбирают армии и объявляют связанные с составом армии решения."
+  },
+  "nec-resurrect": {
+   "term": "Resurrect",
+   "en": "Necrons: when a unit resurrects, its Reanimation Protocols activate, but it heals D6 wounds instead of D3. You cannot resurrect more than one unit per turn.",
+   "ru": "Necrons: когда юнит воскресает, активируются его Reanimation Protocols, но он исцеляет D6 ран вместо D3. Воскрешать можно не больше одного юнита за ход."
+  },
+  "normal-fight": {
+   "term": "Normal Fight",
+   "en": "The fight type for a unit in engagement range; it fights using the normal rules for making attacks.",
+   "ru": "Тип боя для юнита в радиусе связывания; юнит сражается по обычным правилам проведения атак."
+  },
+  "normal-move": {
+   "term": "Normal Move",
+   "en": "A unit’s basic move: each model moves up to its Move (M) characteristic and can’t end within Engagement Range of an enemy. Units usually make one in the Movement phase, but some rules let a unit make a Normal Move at other times too.",
+   "ru": "Базовый манёвр юнита: каждая модель проходит до своей характеристики движения (M) и не может закончить его в радиусе связывания врага. Обычно юнит совершает его в фазе движения, но некоторые правила позволяют совершить обычный манёвр и в другое время."
+  },
+  "normal-shooting": {
+   "term": "Normal Shooting",
+   "en": "A unit’s basic way of shooting — available when it’s not within Engagement Range and hasn’t Advanced or Fallen Back this turn. It usually happens in the Shooting phase, but some rules let a unit shoot this way at other times too.",
+   "ru": "Базовый способ стрельбы юнита — доступен, если он не в радиусе связывания и не совершал продвижение или отход в этот ход. Обычно происходит в фазе стрельбы, но некоторые правила позволяют так стрелять и в другое время."
+  },
+  "not-eligible-to-shoot": {
+   "term": "Not Eligible to Shoot",
+   "en": "A unit that is not eligible to shoot: it cannot be selected to shoot, so it makes no ranged attacks (some rules impose this for a phase or the rest of the turn).",
+   "ru": "Юнит, который не может стрелять: его нельзя выбрать для стрельбы, поэтому он не совершает дальних атак (некоторые правила накладывают это на фазу или до конца хода)."
+  },
+  "not-fully-visible": {
+   "term": "Not Fully Visible",
+   "en": "A target that is not Fully Visible to a model — at least part of it is hidden by intervening terrain features or obscuring terrain areas. This can grant the Benefit of Cover.",
+   "ru": "Цель, которая не полностью видима модели — хотя бы часть её скрыта промежуточными элементами укрытий или загораживающими областями укрытий. Это может давать преимущество от укрытия."
+  },
+  "not-visible": {
+   "term": "Not Visible",
+   "en": "A unit or model that cannot be seen at all from the observing model — no part of it can be seen. It cannot be selected or targeted by attacks or rules that require a visible target.",
+   "ru": "Юнит или модель, которую невозможно увидеть от наблюдающей модели — ни одну её часть. Её нельзя выбрать целью атак или правил, требующих видимую цель."
+  },
+  "objective": {
+   "term": "Objective",
+   "en": "A point on the battlefield the mission marks as an objective. Usually it coincides with a terrain area (13.01), which then is the objective — a terrain objective; distances are measured to and from its closest part.",
+   "ru": "Точка на поле боя, которую миссия отмечает как цель. Обычно она совпадает с областью укрытия (13.01), которая и становится этой целью — целевым объектом местности; расстояния измеряются до её ближайшей части и от неё."
+  },
+  "objective-consolidation": {
+   "term": "Objective Consolidation",
+   "en": "A Consolidation mode for a unit near an objective marker when it cannot choose Ongoing or Engaging Consolidation.",
+   "ru": "Режим консолидации для юнита рядом с маркером цели, если он не может выбрать продолжающуюся или вовлекающую консолидацию."
+  },
+  "objective-control": {
+   "term": "Objective Control (OC)",
+   "en": "A model characteristic determining how strongly it contests objective markers.",
+   "ru": "Характеристика модели, определяющая, насколько сильно она контролирует маркеры целей."
+  },
+  "objective-marker": {
+   "term": "Objective Marker",
+   "en": "A flat, circular marker 40 mm across that marks an objective not coinciding with a terrain area. Models can move through it or end a move on top of it; a model is within range while within 3\" horizontally and 5\" vertically of it.",
+   "ru": "Плоский круглый маркер диаметром 40 мм, обозначающий цель, которая не совпадает с областью укрытия. Модели могут проходить сквозь него и завершать манёвр на нём; модель в пределах досягаемости, пока находится в 3\" по горизонтали и 5\" по вертикали от него."
+  },
+  "obscuring": {
+   "term": "Obscuring",
+   "en": "A terrain rule: a terrain area containing a Light or Dense feature is an obscuring terrain area. Two models can’t see each other if every line of sight between them crosses one or more such areas that neither model is within.",
+   "ru": "Правило ландшафта: область укрытия с лёгким или плотным элементом является загораживающей. Две модели не видят друг друга, если каждая линия обзора между ними пересекает одну или несколько таких областей, внутри которых не находится ни одна из этих моделей."
+  },
+  "obscuring-terrain-area": {
+   "term": "Obscuring Terrain Area",
+   "en": "A terrain area with one or more Light or Dense terrain features; a line of sight drawn through it can leave models not visible to each other.",
+   "ru": "Область укрытия с одним или несколькими лёгкими или плотными элементами; линия обзора через неё может делать модели не видимыми друг для друга."
+  },
+  "ongoing-consolidation": {
+   "term": "Ongoing Consolidation",
+   "en": "A Consolidation mode for a unit in engagement range: it selects every enemy unit it is already engaged with.",
+   "ru": "Режим консолидации для юнита в радиусе связывания: он выбирает все вражеские юниты, с которыми уже связан."
+  },
+  "opposing-player": {
+   "term": "Opposing Player",
+   "en": "The opponent of the active player. When one player becomes active, the other becomes the opposing player.",
+   "ru": "Оппонент активного игрока. Когда один игрок становится активным, другой становится противостоящим."
+  },
+  "ordered-retreat": {
+   "term": "Ordered Retreat",
+   "en": "A fall-back mode available to a unit that is not battle-shocked. The unit moves up to M and must end unengaged (09.07).",
+   "ru": "Режим отступления для юнита, который не подвержен боевому шоку. Юнит перемещается на дистанцию до M и должен закончить манёвр вне ближнего боя (09.07)."
+  },
+  "orks-riled-up": {
+   "term": "Riled Up",
+   "en": "Orks (Waaagh!): a unit becomes riled up when a rule says so — the War Cry makes every unit with the Waaagh! ability riled up until the end of the next turn. While riled up, the unit has 5+ InSv, its ranged attacks have [ASSAULT], and advancing does not stop it declaring a charge.",
+   "ru": "Orks (Waaagh!): юнит становится riled up, когда это говорит правило, — War Cry делает riled up все юниты со способностью Waaagh! до конца следующего хода. Пока юнит riled up, он имеет 5+ InSv, его атаки дальнего боя имеют [ASSAULT], а продвижение не мешает ему объявить нападение."
+  },
+  "other": {
+   "term": "Other"
+  },
+  "overrun": {
+   "term": "Overrun",
+   "en": "When selected to fight, a unit can make an additional pile-in move and then fight if it is unengaged, or if it was unengaged at the start of the Fight step and became engaged during the Fight phase (12.06).",
+   "ru": "При выборе для боя юнит может совершить дополнительный манёвр сближения и затем сражаться, если он вне ближнего боя либо был вне ближнего боя в начале шага боя и оказался связан боем в течение фазы боя (12.06)."
+  },
+  "overrun-fight": {
+   "term": "Overrun Fight",
+   "en": "When selected to fight, a unit can make an additional pile-in move and then fight if it is unengaged, or if it was unengaged at the start of the Fight step and became engaged during the Fight phase (12.06).",
+   "ru": "При выборе для боя юнит может совершить дополнительный манёвр сближения и затем сражаться, если он вне ближнего боя либо был вне ближнего боя в начале шага боя и оказался связан боем в течение фазы боя (12.06)."
+  },
+  "persisting-effects": {
+   "term": "Persisting Effects",
+   "en": "Effects that continue to apply for a stated duration (e.g. “until the end of the turn”) rather than resolving instantly.",
+   "ru": "Эффекты, которые продолжают действовать в течение указанного срока (например, «до конца хода»), а не отыгрываются мгновенно."
+  },
+  "pile-in": {
+   "term": "Pile In",
+   "en": "An eligible unit can make a pile-in move of up to 3\" during the Pile In step, or an additional one when making an overrun fight. Each moving model must end closer to the nearest pile-in target and engaged with it if possible (12.03).",
+   "ru": "Юнит, имеющий право на сближение, может переместиться до 3\" на шаге сближения. При оверране он может совершить дополнительное сближение. Каждая перемещаемая модель должна закончить манёвр ближе к ближайшей цели сближения и, если возможно, вступить с ней в бой (12.03)."
+  },
+  "pile-in-target": {
+   "term": "Pile-in Target",
+   "en": "An engaged unit selects every enemy unit it is engaged with as its pile-in targets. Otherwise it selects one or more enemy units within 5\". Each moving model must end closer to the closest selected unit and engaged with it if possible (12.03).",
+   "ru": "Юнит, связанный боем, выбирает целями сближения все юниты противника, с которыми он в бою. В остальных случаях выберите один или несколько вражеских юнитов в пределах 5\". Каждая перемещаемая модель должна закончить манёвр ближе к ближайшей выбранной цели и, если возможно, вступить с ней в бой (12.03)."
+  },
+  "pinned": {
+   "term": "Pinned",
+   "en": "An enemy unit an Aeldari or Grey Knights rule has pinned down: subtract 2 from its Move characteristic and from its Charge rolls. The rule that pins it says for how long.",
+   "ru": "Вражеский юнит, скованный правилом Aeldari или Grey Knights: вычтите 2 из его характеристики движения и из его бросков нападения. Сколько это длится, сказано в правиле, которое его сковало."
+  },
+  "player": {
+   "term": "Player",
+   "en": "A participant in the game who commands their army and makes decisions for its units and models.",
+   "ru": "Участник партии, который управляет своей армией и принимает решения за её юниты и модели."
+  },
+  "plunging-fire": {
+   "term": "Plunging Fire",
+   "en": "Improve ranged BS by 1 against a visible unit with a model at ground level if the attacker is on terrain at least 3\" high or is TOWERING within 12\" of the target. This rule does not apply to attacks by or against AIRCRAFT (22.05).",
+   "ru": "Улучшите BS дистанционной атаки на 1 против видимого юнита с моделью на уровне земли, если атакующая модель находится на укрытии высотой от 3\" либо имеет TOWERING и находится в пределах 12\" от цели. Правило не действует на атаки AIRCRAFT и атаки против AIRCRAFT (22.05)."
+  },
+  "points-limit": {
+   "term": "Points Limit",
+   "en": "The maximum total points cost of an army, set by the battle size or the mission.",
+   "ru": "Максимальная суммарная стоимость армии в очках, заданная размером битвы или миссией."
+  },
+  "primary-mission": {
+   "term": "Primary Mission",
+   "en": "Your main source of VP (up to 45VP, max 15VP per battle round), determined by the combination of both players’ Force Dispositions.",
+   "ru": "Ваш главный источник VP (до 45VP, максимум 15VP за раунд боя), определяемый сочетанием диспозиций сил (Force Disposition) обоих игроков."
+  },
+  "profiles": {
+   "term": "Profiles",
+   "en": "The datasheet block listing a model’s characteristics — its speed, toughness, save, wounds, leadership and objective control.",
+   "ru": "Блок таблицы данных с характеристиками модели: скорость, стойкость, защита, раны, лидерство и контроль цели."
+  },
+  "psychic": {
+   "term": "Psychic",
+   "en": "Attacks with a [PSYCHIC] weapon are psychic attacks. Wounds a model loses because of a psychic ability also count as inflicted by a psychic attack. Some defences apply specifically to psychic attacks (22.03).",
+   "ru": "Атаки оружия с [PSYCHIC] считаются психическими. Если модель теряет раны из-за психической способности, эти раны тоже считаются нанесёнными психической атакой. Некоторые защитные правила действуют именно против таких атак (22.03)."
+  },
+  "psychic-ability": {
+   "term": "Psychic Ability",
+   "en": "An ability marked Psychic; mortal wounds it inflicts count as inflicted by a psychic attack.",
+   "ru": "Способность с пометкой Psychic; нанесённые ею смертельные раны считаются нанесёнными психической атакой."
+  },
+  "psychic-attack": {
+   "term": "Psychic Attack",
+   "en": "The source of mortal wounds inflicted by a Psychic ability, which can matter for triggering other rules.",
+   "ru": "Источник смертельных ран, нанесённых психической способностью; может быть важен для срабатывания других правил."
+  },
+  "psychic-roll": {
+   "term": "Psychic Roll",
+   "en": "The D6 a PSYKER unit rolls to use a psychic ability, if it is not battle-shocked. On a 1 the unit becomes battle-shocked; the ability’s effect applies either way unless the rule says otherwise.",
+   "ru": "Бросок D6, который юнит PSYKER делает, чтобы применить псайкерскую способность, если он не в боевом шоке. На 1 юнит попадает в боевой шок; эффект способности срабатывает в любом случае, если правило не говорит иначе."
+  },
+  "psyker": {
+   "term": "PSYKER",
+   "en": "A model/unit keyword for psychic wielders; some rules (e.g. [ANTI-PSYKER] weapons) specifically target or affect PSYKER units.",
+   "ru": "Ключевое слово модели или юнита для владеющих псионикой; некоторые правила (например, оружие [ANTI-PSYKER]) специально нацелены на юниты PSYKER или влияют на них."
+  },
+  "psyker-level": {
+   "term": "Psyker Level / Psychic Level",
+   "en": "A PSYKER unit’s psyker level (in its abilities) is how much it can cast in a battle round; each psychic ability carries a psychic level in its name. In a battle round the unit can use psychic abilities whose psychic levels add up to no more than its psyker level.",
+   "ru": "Псайкерский уровень юнита PSYKER (указан в его способностях) — сколько он может использовать за раунд боя; у каждой псайкерской способности свой псайкерский уровень в названии. За раунд боя юнит может использовать способности, чьи уровни в сумме не превышают его псайкерский уровень."
+  },
+  "range": {
+   "term": "Range (R)",
+   "en": "A weapon characteristic: the maximum distance at which a ranged weapon can target enemies. Melee weapons have no Range.",
+   "ru": "Характеристика оружия: максимальная дистанция, на которой дальнобойное оружие может нацеливаться на врагов. У оружия ближнего боя дальности нет."
+  },
+  "ranged-attacks": {
+   "term": "Ranged Attacks",
+   "en": "Attacks a model makes with ranged weapons in the Shooting phase or by a special rule.",
+   "ru": "Атаки, которые модель совершает стрелковым оружием в фазу стрельбы или по особому правилу."
+  },
+  "ranged-weapons": {
+   "term": "Ranged Weapons",
+   "en": "Weapons used to make ranged attacks; when shooting, a model can select one or more of the ranged weapons it has.",
+   "ru": "Оружие для стрелковых атак; при стрельбе модель может выбрать одно или несколько своих видов стрелкового оружия."
+  },
+  "rapid-disembark": {
+   "term": "Rapid Disembark",
+   "en": "Use this mode after the TRANSPORT made a normal or ingress move this phase. Set up wholly within 3\". After ingress the passengers must also follow the transport’s arrival restrictions. They cannot declare a charge this turn (18.04).",
+   "ru": "После обычного манёвра или манёвра прибытия TRANSPORT в эту фазу используйте этот режим. Выставьте пассажиров полностью в пределах 3\". После прибытия на них также действуют ограничения прибытия транспорта. В этот ход они не могут объявлять чардж (18.04)."
+  },
+  "re-roll": {
+   "term": "Re-roll",
+   "en": "Roll a dice (or dice) again. A re-roll happens before modifiers are applied, and a dice can never be re-rolled more than once.",
+   "ru": "Перебросить кубик (или кубики). Переброс происходит до применения модификаторов, и один кубик нельзя перебрасывать более одного раза."
+  },
+  "refused-attacker": {
+   "term": "Refused Attacker",
+   "en": "In a Teams Event pairing, the Attacker each Defender did not choose to play against; the two refused Attackers play each other.",
+   "ru": "В паринге командного ивента — тот из двух Attacker, против которого Defender не стал играть; отклонённые Attacker обеих команд играют друг с другом."
+  },
+  "reinforcements": {
+   "term": "Reinforcements",
+   "en": "Units arriving from Reserves during the battle rather than being deployed at the start.",
+   "ru": "Юниты, прибывающие из резервов во время битвы, а не размещённые в начале."
+  },
+  "remain-stationary": {
+   "term": "Remain Stationary",
+   "en": "Choosing not to move a unit in the Movement phase; it counts as having Remained Stationary.",
+   "ru": "Выбор не перемещать юнит в фазе движения; он считается оставшимся недвижимым."
+  },
+  "reposition": {
+   "term": "Reposition",
+   "en": "To move a unit to a new position on the battlefield as directed by a rule.",
+   "ru": "Переместить юнит на новую позицию на поле боя, как указано правилом."
+  },
+  "repositioned-unit": {
+   "term": "Repositioned Unit",
+   "en": "A unit removed from the battlefield during the battle and placed into Strategic Reserves by a reposition rule.",
+   "ru": "Юнит, убранный с поля боя во время битвы и помещённый в стратегический резерв правилом перемещения на новую позицию."
+  },
+  "resolve-attacks": {
+   "term": "Resolve Attacks",
+   "en": "The attack step where you make Hit rolls, Wound rolls and saving throws, then inflict damage.",
+   "ru": "Шаг атаки, на котором вы совершаете броски на попадание, на ранение и спас-броски, а затем наносите урон."
+  },
+  "revive": {
+   "term": "Revive",
+   "en": "To return destroyed models to a unit (or a model to play), as specified by a rule.",
+   "ru": "Вернуть уничтоженные модели в юнит (или модель в игру), как указано правилом."
+  },
+  "roll-off": {
+   "term": "Roll-off",
+   "en": "Each player rolls one D6; the highest roll wins. Re-roll ties. Used to decide who chooses, goes first, etc.",
+   "ru": "Каждый игрок бросает один D6; побеждает наибольший результат. При ничьей — перебрасываются. Используется, чтобы решить, кто выбирает, ходит первым и т. п."
+  },
+  "save": {
+   "term": "Save (Sv)",
+   "en": "To check an armour save, modify the save roll by the attack’s AP and compare it with Sv. An unmodified 1 fails. The benefit of cover worsens the ranged attack’s BS (13.08).",
+   "ru": "При проверке спас-броска за броню примените AP атаки к результату и сравните его с Sv. Немодифицированная 1 означает провал. Преимущество от укрытия ухудшает BS дистанционной атаки (13.08)."
+  },
+  "save-roll": {
+   "term": "Saving Throw (Sv)",
+   "en": "A D6 roll to avoid damage, using the target’s Save (or Invulnerable Save) characteristic.",
+   "ru": "Бросок D6, позволяющий избежать урона, с использованием спас-броска (или инвуль-спаса) цели."
+  },
+  "scouts": {
+   "term": "Scouts",
+   "en": "If every model has Scouts, the unit can make a scout move from wholly within its deployment zone or deploy there from strategic reserves before battle. If that unit is embarked and every passenger has Scouts, its DEDICATED TRANSPORT can make a scout move from wholly within that zone (24.31).",
+   "ru": "Если у всех моделей есть Scouts, перед боем юнит может совершить манёвр скаутов из своей зоны расстановки, в которой он находится полностью, или выставиться туда из стратегического резерва. Если этот юнит погружен и у всех пассажиров есть Scouts, его DEDICATED TRANSPORT может совершить манёвр скаутов, находясь полностью в этой зоне (24.31)."
+  },
+  "secondary-mission": {
+   "term": "Secondary Mission",
+   "en": "Additional ways to score VP (up to 45VP in total). Before the battle each player secretly chooses Fixed or Tactical Secondary Missions.",
+   "ru": "Дополнительные способы набирать VP (в сумме до 45VP). Перед битвой каждый игрок тайно выбирает фиксированные (Fixed) или тактические (Tactical) вторичные миссии."
+  },
+  "secured-objective": {
+   "term": "Secured Objective",
+   "en": "An objective that stays under a player’s control until the opponent’s level of control there is higher at the end of a phase.",
+   "ru": "Цель, остающаяся под контролем армии игрока, пока уровень контроля оппонента не станет выше в конце фазы."
+  },
+  "select-targets": {
+   "term": "Select Targets",
+   "en": "The attack step where the attacking player picks which enemy unit(s) the attacking unit’s weapons will target.",
+   "ru": "Шаг атаки, на котором атакующий игрок выбирает, по каким вражеским юнитам будет вести атаки оружие атакующего юнита."
+  },
+  "select-weapons": {
+   "term": "Select Weapons",
+   "en": "The step where you choose which of an attacking unit’s weapons will shoot or fight.",
+   "ru": "Этап, на котором вы выбираете, какое оружие атакующего юнита будет стрелять или сражаться."
+  },
+  "selected-to-attack": {
+   "term": "Selected to Attack",
+   "en": "When a unit is picked to make its attacks.",
+   "ru": "Когда юнит выбирается для совершения атак."
+  },
+  "selected-to-fight": {
+   "term": "Selected to Fight",
+   "en": "When a unit is picked to fight during the Fight phase.",
+   "ru": "Когда юнит выбирается для ближнего боя в фазе боя."
+  },
+  "selected-to-move": {
+   "term": "Selected to Move",
+   "en": "When a unit is picked to make a move. This usually happens in the Movement phase, but some rules select a unit to move at other times too.",
+   "ru": "Когда юнит выбирается для совершения манёвра. Обычно это происходит в фазе движения, но некоторые правила выбирают юнит для манёвра и в другое время."
+  },
+  "selected-to-shoot": {
+   "term": "Selected to Shoot",
+   "en": "When a unit is picked to shoot. This usually happens in the Shooting phase, but some rules select a unit to shoot at other times too.",
+   "ru": "Когда юнит выбирается для стрельбы. Обычно это происходит в фазе стрельбы, но некоторые правила выбирают юнит для стрельбы и в другое время."
+  },
+  "set-up-distance": {
+   "term": "Set-up Distance",
+   "en": "A distance restriction that models must satisfy when they are set up on the battlefield.",
+   "ru": "Ограничение по расстоянию, которому должны удовлетворять модели при размещении на поле боя."
+  },
+  "shock-disembark-move": {
+   "term": "Shock Disembark Move",
+   "en": "A special move requiring a rule that allows it. The unit must be embarked in a TRANSPORT on the battlefield and must not have embarked in it this phase. Set it up wholly within 3\" of the transport. It cannot declare a charge this turn (18.07).",
+   "ru": "Для этого манёвра нужно разрешающее правило. Юнит должен находиться в TRANSPORT на поле боя и не должен был погружаться в него в эту фазу. Выставьте юнит полностью в пределах 3\" от транспорта. В этот ход он не может объявлять чардж (18.07)."
+  },
+  "shooting-type": {
+   "term": "Shooting Type",
+   "en": "After selecting a unit to shoot, choose one shooting type it can use, such as normal, assault, close-quarters or indirect shooting (10.02).",
+   "ru": "Выбрав юнит для стрельбы, выберите один доступный ему вид стрельбы, например обычную, штурмовую, в ближнем бою или непрямую (10.02)."
+  },
+  "sm-assailed": {
+   "term": "Assailed",
+   "en": "Gauntlet Task Force: an enemy unit hit by a friendly ADEPTUS ASTARTES TRANSPORT’s shooting. Until the end of the turn, ADEPTUS ASTARTES units that disembarked this turn have [SUSTAINED HITS 1] against it.",
+   "ru": "Gauntlet Task Force: вражеский юнит, по которому попал обстрел дружественного ADEPTUS ASTARTES TRANSPORT. До конца хода юниты ADEPTUS ASTARTES, высадившиеся в этот ход, имеют против него [SUSTAINED HITS 1]."
+  },
+  "sm-combat-doctrine": {
+   "term": "Combat Doctrine",
+   "en": "The Space Marines army rule. At the start of your Command phase you can make one of three doctrines active for your Adeptus Astartes units until your next one — **Assault** (charge after an advance move), **Devastator** (ranged attacks have [ASSAULT]) or **Tactical** (shoot and charge after a fall-back move). Each can be selected once per battle, and a unit has one active doctrine at a time: a rule that makes another one active for it replaces the first.",
+   "ru": "Армейское правило Space Marines. В начале вашей фазы командования можно сделать активной одну из трёх доктрин для ваших юнитов Adeptus Astartes до следующей — **Assault** (charge после advance move), **Devastator** (ranged-атаки получают [ASSAULT]) или **Tactical** (стрельба и charge после fall-back move). Каждую можно выбрать раз за бой, и у юнита активна одна доктрина: правило, делающее активной другую, заменяет первую."
+  },
+  "sm-entrenched": {
+   "term": "Entrenched",
+   "en": "Ceramite Sentinels (Imperial Fists): a friendly ADEPTUS ASTARTES unit is entrenched while it is within a terrain area, was not set up this turn and no model in it moved more than 3\" this turn. Several of the detachment’s rules only work on entrenched units.",
+   "ru": "Ceramite Sentinels (Imperial Fists): дружественный юнит ADEPTUS ASTARTES окопался, пока он находится на участке укрытия, не был размещён в этот ход и ни одна его модель не переместилась в этот ход больше чем на 3\". Часть правил детачмента работает только для окопавшихся юнитов."
+  },
+  "sm-oath-of-moment": {
+   "term": "Oath of Moment target",
+   "en": "The target designated by a rule named Oath of Moment. Use the effects in the army or Combat Patrol rule you are playing. The current Space Marines codex uses Combat Doctrines as its army rule.",
+   "ru": "Цель, назначенная правилом Oath of Moment. Применяйте эффекты из правила используемой армии или Combat Patrol. Правило армии в действующем кодексе Space Marines — Combat Doctrines."
+  },
+  "sm-psychic-discipline": {
+   "term": "Psychic Discipline",
+   "en": "A choice of psychic abilities granted by a rule. The five disciplines of Librarius Conclave belong to the earlier Space Marines detachment of that name.",
+   "ru": "Выбор психических способностей по конкретному правилу. Пять дисциплин Librarius Conclave относятся к прежнему одноимённому детачменту Space Marines."
+  },
+  "sm-snared": {
+   "term": "Snared (objective)",
+   "en": "An objective a Phobos unit has mined. When an enemy unit ends a move within range of a snared objective, roll one D6: on a 2+ that unit suffers D6 mortal wounds, and the objective stops being snared.",
+   "ru": "Цель, заминированная юнитом Phobos. Когда вражеский юнит заканчивает манёвр в зоне опутанной цели, бросьте D6: на 2+ этот юнит получает D6 смертельных ран, а цель перестаёт быть опутанной."
+  },
+  "sm-suppressed": {
+   "term": "Suppressed",
+   "en": "An enemy unit a Space Marines rule has pinned down. While suppressed, its attacks have -1 to hit rolls; the rule that suppresses it says for how long.",
+   "ru": "Вражеский юнит, прижатый огнём по правилу Space Marines. Пока он подавлен, его атаки имеют -1 к броскам на попадание; сколько это длится, сказано в правиле, которое его подавило."
+  },
+  "smoke": {
+   "term": "SMOKE",
+   "en": "A unit keyword marking the ability to use smoke screens or smoke-related effects.",
+   "ru": "Ключевое слово юнита, обозначающее способность применять дымовую завесу или связанные с дымом эффекты."
+  },
+  "snap-shooting": {
+   "term": "Snap Shooting",
+   "en": "Target one eligible visible enemy unit within 24\". Only unmodified hit rolls of 6 hit. These hits are not critical hits, and hit rolls cannot be re-rolled (15.09).",
+   "ru": "Выберите один допустимый видимый вражеский юнит в пределах 24\". Попадают только немодифицированные броски на попадание с результатом 6. Эти попадания не являются критическими, перебрасывать броски на попадание нельзя (15.09)."
+  },
+  "solid": {
+   "term": "Solid",
+   "en": "A terrain trait (also carried by Dense terrain): line of sight can’t be drawn through — and a model can’t end a move through — any enclosed part of the feature 3\" or less above ground level, not even through doors or windows.",
+   "ru": "Свойство ландшафта (есть и у плотных укрытий): сквозь закрытые части элемента на высоте 3\" и менее от земли нельзя провести линию обзора и нельзя завершить манёвр — даже через двери или окна."
+  },
+  "starting-strength": {
+   "term": "Starting Strength",
+   "en": "The number of models in the unit at the start of the first battle round. Count the whole unit if it is attached (01.02.01).",
+   "ru": "Число моделей в юните на начало первого боевого раунда. Для составного юнита считайте все его модели (01.02.01)."
+  },
+  "stratagem": {
+   "term": "Stratagem",
+   "en": "A special rule you can use by spending Command Points (CP), usually at a specified moment.",
+   "ru": "Особое правило, которое можно применить, потратив командные очки (CP), обычно в указанный момент."
+  },
+  "strategic-reserves": {
+   "term": "Strategic Reserves",
+   "en": "Units placed in strategic reserves before battle normally cost at most 50% of the points limit, including embarked units. They normally arrive from round 2. Units still awaiting arrival at the end of round 3 are destroyed, except repositioned units and passengers whose transport has already arrived (20.03).",
+   "ru": "В стратегический резерв до боя обычно можно поместить до 50% лимита очков, включая пассажиров транспорта. Прибытие обычно возможно со второго раунда. Юниты, не прибывшие к концу третьего раунда, уничтожаются. Исключения — перемещённые в резерв во время боя юниты и пассажиры уже прибывшего транспорта (20.03)."
+  },
+  "strength": {
+   "term": "Strength (S)",
+   "en": "A weapon characteristic compared to the target’s Toughness to determine the wound roll needed.",
+   "ru": "Характеристика оружия, сравниваемая с выносливостью цели для определения нужного броска на ранение."
+  },
+  "support": {
+   "term": "Support",
+   "en": "A unit that, like a Leader, can be attached to a Bodyguard unit; every Support unit in your roster must be attached to one.",
+   "ru": "Юнит, который, как и лидер, может присоединяться к юниту-телохранителю; каждый юнит поддержки в списке должен быть присоединён."
+  },
+  "surge-move": {
+   "term": "Surge Move",
+   "en": "A special extra move some units can make (a “surge”), often outside the Movement phase.",
+   "ru": "Особый дополнительный манёвр (рывок), который могут совершать некоторые юниты, часто вне фазы движения."
+  },
+  "surge-target": {
+   "term": "Surge Target",
+   "en": "The closest enemy unit, selected before a surge move. Each moving model must end engaged with it if possible, otherwise as close as possible (21.02).",
+   "ru": "Ближайший вражеский юнит, выбранный до манёвра натиска. Каждая перемещаемая модель должна закончить манёвр в бою с ним, если это возможно, или как можно ближе к нему (21.02)."
+  },
+  "tactical-disembark": {
+   "term": "Tactical Disembark",
+   "en": "If the TRANSPORT remained stationary or has not yet been selected to move this phase and the passengers can be set up wholly within 3\", use this mode. Then select the passengers for a normal or advance move (18.04).",
+   "ru": "Если TRANSPORT оставался неподвижным или ещё не выбирался для манёвра в эту фазу и пассажиров можно выставить полностью в пределах 3\", используйте этот режим. Затем выберите пассажиров для обычного манёвра или рывка (18.04)."
+  },
+  "take-to-the-skies": {
+   "term": "Take to the Skies",
+   "en": "When selecting a flying unit for a normal, advance, fall-back or charge move, you can declare that it will take to the skies. Declare this before the advance or charge roll. Subtract 2\" from the maximum distance. Its FLYING models then ignore vertical distance and can move through models and terrain features (21.03).",
+   "ru": "Выбирая летающий юнит для обычного манёвра, рывка, отступления или чарджа, можно объявить взлёт. При рывке или чардже сделайте это до броска на дистанцию. Уменьшите максимальную дистанцию на 2\". Модели FLYING этого юнита игнорируют вертикальную дистанцию и могут проходить сквозь модели и элементы ландшафта (21.03)."
+  },
+  "tau-guided": {
+   "term": "Guided",
+   "en": "A unit with the For the Greater Good ability (excluding **Observer** units) while it targets one or more **Spotted** units. Its attacks against a Spotted unit improve their Ballistic Skill by 1.",
+   "ru": "Юнит со способностью For the Greater Good (исключая юниты-**наблюдатели**), пока он целится в один или более **замеченных** юнитов. Его атаки по замеченному юниту улучшают баллистический навык на 1."
+  },
+  "tau-observer": {
+   "term": "Observer",
+   "en": "At the start of your Shooting phase you can select units with For the Greater Good as Observers. An Observer that is eligible to shoot and has not yet been selected to shoot can mark a visible enemy as Spotted. FORTIFICATION and battle-shocked units cannot mark targets.",
+   "ru": "В начале своей фазы стрельбы можно назначить юниты с For the Greater Good наблюдателями. Наблюдатель с правом стрелять, которого ещё не выбирали для стрельбы, может пометить видимый вражеский юнит как Spotted. Юниты FORTIFICATION и юниты под боевым шоком не могут помечать цели."
+  },
+  "tau-spotted": {
+   "term": "Spotted",
+   "en": "An enemy unit marked by an Observer until the end of the phase. It can be marked only once per phase. Friendly units with For the Greater Good that are not Observers are Guided while targeting one or more Spotted units.",
+   "ru": "Вражеский юнит, который наблюдатель пометил до конца фазы. Его можно пометить только один раз за фазу. Дружественные юниты с For the Greater Good, кроме наблюдателей, считаются Guided, пока атакуют одну или несколько целей Spotted."
+  },
+  "terminator": {
+   "term": "Terminator",
+   "en": "An example unit keyword — the elite infantry that wear Terminator armour. Here it stands in for any keyword a rule might use to describe a unit.",
+   "ru": "Пример ключевого слова юнита — элитная пехота в терминаторской броне. Здесь приведено как пример любого ключевого слова, которым правило может описывать юнит."
+  },
+  "terrain": {
+   "term": "Terrain",
+   "en": "The scenery on the battlefield — ruins, forests, barricades and so on — represented by terrain features placed in terrain areas.",
+   "ru": "Укрытия на поле боя — руины, леса, баррикады и т.п., — представленные элементами ландшафта, размещёнными в областях укрытий."
+  },
+  "terrain-area": {
+   "term": "Terrain Area",
+   "en": "The patch of the battlefield taken up by a piece of terrain — either the boundary you set down (such as a base or mat) or the terrain feature(s) placed there. Many rules, such as Hidden, Benefit of Cover and objectives, depend on whether a model is inside one.",
+   "ru": "Участок поля боя, который занимает укрытие — либо очерченная граница (например, база или мат), либо поставленные там элементы укрытия. Многие правила — Скрытность, Преимущество от укрытия, цели — зависят от того, находится ли модель внутри такой области."
+  },
+  "terrain-category": {
+   "term": "Terrain Category",
+   "en": "The classification of a terrain feature — Exposed, Light or Dense — which determines how it affects models’ movement and visibility.",
+   "ru": "Классификация элемента укрытия — открытые (Exposed), лёгкие (Light) или плотные (Dense), — определяющая, как он влияет на движение и видимость моделей."
+  },
+  "terrain-feature": {
+   "term": "Terrain Feature",
+   "en": "A piece of terrain on the battlefield, such as ruins, woods or an obstacle.",
+   "ru": "Элемент ландшафта на поле боя, например руины, лес или препятствие."
+  },
+  "terrain-objective": {
+   "term": "Terrain Objective",
+   "en": "If an objective location coincides with a terrain area, that whole area is the objective. A model in the area is within range of it (14.01).",
+   "ru": "Если точка цели на карте совпадает с участком укрытия, целью становится весь этот участок. Модель внутри участка находится в пределах дальности цели (14.01)."
+  },
+  "titanic": {
+   "term": "TITANIC",
+   "en": "A keyword for especially large models and units; some rules specifically exclude them or apply to them differently.",
+   "ru": "Ключевое слово особо крупных моделей и юнитов; некоторые правила прямо исключают их или применяются к ним иначе."
+  },
+  "toughness": {
+   "term": "Toughness (T)",
+   "en": "A model characteristic representing how durable it is; compared to a weapon’s Strength to determine the wound roll.",
+   "ru": "Характеристика прочности модели; сравнивается с силой оружия для определения броска на ранение."
+  },
+  "towering": {
+   "term": "TOWERING",
+   "en": "A keyword for very tall models; for Plunging Fire, such a model improves the BS of attacks against a visible target within 12\" if that target contains models at ground level.",
+   "ru": "Ключевое слово очень высоких моделей; для правила Plunging Fire такая модель улучшает BS атак по видимой цели в пределах 12\", если цель содержит модели на уровне земли."
+  },
+  "transport": {
+   "term": "Transport",
+   "en": "A model or unit able to carry other units, using the embark, disembark and transport capacity rules.",
+   "ru": "Модель или юнит, способные перевозить другие юниты по правилам посадки, высадки и транспортной вместимости."
+  },
+  "transport-capacity": {
+   "term": "Transport Capacity",
+   "en": "The number and type of models a TRANSPORT can carry, as listed on its datasheet.",
+   "ru": "Количество и тип моделей, которые может перевозить TRANSPORT, согласно его листу данных."
+  },
+  "unengaged": {
+   "term": "Unengaged",
+   "en": "A unit that is not within Engagement Range of any enemy unit.",
+   "ru": "Юнит, который не находится в радиусе связывания ни одного вражеского юнита."
+  },
+  "unit": {
+   "term": "Unit",
+   "en": "One or more models that act together and use a single datasheet.",
+   "ru": "Одна или несколько моделей, которые действуют вместе и используют одну таблицу данных."
+  },
+  "upgrade": {
+   "term": "Upgrade",
+   "en": "An Enhancement tagged ‘Upgrade’: it can be given to non-CHARACTER units, and you can include up to three of the same Upgrade.",
+   "ru": "Улучшение с тегом «Upgrade»: его можно давать отрядам не-CHARACTER, и в армию можно включить до трёх одинаковых Upgrade."
+  },
+  "vehicle": {
+   "term": "VEHICLE",
+   "en": "A model/unit keyword for armoured war machines such as tanks and gunships.",
+   "ru": "Ключевое слово модели или юнита для бронированных боевых машин — танков, штурмовых кораблей и т. п."
+  },
+  "visible": {
+   "term": "Visible",
+   "en": "A target is visible to a model if any part of it can be seen from that model.",
+   "ru": "Цель видима для модели, если любую её часть можно увидеть от этой модели."
+  },
+  "walker": {
+   "term": "WALKER",
+   "en": "A VEHICLE keyword for legged war machines that stride the battlefield on two or more legs.",
+   "ru": "Ключевое слово (подтип VEHICLE) для шагающих боевых машин, передвигающихся на двух или более ногах."
+  },
+  "wargear": {
+   "term": "Wargear",
+   "en": "The weapons and equipment a model is armed with, as listed on its datasheet.",
+   "ru": "Оружие и снаряжение модели, указанные в её листе данных."
+  },
+  "wargear-ability": {
+   "term": "Wargear Ability",
+   "en": "An ability a unit or model gains from a specific item of wargear.",
+   "ru": "Способность, которую юнит или модель получает от определённого предмета снаряжения."
+  },
+  "warlord": {
+   "term": "Warlord",
+   "en": "The supreme leader of your army: one CHARACTER model you select when mustering. That model gains the WARLORD keyword.",
+   "ru": "Верховный лидер вашей армии: одна модель CHARACTER, выбираемая при сборе армии. Эта модель получает ключевое слово WARLORD."
+  },
+  "weapon-abilities": {
+   "term": "Weapon Abilities",
+   "en": "Abilities shown in square brackets in a weapon’s profile (e.g. [BLAST]) that change how that weapon’s attacks work.",
+   "ru": "Способности, указанные в квадратных скобках в профиле оружия (например, [BLAST]), изменяющие работу атак этого оружия."
+  },
+  "weapon-profiles": {
+   "term": "Weapon Profiles",
+   "en": "The block on a datasheet listing a weapon’s characteristics — Range, A, BS/WS, S, AP and D — along with any weapon abilities it has.",
+   "ru": "Блок в листе данных с характеристиками оружия — дальность, A, BS/WS, S, AP и D — а также с его способностями оружия."
+  },
+  "weapon-skill": {
+   "term": "Weapon Skill (WS)",
+   "en": "A melee weapon characteristic: the D6 result needed for its hit rolls.",
+   "ru": "Характеристика оружия ближнего боя: результат D6, нужный для его бросков на попадание."
+  },
+  "while-moving": {
+   "term": "While Moving",
+   "en": "Conditions of a move type that must be satisfied throughout a model’s or unit’s move.",
+   "ru": "Условия типа манёвра, которые должны соблюдаться на протяжении перемещения модели или юнита."
+  },
+  "wholly-within": {
+   "term": "Wholly Within",
+   "en": "A model is wholly within a distance if every part of its base is within that distance. For FRAME this includes every part of the whole model. A unit is wholly within only if every model is wholly within (01.04.01).",
+   "ru": "Модель находится полностью в пределах дистанции, если вся её база в пределах этой дистанции. Для FRAME учитывают все части самой модели. Для юнита это условие должна выполнить каждая модель (01.04.01)."
+  },
+  "win-path": {
+   "term": "Win Path",
+   "en": "The timing of a player’s wins and losses across the rounds of an event, rather than just their number.",
+   "ru": "Тайминг побед и поражений игрока по раундам турнира, а не просто их количество."
+  },
+  "within": {
+   "term": "Within",
+   "en": "A model is within a distance if any part of its base is at that distance or closer. For FRAME, measure from the closest point of the whole model. A unit is within if any of its models is within (01.04.01).",
+   "ru": "Модель находится в пределах дистанции, если хотя бы часть её базы на этой дистанции или ближе. Для FRAME измеряйте от ближайшей точки всей модели. Для юнита достаточно одной модели в пределах дистанции (01.04.01)."
+  },
+  "wound-roll": {
+   "term": "Wound Roll",
+   "en": "A D6 roll to see if a hit wounds, comparing the weapon’s Strength to the target’s Toughness.",
+   "ru": "Бросок D6, определяющий, ранила ли атака: сравнивается сила оружия с выносливостью цели."
+  },
+  "wounds": {
+   "term": "Wounds (W)",
+   "en": "The Wounds (W) characteristic: how much damage a model can take before it is destroyed.",
+   "ru": "Характеристика ран (W): сколько урона может выдержать модель, прежде чем будет уничтожена."
+  },
+  "you": {
+   "term": "You"
+  }
+ },
+ "weaponAbilities": {
+  "BLINDING LIGHT": [
+   {
+    "en": "In your Shooting phase, when this unit has shot, select one enemy unit hit by this unit’s Auriferous Orb weapon. That enemy unit’s attacks have -1 to **hit rolls** until the start of your next turn.",
+    "ru": "В вашей фазе стрельбы, после того как этот юнит выстрелил, выберите один вражеский юнит, по которому попало оружие Auriferous Orb этого юнита. Атаки этого вражеского юнита получают -1 к **броскам на попадание** до начала вашего следующего хода."
+   }
+  ],
+  "CONVERSION": [
+   {
+    "en": "Each time an attack is made with this weapon, if the target is more than 24\" from the bearer, an unmodified successful Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда этим оружием совершается атака, если цель находится более чем в 24\" от носителя, немодифицированный успешный бросок попадания 4+ считается критическим попаданием."
+   },
+   {
+    "en": "Each time an attack made with this weapon targets an enemy unit that is not within 12\", an unmodified Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда атака этим оружием нацеливается на вражеский юнит, который не находится в пределах 12\", немодифицированный бросок попадания 4+ считается критическим попаданием."
+   },
+   {
+    "en": "Each time an attack is made with this weapon, if the target is more than 12\" from the bearer, an unmodified successful Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда этим оружием совершается атака, если цель находится более чем в 12\" от носителя, немодифицированный успешный бросок попадания 4+ считается критическим попаданием."
+   },
+   {
+    "en": "Each time an attack made with this weapon targets a unit more than 12\" from the bearer, an unmodified successful Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда атака этим оружием нацеливается на юнит более чем в 12\" от носителя, немодифицированный успешный бросок попадания 4+ считается критическим попаданием."
+   },
+   {
+    "en": "Each time an attack is made with this weapon, if the target is more than 18\" away from the bearer, an unmodified successful Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда этим оружием совершается атака, если цель находится более чем в 18\" от носителя, немодифицированный успешный бросок попадания 4+ считается критическим попаданием."
+   },
+   {
+    "en": "Each time an attack made with this weapon targets an enemy unit that is not within 12\", an unmodified successful Hit roll of 4+ scores a Critical Hit.",
+    "ru": "Каждый раз, когда атака этим оружием нацеливается на вражеский юнит, который не находится в пределах 12\", немодифицированный успешный бросок попадания 4+ считается критическим попаданием."
+   }
+  ],
+  "HARPOONED": [
+   {
+    "en": "When this unit declares a charge, if an enemy MONSTER/VEHICLE unit is within 12\" of this unit and was hit by an attack made by this weapon this turn, you can use this ability. If you do:\n▪ This unit has +2 to charge rolls until the end of the phase.\n▪ This unit must end that charge move engaged with that MONSTER/VEHICLE unit.",
+    "ru": "Когда этот юнит объявляет нападение, если вражеский юнит MONSTER/VEHICLE находится в пределах 12\" от этого юнита и был поражён атакой этого оружия в этот ход, вы можете использовать эту способность. Если вы это делаете:\n▪ Этот юнит получает +2 к броскам нападения до конца фазы.\n▪ Этот юнит обязан закончить это движение нападения в контакте (engaged) с тем юнитом MONSTER/VEHICLE."
+   }
+  ],
+  "HOOKED": [
+   {
+    "en": "Each time the bearer makes an attack with this weapon that targets a MONSTER or VEHICLE unit, if a hit is scored, until the end of the turn, if the bearer selects that unit as a target of a charge, add 2 to Charge rolls made for the bearer and enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer.",
+    "ru": "Каждый раз, когда носитель совершает атаку этим оружием по юниту MONSTER или VEHICLE, если засчитано попадание, до конца хода, если носитель выбирает этот юнит целью нападения, прибавьте 2 к броскам нападения носителя, а вражеские юниты не могут применять стратагему Fire Overwatch для стрельбы по носителю."
+   }
+  ],
+  "IMPALED": [
+   {
+    "en": "Each time this weapon scores a hit against an enemy MONSTER or VEHICLE unit, until the end of the turn, if the bearer selects that unit as a target of a charge, add 2 to Charge rolls made for the bearer.",
+    "ru": "Каждый раз, когда это оружие наносит попадание по вражескому юниту MONSTER или VEHICLE, до конца хода, если носитель выбирает этот юнит целью нападения, прибавьте 2 к броскам нападения, сделанным для носителя."
+   }
+  ],
+  "LINKED FIRE": [
+   {
+    "en": "When selecting targets for this weapon, you can measure range and determine visibility from another friendly FIRE PRISM model that is visible to the bearer. When doing so, this weapon has an Attacks characteristic of 1.",
+    "ru": "Выбирая цели для этого оружия, вы можете измерять дальность и определять видимость от другой дружественной модели FIRE PRISM, видимой носителю. Если вы так делаете, характеристика Attacks этого оружия равна 1."
+   }
+  ],
+  "OVERCHARGE": [
+   {
+    "en": "Each time the bearer takes a Hazardous test for this weapon profile, subtract 2 from the result.",
+    "ru": "Каждый раз, когда носитель проходит проверку Hazardous для этого профиля оружия, вычтите 2 из результата."
+   }
+  ],
+  "PLASMA WARHEAD": [
+   {
+    "en": "The bearer can only shoot with this weapon in your Shooting phase, and only if it Remained Stationary this turn and you did not use its Deathstrike Missile ability to Designate Target or Adjust Target this phase. When the bearer shoots with this weapon, do not select a target. Instead, resolve this weapon’s attacks, rolling for each unit within 6\" of the centre of its Deathstrike Target marker individually.",
+    "ru": "Носитель может стрелять из этого оружия только в вашей фазе стрельбы и только если в этот ход он остался недвижим (Remained Stationary) и вы не использовали его способность Deathstrike Missile, чтобы Designate Target или Adjust Target в этой фазе. Когда носитель стреляет из этого оружия, не выбирайте цель. Вместо этого отыграйте атаки этого оружия, бросая кубики отдельно за каждый юнит в пределах 6\" от центра его маркера Deathstrike Target."
+   }
+  ],
+  "PSYCHIC ASSASSIN": [
+   {
+    "en": "Each time you select a PSYKER unit as the target for this weapon, until those attacks are resolved, change the Attacks characteristic of this weapon to 6.",
+    "ru": "Каждый раз, когда вы выбираете юнит PSYKER целью для этого оружия, пока эти атаки не будут отыграны, характеристика Attacks этого оружия становится равной 6."
+   }
+  ],
+  "REVERBERATING SUMMONS": [
+   {
+    "en": "Each time a model is destroyed by this weapon, you can select one friendly PLAGUEBEARERS unit within 12\" of the bearer and return 1 destroyed Plaguebearer model to that unit.",
+    "ru": "Каждый раз, когда модель уничтожается этим оружием, вы можете выбрать один дружественный юнит PLAGUEBEARERS в пределах 12\" от носителя и вернуть в него 1 уничтоженную модель Plaguebearer."
+   }
+  ],
+  "SUPA-HAZARDOUS": [
+   {
+    "en": "Each time a unit is selected to shoot, after that unit has resolved all of its attacks, make two **[gloss:hazard-roll:hazard rolls]** for that unit for each [SUPA-HAZARDOUS] weapon you selected in the Select Weapons step.",
+    "ru": "каждый раз, когда юнит выбран для стрельбы, после того как он отыграл все свои атаки, совершите для него два **[gloss:hazard-roll:броска на опасность]** за каждое оружие [SUPA-HAZARDOUS], выбранное вами на шаге выбора оружия."
+   }
+  ]
+ },
+ "fingerprint": "f695ba57267fa8eb5ecc0184af92e38b246ed43693d02d7a40fa40bd2774bf2c"
+}

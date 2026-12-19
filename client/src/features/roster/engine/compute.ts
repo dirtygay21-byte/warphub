@@ -1,4 +1,5 @@
 import { bodyguardAdditions, isCalgar, krootPair, withBodyguards, withRosterRole } from './attachments';
+import { playableBands, sizeCost } from './sizes';
 import { tr, withLang, type EngineLang } from './lang';
 import { ALLY_RULES, BATTLE_SIZES, LIMITS, sizeIndex } from './rules';
 import type { CostBand, Datasheet, Detachment, DetachmentGrant, Enhancement, FactionData, Roster, RosterUnit, UnitMatcher } from './types';
@@ -210,7 +211,7 @@ export const copyKey = (ds: Pick<Datasheet, 'name'>) => ds.name.trim().toUpperCa
 /** Таблица цен инфолиста для ордена армии: своя таблица ордена, если она известна, иначе обычная. */
 export function costsFor(ds: Datasheet, chapter: string | null = null): CostBand[] {
   const v = chapter ? ds.costVariants?.find((x) => x.chapter === chapter) : undefined;
-  return v?.costs ?? ds.costs;
+  return v?.costs ?? playableBands(ds);
 }
 
 export function bandFor(ds: Datasheet, copy: number, chapter: string | null = null): CostBand | undefined {
@@ -247,13 +248,14 @@ export function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: 
     if (auto !== null) paidAuto[w.label] = auto;
     extras += (auto ?? unit.wargear[w.label] ?? 0) * w.cost;
   }
-  return { extras, loadoutInfo, paidAuto };
+  const base = opt ? sizeCost(opt, unit.modelCounts) : 0;
+  return { base, extras, loadoutInfo, paidAuto };
 }
 
 /** Preview the same copy, equipment and enhancement after changing only the size. */
 export function sizePreview(c: ComputedUnit, option: CostBand['options'][number]) {
-  const { extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label, modelCounts: c.unit.size === option.label ? c.unit.modelCounts : undefined }, c.band, option);
-  return { total: option.cost + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
+  const { base, extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label, modelCounts: c.unit.size === option.label ? c.unit.modelCounts : undefined }, c.band, option);
+  return { total: base + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
 }
 
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -311,10 +313,9 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     copies.set(key, copy);
     const band = ds ? bandFor(ds, copy, chapter) : undefined;
     const opt = band?.options.find((o) => o.label === unit.size) ?? band?.options[0];
-    const { extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
+    const { base, extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
     const enhancement = unit.enhancementId ? L.enh.get(unit.enhancementId) : undefined;
     const enhancementCost = enhancement?.cost ?? 0;
-    const base = opt?.cost ?? 0;
     return {
       unit,
       ds,

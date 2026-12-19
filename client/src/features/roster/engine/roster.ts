@@ -1,3 +1,4 @@
+import { playableBands } from './sizes';
 import type { BattleSize, Datasheet, MigrationReason, Roster, RosterUnit, UnitMigration } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -25,7 +26,7 @@ export function newUnit(ds: Datasheet, id = uid()): RosterUnit {
   return {
     uid: id,
     datasheetId: ds.id,
-    size: ds.costs[0]?.options[0]?.label ?? '',
+    size: playableBands(ds)[0]?.options[0]?.label ?? '',
     addons: {},
     wargear: {},
     enhancementId: null,

@@ -19,6 +19,7 @@
  *    в unit.migration.dropped.size с причиной size, юнит получает первый доступный размер и предупреждение;
  *  - повторный запуск ничего не меняет.
  */
+import { playableBands } from './sizes';
 import type { DataLookup } from './compute';
 import { remapPicks } from './options-remap';
 import type { CostBand, DataMigrations, Datasheet, FactionData, IdMigration, Roster, RosterUnit, UnitMigration } from './types';
@@ -42,7 +43,7 @@ export function resolveId(id: string, table: Record<string, IdMigration> | undef
   return null;
 }
 
-const bandsOf = (ds: Datasheet): CostBand[] => [...ds.costs, ...(ds.costVariants ?? []).flatMap((v) => v.costs)];
+const bandsOf = (ds: Datasheet): CostBand[] => [...playableBands(ds), ...(ds.costVariants ?? []).flatMap((v) => v.costs)];
 const split = (counts: Record<string, number>, ok: Set<string>) => {
   const keep: Record<string, number> = {};
   const drop: Record<string, number> = {};
@@ -59,7 +60,7 @@ export function migrateUnit(unit: RosterUnit, m: IdMigration, ds: Datasheet): Ro
   let size = unit.size;
   if (!sizes.has(size)) {
     if (size) dropped.size = size;
-    size = ds.costs[0]?.options[0]?.label ?? '';
+    size = playableBands(ds)[0]?.options[0]?.label ?? '';
   }
   const addons = split(unit.addons, new Set(bands.flatMap((b) => b.addons.map((a) => a.label))));
   const wargear = split(unit.wargear, new Set(bands.flatMap((b) => b.wargear.map((a) => a.label))));
@@ -113,7 +114,7 @@ export function migrateRoster(roster: Roster, L: DataLookup): MigrationResult {
     if (!ds || !u.size) return u;
     const sizes = new Set(bandsOf(ds).flatMap((b) => b.options.map((o) => o.label)));
     if (sizes.has(u.size)) return u;
-    const to = ds.costs[0]?.options[0]?.label;
+    const to = playableBands(ds)[0]?.options[0]?.label;
     if (!to) return u;
     const prev = u.migration;
     return { ...u, size: to, modelCounts: undefined, migration: { from: prev?.from ?? u.datasheetId, reason: prev?.reason ?? ('size' as const), note: prev?.note ?? SIZE_NOTE, dropped: { ...(prev?.dropped ?? {}), size: u.size } } };

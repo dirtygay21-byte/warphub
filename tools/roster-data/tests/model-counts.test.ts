@@ -5,6 +5,13 @@ import path from 'node:path';
 import { computeRoster, makeLookup, sizePreview } from '../../../client/src/features/roster/engine/compute';
 import { decodeRoster, duplicateUnit, encodeRoster, newRoster, newUnit, updateUnit } from '../../../client/src/features/roster/engine/roster';
 import { compositionEditor, exactComposition, modelGroups, optionsOf } from '../../../client/src/features/roster/engine/wargear';
+// @ts-expect-error data import helpers have no declarations
+import { linkedSizes } from '../scripts/whrules-linked-sizes.mjs';
+// @ts-expect-error data import helpers have no declarations
+import { loadRoster } from '../scripts/whrules-wargear.mjs';
+import { playableBands } from '../../../client/src/features/roster/engine/sizes';
+import { comparePrices } from '../../../client/src/features/roster/engine/priceComparison';
+import { migrateRoster } from '../../../client/src/features/roster/engine/migrate';
 import { exportGw } from '../../../client/src/features/roster/engine/export';
 import { parseList, previewList } from '../../../client/src/features/roster/engine/textImport';
 import { unitModels } from '../../../client/src/features/roster/testarmy/models';
@@ -108,7 +115,7 @@ test('every selectable allocation in the current armies survives a GW text round
     const f: FactionData = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     const L = makeLookup(f);
     for (const ds of f.datasheets.filter(d => d.group === 'own')) {
-      for (const option of ds.costs[0]?.options ?? []) {
+      for (const option of playableBands(ds)[0]?.options ?? []) {
         const editor = compositionEditor(ds, option.models);
         if (!editor) continue;
         const groups = editor.groups;
@@ -138,4 +145,37 @@ test('every selectable allocation in the current armies survives a GW text round
     }
   }
   assert.ok(checked > 0);
+});
+
+test('Linked prices apply to the model mix in both editions, import and size previews', () => {
+  const { ds, r, L, c } = build('AE', 'Shadow Spectres', 5);
+  assert.equal(newUnit(ds).size, '5 models');
+  assert.deepEqual(c.band!.options.map(o => o.models), [5, 6, 7, 8, 9, 10, 11]);
+  const old = { ...r, units: [{ ...r.units[0]!, size: '1 model' }] };
+  const migrated = migrateRoster(old, L).roster.units[0]!;
+  assert.equal(migrated.size, '5 models');
+  assert.equal(migrated.migration?.dropped?.size, '1 model');
+  for (const n of [5, 6, 7, 8, 9, 10]) {
+    for (const extra of [0, 1]) {
+      const models = n + extra;
+      const { c, cr, f } = build('AE', 'Shadow Spectres', models, models > 5 && models < 11 ? [extra, n] : undefined);
+      const points = (n === 5 ? 115 : 230) + 30 * extra;
+      assert.equal(cr.points, points);
+      assert.equal(c.loadout['Prism rifle'], models);
+      assert.equal(sizePreview(c, c.band!.options.find(o => o.models === models)!).total, points);
+      assert.equal(comparePrices(cr, f.priceHistory!).delta, 0);
+    }
+  }
+});
+
+test('Linked prices agree with both archived roster builders and reject incomplete or incompatible rows', () => {
+  const { ds } = build('AE', 'Shadow Spectres', 5);
+  for (const version of [995, 1008]) {
+    const source = loadRoster('whrules-' + version + '-roster.json');
+    const unit = source.factions.aeldari.units.find((d: { id: string }) => d.id === 'shadow-spectres');
+    assert.deepEqual(linkedSizes(ds, unit), ds.linkedSizes);
+    assert.throws(() => linkedSizes(ds, { ...unit, sizes: unit.sizes.slice(1) }), /Несовместимый/);
+    unit.sizes[0].pts++;
+    assert.throws(() => linkedSizes(ds, unit), /Несовместимый/);
+  }
 });

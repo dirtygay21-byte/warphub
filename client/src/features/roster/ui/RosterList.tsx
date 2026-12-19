@@ -377,7 +377,7 @@ function ImportSheet({ open, onClose, onImport, index }: { open: boolean; onClos
               </select>
               {row.options && <select aria-label={t('Состав', 'Size')} className={selectStyle} value={row.size} onChange={e => change(i, { size: e.target.value, modelCounts: undefined })}>
                 <option disabled value="">{t('Уточните состав', 'Choose size')}</option>
-                {row.options.map(o => <option key={o.label} value={o.label}>{o.label} · {o.cost}</option>)}
+                {row.options.map(o => <option key={o.label} value={o.label}>{o.label} · {c && row.size === o.label ? c.base : o.cost}</option>)}
               </select>}
               {c && <ModelCounts c={c} onChange={counts => change(i, { modelCounts: counts ?? null })} />}
               {row.enhancement && <select className={selectStyle} aria-label={row.enhancement} value={row.selected} onChange={e => change(i, { enhancement: e.target.value })}>

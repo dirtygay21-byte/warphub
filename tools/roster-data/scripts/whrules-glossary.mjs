@@ -72,8 +72,12 @@ export function buildGlossary(snap, file) {
       .map(([id, g]) => [id, { term: g.term, text: g.ru, ...(g.en ? { textEn: g.en } : {}) }]),
   );
   const official = JSON.parse(fs.readFileSync(path.join(DIR, 'gw-core-rules-1.7-glossary.json'), 'utf8'));
-  const useOfficial = Number(snap.source.dataVersion) === official.baseDataVersion;
-  if (useOfficial) {
+  const current = Number(snap.source.dataVersion) === 1008 && snap.source.mfm === '1.7';
+  const useOfficial = current || Number(snap.source.dataVersion) === official.baseDataVersion;
+  if (current) {
+    // В 1008 обновлены сами способности. Из дополнения GW нужны только отсутствующие термины.
+    for (const [id, term] of Object.entries(official.terms)) terms[id] ??= term;
+  } else if (useOfficial) {
     for (const [key, correction] of Object.entries(official.abilities)) {
       if (abilities[key]?.num !== correction.num) throw new Error(`Core Rules: несовпадение номера ${key}`);
       abilities[key] = { ...abilities[key], ...correction };

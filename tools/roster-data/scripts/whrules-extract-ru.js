@@ -14,7 +14,9 @@
 //     en         — английский модуль фракции (только id и названия) в том же порядке, что faction.detachments: по нему тексты
 //                  детачментов, стратагем и улучшений привязываются к данным приложения;
 //   omitted — художественный текст flavor.
+// Для версионированного набора сначала выполните whrules-extract.js в той же вкладке.
 (async () => {
+  const bundle = window.__whrulesBundle;
   const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const assets = {};
   const read = async (f) => {
@@ -23,40 +25,55 @@
     return t;
   };
   const strip = (o) => JSON.parse(JSON.stringify(o, (k, v) => (k === 'flavor' ? undefined : v)));
-  const html = await (await fetch('/ru/patches')).text();
-  const index = await read(html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)[1]);
-  const app = await read(index.match(/(app-[A-Za-z0-9_-]+\.js)/)[1]);
+  const html = bundle ? '' : await (await fetch('/ru/patches')).text();
+  const index = bundle ? '' : await read(html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)[1]);
+  const app = bundle ? '' : await read(index.match(/(app-[A-Za-z0-9_-]+\.js)/)[1]);
   const mods = [...new Set([...app.matchAll(/import\(`?\.\/([A-Za-z0-9_-]+\.js)/g)].map((m) => m[1]))];
 
   // с версии приложения 2.12 (ноябрь 2026) модули данных перечислены в builtinSource-*.js: «../data/<раздел>/<фракция>.js»
   const bsFile = [index, app].map((x) => x.match(/(builtinSource-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean);
   const factions = {};
-  if (bsFile) {
-    const bs = await read(bsFile);
+  if (bundle || bsFile) {
+    const bs = bundle ? '' : await read(bsFile);
     const dataMap = Object.fromEntries([...bs.matchAll(/"\.\.\/data\/([^"]+)":\(\)=>[^(]*\(\(\)=>import\(`\.\/([A-Za-z0-9._-]+\.js)`/g)].map((m) => [m[1], m[2]]));
+    if (bundle) {
+      for (const slug of bundle.slugs) for (const prefix of ['datasheets/ru/', 'factions/ru/', 'factions/']) {
+        const file = prefix + slug + '.js';
+        dataMap[file] = 'data/' + file;
+      }
+    }
     const slugs = Object.keys(dataMap).filter((k) => /^datasheets\/ru\/[a-z-]+\.js$/.test(k)).map((k) => k.slice(14, -3)).sort();
     for (const slug of slugs) {
       const dsFile = dataMap[`datasheets/ru/${slug}.js`];
-      await read(dsFile);
-      const ds = await import('/assets/' + dsFile);
+      if (!bundle) await read(dsFile);
+      const ds = bundle ? await bundle.load(dsFile, assets) : await import('/assets/' + dsFile);
       let faction = null;
       const fruFile = dataMap[`factions/ru/${slug}.js`];
       if (fruFile) {
-        await read(fruFile);
-        const m = await import('/assets/' + fruFile);
+        if (!bundle) await read(fruFile);
+        const m = bundle ? await bundle.load(fruFile, assets) : await import('/assets/' + fruFile);
         faction = strip({ ...m.default, ...Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'default')) });
       }
       let en = null;
       const fenFile = dataMap[`factions/${slug}.js`];
       if (fenFile) {
-        await read(fenFile);
-        const m = await import('/assets/' + fenFile);
+        if (!bundle) await read(fenFile);
+        const m = bundle ? await bundle.load(fenFile, assets) : await import('/assets/' + fenFile);
         const e = Object.values(m).map((v) => v?.en ?? v).find((v) => v && v.slug === slug && Array.isArray(v.detachments));
         if (e) {
           en = {
             armyRule: e.armyRule ? { id: e.armyRule.id ?? null, name: e.armyRule.name } : null,
             detachments: e.detachments.map((d) => ({ id: d.id, name: d.name, rule: d.rule?.name ?? null, stratagems: (d.stratagems ?? []).map((x) => x.name), enhancements: (d.enhancements ?? []).map((x) => x.name) })),
           };
+        }
+      }
+      if (bundle) {
+        const ruDets = faction?.detachments ?? [];
+        // Фракция без детачментов может не иметь этого раздела в русском модуле.
+        if (!en || !faction || !Object.keys(ds?.default ?? {}).length || !Array.isArray(ruDets) ||
+            en.detachments.length !== ruDets.length || en.detachments.some((d, i) =>
+              ['stratagems', 'enhancements'].some(k => d[k].length !== (ruDets[i]?.[k]?.length ?? 0)))) {
+          throw new Error('Неполные русские данные фракции ' + slug);
         }
       }
       factions[slug] = { faction, en, datasheets: strip(ds?.default ?? {}), abilityNamesRu: ds?.abilityNamesRu ?? {} };
@@ -98,16 +115,22 @@
 
   }
 
-  const pv = await read([index, app].map((s) => s.match(/(PatchesView-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean));
-  const patches = [];
-  for (const f of [...pv.matchAll(/import\(`\.\/(\d+-[A-Za-z0-9_-]+\.js)`\)/g)].map((x) => x[1])) {
-    const m = await import('/assets/' + f);
-    patches.push({ date: m.date, labels: m.labels });
+  if (!Object.keys(factions).length) throw new Error('Нет фракций. Сначала запустите whrules-extract.js');
+  let metadata = bundle?.metadata;
+  if (!bundle) {
+    const pv = await read([index, app].map((s) => s.match(/(PatchesView-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean));
+    const patches = [];
+    for (const f of [...pv.matchAll(/import\(`\.\/(\d+-[A-Za-z0-9_-]+\.js)`\)/g)].map((x) => x[1])) {
+      const m = await import('/assets/' + f);
+      patches.push({ date: m.date, labels: m.labels });
+    }
+    const latest = patches.filter((p) => p.labels?.app).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+    if (!latest) throw new Error('Сначала запустите whrules-extract.js для текущей версии данных');
+    metadata = { site: 'https://wh-rules.ru', dataVersion: latest.labels.app, mfm: latest.labels.mfm ?? null, date: latest.date, extractedAt: new Date().toISOString() };
   }
-  const latest = patches.filter((p) => p.labels?.app).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const content = {
     schema: 'whrules-ru/1',
-    source: { site: 'https://wh-rules.ru', dataVersion: latest.labels.app, mfm: latest.labels.mfm ?? null, date: latest.date, extractedAt: new Date().toISOString() },
+    source: metadata,
     assets: Object.fromEntries(Object.entries(assets).sort()),
     omitted: ['flavor (художественный текст)'],
     factions: Object.fromEntries(Object.entries(factions).sort(([a], [b]) => a.localeCompare(b))),
