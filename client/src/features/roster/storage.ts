@@ -1,3 +1,4 @@
+import { mergeRosters, versionsOf, type Stored, type Versions } from './rosterMerge';
 import { deviceStorage } from './device';
 // Хранение ростеров: Telegram CloudStorage (синхронизация между устройствами) + localStorage (кэш/офлайн).
 // Лимиты CloudStorage: значение ≤ 4096 символов, ключей ≤ 1024 — длинные ростеры режем на куски.
@@ -27,7 +28,7 @@ try {
   /* приватный режим */
 }
 
-type Stored = { id: string; updatedAt: number };
+
 type IndexEntry = { id: string; chunks: number; updatedAt: number };
 const CHUNK = 3800;
 const cs = () => cloudStorage();
@@ -89,85 +90,110 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
     } catch {
       /* ignore */
     }
-    const c = cs();
-    if (c) c.setItem(DEL_KEY, JSON.stringify(list));
   }
 
-
-  async function readCloud(): Promise<Roster[] | null> {
+  async function readCloud() {
     const c = cs();
     if (!c) return null;
     const idxRaw = await p<string>((cb) => c.getItem(INDEX_KEY, cb));
-    if (!idxRaw) return [];
+    if (!idxRaw) return { index: [], out: [] };
     const index = JSON.parse(idxRaw) as IndexEntry[];
     const keys = index.flatMap((e) => Array.from({ length: e.chunks }, (_, i) => chunkKey(e.id, i)));
     const values: Record<string, string> = {};
     for (let i = 0; i < keys.length; i += 50) Object.assign(values, await p<Record<string, string>>((cb) => c.getItems(keys.slice(i, i + 50), cb)));
     const out: Roster[] = [];
     for (const e of index) {
-      try {
-        const json = Array.from({ length: e.chunks }, (_, i) => values[chunkKey(e.id, i)] ?? '').join('');
-        const r = sanitize(JSON.parse(json));
-        if (r) out.push(r);
-      } catch {
-        /* битая запись — пропускаем */
-      }
+      const chunks = Array.from({ length: e.chunks }, (_, i) => values[chunkKey(e.id, i)]);
+      if (chunks.some((v) => !v)) throw new Error('Неполный ростер в облаке');
+      const r = sanitize(JSON.parse(chunks.join('')));
+      if (!r || r.id !== e.id) throw new Error('Повреждённый ростер в облаке');
+      out.push(r);
     }
-    return out;
+    return { index, out };
   }
 
-  async function writeCloud(list: Roster[], prevIndex: IndexEntry[]) {
+  async function writeCloud(list: Roster[], prevIndex: IndexEntry[], previous: Versions, next: Versions) {
     const c = cs();
     if (!c) return prevIndex;
-    const index: IndexEntry[] = [];
+    const index: IndexEntry[] = list.map((r) => {
+      const prev = prevIndex.find((e) => e.id === r.id);
+      if (prev && previous[r.id] === next[r.id]) return prev;
+      return { id: r.id, chunks: Math.ceil(JSON.stringify(r).length / CHUNK), updatedAt: r.updatedAt };
+    });
+    if (JSON.stringify(index).length > 4096) throw new Error('В облачном индексе нет места');
     for (const r of list) {
       const json = JSON.stringify(r);
       const n = Math.max(1, Math.ceil(json.length / CHUNK));
       const prev = prevIndex.find((e) => e.id === r.id);
-      if (!prev || prev.updatedAt !== r.updatedAt || prev.chunks !== n) {
+      if (!prev || previous[r.id] !== next[r.id]) {
         for (let i = 0; i < n; i++) await p((cb) => c.setItem(chunkKey(r.id, i), json.slice(i * CHUNK, (i + 1) * CHUNK), cb));
-        if (prev && prev.chunks > n) await p((cb) => c.removeItems(Array.from({ length: prev.chunks - n }, (_, i) => chunkKey(r.id, n + i)), cb));
       }
-      index.push({ id: r.id, chunks: n, updatedAt: r.updatedAt });
     }
-    const removed = prevIndex.filter((e) => !list.some((r) => r.id === e.id));
-    for (const e of removed) await p((cb) => c.removeItems(Array.from({ length: e.chunks }, (_, i) => chunkKey(e.id, i)), cb));
     await p((cb) => c.setItem(INDEX_KEY, JSON.stringify(index), cb));
+    for (const old of prevIndex) {
+      const used = index.find((e) => e.id === old.id)?.chunks ?? 0;
+      if (used < old.chunks) {
+        const obsolete = Array.from({ length: old.chunks - used }, (_, i) => chunkKey(old.id, used + i));
+        await p((cb) => c.removeItems(obsolete, cb));
+      }
+    }
     return index;
   }
 
-  let cloudIndex: IndexEntry[] = [];
   let queue: Promise<unknown> = Promise.resolve();
+  const versionKey = LS_KEY + '.synced';
+  function baseline(): Versions {
+    try {
+      return JSON.parse(deviceStorage().getItem(versionKey) ?? '{}') ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  async function sync(local: Roster[], saving: boolean) {
+    const c = cs();
+    if (!c) return;
+    const cloud = await readCloud();
+    if (!cloud) return;
+    const remoteDel = JSON.parse((await p<string>((cb) => c.getItem(DEL_KEY, cb))) || '[]') as string[];
+    const deleted = new Set([...remoteDel, ...readDeleted()]);
+    const base = baseline();
+    const { list, ours, theirs } = await mergeRosters(local, cloud.out, base, deleted, saving);
+    const next = await versionsOf(list);
+    const recent = [...deleted].slice(-300);
+    while (JSON.stringify(recent).length > 4096) recent.shift();
+    const tombstones = JSON.stringify(recent);
+    if (!saving) writeLocal(list);
+    try {
+      deviceStorage().setItem(LS_DEL, JSON.stringify([...deleted].slice(-300)));
+      if (deleted.size > remoteDel.length) await p((cb) => c.setItem(DEL_KEY, tombstones, cb));
+      if (list.length !== cloud.out.length || list.some((r) => next[r.id] !== theirs[r.id])) {
+        // Publish recovery copies before replacing any existing cloud rows.
+        const drafts = list.filter((r) => r.id.startsWith('draft-') && !theirs[r.id]);
+        const before = drafts.length
+          ? await writeCloud([...cloud.out, ...drafts], cloud.index, theirs, { ...next, ...theirs })
+          : cloud.index;
+        await writeCloud(list, before, { ...theirs, ...Object.fromEntries(drafts.map((r) => [r.id, next[r.id]])) }, next);
+      }
+      // A background save must not acknowledge remote changes the editor has never seen.
+      const acknowledged = saving
+        ? Object.fromEntries(local.map(({ id }) => [id, ours[id] === next[id] ? next[id] : base[id]]))
+        : next;
+      deviceStorage().setItem(versionKey, JSON.stringify(acknowledged));
+    } catch (error) {
+      console.warn('Не удалось сохранить в CloudStorage', error);
+    }
+    return list;
+  }
 
   async function loadRosters(): Promise<Roster[]> {
+    await queue;
     const local = readLocal();
     try {
-      const cloud = await readCloud();
-      if (cloud) {
-        const c = cs()!;
-        const remoteDel = JSON.parse((await p<string>((cb) => c.getItem(DEL_KEY, cb))) || '[]') as string[];
-        const deleted = new Set([...readDeleted(), ...remoteDel]);
-        cloudIndex = cloud.map((r) => ({ id: r.id, chunks: Math.max(1, Math.ceil(JSON.stringify(r).length / CHUNK)), updatedAt: r.updatedAt }));
-        // слияние: побеждает более свежая версия
-        const map = new Map<string, Roster>();
-        for (const r of [...local, ...cloud]) {
-          const prev = map.get(r.id);
-          if (!prev || prev.updatedAt < r.updatedAt) map.set(r.id, r);
-        }
-        const merged = [...map.values()].filter((r) => !deleted.has(r.id)).sort((a, b) => b.updatedAt - a.updatedAt);
-        if (remoteDel.length) {
-          try {
-            deviceStorage().setItem(LS_DEL, JSON.stringify([...deleted].slice(-300)));
-          } catch {
-            /* ignore */
-          }
-        }
-        writeLocal(merged);
-        if (merged.length !== cloud.length || merged.some((r) => !cloud.find((c) => c.id === r.id && c.updatedAt === r.updatedAt))) saveRosters(merged);
-        return merged;
-      }
-    } catch (e) {
-      console.warn('CloudStorage недоступен', e);
+      const merged = await sync(local, false);
+      if (merged) return merged;
+    } catch (error) {
+      console.warn('CloudStorage недоступен', error);
     }
     const deleted = new Set(readDeleted());
     return local.filter((r) => !deleted.has(r.id)).sort((a, b) => b.updatedAt - a.updatedAt);
@@ -183,7 +209,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
     writeLocal(list);
     queue = queue
       .then(async () => {
-        cloudIndex = await writeCloud(list, cloudIndex);
+        await sync(clean(list), true);
       })
       .catch((e) => console.warn('Не удалось сохранить в CloudStorage', e));
   }

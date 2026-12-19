@@ -229,6 +229,26 @@ export function unitChapter(ds: Datasheet, chapters: string[]): string | null {
   return ds.factionKeywords.find((k) => chapters.includes(k)) ?? null;
 }
 
+export function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: CostBand | undefined, opt: CostBand['options'][number] | undefined) {
+  let extras = 0;
+  for (const a of band?.addons ?? []) extras += (unit.addons[a.label] ?? 0) * a.cost;
+  const loadoutInfo: LoadoutResult = ds ? unitLoadoutFull(ds, unit, opt?.models ?? 0) : { loadout: {}, problems: [], max: {}, limits: {} };
+  // платное снаряжение: по итоговому снаряжению (paidFromLoadout), иначе — по ручному счётчику
+  const paidAuto: Record<string, number> = {};
+  for (const w of band?.wargear ?? []) {
+    const auto = ds ? paidFromLoadout(ds, unit, loadoutInfo.loadout, w.label, opt?.models ?? 0) : null;
+    if (auto !== null) paidAuto[w.label] = auto;
+    extras += (auto ?? unit.wargear[w.label] ?? 0) * w.cost;
+  }
+  return { extras, loadoutInfo, paidAuto };
+}
+
+/** Preview the same copy, equipment and enhancement after changing only the size. */
+export function sizePreview(c: ComputedUnit, option: CostBand['options'][number]) {
+  const { extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label }, c.band, option);
+  return { total: option.cost + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
+}
+
 const fmt = (n: number) => n.toLocaleString('ru-RU');
 
 /** Итоги ростера; lang — язык сообщений проверки (переключатель RU/EN 40K). */
@@ -284,16 +304,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     copies.set(key, copy);
     const band = ds ? bandFor(ds, copy, chapter) : undefined;
     const opt = band?.options.find((o) => o.label === unit.size) ?? band?.options[0];
-    let extras = 0;
-    for (const a of band?.addons ?? []) extras += (unit.addons[a.label] ?? 0) * a.cost;
-    const loadoutInfo: LoadoutResult = ds ? unitLoadoutFull(ds, unit, opt?.models ?? 0) : { loadout: {}, problems: [], max: {}, limits: {} };
-    // платное снаряжение: по итоговому снаряжению (paidFromLoadout), иначе — по ручному счётчику
-    const paidAuto: Record<string, number> = {};
-    for (const w of band?.wargear ?? []) {
-      const auto = ds ? paidFromLoadout(ds, unit, loadoutInfo.loadout, w.label, opt?.models ?? 0) : null;
-      if (auto !== null) paidAuto[w.label] = auto;
-      extras += (auto ?? unit.wargear[w.label] ?? 0) * w.cost;
-    }
+    const { extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
     const enhancement = unit.enhancementId ? L.enh.get(unit.enhancementId) : undefined;
     const enhancementCost = enhancement?.cost ?? 0;
     const base = opt?.cost ?? 0;
@@ -637,4 +648,16 @@ export function roleGroup(c: { ds?: Datasheet; isBattleline: boolean }): 'charac
   if (c.isBattleline) return 'battleline';
   if (ds.dedicatedTransport) return 'transports';
   return 'other';
+}
+
+// Only the indicated part of the enhancement depends on this bodyguard.
+const leaderTargets: Record<string, string> = {
+  '000010139004': 'Poxwalkers', // Sorrowsyphon
+  '000010139005': 'Poxwalkers', // Talisman of Burgeoning
+  '000010205004': 'Rubricae', // Lord of the Rubricae
+};
+
+export function missingLeaderTarget(id: string, bodyguard?: Datasheet) {
+  const keyword = leaderTargets[id];
+  return keyword && !bodyguard?.keywords.some(k => k.toLowerCase() === keyword.toLowerCase()) ? keyword : null;
 }

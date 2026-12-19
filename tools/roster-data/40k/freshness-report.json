@@ -1,12 +1,12 @@
 {
  "schema": "whrules-freshness/1",
  "snapshot": {
-  "file": "whrules-995.json",
+  "file": "whrules-1008.json",
   "schema": "whrules-points-snapshot/3",
-  "dataVersion": 995,
-  "mfm": "1.6",
-  "date": "2026-10-16",
-  "fingerprint": "79a26d70ca87852ab8aabc06fb9f93d28a907a6c1b2a724e25af59b794c02aa4"
+  "dataVersion": 1008,
+  "mfm": "1.7",
+  "date": "2026-12-10",
+  "fingerprint": "b7edfe3cb0cb272f79973c7ceb773e2871567faca9143ad6ee7270146d704f8e"
  },
  "ours": {
   "lastUpdate": "2026-09-28 02:38:04",
@@ -250,6 +250,35 @@
      "AoI"
     ],
     "dataVersion": "1.6"
+   },
+   {
+    "id": "gw-mfm-1.7",
+    "scope": [
+     "AC",
+     "AE",
+     "AM",
+     "AS",
+     "AdM",
+     "AoI",
+     "CD",
+     "CSM",
+     "DG",
+     "DRU",
+     "EC",
+     "GC",
+     "GK",
+     "LoV",
+     "NEC",
+     "ORK",
+     "QI",
+     "QT",
+     "SM",
+     "TAU",
+     "TL",
+     "TS",
+     "TYR",
+     "WE"
+    ]
    }
   ]
  },
@@ -263,15 +292,16 @@
     "adepta-sororitas"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 36
    },
    "summary": {
     "datasheets": {
@@ -573,15 +603,16 @@
     "adeptus-custodes"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 23
    },
    "summary": {
     "datasheets": {
@@ -950,15 +981,16 @@
     "adeptus-mechanicus"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 27
    },
    "summary": {
     "datasheets": {
@@ -1260,15 +1292,16 @@
     "aeldari"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 54
    },
    "summary": {
     "datasheets": {
@@ -1875,15 +1908,16 @@
     "astra-militarum"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 53
    },
    "summary": {
     "datasheets": {
@@ -2676,15 +2710,16 @@
     "chaos-daemons"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 38
    },
    "summary": {
     "datasheets": {
@@ -3140,15 +3175,16 @@
     "chaos-knights"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 59
    },
    "summary": {
     "datasheets": {
@@ -3366,15 +3402,16 @@
     "chaos-space-marines"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 60
    },
    "summary": {
     "datasheets": {
@@ -4016,15 +4053,16 @@
     "death-guard"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 38
    },
    "summary": {
     "datasheets": {
@@ -4462,15 +4500,16 @@
     "drukhari"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 46
    },
    "summary": {
     "datasheets": {
@@ -4765,15 +4804,16 @@
     "emperors-children"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 18
    },
    "summary": {
     "datasheets": {
@@ -5000,24 +5040,25 @@
     "genestealer-cults"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 42
    },
    "summary": {
     "datasheets": {
      "ours": 25,
      "site": 25,
      "matched": 25,
-     "same": 25,
+     "same": 24,
      "points": 0,
-     "sizes": 0,
+     "sizes": 1,
      "tiers": 0,
      "legends": 0,
      "renamed": 0,
@@ -5061,7 +5102,15 @@
    },
    "datasheets": {
     "pointsChanged": [],
-    "sizesChanged": [],
+    "sizesChanged": [
+     {
+      "id": "000001574",
+      "name": "Atalan Jackals",
+      "siteName": "Atalan Jackals",
+      "ours": "1-2: 5=85,9=150,10=150 | 3-+: 5=95,9=160,10=160",
+      "site": "1-2: 5=85,10=150 | 3-+: 5=95,10=160"
+     }
+    ],
     "tiersChanged": [],
     "legendsChanged": [],
     "renamed": [],
@@ -5072,7 +5121,7 @@
     "unmatched": [],
     "newOnSite": [],
     "noPointsOnSite": [],
-    "same": 25,
+    "same": 24,
     "pairs": [
      {
       "id": "000000514",
@@ -5250,15 +5299,16 @@
     "grey-knights"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 17
    },
    "summary": {
     "datasheets": {
@@ -5536,15 +5586,16 @@
     "imperial-agents"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 27
    },
    "summary": {
     "datasheets": {
@@ -5886,15 +5937,16 @@
     "imperial-knights"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 45
    },
    "summary": {
     "datasheets": {
@@ -6135,15 +6187,16 @@
     "leagues-of-votann"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 32
    },
    "summary": {
     "datasheets": {
@@ -6371,15 +6424,16 @@
     "necrons"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 28
    },
    "summary": {
     "datasheets": {
@@ -6817,15 +6871,16 @@
     "orks"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 32
    },
    "summary": {
     "datasheets": {
@@ -7277,20 +7332,21 @@
     "space-wolves"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 302
    },
    "summary": {
     "datasheets": {
      "ours": 285,
-     "site": 215,
+     "site": 217,
      "matched": 222,
      "same": 222,
      "points": 0,
@@ -7298,7 +7354,7 @@
      "tiers": 0,
      "legends": 0,
      "renamed": 0,
-     "newOnSite": 0,
+     "newOnSite": 2,
      "removedOnSite": 0,
      "outdated": 63,
      "otherFactionOnSite": 0,
@@ -7307,7 +7363,7 @@
      "noPointsOnSite": 0
     },
     "wargear": {
-     "same": 20,
+     "same": 29,
      "priceChanged": 0,
      "onlyOurs": 0,
      "onlySite": 0,
@@ -7600,7 +7656,22 @@
     "otherFactionOnSite": [],
     "legendsNotOnSite": [],
     "unmatched": [],
-    "newOnSite": [],
+    "newOnSite": [
+     {
+      "siteId": "variant-damned-legionnaires",
+      "name": "Damned Legionnaires",
+      "faction": "space-marines",
+      "legends": false,
+      "points": "1-1: 10=165 | 2-+: 10=180"
+     },
+     {
+      "siteId": "blood-angels-chaplain-with-jump-pack",
+      "name": "Blood Angels Chaplain with Jump Pack",
+      "faction": "blood-angels",
+      "legends": false,
+      "points": "1-+: 1=75"
+     }
+    ],
     "noPointsOnSite": [],
     "same": 222,
     "pairs": [
@@ -8717,11 +8788,11 @@
     ],
     "counts": {
      "ours": 285,
-     "site": 215,
+     "site": 217,
      "matched": 222
     },
     "wargear": {
-     "same": 20,
+     "same": 29,
      "priceChanged": [],
      "onlyOurs": [],
      "onlySite": [],
@@ -8984,15 +9055,16 @@
     "tau-empire"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 26
    },
    "summary": {
     "datasheets": {
@@ -9422,15 +9494,16 @@
     "thousand-sons"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 43
    },
    "summary": {
     "datasheets": {
@@ -9828,15 +9901,16 @@
     "tyranids"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 54
    },
    "summary": {
     "datasheets": {
@@ -9858,7 +9932,7 @@
      "noPointsOnSite": 0
     },
     "wargear": {
-     "same": 2,
+     "same": 4,
      "priceChanged": 0,
      "onlyOurs": 0,
      "onlySite": 0,
@@ -10194,7 +10268,7 @@
      "matched": 57
     },
     "wargear": {
-     "same": 2,
+     "same": 4,
      "priceChanged": [],
      "onlyOurs": [],
      "onlySite": [],
@@ -10233,15 +10307,16 @@
     "world-eaters"
    ],
    "ourSource": {
-    "site": "https://wh-rules.ru",
-    "dataVersion": 995,
-    "mfm": "1.6",
-    "date": "2026-10-16"
+    "site": "https://40k-rules.warhammer-community.com/en",
+    "mfm": "1.7",
+    "date": "2026-12-09"
    },
    "siteChangesSince": {
-    "after": "2026-10-16",
-    "updates": [],
-    "items": 0
+    "after": "2026-12-09",
+    "updates": [
+     "mfm-1.7"
+    ],
+    "items": 25
    },
    "summary": {
     "datasheets": {

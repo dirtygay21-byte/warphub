@@ -1,10 +1,12 @@
 import { learnDone } from '@/components/tutorial/progress';
 import { factionColor } from './common/factionColors';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BATTLE_SIZES, BATTLE_SIZE_ORDER } from '../engine/rules';
 import { decodeRoster, duplicateRoster, newRoster } from '../engine/roster';
-import type { BattleSize, DataIndex, Roster } from '../engine/types';
+import { parseList, previewList, suggestFaction, type Choice } from '../engine/textImport';
+import { loadFaction } from '../data';
+import type { BattleSize, DataIndex, FactionData, Roster } from '../engine/types';
 import { cloudEnabled } from '../storage';
 import { confirmAsk, haptic } from '../telegram';
 import { Button, Empty, Field, Icon, Segmented, Sheet, Tag } from './kit';
@@ -110,7 +112,7 @@ export function RosterList({
       </div>
 
       <CreateSheet open={creating} index={index} onClose={() => setCreating(false)} onCreate={(r) => (setCreating(false), onCreate(r))} />
-      <ImportSheet open={importing} factions={index.factions.map((f) => f.id)} onClose={() => setImporting(false)} onImport={(r) => (setImporting(false), onCreate(r))} />
+      {importing && <ImportSheet open index={index} onClose={() => setImporting(false)} onImport={(r) => (setImporting(false), onCreate(r))} />}
 
       <Sheet open={!!menu} onClose={() => setMenu(null)} title={menu?.name ?? ''}>
         {menu && (
@@ -257,10 +259,39 @@ function CreateSheet({ open, index, onClose, onCreate }: { open: boolean; index:
   );
 }
 
-function ImportSheet({ open, onClose, onImport, factions }: { open: boolean; onClose: () => void; onImport: (r: Roster) => void; factions: string[] }) {
+function ImportSheet({ open, onClose, onImport, index }: { open: boolean; onClose: () => void; onImport: (r: Roster) => void; index: DataIndex }) {
   const t = useT();
   const [code, setCode] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const en = useEn();
+  const [list, setList] = useState<ReturnType<typeof parseList>>(null);
+  const [draft, setDraft] = useState<Roster | null>(null);
+  const [data, setData] = useState<FactionData | null>(null);
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const faction = draft?.factionId;
+  useEffect(() => {
+    if (!faction) return;
+    let active = true;
+    loadFaction(faction).then(f => { if (active) setData(f); }, () => {
+      if (active) setErr(t('Не удалось загрузить армию. Выберите её повторно.', 'Could not load army. Select it again.'));
+    });
+    return () => { active = false; };
+  }, [faction, t]);
+  const selectArmy = (id: string) => {
+    setErr(null);
+    setChoices([]);
+    setData(null);
+    setDraft(newRoster(id, 'strike', index.lastUpdate));
+  };
+  const preview = useMemo(() => list && draft && data && data.id === faction
+    ? previewList(list, data, draft, choices, en ? 'en' : 'ru') : null, [list, data, draft, choices, en, faction]);
+  const change = (i: number, patch: Choice) => {
+    const next = [...choices];
+    next[i] = patch.id !== undefined ? patch : { ...next[i], ...patch };
+    setChoices(next);
+  };
+  const selectStyle = 'mt-1 w-full rounded-lg border border-white/10 bg-app-elevated p-2 text-sm text-fg';
+  const textMode = !code.trim().startsWith('WH1.') && (/\n/.test(code.trim()) || /\d+\s*(?:points?|pts?)\s*[)\]]/i.test(code));
   return (
     <Sheet
       open={open}
@@ -270,15 +301,29 @@ function ImportSheet({ open, onClose, onImport, factions }: { open: boolean; onC
         <Button
           variant="primary"
           className="h-12 w-full"
-          disabled={!code.trim()}
+          disabled={list ? !preview?.ready : !code.trim()}
           onClick={() => {
             if (code.trim().startsWith('AOS1.')) {
               setErr(t('Это код ростера Age of Sigmar — импортируйте его на вкладке Age of Sigmar.', 'This is an Age of Sigmar roster code — import it on the Age of Sigmar tab.'));
               haptic.error();
               return;
             }
+            if (list) {
+              if (preview?.ready) onImport(preview.roster);
+              return;
+            }
+            if (textMode) {
+              const parsed = parseList(code);
+              if (!parsed) {
+                setErr(t('Не найден список с ценами GW или New Recruit. Лимит — 150 отрядов и 100 000 символов.', 'No GW or New Recruit points list found. Limit 150 units and 100,000 characters.'));
+                return;
+              }
+              setList(parsed);
+              selectArmy(suggestFaction(parsed, index));
+              return;
+            }
             try {
-              onImport(decodeRoster(code, factions));
+              onImport(decodeRoster(code, index.factions.map(f => f.id)));
               setCode('');
               setErr(null);
               haptic.ok();
@@ -289,18 +334,60 @@ function ImportSheet({ open, onClose, onImport, factions }: { open: boolean; onC
             }
           }}
         >
-          {t('Импортировать', 'Import')}
+          {list ? t('Создать ростер', 'Create roster') : textMode ? t('Проверить состав', 'Preview list') : t('Импортировать', 'Import')}
         </Button>
       }
     >
-      <p className="mb-3 text-sm text-fg-3">{t('Вставьте код ростера из раздела «Экспорт → Код» на другом устройстве.', 'Paste the roster code from “Export → Code” on another device.')}</p>
+      {!list ? <>
+      <p className="mb-3 text-sm text-fg-3">{t('Вставьте код WarpBuilder или текст GW / New Recruit с ценами отрядов.', 'Paste a WarpBuilder code or GW / New Recruit text with unit points.')}</p>
       <textarea
         value={code}
-        onChange={(e) => setCode(e.target.value)}
+        onChange={(e) => { setCode(e.target.value); setErr(null); }}
         rows={6}
         placeholder="WH1.eyJ2Ijox…"
         className="w-full rounded-xl border border-white/10 bg-white/[0.04] p-3 font-mono text-xs text-white outline-none focus:border-accent"
       />
+      </> : <div className="space-y-3 text-sm">
+        <button type="button" className="text-accent" onClick={() => { setList(null); setDraft(null); setErr(null); }}>
+          ← {t('Изменить текст', 'Edit text')}
+        </button>
+        <select className={selectStyle} aria-label={t('Армия', 'Army')} value={faction} onChange={e => selectArmy(e.target.value)}>
+          <option value="">{t('Выберите армию', 'Select army')}</option>
+          {index.factions.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+        </select>
+        {faction && !data && !err && <p>{t('Загрузка…', 'Loading…')}</p>}
+        {preview && data && <>
+          <p className="font-semibold">{preview.roster.name} · {preview.roster.units.length}/{preview.rows.length} · {list.total != null && list.total + ' → '}{preview.cr.points} {t('очк.', 'pts')}</p>
+          <p>{BATTLE_SIZES[preview.roster.battleSize].label} · {preview.cr.detachments.map(d => d.name).join(', ') || t('Выберите детачмент после импорта', 'Choose detachment after import')}</p>
+          <p className="text-fg-2">{t('Сверьте снаряжение и платные опции. Если замены не распознаны, остаётся стандартное оружие. Цены пересчитаны по текущим правилам.', 'Check gear and paid options. Unresolved swaps use default weapons. Points use current rules.')}</p>
+          {list.expected != null && list.expected !== preview.rows.length && <p className="text-danger">
+            {t('Проверьте текст. Распознано отрядов', 'Check source. Units parsed')} {preview.rows.length}/{list.expected}
+          </p>}
+          {preview.rows.map((row, i) => {
+            const c = preview.cr.byUid.get(row.uid);
+            return <div key={row.uid} className="border-t border-white/10 pt-2">
+              <div className="flex justify-between gap-2"><strong>{row.entry.name}</strong><span>{row.entry.price} → {c?.total ?? '—'}</span></div>
+              {c && !row.gear && <p className="text-xs text-fg-2">{t('Проверьте снаряжение', 'Review gear')}</p>}
+              {row.entry.details.length > 0 && <details className="text-xs text-fg-2"><summary>{t('Исходные строки', 'Source lines')}</summary><p className="whitespace-pre-wrap">{row.entry.details.join('\n')}</p></details>}
+              <select aria-label={row.entry.name} className={selectStyle} value={row.skipped ? '-' : row.ds?.id ?? ''} onChange={e => change(i, { id: e.target.value })}>
+                <option disabled value="">{t('Уточните инфолист', 'Choose datasheet')}</option>
+                {(row.candidates.length ? row.candidates : data.datasheets).map(ds => <option key={ds.id} value={ds.id}>{ds.name} · {ds.factionKeywords.join(', ')} · {ds.id}</option>)}
+                <option value="-">{t('Пропустить', 'Skip')}</option>
+              </select>
+              {row.options && <select aria-label={t('Состав', 'Size')} className={selectStyle} value={row.size} onChange={e => change(i, { size: e.target.value })}>
+                <option disabled value="">{t('Уточните состав', 'Choose size')}</option>
+                {row.options.map(o => <option key={o.label} value={o.label}>{o.label} · {o.cost}</option>)}
+              </select>}
+              {row.enhancement && <select className={selectStyle} aria-label={row.enhancement} value={row.selected} onChange={e => change(i, { enhancement: e.target.value })}>
+                <option disabled value="">{row.enhancement}</option>
+                {row.upgrades?.map(e => <option key={e.id} value={e.id}>{e.name} · {e.cost}</option>)}
+                <option value="-">{t('Без улучшения', 'No enhancement')}</option>
+              </select>}
+            </div>;
+          })}
+          {!!preview.cr.issues.length && <details><summary>{t('Проверка', 'Validation')} · {preview.cr.issues.length}</summary>{preview.cr.issues.map((issue, i) => <p key={i}>{issue.message}</p>)}</details>}
+        </>}
+      </div>}
       {err && <p className="mt-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
     </Sheet>
   );

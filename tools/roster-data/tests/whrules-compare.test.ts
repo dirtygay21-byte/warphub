@@ -221,6 +221,19 @@ test('исторический отчёт свежести MFM 1.6 (после P
 test('сохранённый отчёт 40k/freshness-report.json построен по этому снимку', () => {
   const saved = readJson(path.join(import.meta.dirname, '..', '40k', 'freshness-report.json'));
   assert.equal(saved.schema, 'whrules-freshness/1');
-  assert.equal(saved.snapshot.fingerprint, SNAP.fingerprint);
+  const current = loadSnapshot('whrules-1008.json');
+  assert.equal(saved.snapshot.fingerprint, current.fingerprint);
+  assert.equal(Object.keys(current.factions).length, 30);
+  assert.equal(current.source.dataVersion, 1008);
+  assert.equal(current.source.mfm, '1.7');
   assert.equal(Object.keys(saved.armies).length, 23);
+});
+
+// @ts-expect-error — модуль .mjs без типов
+import { whrulesVersion } from '../scripts/whrules-version.mjs';
+
+test('Мониторинг распознаёт MFM без номера приложения в имени файла', () => {
+  assert.equal(whrulesVersion('./995-hash.js'), '995');
+  assert.equal(whrulesVersion('./995-hash.js ./mfm-1.7-hash.js labels:{app:1008,mfm:"1.7"}'), '1008');
+  assert.throws(() => whrulesVersion(''), /нет версий/);
 });

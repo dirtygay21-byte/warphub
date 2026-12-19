@@ -63,7 +63,11 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
       path[0] === 'rules' && path[1] === 'gw:rule:strategic-commander';
     const modelKeywords = Array.isArray(path) && path.length === 5 &&
       path[0] === 'datasheets' && path[2] === 'stats' && path[4] === 'keywords';
-    const validPatch = modelKeywords
+    const paidDefaults = Array.isArray(path) && path.length === 3 &&
+      path[0] === 'datasheets' && path[2] === 'paidDefaults';
+    const validPatch = paidDefaults
+      ? previous === null && value === true
+      : modelKeywords
       ? previous === null && Array.isArray(value) && value.length > 0 &&
         value.every((keyword) => validValue('text', keyword)) && new Set(value).size === value.length
       : newRule
@@ -88,12 +92,37 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     }
     const field = path.at(-1);
     const hasField = target && Object.hasOwn(target, field);
-    if (!target || (!newRule && !modelKeywords && !hasField)) throw fail();
+    if (!target || (!newRule && !modelKeywords && !paidDefaults && !hasField)) throw fail();
     const current = hasField ? target[field] : null;
     if (isDeepStrictEqual(current, value)) continue;
     if (!isDeepStrictEqual(current, previous)) throw fail();
     pending.push({ target, field, value });
   }
   for (const { target, field, value } of pending) target[field] = value;
+  // Reconstruct the same history on fresh imports and on already patched files.
+  if (config.previousMfm) {
+    for (const army of new Set(items.map(item => item.army))) {
+      files[army + '.json'].priceHistory = {
+        from: config.previousMfm, to: source.mfm, units: {}, enhancements: {},
+      };
+    }
+    for (const { army, path: [section, index, field, ...rest], previous } of items) {
+      const file = files[army + '.json'];
+      const history = file.priceHistory;
+      if (section === 'enhancements' && field === 'cost') {
+        history.enhancements[file.enhancements[index].id] = previous;
+      }
+      if (section !== 'datasheets' || !['costs', 'paidDefaults'].includes(field)) continue;
+      const ds = file.datasheets[index];
+      const old = history.units[ds.id] ??= { costs: structuredClone(ds.costs), paidDefaults: !!ds.paidDefaults };
+      if (field === 'paidDefaults') old.paidDefaults = !!previous;
+      else if (!rest.length) old.costs = structuredClone(previous);
+      else {
+        const key = rest.pop();
+        const target = rest.reduce((obj, part) => obj[part], old.costs);
+        target[key] = previous;
+      }
+    }
+  }
   return { source: { ...source, fingerprint, snapshot: config.snapshot }, scope: [...new Set(items.map((item) => item.army))].sort(), changed: pending.length };
 }

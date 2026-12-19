@@ -37,10 +37,20 @@
   const bsFile = [index, app].map((x) => x.match(/(builtinSource-[A-Za-z0-9_-]+\.js)/)?.[1]).find(Boolean);
   const bs = bsFile ? await read(bsFile) : '';
   const dataMap = Object.fromEntries([...bs.matchAll(/"\.\.\/data\/([^"]+)":\(\)=>[^(]*\(\(\)=>import\(`\.\/([A-Za-z0-9._-]+\.js)`/g)].map((m) => [m[1], m[2]]));
+  // 1008: данные встроены в версионированный набор, отдельных чанков фракций больше нет.
+  const source = bsFile && !Object.keys(dataMap).length
+    ? await (await import('/assets/' + bsFile)).createBuiltinSource()
+    : null;
+  if (source) {
+    for (const key of source.keys()) {
+      if (/^data\/(datasheets|factions)\/[a-z0-9-]+\.js$/.test(key)) dataMap[key.slice(5)] = key;
+    }
+  }
   const onSite = bsFile
     ? Object.keys(dataMap).filter((k) => /^datasheets\/[a-z-]+\.js$/.test(k)).map((k) => k.slice(11, -3)).sort()
     : [...new Set([...app.matchAll(/"\.\/([a-z-]+)\.js":\(\)=>[^(]*\(\(\)=>import\(`\.\/\1-[A-Za-z0-9_-]+\.js`/g)].map((m) => m[1]))].sort();
   const FACTIONS = window.__whrulesFactions ?? onSite;
+  if (!FACTIONS.length) throw new Error('Пустой список фракций: проверьте формат источника');
   const unknown = FACTIONS.filter((f) => !onSite.includes(f));
   if (unknown.length) throw new Error(`нет на сайте: ${unknown.join(', ')}`);
   // «./<фракция>.js» встречается в нескольких картах (описание фракции, переводы, инфолисты)
@@ -59,7 +69,8 @@
     let metaFile = null;
     let meta = null;
     for (const f of modulesOf(slug)) {
-      const m = await import('/assets/' + f);
+      const m = source ? await source.loadJson(f) : await import('/assets/' + f);
+      if (source) assets[f] = await sha(JSON.stringify(m));
       if (Array.isArray(m.default) && m.default.some((d) => d && Array.isArray(d.points))) [dsFile, ds] = [f, m];
       else {
         // описание фракции: единственный именованный экспорт { en, ru }; модуль переводов (…Ru) пропускаем
@@ -68,8 +79,10 @@
       }
     }
     if (!dsFile || !metaFile) throw new Error(`нет модуля данных ${slug}: инфолисты ${dsFile}, описание ${metaFile}`);
-    await read(dsFile);
-    await read(metaFile);
+    if (!source) {
+      await read(dsFile);
+      await read(metaFile);
+    }
     factions[slug] = {
       name: meta.name,
       file: dsFile,
@@ -107,10 +120,12 @@
   }
   patches.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
   const latest = patches.filter((p) => p.labels?.app).at(-1);
+  if (source && Number(source.appDataVersion) !== Number(latest.labels.app)) throw new Error('История и набор данных разных версий');
   const content = {
     schema: 'whrules-points-snapshot/3',
     source: {
       site: 'https://wh-rules.ru',
+      ...(source ? { ruleSet: source.ref.id } : {}),
       pages: ['https://wh-rules.ru/ru/patches', ...FACTIONS.map((s) => `https://wh-rules.ru/ru/factions/${s}/datasheets`)],
       dataVersion: latest.labels.app,
       mfm: latest.labels.mfm ?? null,

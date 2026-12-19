@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { canAttach, computeRoster, makeLookup, type ComputedRoster } from '../../../client/src/features/roster/engine/compute';
 import { decodeRoster, encodeRoster, newRoster, newUnit, removeUnit, updateUnit } from '../../../client/src/features/roster/engine/roster';
 import { roleOf } from '../../../client/src/features/roster/engine/group';
-import { activeEnhancement, cardEffects, forProfile } from '../../../client/src/features/roster/engine/cardEffects';
+import { activeEnhancement, cardEffects, modelDefence, forProfile } from '../../../client/src/features/roster/engine/cardEffects';
 import type { FactionData, Roster } from '../../../client/src/features/roster/engine/types';
 
 const cache = new Map<string, FactionData>();
@@ -173,4 +173,14 @@ test('duplicate enhancement is inactive until its second copy is removed', () =>
   assert.ok(!grants(invalid).some((e) => e.label === 'SUSTAINED HITS 1'));
   const fixed = run(updateUnit(r, r.units[2].uid, { enhancementId: null }));
   assert.equal(grants(fixed).filter((e) => e.label === 'SUSTAINED HITS 1').length, 1);
+});
+
+test('War-form Mantles applies only to the Tech-Priest in a mixed unit', () => {
+  const { r, run } = fixture('AdM', ['Servitor Battleclade'], ['Lords of the Forge']);
+  const cr = run();
+  const result = modelDefence(cr.units[0]!, cr);
+  assert.deepEqual(result.map((m) => m.inv), ['4', '6', '6']);
+  assert.deepEqual(result.filter((m) => m.defenceSource).map((m) => m.name), ['Servitor Underseer']);
+  const plain = run({ ...r, detachmentIds: [] });
+  assert.deepEqual(modelDefence(plain.units[0]!, plain).map((m) => m.inv), ['6', '6', '6']);
 });

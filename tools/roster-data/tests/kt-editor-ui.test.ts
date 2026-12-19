@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const source = (path: string) => readFileSync(new URL(`../../../client/src/features/roster/${path}`, import.meta.url), 'utf8');
+const source = (path: string) => readFileSync(new URL(`../../../client/src/features/roster/${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const expectTokens = (text: string, tokens: string[]) => {
   for (const token of tokens) assert.ok(text.includes(token), `Отсутствует контракт Kill Team: ${token}`);
 };

@@ -11,8 +11,9 @@
 // --apply дополнительно записывает base/baseFrom в backend/roster-data/warcry/f/*.json (без повторного импорта).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(HERE, '../../../backend/roster-data');
 const OUT = path.join(HERE, '../warcry/bases.json');
 const REPORT = path.join(HERE, '../warcry/bases-report.md');
@@ -103,7 +104,7 @@ const out = {
   fighters: result,
 };
 if (process.argv.includes('--check')) {
-  const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === JSON.stringify(out, null, 1) + '\n';
+  const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8').replaceAll('\r\n', '\n') === JSON.stringify(out, null, 1) + '\n';
   console.log(same ? 'bases.json актуален' : 'bases.json устарел');
   process.exit(same ? 0 : 1);
 }
