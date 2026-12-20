@@ -136,6 +136,7 @@ export function useAosGame(): AosGameHook {
       return false;
     }
     setSync((x) => ({ ...x, offline: false }));
+    if (r.data.game.seat) o.seat=r.data.game.seat;
     setOnline({ ...r.data.game, seat: o.seat });
     if (!r.data.events.length) {
       commit([], null);
@@ -185,17 +186,21 @@ export function useAosGame(): AosGameHook {
   useEffect(() => {
     if (!online || !bp) return;
     const id = online.id;
-    const t = window.setInterval(async () => {
+    const poll = async () => {
       if (pending.current || document.visibilityState === 'hidden') return;
       const last = eventsRef.current.at(-1)?.seq ?? 0;
       const r = await getOnlineEvents(id, last);
+      if (!r.ok && r.status===403 && onlineRef.current?.id===id) {
+        onlineRef.current=null;setOnline(null);commit([],null);setError('Доступ к партии закрыт');return;
+      }
       if (!r.ok) {
         setSync((x) => ({ ...x, offline: r.status === 0 }));
         return;
       }
       if (pending.current || onlineRef.current?.id !== id) return;
       setSync((x) => (x.offline ? { ...x, offline: false } : x));
-      setOnline((cur) => (cur && cur.id === id && (cur.players.p2?.name !== r.data.game.players.p2?.name || cur.lastSeq !== r.data.game.lastSeq) ? { ...r.data.game, seat: cur.seat } : cur));
+      if(r.data.game.seat) onlineRef.current.seat=r.data.game.seat;
+      setOnline({...r.data.game,seat:onlineRef.current.seat});
       if (!r.data.events.length) return;
       const merged = appendRemote(eventsRef.current, asAos(r.data.events));
       if (!merged) return void resync();
@@ -203,8 +208,10 @@ export function useAosGame(): AosGameHook {
       if (!rp.ok) return setError(`Событие соперника не принято движком (№${rp.seq}): ${rp.error}`);
       commit(merged, rp.state);
       haptic.tap();
-    }, POLL_MS);
-    return () => window.clearInterval(t);
+    };
+    const t = window.setInterval(poll,POLL_MS);
+    window.addEventListener('warphub:room',poll);
+    return () => {window.clearInterval(t);window.removeEventListener('warphub:room',poll)};
   }, [online, bp, resync, commit]);
 
   const enterOnline = useCallback(
@@ -251,7 +258,7 @@ export function useAosGame(): AosGameHook {
       // второй игрок: своё имя из Telegram вместо «Игрок 2»
       const st = stateRef.current;
       const myName = r.data.players[seat]?.name;
-      if (st && myName && st.players[seat].name !== myName && st.stage === 'setup') {
+      if (!r.data.master?.me && st && myName && st.players[seat].name !== myName && st.stage === 'setup') {
         const ev = stamp({ type: 'player-set', target: seat, patch: { name: myName.slice(0, 24) } }, st.lastSeq + 1);
         const a = applyAosEvent(st, ev, bp);
         if (a.ok) {

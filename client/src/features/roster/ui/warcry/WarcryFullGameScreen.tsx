@@ -1,3 +1,4 @@
+import { encodeWarcryRoster } from '../../warcry/roster';
 import { TableGuide } from '../common/TableGuide';
 import { deviceStorage } from '../../device';
 /* eslint-disable react-hooks/set-state-in-effect */
@@ -170,7 +171,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
       {view === 'game' && state && state.stage === 'setup' && <Setup key={onlineGame.online?.id ?? 'local'} room={state.cooperative ? onlineGame.online : null} state={state} rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} ensureFactions={ensureFactions} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && deployment && victory && (
         <>
-          <TableGuide system="warcry" round={state.round} players={state.players} />
+          <TableGuide system="warcry" round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeWarcryRoster(item)}))} />
           <RoundDots round={state.round} rounds={state.endRound ?? 4} finished={state.stage === 'finished'} />
           {onlineGame.online && !state.cooperative && state.stage === 'battle' && state.round === 1 && !state.initiativeDice && <OnlinePlayerSetup rosters={rosters} index={index} seat={onlineGame.online.seat} player={state.players[onlineGame.online.seat]} ensureFactions={ensureFactions} universal={index.universal} onRoster={(roster) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, roster })} />}
           {state.battle && state.phase!=='combat' && <MissionHint id={state.victoryId} />}

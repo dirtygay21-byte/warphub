@@ -4,7 +4,7 @@ import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
 import { useReservationStore } from "@/stores/useReservationStore";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { CalendarPlus, RotateCcw, Send } from "lucide-react";
+import { CalendarPlus, House, RotateCcw, Send } from "lucide-react";
 import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { hoursLabel } from "@/utils/slots";
 import { getServiceDetailsMeta } from "./ServiceDetails/utils";
@@ -88,6 +88,9 @@ export default function ConfirmationStage({
     navigate(lastBooking?.id ? `/reservations?booking=${encodeURIComponent(lastBooking.id)}` : "/reservations");
   };
 
+  const canInvite = !!lastBooking?.startsAt && !lastBooking.joined && selectedSlot?.kind === "new" &&
+    selectedSlot.capacity > (lastBooking.partySize ?? 1);
+  const iconClass = "ds-press grid size-12 place-items-center rounded-full border border-white/10 bg-app-elevated text-fg";
   const handleHomeClick = () => {
     resetRegistrationFlow();
     navigate("/");
@@ -161,40 +164,24 @@ export default function ConfirmationStage({
             Попробовать снова
           </DsButton>
         )}
-        {isSuccess && (
-          <p className="text-[13px] text-fg-2">
-            Чтобы изменить время, раскройте запись в «Моих записях». Для доступных броней там есть «Перенести запись».
-            {supportsExtraTime(apiService?.slug) && " Если стол свободен, там же можно продлить игру."}
-          </p>
-        )}
-        {/* этап 2 (15.11.2026): один за столом на двоих — позвать соперника в чат Telegram */}
-        {isSuccess && !lastBooking?.joined && lastBooking?.startsAt && selectedSlot?.kind === "new" && selectedSlot.capacity > 1 && (lastBooking.partySize ?? 1) < selectedSlot.capacity && (
-          <DsButton
-            variant="secondary"
-            size="lg"
-            onClick={() =>
-              shareToChat(openGameShareText({ serviceTitle: activity ?? null, startsAt: lastBooking.startsAt!, endsAt: lastBooking.endsAt ?? lastBooking.startsAt!, players: [] }))
-            }
-            className="w-full"
-          >
+        {isSuccess && <p className="text-center text-sm font-semibold leading-snug text-fg">
+          Раскройте запись для переноса{supportsExtraTime(apiService?.slug) && " или продления"}.
+          <span className="mt-1 block text-[13px] font-medium text-fg-2">
+            {canInvite && "Позвать в Telegram · "}{lastBooking?.id && "В календарь · "}На главную
+          </span>
+        </p>}
+        <div className="flex items-center justify-center gap-4">
+          {isSuccess && canInvite && <button type="button" className={iconClass} title="Позвать соперника в Telegram" aria-label="Позвать соперника в Telegram"
+            onClick={() => shareToChat(openGameShareText({ serviceTitle: activity ?? null, startsAt: lastBooking.startsAt!, endsAt: lastBooking.endsAt ?? lastBooking.startsAt!, players: [] }))}>
             <Send className="size-5" />
-            Позвать соперника в чат
-          </DsButton>
-        )}
-        {isSuccess && lastBooking?.id && (
-          <DsButton
-            variant="secondary"
-            size="lg"
-            onClick={() => downloadFile(`${import.meta.env.VITE_BACKEND_API_URL}/reservations/${lastBooking.id}/calendar.ics`, "warphub.ics")}
-            className="w-full"
-          >
+          </button>}
+          {isSuccess && lastBooking?.id && <button type="button" className={iconClass} title="Добавить в календарь" aria-label="Добавить в календарь"
+            onClick={() => downloadFile(import.meta.env.VITE_BACKEND_API_URL + "/reservations/" + lastBooking.id + "/calendar.ics", "warphub.ics")}>
             <CalendarPlus className="size-5" />
-            Добавить в календарь
-          </DsButton>
-        )}
-        <DsButton variant="secondary" size="lg" onClick={handleHomeClick} className="w-full">
-          На главную
-        </DsButton>
+          </button>}
+          <button type="button" className={iconClass} onClick={handleHomeClick} title="На главную" aria-label="На главную"><House className="size-5" /></button>
+        </div>
+
       </div>
     </div>
   );

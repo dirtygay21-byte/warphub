@@ -10,6 +10,10 @@ export type OnlineGame = {
   id: string;
   code: string;
   seat: Seat | null;
+  choices?: Partial<Record<Seat,import('./ktgame/secrets').KtSecret>> | null;
+  playerSeat?: Seat | null;
+  master?: {active:boolean;me:boolean;code:string;applicant:string|null;approved:boolean} | null;
+  lineups?: Partial<Record<Seat,{system:string;code:string;name:string}>> | null;
   lastSeq: number;
   players: { p1: OnlinePlayer; p2: OnlinePlayer };
   createdAt: string;

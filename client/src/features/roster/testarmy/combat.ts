@@ -1,3 +1,4 @@
+import { woundTarget } from '../wound';
 import { tl } from './lang';
 /**
  * Симулятор боя 40K, этап S1 (08.11.2026): точный расчёт атаки (не выборка случайных бросков) — распределение убитых
@@ -207,13 +208,7 @@ function rollProbs<K extends string>(outcome: (face: number) => K, reroll: (face
 }
 
 /** Требуемый результат броска на ранение (05.02). */
-export function woundTarget(S: number, T: number): number {
-  if (S >= 2 * T) return 2;
-  if (S > T) return 3;
-  if (S === T) return 4;
-  if (S * 2 <= T) return 6;
-  return 5;
-}
+export { woundTarget };
 
 const num = (v: string) => Number(String(v).replace(/[+"″\s]/g, ''));
 

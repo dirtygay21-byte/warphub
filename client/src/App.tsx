@@ -32,6 +32,7 @@ const AdminTournament = lazyPage(() => import("@/components/pages/Admin/Tourname
 const Reservation = lazyPage(() => import("@/components/pages/Reservations/Reservation"));
 const News = lazyPage(() => import("@/components/pages/News/News"));
 const Profile = lazyPage(() => import("@/components/pages/Profile/Profile"));
+const SharedRosterPage = lazyPage(() => import("@/features/roster/ui/SharedRosterPage"));
 const RosterPage = lazyPage(() => import("@/components/pages/Roster/RosterPage"));
 const AdminRoster = lazyPage(() => import("@/components/pages/Admin/Roster/AdminRoster"));
 const AdminAdmins = lazyPage(() => import("@/components/pages/Admin/Admins/AdminAdmins"));
@@ -44,6 +45,8 @@ const TutorialViewer = lazyPage(() => import("@/components/tutorial/TutorialPage
 const TutorialRound = lazyPage(() => import("@/components/tutorial/TutorialPages").then((m) => ({ default: m.TutorialRound })));
 
 export default function App() {
+  const start = new URLSearchParams(window.Telegram?.WebApp?.initData ?? '').get('start_param');
+  const shared = start?.match(/^roster_([a-f0-9-]{36})$/i)?.[1];
   return (
     <TanstackProvider>
       <EffectsRoot>
@@ -53,7 +56,8 @@ export default function App() {
           <AppErrorBoundary>
           <Suspense fallback={<PageFallback />}>
           <Routes>
-            <Route path="/" element={<MainLayout />}>
+            <Route path="/roster/shared/:id" element={<SharedRosterPage />} />
+            <Route path="/" element={shared ? <Navigate replace to={"/roster/shared/" + shared}/> : <MainLayout />}>
               <Route path="reservations" element={<Reservation />} />
               <Route path="news" element={<News />} />
               <Route path="profile" element={<Profile />} />

@@ -1,5 +1,5 @@
+import { encodeRoster } from '../../engine/roster';
 import { TableGuide } from '../common/TableGuide';
-import { deviceStorage } from '../../device';
 import { LoadingBlock } from '@/components/ui/ds';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataIndex, Roster } from '../../engine/types';
@@ -57,12 +57,6 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
     await game.startOnline(await initialEvents(), mode);
     setStarting(false);
   };
-  // режим мастера (G2.12): ростеры игроков можно открыть для просмотра; запоминается на этом телефоне
-  const [master, setMaster] = useState(readMaster);
-  const toggleMaster = () => {
-    writeMaster(!master);
-    setMaster(!master);
-  };
   const [rosterSeat, setRosterSeat] = useState<Seat | null>(null);
   const openRoster = useCallback((seat: Seat) => setRosterSeat(seat), []);
   const closeRoster = useCallback(() => setRosterSeat(null), []);
@@ -94,19 +88,17 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
 
   return (
     <CardViewerContext.Provider value={openCard}>
-      <RosterViewerContext.Provider value={master ? openRoster : null}>
+      <RosterViewerContext.Provider value={openRoster}>
        <MySeatContext.Provider value={game.online?.seat ?? null}>
         <GameShell
           onBack={state || game.online ? game.closeGame : onBack}
           undo={state && game.canUndo ? game.undo : undefined}
-          master={master}
-          onMaster={toggleMaster}
           kicker={state?.mode === 'dominatus' ? dominatusKicker(game) : 'Chapter Approved 2026–27'}
           title={tx('Начать игру', 'Start game')}
           className="pb-24 lg:max-w-4xl lg:pt-8"
           undoClassName="mb-0.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-fg-2 active:bg-white/10"
         >
-          {state && state.stage !== 'setup' && <TableGuide system="40k" round={state.round} players={state.players} />}
+          {state && state.stage !== 'setup' && <TableGuide system="40k" round={state.round} players={state.players} room={game.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeRoster(item)}))} />}
           <OnlineBar game={game} />
           {game.online && !state ? (
             <LoadingBlock rows={4} className="mt-6" />
@@ -138,21 +130,6 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
   );
 }
 
-const MASTER_KEY = 'warphub.game.master';
-const readMaster = () => {
-  try {
-    return deviceStorage().getItem(MASTER_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-const writeMaster = (on: boolean) => {
-  try {
-    deviceStorage().setItem(MASTER_KEY, on ? '1' : '0');
-  } catch {
-    /* приватный режим — только на этот раз */
-  }
-};
 
 /**
  * Начало: новая игра на одном телефоне, игра на двух телефонах и кнопка «Сохранённые игры» — список с датой,

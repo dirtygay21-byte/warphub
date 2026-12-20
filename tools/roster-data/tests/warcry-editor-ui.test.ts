@@ -9,7 +9,7 @@ const expectTokens = (text: string, tokens: string[]) => {
 
 test('редактор Warcry имеет view/edit и read-only бойцов', () => {
   const text = source('ui/warcry/WarcryEditor.tsx');
-  expectTokens(text, ['const [view, setView] = useState(false)', 'readOnly={view}', "view ? 'Редактировать' : 'Режим просмотра'", 'scrollToFighter', 'onOpenIssue={(issue) =>', '{!readOnly && (']);
+  expectTokens(text, ['const [view, setView] = useState(viewOnly)', 'viewOnly = false', '{!viewOnly && <IconButton', 'viewOnly ? onBack() : setView(false)', 'readOnly={view}', "view ? 'Редактировать' : 'Режим просмотра'", 'scrollToFighter', 'onOpenIssue={(issue) =>', '{!readOnly && (']);
 });
 
 test('группы не редактируются в просмотре', () => {

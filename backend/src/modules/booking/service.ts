@@ -55,7 +55,7 @@ import {
   notifyAdmins,
   notifyUser,
 } from '../notifications/service';
-import { notifyKind, notifyKindAdmins } from '../notifications/hub';
+import { notifyKind, notifyKindAdmins, renderKind } from '../notifications/hub';
 import { announceMatch } from '../notifications/jobs';
 import { isUrgentForAdmins } from '../notifications/admin-schedule';
 import { offerNext } from './waitlist';
@@ -925,7 +925,8 @@ export async function createReservation(
         .where(eq(reservationsTable.id, original.id)).returning();
       await refreshSessionPricing(tx, cancelled!);
       await offerNext(tx, cancelled!);
-      effects.push(() => void notifyAfterCancel(cancelled!, 'user'));
+      await queueMoveNotice(tx,cancelled!);
+      effects.push(() => void notifyAfterCancel(cancelled!, 'move'));
     }
     const created = await reserve(tx, input, effects);
     if (created.startsAt) {
@@ -1257,11 +1258,11 @@ async function refreshPricingSafely(run: () => Promise<unknown>) {
 }
 
 async function loadUsersForReservations(
-  reservationIds: string[],
+  reservationIds: string[], executor: Executor = db,
 ): Promise<Array<{ reservationId: string; user: UserBrief; details: ReservationDetails | null }>> {
   if (reservationIds.length === 0) return [];
 
-  const rows = await db
+  const rows = await executor
     .select({
       reservationId: reservationsTable.id,
       details: reservationsTable.details,
@@ -1289,9 +1290,9 @@ async function loadUsersForReservations(
 }
 
 /** Подпись стола для уведомлений: «Стол 1 · полномасштабный варгейм» (20.11.2026 — тип стола везде). */
-async function getTableName(tableId: number | null): Promise<string> {
+async function getTableName(tableId: number | null, executor: Executor = db): Promise<string> {
   if (tableId === null) return '—';
-  const [table] = await db
+  const [table] = await executor
     .select({ name: tablesTable.name, category: tablesTable.category })
     .from(tablesTable)
     .where(eq(tablesTable.id, tableId))
@@ -1411,9 +1412,41 @@ async function notifyPlayerOf(reservation: Reservation, kind: 'booking_time_chan
   }
 }
 
+// Enqueue under the booking transaction: a conflict or a retried operation cannot send a false notice.
+async function queueMoveNotice(tx: Tx, original: Reservation) {
+  if (original.tableId === null || !original.startsAt) return;
+  const service = await loadService(tx, original.serviceId);
+  if (!service || !isWhService(service.slug)) return;
+  const mode = resolveMode(service);
+  if (mode.mode !== 'table' || mode.seatsPerTable < 2) return;
+  const rows = await tx.select({id:reservationsTable.id}).from(reservationsTable).where(and(
+    eq(reservationsTable.tableId,original.tableId), eq(reservationsTable.serviceId,original.serviceId),
+    eq(reservationsTable.startsAt,original.startsAt), ne(reservationsTable.userId,original.userId),
+    inArray(reservationsTable.status,[...ACTIVE_RESERVATION_STATUSES])
+  ));
+  if (!rows.length) return;
+  const [booker] = await loadUsersForReservations([original.id], tx);
+  const remaining = await loadUsersForReservations(rows.map(r=>r.id),tx);
+  const tableName = await getTableName(original.tableId,tx);
+  for (const mate of remaining) {
+    if (!mate.user.telegramId) continue;
+    const text = await renderKind('opponent_moved',{
+      ...bookingVars({service,details:mate.details,startsAt:original.startsAt,endsAt:original.endsAt,tableName}),
+      соперник:booker ? playerLine(booker.user,booker.details) : 'Игрок',
+      подсказка:remaining.length === 1
+        ? 'Вы остались за столом одни. Позовите нового соперника в чат клуба.'
+        : 'Остальные игроки остаются за столом. Предложите свободное место в чате клуба.',
+    }, tx);
+    if (text) await tx.insert(notificationOutboxTable).values({
+      telegramId:mate.user.telegramId, kind:'opponent_moved', text,
+      buttons:[{text:'Открыть мою игру',path:'/reservations?booking='+mate.reservationId}],
+    });
+  }
+}
+
 async function notifyAfterCancel(
   reservation: Reservation,
-  cancelledBy: 'user' | 'admin',
+  cancelledBy: 'user' | 'admin' | 'move',
 ): Promise<void> {
   try {
     const service = await loadService(db, reservation.serviceId);
@@ -1444,7 +1477,7 @@ async function notifyAfterCancel(
         );
       remaining = await loadUsersForReservations(sessionMates.map((r) => r.id));
 
-      for (const mate of remaining) {
+      if (cancelledBy !== 'move') for (const mate of remaining) {
         void notifyKind('opponent_cancelled', mate.user.telegramId, {
           ...bookingVars({ service, details: mate.details, startsAt: reservation.startsAt, endsAt: reservation.endsAt, tableName: cancelTable }),
           соперник: booker ? playerLine(booker.user, booker.details) : '',
@@ -1463,8 +1496,8 @@ async function notifyAfterCancel(
     if (!isUrgentForAdmins(reservation.startsAt, new Date())) return;
     void notifyKindAdmins('admin_booking', {
       текст: [
-        `❌ <b>Отмена: ${escapeHtml(whatOf(service, booker?.details ?? (reservation.details as ReservationDetails | null)))}</b>${
-          cancelledBy === 'admin' ? ' (отменил администратор)' : ' (отменил игрок)'
+        `ℹ️ <b>${cancelledBy === 'move' ? 'Перенос' : 'Отмена'}: ${escapeHtml(whatOf(service, booker?.details ?? (reservation.details as ReservationDetails | null)))}</b>${
+          cancelledBy === 'admin' ? ' (отменил администратор)' : cancelledBy === 'move' ? '' : ' (отменил игрок)'
         }`,
         `Когда: ${when}`,
         cancelTable ? `Стол: ${escapeHtml(cancelTable)}` : '',

@@ -677,9 +677,10 @@ function AddSheet({ open, team, roster, onClose, onAdd }: { open: boolean; team:
 }
 
 function ExportSheet({ open, onClose, roster, team }: { open: boolean; onClose: () => void; roster: KtRoster; team: KtTeam }) {
-  const [fmt, setFmt] = useState<'list' | 'code'>('list');
+  const [fmt, setFmt] = useState<'list' | 'compact' | 'code'>('list');
   const text = useMemo(() => {
     if (!open) return '';
+    if (fmt === 'compact') return [roster.name || team.name, ...roster.operatives.map((x,i)=>(i+1)+'. '+(x.name || team.operatives.find(y => y.id===x.opTypeId)?.name || x.opTypeId))].join('\n');
     if (fmt === 'code') return encodeKtRoster(roster);
     const lines = [`${roster.name} — ${team.name} (Kill Team)`, ''];
     roster.operatives.forEach((x, i) => {
@@ -722,10 +723,11 @@ function ExportSheet({ open, onClose, roster, team }: { open: boolean; onClose: 
         onChange={setFmt}
         options={[
           { value: 'list', label: 'Список' },
+          { value: 'compact', label: 'Коротко' },
           { value: 'code', label: 'Код KT1.' },
         ]}
       />
-      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="kt" text={text} />}
+      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="kt" text={text} rosterCode={encodeKtRoster(roster)} />}
       <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );

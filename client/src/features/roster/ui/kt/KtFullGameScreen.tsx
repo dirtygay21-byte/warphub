@@ -1,5 +1,8 @@
-import { TableGuide } from '../common/TableGuide';
+import { call } from '../../online';
+import type { KtSecret } from '../../ktgame/secrets';
+import { encodeKtRoster } from '../../kt/roster';
 import { deviceStorage } from '../../device';
+import { TableGuide } from '../common/TableGuide';
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -36,20 +39,45 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
   const { data, error: loadError } = usePersistentGameData('kt');
   const [events, setEvents] = useState<KtEvent[]>([]);
   const [view, setView] = useState<'start' | 'saved' | 'game' | 'field'>('start');
-  // режим мастера (как в 40K, тот же ключ на телефоне): ростеры игроков открываются для просмотра
-  const [master, setMaster] = useState(readMaster);
-  const toggleMaster = () => {
-    writeMaster(!master);
-    setMaster(!master);
-  };
   const [shownRoster, setShownRoster] = useState<string | null>(null);
   useEffect(() => (shownRoster ? pushOverlay(() => setShownRoster(null)) : undefined), [shownRoster]);
-  const rosterCtx = useMemo<RosterCtx | null>(() => (master ? { open: setShownRoster, has: (id) => rosters.some((r) => r.id === id) } : null), [master, rosters]);
+  const rosterCtx = useMemo<RosterCtx | null>(() => ({ open: setShownRoster, has: (id) => rosters.some((r) => r.id === id) }), [rosters]);
   const [error, setError] = useState<string | null>(null);
   const [library, setLibrary] = useState<KtSavedEntry[]>(readKtLibrary);
   const onlineGame = useSkirmishOnline({ events, setEvents, replay: (list) => (data ? replayKt(list, data) : { ok: false as const, error: 'Данные ещё загружаются' }) });
   const replay = useMemo(() => (data ? replayKt(events, data) : null), [events, data]);
-  const state = replay?.ok && replay.state && onlineGame.online ? injectKtSecret(replay.state, onlineGame.online.code, onlineGame.online.seat) : replay?.ok ? replay.state : null;
+  const room=onlineGame.online;
+  const shareChoice=useCallback(async(side:Seat,choice:KtSecret,initial=false)=>{
+    if(!room?.master?.active)return;
+    const result=await call('/roster/games/'+room.id+'/choice',{method:'POST',
+      body:JSON.stringify({side,choice,initial,code:room.master.code})});
+    if(!result.ok)setError(result.error);
+    else window.dispatchEvent(new Event('warphub:room'));
+  },[room]);
+  useEffect(()=>{
+    if(!room?.master?.active || !room.playerSeat)return;
+    const side=room.playerSeat;
+    const choice=room.choices?.[side];
+    if(choice)writeKtSecret(room.code,side,choice);
+    else {
+      const initial=readKtSecret(room.code,side);
+      if(initial)void shareChoice(side,initial,true);
+    }
+  },[room,shareChoice]);
+  const saveChoice=(code:string,side:Seat,choice:KtSecret)=>{
+    if(!room?.master?.me || room.playerSeat===side)writeKtSecret(code,side,choice);
+    if(room?.master?.active)void shareChoice(side,choice);
+  };
+  const state=useMemo(()=>{
+    if(!replay?.ok || !replay.state)return null;
+    if(!room)return replay.state;
+    const copy=room.master?.me ? structuredClone(replay.state) : injectKtSecret(replay.state,room.code,room.seat);
+    for(const side of SEATS){
+      const choice=room.choices?.[side];
+      if(choice)Object.assign(copy.players[side],choice);
+    }
+    return copy;
+  },[replay,room]);
   const teamName = (id: string) => index.teams.find((t) => t.id === id)?.name ?? id;
   const rosterName = (id: string) => {
     if (!id) return 'Не выбран';
@@ -100,14 +128,14 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
       const seat = onlineGame.online.seat;
       const code = onlineGame.online.code;
       if (body.type === 'tac-set') {
-        writeKtSecret(code, seat, { tacOp: body.tacOp, primaryOp: readKtSecret(code, seat)?.primaryOp ?? null });
+        saveChoice(code, seat, { tacOp: body.tacOp, primaryOp: room?.choices?.[seat]?.primaryOp ?? readKtSecret(code, seat)?.primaryOp ?? null });
         onlineGame.send({ ...event, tacOp: data.tacOps[0]!.id } as KtEvent);
       } else if (body.type === 'setup') {
         const selected = body.rosters[seat];
-        writeKtSecret(code, seat, { tacOp: selected.tacOp, primaryOp: readKtSecret(code, seat)?.primaryOp ?? null });
+        saveChoice(code, seat, { tacOp: selected.tacOp, primaryOp: room?.choices?.[seat]?.primaryOp ?? readKtSecret(code, seat)?.primaryOp ?? null });
         onlineGame.send({ ...event, ...redactKtSetup(body, data.tacOps[0]!.id) } as KtEvent);
       } else if (body.type === 'primary-op') {
-        writeKtSecret(code, seat, { tacOp: state?.players[seat].tacOp ?? body.seat, primaryOp: body.op });
+        saveChoice(code, seat, { tacOp: state?.players[seat].tacOp ?? body.seat, primaryOp: body.op });
         onlineGame.send({ ...event, type: 'primary-op', seat: body.seat, op: 'crit' as Op });
       } else onlineGame.send(event);
     }
@@ -174,10 +202,10 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
   const revealOnlineSecret = () => {
     if (!state || !onlineGame.online) return;
     const { code, seat } = onlineGame.online;
-    const secret = readKtSecret(code, seat);
+    const secret = room?.choices?.[seat] ?? readKtSecret(code, seat);
     dispatch({ type: 'secret-revealed', seat, tacOp: secret?.tacOp ?? state.players[seat].tacOp, op: secret?.primaryOp ?? state.players[seat].primaryOp ?? 'crit' });
   };
-  const errorText = loadError ?? error ?? (replay && !replay.ok ? replay.error : null);
+  const errorText = loadError ?? onlineGame.error ?? error ?? (replay && !replay.ok ? replay.error : null);
   const revealedSeats = new Set<Seat>(events.flatMap((event) => event.type === 'secret-revealed' ? [event.seat] : []));
   const onlineLike = { online: onlineGame.online, state, sync: onlineGame.sync, joinOnline: joinAndOpen, closeGame };
   const viewed = shownRoster ? rosters.find((r) => r.id === shownRoster) : undefined;
@@ -192,8 +220,6 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
     <Shell
       onBack={view === 'game' || view === 'field' ? closeGame : onBack}
       undo={view === 'game' && state && ktUndoTarget(events) ? () => dispatch({ type: 'event-reverted' }) : undefined}
-      master={master}
-      onMaster={toggleMaster}
     >
       {errorText && <p className="mb-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{errorText}</p>}
       {onlineGame.online && <OnlineBar game={onlineLike} system="kt" />}
@@ -218,7 +244,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
       {view === 'game' && state && state.stage === 'setup' && <Setup rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} online={onlineGame.online} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && (
         <>
-          <TableGuide system="kt" round={state.round} players={state.players} rosters={rosters} />
+          <TableGuide system="kt" round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeKtRoster(item)}))} />
           <RoundDots round={state.round} rounds={data.game.turningPoints} finished={state.stage === 'finished'} />
           {onlineGame.online && state.stage === 'battle' && state.round === 1 && !state.initiativeRolls && <OnlinePlayerSetup rosters={rosters} index={index} data={data} onlineSeat={onlineGame.online.seat} onRoster={(rosterId, operatives) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, rosterId, operatives })} onTac={(tacOp) => dispatch({ type: 'tac-set', seat: onlineGame.online!.seat, tacOp })} />}
           <BattleHeader state={state} data={data} onInitiative={(cards, manual) => dispatch({ type: 'initiative', round: state.round, attempt: 0, cards, ...(manual ? { manual } : {}) })} onPhase={() => dispatch({ type: 'phase-advanced' })} />
@@ -245,7 +271,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
             })}
           </ScoreboardGrid>
           <div className="space-y-3">
-            {SEATS.map((seat) => <Player key={seat} roster={rosters.find((r) => r.id === state.players[seat].rosterId)} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} tacOpName={data.tacOps.find((t) => t.id === state.players[seat].tacOp)?.name ?? state.players[seat].tacOp} reveal={state.stage === 'finished' || !onlineGame.online || onlineGame.online.seat === seat} dispatch={dispatch} />)}
+            {SEATS.map((seat) => <Player key={seat} roster={rosters.find((r) => r.id === state.players[seat].rosterId)} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} tacOpName={data.tacOps.find((t) => t.id === state.players[seat].tacOp)?.name ?? state.players[seat].tacOp} reveal={state.stage === 'finished' || !onlineGame.online || onlineGame.online.seat === seat || !!(room?.master?.me && room.choices?.[seat])} dispatch={dispatch} />)}
           </div>
           <div className="mt-3">
             <BattleMap state={state} data={data} />
@@ -771,21 +797,6 @@ function Spinner() {
 
 // ---------- режим мастера и карта (07.11.2026) ----------
 
-const MASTER_KEY = 'warphub.game.master';
-const readMaster = () => {
-  try {
-    return deviceStorage().getItem(MASTER_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-const writeMaster = (on: boolean) => {
-  try {
-    deviceStorage().setItem(MASTER_KEY, on ? '1' : '0');
-  } catch {
-    // нет доступа к хранилищу — режим действует до перезапуска
-  }
-};
 type RosterCtx = { open: (id: string) => void; has: (id: string) => boolean };
 const RosterContext = createContext<RosterCtx | null>(null);
 

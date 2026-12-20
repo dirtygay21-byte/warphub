@@ -42,9 +42,12 @@ export function useWarcryOnline(data: WarcryGameData | null | undefined, setEven
     try {
       const result = await getOnlineEvents(s.room.id, after);
       if (!valid()) return;
+      if(!result.ok && result.status===403){
+        active.current=null;setEvents([]);setOnline(null);setError('Доступ к партии закрыт');return;
+      }
       if (!result.ok) throw new Error(result.status === 0 ? connectionError : result.error);
       const { game, events } = result.data;
-      if (game.id !== s.room.id || game.seat !== s.room.seat) throw new Error('Проверьте место в комнате');
+      if (game.id !== s.room.id || !game.seat) throw new Error('Проверьте место в комнате');
       const list = appendRemote<WcEvent>(after ? s.log : [], events as unknown as WcEvent[]);
       if (!list || list.length < game.lastSeq || list.length < s.log.length) throw new Error('Журнал неполный. Повторяем сверку.');
       if (list.length && (list[0].type !== 'game-created' || list[0].game !== 'warcry')) throw new Error('Это не комната Warcry');
@@ -59,7 +62,7 @@ export function useWarcryOnline(data: WarcryGameData | null | undefined, setEven
         setError(list[pending.seq - 1]?.id === pending.id ? null : 'Действие не записано. Проверьте обновлённую партию и повторите его, если нужно.');
         s.uncertain = undefined;
       } else if (s.blocked) setError(null);
-      s.room = { ...game, seat: s.room.seat };
+      s.room = { ...game, seat: game.seat };
       setOnline(s.room);
       s.blocked = false;
       setSync(initial);
@@ -158,10 +161,12 @@ export function useWarcryOnline(data: WarcryGameData | null | undefined, setEven
   useEffect(() => {
     if (!roomId) return;
     const resume = () => { if (!document.hidden) void refresh(true); };
+    window.addEventListener('warphub:room',resume);
     const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 2500);
     window.addEventListener('online', resume);
     document.addEventListener('visibilitychange', resume);
     return () => {
+      window.removeEventListener('warphub:room',resume);
       window.clearInterval(timer);
       window.removeEventListener('online', resume);
       document.removeEventListener('visibilitychange', resume);

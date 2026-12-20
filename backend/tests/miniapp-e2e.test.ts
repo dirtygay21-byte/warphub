@@ -9,7 +9,8 @@ import { createEvent, updateEvent, registerForEvent, cancelEventRegistration, li
 import { getUserReservations, createReservation, cancelReservation } from '../src/modules/booking/service';
 import { joinWaitlist, leaveWaitlist, myWaitlist } from '../src/modules/booking/waitlist';
 import { clubDateKey, processOutbox } from '../src/modules/notifications/hub';
-import { publicRosterShares, publishShare, activeShares, revokeShare } from '../src/modules/roster/shares';
+import { masterChoice, createOnlineGame, joinOnlineGame, getOnlineEvents, appendOnlineEvent, masterAction, setLineup } from '../src/modules/online-games/service';
+import { readSharedRoster, publicRosterShares, publishShare, activeShares, revokeShare } from '../src/modules/roster/shares';
 
 const suite = process.env.WARPHUB_E2E === '1' ? describe : describe.skip;
 const day = new Date(Date.now() + 40 * 86400000);
@@ -106,7 +107,16 @@ suite('Mini App · проверка целостности', () => {
     expect(old.tablemates).toHaveLength(1);
     const move = {...game, tableId:two!.id, startsAt:hour(4), replaceId:original.id, operationId:crypto.randomUUID()};
     await expect(createReservation({...move,details:{ ...details,game:'aos' }})).rejects.toThrow();
+    const notices=async()=>(await db.select().from(notificationOutboxTable)
+      .where(eq(notificationOutboxTable.telegramId,b!.telegramId!))).filter(x=>x.kind==='opponent_moved');
+    expect(await notices()).toHaveLength(0);
     const next = await createReservation(move);
+    expect((await createReservation(move)).id).toBe(next.id);
+    const messages=await notices();
+    expect(messages).toHaveLength(1);
+    expect(messages[0]!.text).toContain('Вы остались за столом одни');
+    expect(messages[0]!.text).toContain('перенёс запись');
+    expect(messages[0]!.buttons?.[0]?.path).toBe('/reservations?booking='+opponent.id);
     const mine = (await getUserReservations(a!.id)).reservations;
     expect(mine.find(r=>r.id===original.id)).toMatchObject({ status:'cancelled',canMove:false });
     expect(mine.find(r=>r.id===next.id)).toMatchObject({ status:'confirmed',tableId:two!.id,details });
@@ -141,14 +151,66 @@ suite('Mini App · проверка целостности', () => {
     expect(await run(20)).toBe(0);
   });
 
+  test('an invited master needs two distinct players, can change sides and loses access on revocation', async () => {
+    const [one,two,guest]=await players();
+    const a=one!, b=two!, c=guest!;
+    const room=await createOnlineGame(a);
+    const id=room.id;
+    await joinOnlineGame(b,room.code);
+    await appendOnlineEvent(a,id,0,{type:'game-created',id:'start',seq:1,seat:null});
+    await setLineup(a,id,{system:'aos',name:'Army',code:'test'});
+    expect((await getOnlineEvents(b,id,0)).game.lineups?.p1?.name).toBe('Army');
+    const key=(await masterAction(a,id,'invite'))!.master!.code!;
+    await expect(joinOnlineGame(c,key)).rejects.toThrow('Заявка');
+    await expect(getOnlineEvents(c,id,0)).rejects.toThrow();
+    await masterAction(a,id,'approve',key);
+    await expect(masterChoice(a,id,key,'p1',{tacOp:'hidden',primaryOp:null},true)).rejects.toThrow();
+    await expect(masterAction(a,id,'approve',key)).rejects.toThrow();
+    await expect(appendOnlineEvent(c,id,1,{id:'x',type:'turn',seat:'p1',seq:2})).rejects.toThrow();
+    await masterAction(b,id,'approve',key);
+    expect((await joinOnlineGame(c,key)).master?.me).toBe(true);
+    await masterChoice(a,id,key,'p1',{tacOp:'hidden',primaryOp:null},true);
+    expect((await getOnlineEvents(c,id,0)).game.choices?.p1?.tacOp).toBe('hidden');
+    expect((await getOnlineEvents(b,id,0)).game.choices?.p1).toBeUndefined();
+    await appendOnlineEvent(c,id,1,{type:'turn',id:'m1',seq:2,seat:'p1'});
+    await masterAction(c,id,'p2',key);
+    await appendOnlineEvent(c,id,2,{type:'turn',id:'m2',seq:3,seat:'p2'});
+    await expect(setLineup(c,id,null)).rejects.toThrow();
+    await masterAction(b,id,'revoke',key);
+    expect((await getOnlineEvents(a,id,0)).game.choices).toBeNull();
+    await expect(joinOnlineGame(c,key)).rejects.toThrow();
+    await expect(getOnlineEvents(c,id,0)).rejects.toThrow();
+    await expect(appendOnlineEvent(c,id,3,{type:'turn',id:'m3',seq:4,seat:'p2'})).rejects.toThrow();
+    expect((await getOnlineEvents(a,id,0)).events).toHaveLength(3);
+  });
+
+  test('player becomes master only with opponent consent, old confirmations cannot carry over',async()=>{
+    const [one,two]=await players();
+    const a=one!,b=two!;
+    const {id,code}=await createOnlineGame(a);
+    await joinOnlineGame(b,code);
+    const denied=(await masterAction(b,id,'request'))!.master!.code!;
+    await expect(masterAction(b,id,'p1',denied)).rejects.toThrow();
+    await masterAction(a,id,'revoke',denied);
+    const key=(await masterAction(b,id,'request'))!.master!.code!;
+    await expect(masterAction(a,id,'approve',denied)).rejects.toThrow();
+    await masterAction(a,id,'approve',key);
+    expect((await masterAction(b,id,'p1',key))!.seat).toBe('p1');
+    await masterAction(a,id,'revoke',key);
+    expect((await getOnlineEvents(b,id,0)).game.seat).toBe('p2');
+  });
+
   test('snapshot is view-only text and only its owner can revoke it',async () => {
     const [a,b]=await players();
-    await publishShare(a!.id,{system:'aos',content:'Audit roster · 1000'});
+    await publishShare(a!.id,{system:'aos',content:'Audit roster · 1000',rosterCode:'private-example'});
     const [snap]=await activeShares(a!.id);
     const read=()=>publicRosterShares.handle(new Request('http://localhost/shared-rosters/'+snap!.id));
     await revokeShare(b!.id,snap!.id);
     const response=await read();
-    expect(await response.text()).toContain('Audit roster · 1000');
+    const plain=await response.text();
+    expect(plain).toContain('Audit roster · 1000');
+    expect(plain).not.toContain('private-example');
+    expect(await readSharedRoster(snap!.id)).toMatchObject({code:'private-example'});
     expect(response.headers.get('cache-control')).toBe('no-store');
     await revokeShare(a!.id,snap!.id);
     expect((await read()).status).toBe(404);

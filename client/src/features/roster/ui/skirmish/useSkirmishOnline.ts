@@ -75,21 +75,28 @@ export function useSkirmishOnline<E extends { id: string; seq: number; type: str
 
   useEffect(() => {
     if (!online) return;
-    const timer = window.setInterval(async () => {
+    const poll = async () => {
       if (document.visibilityState === 'hidden') return;
       const last = eventsRef.current.at(-1)?.seq ?? 0;
       const result = await getOnlineEvents(online.id, last);
+      if(onlineRef.current?.id!==online.id)return;
+      if(!result.ok && result.status===403){
+        onlineRef.current=null;setOnline(null);setEvents([]);setError('Доступ к партии закрыт');return;
+      }
       if (!result.ok) { setSync((s) => ({ ...s, offline: result.status === 0 })); return; }
       setSync((s) => ({ ...s, offline: false }));
-      setOnline({ ...result.data.game, seat: online.seat });
+      if(result.data.game.seat)onlineRef.current.seat=result.data.game.seat;
+      setOnline({ ...result.data.game, seat:onlineRef.current.seat });
       if (!result.data.events.length) return;
       const merged = appendRemote(eventsRef.current as unknown as GameEvent[], result.data.events) as unknown as E[] | null;
       if (!merged) { await resync(); return; }
       const checked = replayRef.current(merged);
       if (!checked.ok) { setError(checked.error ?? 'Событие соперника не принято движком'); return; }
       setEvents(merged);
-    }, 2500);
-    return () => window.clearInterval(timer);
+    };
+    const timer=window.setInterval(poll,2500);
+    window.addEventListener('warphub:room',poll);
+    return () => {window.clearInterval(timer);window.removeEventListener('warphub:room',poll)};
   }, [online, resync, setEvents]);
 
   const leave = useCallback(() => {

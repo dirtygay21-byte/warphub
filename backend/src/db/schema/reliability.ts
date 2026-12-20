@@ -14,6 +14,7 @@ export const rosterShares = pgTable('roster_shares', {
   userId: uuid('user_id').notNull().references(() => usersTable.id, { onDelete: 'cascade' }),
   system: text('system').notNull(),
   content: text('content').notNull(),
+  rosterCode: text('roster_code'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 }, t => [index('shares_by_owner').on(t.userId, t.expiresAt)]);

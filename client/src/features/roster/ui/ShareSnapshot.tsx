@@ -5,9 +5,9 @@ import { Button } from './kit';
 import { standalone } from '../device';
 
 type Snapshot = { id: string; system: string; expiresAt: string };
-const url = (id: string) => new URL(import.meta.env.VITE_BACKEND_API_URL + '/shared-rosters/' + id, location.origin).href;
+const url = (id: string) => new URL(import.meta.env.BASE_URL + 'roster/shared/' + id, location.origin).href;
 
-export function ShareSnapshot({ system, text }: { system: string; text: string }) {
+export function ShareSnapshot({ system, text, rosterCode }: { system: string; text: string; rosterCode?: string }) {
   const [active, setActive] = useState<Snapshot[]>([]);
   const [shown, setShown] = useState<Snapshot>();
   const [busy, setBusy] = useState(false);
@@ -21,9 +21,9 @@ export function ShareSnapshot({ system, text }: { system: string; text: string }
     finally { setBusy(false); }
   };
   return <section className="my-3 space-y-3 rounded-[18px] border border-white/10 bg-app-elevated p-3">
-    <p className="text-sm text-fg-2">По ссылке 7 дней виден только текст экспорта ниже, включая названия. Изменения ростера не попадут в эту копию.</p>
+    <p className="text-sm text-fg-2">Ссылка на 7 дней. Игроки с доступом к WarpBuilder увидят полный состав, остальные — текст в выбранном формате. Проверьте названия перед отправкой.</p>
     {!shown ? <Button className="min-h-11 w-full" disabled={busy} onClick={() => run(async () => {
-      const row = await apiRequest<Snapshot>('/roster/shares', { method: 'POST', body: JSON.stringify({ system, content: text }) });
+      const row = await apiRequest<Snapshot>('/roster/shares', { method: 'POST', body: JSON.stringify({ system, content: text, rosterCode }) });
       setShown({ ...row, system });
     })}>Создать ссылку и QR</Button> :
     <div className="space-y-2 text-center">

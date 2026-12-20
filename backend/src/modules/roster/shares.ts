@@ -20,6 +20,7 @@ export const shareParams = params;
 export const shareBody = t.Object({
   system: t.Union([t.Literal('40k'), t.Literal('aos'), t.Literal('kt'), t.Literal('warcry')]),
   content: t.String({ minLength: 1, maxLength: 50000 }),
+  rosterCode: t.Optional(t.String({ minLength: 1, maxLength: 90000 })),
 });
 
 export async function activeShares(userId: string) {
@@ -44,7 +45,7 @@ export async function publishShare(userId: string, body: typeof shareBody.static
     const existing = await tx.select({ id: rosterShares.id }).from(rosterShares)
       .where(and(eq(rosterShares.userId, userId), gt(rosterShares.expiresAt, now))).limit(30);
     if (existing.length >= 30) return status(409, { error: 'Сначала отзовите одну из действующих ссылок' });
-    const [snapshot] = await tx.insert(rosterShares).values({ system: body.system, userId,
+    const [snapshot] = await tx.insert(rosterShares).values({ system: body.system, userId, rosterCode: body.rosterCode,
       content: label ? label + '\n\n' + body.content : body.content, expiresAt: new Date(now.getTime() + 7 * 86400000) })
       .returning({ id: rosterShares.id, expiresAt: rosterShares.expiresAt });
     return snapshot;
@@ -54,4 +55,11 @@ export async function publishShare(userId: string, body: typeof shareBody.static
 export async function revokeShare(userId: string, id: string) {
   await db.delete(rosterShares).where(and(eq(rosterShares.userId, userId), eq(rosterShares.id, id)));
   return { ok: true };
+}
+
+/** The public URL never returns the structured roster. */
+export async function readSharedRoster(id: string) {
+  const [row] = await db.select({system: rosterShares.system, code: rosterShares.rosterCode})
+    .from(rosterShares).where(and(eq(rosterShares.id,id),gt(rosterShares.expiresAt,new Date())));
+  return row ?? status(404,{error:'Срок ссылки истёк или доступ закрыт'});
 }

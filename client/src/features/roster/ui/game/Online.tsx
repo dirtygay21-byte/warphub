@@ -1,3 +1,4 @@
+import { MasterControl } from '../common/MasterControl';
 import { useState } from 'react';
 import { haptic, shareText } from '../../telegram';
 import { Button } from '../kit';
@@ -91,7 +92,7 @@ export function OnlineBar({ game, system = '40k' }: { game: OnlineLike; system?:
       <div className="flex items-center gap-2">
         <span className="font-mono text-sm font-semibold tracking-widest text-accent">{o.code}</span>
         <span className="min-w-0 flex-1 truncate text-fg-2">
-          {t('Вы —', 'You are')} <b className="text-white">{me}</b> · {o.seat === 'p1' ? t('игрок 1', 'player 1') : t('игрок 2', 'player 2')}
+          {o.master?.me ? 'За' : t('Вы —', 'You are')} <b className="text-white">{me}</b> · {o.seat === 'p1' ? t('игрок 1', 'player 1') : t('игрок 2', 'player 2')}
         </span>
         <span className={cx('flex items-center gap-1', game.sync.offline ? 'text-danger' : 'text-fg-3')}>
           <span className={cx('size-1.5 rounded-full', game.sync.offline ? 'bg-danger' : game.sync.sending ? 'bg-warn' : 'bg-accent')} />
@@ -105,6 +106,7 @@ export function OnlineBar({ game, system = '40k' }: { game: OnlineLike; system?:
             {t('Позвать', 'Invite')}
           </button>
         )}
+        <MasterControl room={o} leave={game.closeGame} />
         <button type="button" onClick={game.closeGame} className="rounded-full border border-white/15 px-2.5 py-1 font-semibold text-fg-2 active:bg-white/10">
           {t('К списку', 'To list')}
         </button>

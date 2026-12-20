@@ -126,11 +126,11 @@ try {
     await shot('queue-options');
     assert(hits>0);
     const post=page.waitForRequest(r=>r.url()===base+'/api/waitlist'&&r.method()==='POST');
-    await page.getByText('Всё занято? Напишем, если освободится').click();
+    await page.getByText('Уведомить',{exact:true}).click();
     const data=(await post).postDataJSON();
     assert.equal(data.partySize,2);assert.equal(data.earliestHour,18);
-    await page.getByText('Ждём место — напишем в боте').click();
-    await page.getByText('Всё занято? Напишем, если освободится').waitFor();
+    await page.getByLabel('Отменить ожидание').click();
+    await options.locator('summary').waitFor();
   });
   await scenario('limited-seats',2002,async ({page,visit,click,shot,wait,visible})=>{
     await page.route(base+'/api/services/*/availability?*',async route=>{
@@ -174,7 +174,14 @@ try {
     assert.equal(data.details.points,1000);
     assert.equal(data.details.game,'40k');
     await visible('Запись перенесена').waitFor();
+    await wait(3200);
     await shot('wh-ticket');
+    await center(page.getByLabel('На главную',{exact:true}));
+    for (const title of ['На главную','Добавить в календарь','Позвать соперника в Telegram']) {
+      const button=page.getByRole('button',{name:title,exact:true});
+      assert.equal((await button.innerText()).trim(),'');
+    }
+    await shot('wh-hint');
   });
   await scenario('transfer',2002,async ({page,visit,click,shot,wait,visible})=>{
     await openMove({page,visit,click,wait,shot}, 'Посещение клуба');
@@ -188,6 +195,7 @@ try {
     assert(data.replaceId && data.operationId);
     assert.equal(data.partySize,2);
     await visible('Запись перенесена').waitFor();
+    await wait(3000);
     await shot('confirmation');
   });
   await scenario('tournament',2002,async ({page,visit,visible,shot})=>{

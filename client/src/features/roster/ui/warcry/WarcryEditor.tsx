@@ -55,7 +55,7 @@ const COST_ORDER = ['reaction', 'double', 'triple', 'quad', 'passive', 'battletr
  * Редактор варбанды Warcry (W5; вид 07.11.2026 — из тех же блоков, что AoS и 40K): шапка с очками и лимитами, блок варбанды,
  * панель правил, группы Dagger / Shield / Hammer разделами (как полки AoS) — карточки бойцов как у юнитов AoS.
  */
-export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
+export function WarcryEditor({ viewOnly = false, roster, index, onBack, onStartGame, onTestArmy, onChange, onDuplicate, onDelete }: { viewOnly?: boolean; roster: WarcryRoster; index: WarcryIndex; onBack: () => void; onStartGame: () => void; onTestArmy: () => void; onChange: (r: WarcryRoster) => void; onDuplicate: (r: WarcryRoster) => void; onDelete: () => void }) {
   const [data, setData] = useState<Map<string, WarcryFaction>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -90,7 +90,7 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
   const [menu, setMenu] = useState(false);
   const [armyOpen, setArmyOpen] = useState(roster.fighters.length === 0);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [view, setView] = useState(false);
+  const [view, setView] = useState(viewOnly);
 
   if (error)
     return (
@@ -136,12 +136,12 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
           onBack={onBack}
           actions={
             <>
-              <IconButton
+              {!viewOnly && <IconButton
                 icon={view ? 'edit' : 'eye'}
                 label={view ? 'Редактировать' : 'Режим просмотра'}
                 onClick={() => (setView((v) => !v), setExpanded(null), setAdding(false))}
                 className={cx('size-9', view && 'bg-accent/15 text-accent')}
-              />
+              />}
               {!view && (
                 <>
                   <IconButton icon="share" label="Экспорт" onClick={() => setExporting(true)} className="size-9" />
@@ -278,8 +278,8 @@ export function WarcryEditor({ roster, index, onBack, onStartGame, onTestArmy, o
         <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-app via-app/95 to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
           <div className="mx-auto flex max-w-lg gap-2 lg:max-w-3xl lg:px-4">
             {view ? (
-              <Button variant="outline" className="h-12 flex-1 text-base" onClick={() => setView(false)}>
-                <Icon name="edit" /> <span className="whitespace-nowrap">Редактировать</span>
+              <Button variant="outline" className="h-12 flex-1 text-base" onClick={() => viewOnly ? onBack() : setView(false)}>
+                {viewOnly ? 'Вернуться' : 'Редактировать'}
               </Button>
             ) : (
               <Button variant="primary" className="h-12 flex-1 text-base" onClick={() => setAdding({ group: null })}>
@@ -738,9 +738,10 @@ function AddSheet({
 }
 
 function ExportSheet({ open, onClose, roster, data, points }: { open: boolean; onClose: () => void; roster: WarcryRoster; data: Map<string, WarcryFaction>; points: number }) {
-  const [fmt, setFmt] = useState<'list' | 'code'>('list');
+  const [fmt, setFmt] = useState<'list' | 'compact' | 'code'>('list');
   const text = useMemo(() => {
     if (!open) return '';
+    if (fmt === 'compact') return [roster.name || roster.factionId, ...roster.fighters.map((x,i)=>(i+1)+'. '+(x.name || fighterOf(data,x)?.name || x.fighterId))].join('\n');
     if (fmt === 'code') return encodeWarcryRoster(roster);
     const own = data.get(roster.factionId);
     const lines = [`${roster.name} — ${own?.name ?? roster.factionId} (Warcry, ${points} pts)`, ''];
@@ -783,10 +784,11 @@ function ExportSheet({ open, onClose, roster, data, points }: { open: boolean; o
         onChange={setFmt}
         options={[
           { value: 'list', label: 'Список' },
+          { value: 'compact', label: 'Коротко' },
           { value: 'code', label: 'Код WC1.' },
         ]}
       />
-      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="warcry" text={text} />}
+      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="warcry" text={text} rosterCode={encodeWarcryRoster(roster)} />}
       <pre className="whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] text-fg">{text}</pre>
     </Sheet>
   );

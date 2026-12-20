@@ -15,7 +15,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createFakeBackend } from './fake-backend.mjs';
 
@@ -157,9 +157,15 @@ async function api(req, res, p) {
   if (p === '/roster/shares' && m === 'GET') return send(res, 200, [...snapshots.values()].filter(s => s.userId === user.id));
   if (p === '/roster/shares' && m === 'POST' && hasAccess(user)) {
     const body = await readBody(req);
-    const s = { ...body, userId: user.id, id: randomInt(10000000).toString(), expiresAt: new Date(Date.now()+604800000).toISOString() };
+    const s = { ...body, userId: user.id, id: randomUUID(), expiresAt: new Date(Date.now()+604800000).toISOString() };
     snapshots.set(s.id, s);
     return send(res, 200, s);
+  }
+  if (p.startsWith('/roster/shares/') && m === 'GET') {
+    const row=snapshots.get(p.split('/').pop());
+    if(!hasAccess(user))return send(res,403,{error:'Нет доступа'});
+    if(!row || Date.parse(row.expiresAt)<=Date.now())return send(res,404,{error:'Ссылка недоступна'});
+    return send(res,200,{system:row.system,code:row.rosterCode??null});
   }
   if (p.startsWith('/roster/shares/') && m === 'DELETE') {
     const id = p.split('/').pop();

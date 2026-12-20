@@ -1,3 +1,6 @@
+import { Send } from "lucide-react";
+import { shareToChat } from "@/utils/telegramApp";
+import { openGameShareText } from "@/utils/openGameShare";
 import { canMoveBooking, useStartBooking } from "@/hooks/useStartBooking";
 import { EndOffer } from "./EndOffer";
 import { ExtraTimePlus } from "@/components/booking/ExtraTime";
@@ -297,7 +300,12 @@ export function ReservationCard({
         {billOpen && <BillSheet reservationId={reservation.id} title={serviceTitle ?? "Запись"} onClose={() => setBillOpen(false)} />}
 
         {open && !isPast && !isInactive && canMoveBooking(reservation, now) && (
-          <div className="px-4 pb-2">
+          <div className="flex items-center gap-2 px-4 pb-2">
+            {isPlayer && reservation.tableId && !reservation.tablemates?.length && reservation.serviceSlug === 'wh_game' &&
+              <button type="button" className="ds-press grid size-11 shrink-0 place-items-center rounded-full border border-white/10" aria-label="Позвать соперника в Telegram" title="Позвать соперника в Telegram"
+                onClick={()=>shareToChat(openGameShareText({serviceTitle: reservation.serviceTitle ?? null, startsAt:reservation.startsAt, endsAt:reservation.endsAt, players:[]}))}>
+                <Send className="size-5"/>
+              </button>}
             <DsButton variant="secondary" className="w-full" disabled={busy || isCancelling}
               onClick={() => void start({ serviceId: reservation.serviceId, move: reservation })}>
               <CalendarClock className="size-4" />Перенести запись
