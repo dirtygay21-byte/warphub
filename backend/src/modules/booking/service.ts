@@ -136,6 +136,7 @@ export type TableAvailabilityEntry = {
 export type BookingMode = 'table' | 'pool' | 'none';
 
 export type SessionPlayerView = {
+  mode?: 'friendly' | 'league';
   firstName: string;
   /** ник в Telegram — для связи насчёт игры (31.10.2026); только для вошедших пользователей, иначе null */
   username: string | null;
@@ -149,6 +150,8 @@ export type SessionPlayerView = {
 };
 
 export type SessionView = {
+  hostId?: string;
+  tableCategory?: string;
   extraHours: number;
   tableId: number;
   tableName: string;
@@ -491,6 +494,7 @@ async function getPoolBusy(
   ]);
   const closed = closuresAsPoolBookings(closures, capacity).map((c, i) => ({
     ...c,
+    extraHours: 0,
     id: `club-closure-${i}`,
     userId: '',
     tableId: null,
@@ -500,6 +504,7 @@ async function getPoolBusy(
     partySize: capacity,
     startsAt: t.startsAt,
     endsAt: t.endsAt,
+    extraHours: 0,
     id: `tactical-${i}`,
     userId: '',
     tableId: null,
@@ -528,6 +533,7 @@ function toPlayerView(
       firstName,
       username,
       game: details.game ?? '40k',
+      ...(details.mode ? { mode: details.mode } : {}),
       gameLabel: gameLabel(details.game),
       army: details.army,
       points: gameHasPoints(details.game) ? details.points : null,
@@ -689,6 +695,7 @@ export async function getServiceAvailability(
 
   base.sessions = sessions.map((session) => ({
     tableId: session.tableId,
+    hostId: session.bookings[0]?.id,
     tableName: tableNames.get(session.tableId) ?? '',
     tableCategory: tableCategories.get(session.tableId) ?? 'wh',
     startsAt: formatLocalIso(session.startsAt),
@@ -738,6 +745,9 @@ export class BookingError extends Error {
 }
 
 export type CreateReservationInput = {
+  planId?:string;
+  hostId?: string;
+  expectedEnd?: string;
   operationId?: string;
   replaceId?: string;
   userId: string;
@@ -929,6 +939,11 @@ export async function createReservation(
       effects.push(() => void notifyAfterCancel(cancelled!, 'move'));
     }
     const created = await reserve(tx, input, effects);
+    if(input.planId){
+      const {attachPlan,PlanError}=await import('./plans');
+      try{effects.push(await attachPlan(tx,input.userId,input.planId,created,created.joinedSession))}
+      catch(e){if(e instanceof PlanError)throw new BookingError('SLOT_UNAVAILABLE',e.message);throw e}
+    }
     if (created.startsAt) {
       const completed = await tx.delete(bookingWaitlistTable).where(and(
         eq(bookingWaitlistTable.serviceId, created.serviceId),
@@ -943,6 +958,7 @@ export async function createReservation(
     });
     return created;
   });
+  openGamesCache = null;
   for (const effect of effects) effect();
   return result;
 }
@@ -1129,6 +1145,10 @@ async function reserve(executor: Tx, input: CreateReservationInput, effects: Arr
     const session = bookings.find(
       (b) => b.tableId === tableId && b.serviceId === service.id && b.startsAt.getTime() === startsAt.getTime(),
     );
+    if ((input.hostId && session?.id !== input.hostId) ||
+        (input.expectedEnd && session?.endsAt.getTime() !== Date.parse(input.expectedEnd))) {
+      throw new BookingError('SLOT_UNAVAILABLE', 'Игра изменилась. Откройте приглашение заново');
+    }
     if (input.expectedExtraHours !== undefined && (!session || input.expectedExtraHours !== session.extraHours)) {
       throw new BookingError('SLOT_UNAVAILABLE', 'Условия записи изменились. Выберите время заново');
     }
@@ -1170,10 +1190,26 @@ async function reserve(executor: Tx, input: CreateReservationInput, effects: Arr
       );
     }
 
+    if (!check.isJoin && service.slug === 'wh_game' && details?.kind === 'wh_player') details.mode ??= 'friendly';
+
     // присоединение к игре: игра (40K / AoS / Kill Team) — как у первого игрока за столом
     if (check.isJoin && session && details?.kind === 'wh_player') {
-      const [host] = await tx.select({ details: reservationsTable.details }).from(reservationsTable).where(eq(reservationsTable.id, session.id)).limit(1);
+      // A cancellation can race the availability read. Recheck the locked host, not just the slot.
+      const [host] = await tx.select({ details: reservationsTable.details }).from(reservationsTable)
+        .where(and(eq(reservationsTable.id, session.id),eq(reservationsTable.tableId, tableId),
+          eq(reservationsTable.serviceId,service.id),eq(reservationsTable.startsAt,startsAt),
+          eq(reservationsTable.endsAt,endsAt),inArray(reservationsTable.status,[...ACTIVE_RESERVATION_STATUSES])))
+        .limit(1).for('update');
+      if(!host)throw new BookingError('SLOT_UNAVAILABLE','Игра уже изменилась. Выберите время заново');
       const hostGame = host?.details?.kind === 'wh_player' ? (host.details.game ?? '40k') : null;
+      if (service.slug === 'wh_game' && host?.details?.kind === 'wh_player') {
+        if (host.details.points !== details.points)
+          throw new BookingError('INVALID_DETAILS', 'Лимит партии изменился. Проверьте условия стола');
+        if (host.details.mode === 'friendly' && !details.mode) details.mode='friendly';
+        if ((host.details.mode && host.details.mode !== details.mode) || (!host.details.mode && details.mode==='friendly'))
+          throw new BookingError('INVALID_DETAILS', 'Проверьте режим игры с соперником');
+        if (!host.details.mode) delete details.mode; // прежняя запись
+      }
       if (hostGame && hostGame !== (details.game ?? '40k')) {
         throw new BookingError('INVALID_DETAILS', `This table plays ${gameLabel(hostGame)}`);
       }
@@ -1361,6 +1397,7 @@ async function notifyAfterCreate(
     // поиск соперника (14.11.2026): за столом осталось место — подписчикам этой игры
     if (reason === 'created' && atTable && others.length + 1 < seats! && reservation.startsAt) {
       void announceMatch('match_new', {
+        reservationId: reservation.id,
         user: { id: booker.user.id, firstName: booker.user.firstName, lastName: booker.user.lastName ?? null, username: booker.user.username ?? null },
         details,
         startsAt: reservation.startsAt,
@@ -1926,7 +1963,7 @@ export async function withTableGames(reservations: UserReservationView[]): Promi
       game: {
         key,
         seats,
-        occupied: members.reduce((sum, m) => sum + m.partySize, 0),
+        occupied: members.reduce((sum, m) => sum + (m.partySize ?? 1), 0),
         players: members.map((m) => ({
           reservationId: m.reservationId,
           userId: m.userId,
@@ -1934,7 +1971,7 @@ export async function withTableGames(reservations: UserReservationView[]): Promi
           lastName: m.lastName,
           username: m.username,
           status: m.status,
-          partySize: m.partySize,
+          partySize: m.partySize ?? 1,
           details: (m.details as ReservationDetails | null) ?? null,
           createdAt: m.createdAt.toISOString(),
         })),
@@ -1999,6 +2036,7 @@ export async function cancelReservation(
     return updated;
   });
   await refreshPricingSafely(() => db.transaction((tx) => refreshSessionPricing(tx, updated)));
+  openGamesCache = null;
   void notifyAfterCancel(updated!, 'user');
 
   return updated!;
@@ -2060,18 +2098,34 @@ export async function updateReservationDetails(
   }
   const details = withClubArmyPoints(slug, edited, reservation.seatClubArmyOptions?.some(Boolean) ?? false);
 
-  if (details.kind === 'wh_player' && reservation.tableId !== null) {
+  if (slug === 'wh_game' && previous?.kind === 'wh_player' && details?.kind === 'wh_player') {
+    // Условия стола нельзя изменить у одного из двух участников через редактирование армии.
+    if (previous.mode) details.mode = previous.mode;
+    else delete details.mode;
+  }
+  if (details?.kind === 'wh_player' && reservation.tableId !== null) {
     const [table] = await db.select({ category: tablesTable.category }).from(tablesTable).where(eq(tablesTable.id, reservation.tableId)).limit(1);
     if (table && !gameFitsTable(details.game, table.category)) {
       throw new BookingError('INVALID_DETAILS', `Этот стол предназначен для категории «${TABLE_CATEGORY_LABEL[table.category]}»`);
     }
   }
 
-  const [updated] = await db
-    .update(reservationsTable)
-    .set({ details })
-    .where(eq(reservationsTable.id, reservationId))
-    .returning();
+  const updated = await db.transaction(async tx => {
+    if (reservation.tableId !== null && slug === 'wh_game' && details?.kind === 'wh_player') {
+      await lockKey(tx, LOCK_TABLE, reservation.tableId);
+      const [other] = await tx.select({ details: reservationsTable.details }).from(reservationsTable)
+        .where(and(eq(reservationsTable.tableId,reservation.tableId), eq(reservationsTable.startsAt,reservation.startsAt!),
+          eq(reservationsTable.serviceId, reservation.serviceId), ne(reservationsTable.id,reservationId),
+          inArray(reservationsTable.status,['pending','confirmed']))).limit(1);
+      if (other?.details?.kind === 'wh_player' && ((other.details.game ?? '40k') !== (details.game ?? '40k') || other.details.points !== details.points))
+        throw new BookingError('INVALID_DETAILS','За столом уже есть соперник. Сохраните систему и лимит партии');
+    }
+    const [row] = await tx.update(reservationsTable).set({ details })
+      .where(and(eq(reservationsTable.id,reservationId),ne(reservationsTable.status,'cancelled'))).returning();
+    if (!row) throw new BookingError('RESERVATION_ALREADY_CANCELLED','Запись уже отменена');
+    return row;
+  });
+  openGamesCache = null;
   await refreshPricingSafely(() => db.transaction((tx) => refreshReservationPricing(tx, reservationId)));
 
   if (
@@ -2697,4 +2751,34 @@ export async function listOpenGames(now = new Date(), days = 7): Promise<OpenGam
     }
   }
   return out.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
+
+/** The reservation identifies the host, never just the reusable table/time. */
+export async function resolveGameInvite(userId: string, id: string) {
+  const [host] = await db.select({ r: reservationsTable, title: servicesTable.title, disciplineId: servicesTable.disciplineId })
+    .from(reservationsTable).innerJoin(servicesTable,eq(servicesTable.id,reservationsTable.serviceId))
+    .where(and(eq(reservationsTable.id,id),eq(servicesTable.isActive,true)));
+  const r = host?.r;
+  if (!host || !r?.startsAt || !r.tableId || r.details?.kind !== 'wh_player') return { status: 'unavailable' };
+  const date = formatLocalIso(r.startsAt).slice(0,10);
+  const target = r.details;
+  if (r.status !== 'cancelled') {
+    const [already] = await db.select({id:reservationsTable.id}).from(reservationsTable).where(and(
+      eq(reservationsTable.serviceId,r.serviceId),eq(reservationsTable.startsAt,r.startsAt),
+      eq(reservationsTable.tableId,r.tableId),eq(reservationsTable.userId,userId),
+      inArray(reservationsTable.status,['pending','confirmed'])));
+    if (already) return {status:'mine',reservationId:already.id};
+    if (r.startsAt > new Date()) {
+      const current = await getServiceAvailability(r.serviceId,date);
+      const session = current?.sessions.find(s=>s.hostId===id && s.freeSeats>0);
+      if (current?.dateAllowed && session) return {status:'open',game:{...session,serviceId:r.serviceId,
+        disciplineId:host.disciplineId,serviceTitle:host.title,date,hasTrainer:current.service.hasTrainer}};
+    }
+  }
+  const alternatives = (await listOpenGamesCached()).filter(g=>{
+    const p = g.players[0];
+    return g.hostId && g.hostId !== id && g.serviceId === r.serviceId && Date.parse(g.startsAt)>Date.now()
+      && p?.game === (target.game ?? '40k') && p.points === target.points && p.mode === target.mode;
+  }).slice(0,3);
+  return {status:r.status==='cancelled'?'moved':r.startsAt<=new Date()?'past':'full',alternatives};
 }

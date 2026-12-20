@@ -98,7 +98,7 @@ export async function matchRecipients(game: string, startsAt: Date, endsAt: Date
 /** Объявление «ищут соперника» (из записи — сразу после неё; из проверки — за сутки). */
 export async function announceMatch(
   kind: 'match_new' | 'match_still_free',
-  input: { user: Brief & { id: string }; details: ReservationDetails | null; startsAt: Date; endsAt: Date | null; tableName: string | null; otherUserIds?: string[] },
+  input: { reservationId: string; user: Brief & { id: string }; details: ReservationDetails | null; startsAt: Date; endsAt: Date | null; tableName: string | null; otherUserIds?: string[] },
 ) {
   const details = input.details?.kind === 'wh_player' ? input.details : null;
   if (!details) return 0;
@@ -110,7 +110,7 @@ export async function announceMatch(
     когда: formatClubDateTime(input.startsAt, input.endsAt),
     стол: input.tableName ? escapeHtml(input.tableName) : '',
   });
-  return announce(kind, recipients, text, { game, buttons: [{ text: 'Записаться', path: '/' }] });
+  return announce(kind, recipients, text, { game, buttons: [{ text: 'Посмотреть игру', path: '/?invite=' + input.reservationId }] });
 }
 
 // ---------------------------------------------------------------- проходы
@@ -198,6 +198,7 @@ async function stillFree(now: Date) {
     if (!(await markOnce(`still-free:${game.key}`))) continue;
     const first = game.players[0]!;
     await announceMatch('match_still_free', {
+      reservationId: first.id,
       user: { id: first.userId, firstName: first.firstName, lastName: first.lastName, username: first.username },
       details: first.details as ReservationDetails | null,
       startsAt: first.startsAt!,

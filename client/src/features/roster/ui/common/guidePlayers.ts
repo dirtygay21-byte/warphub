@@ -9,7 +9,8 @@ export function guidePlayer(system:string,seat:'p1'|'p2',p:Player,rosters:LocalR
   // substitute a roster on this device for another participant's matching ID.
   const ref = p.roster;
   const linked = room?.lineups?.[seat];
-  const snapshot = typeof ref?.code==='string' && ref.code ? ref : linked?.system===system ? linked : undefined;
+  const shared = linked?.system===system ? linked : undefined;
+  const snapshot = room?.bookingSystem && shared ? shared : typeof ref?.code==='string' && ref.code ? ref : shared;
   const id = ref?.rosterId ?? p.rosterId;
   const local = !snapshot && id && (!room || playerSeat(room)===seat) ? rosters.find(r=>r.id===id) : undefined;
   const code = typeof snapshot?.code==='string' ? snapshot.code : '';

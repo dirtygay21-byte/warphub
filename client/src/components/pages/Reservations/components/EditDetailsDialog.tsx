@@ -1,3 +1,5 @@
+import { rememberRoster } from "@/utils/bookedRoster";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { SheetClose } from "@/components/ui/ds/SheetClose";
 import {
   detailsKindForSlug,
@@ -30,6 +32,7 @@ export function EditDetailsDialog({
   reservation: Reservation;
   onClose: () => void;
 }) {
+  const viewer=useAuthStore(s=>s.user?.id);
   const options = useBookingOptions();
   const queryClient = useQueryClient();
   const kind = detailsKindForSlug(reservation.serviceSlug);
@@ -63,6 +66,9 @@ export function EditDetailsDialog({
           : paintingFormToDetails(painting),
       ),
     onSuccess: () => {
+      if (viewer && !training && kind==="wh_player" && (player.roster || !isWhPlayerDetails(reservation.details) || player.army!==reservation.details.army))
+        rememberRoster(viewer,reservation.id,player.roster);
+      queryClient.invalidateQueries({queryKey:["open-games"]});
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
       queryClient.invalidateQueries({ queryKey: ["service-availability"] });
       toast.success("Данные записи обновлены");
@@ -94,7 +100,7 @@ export function EditDetailsDialog({
         </h2>
 
         {kind === "wh_player" && (
-          <PlayerInfoForm value={player} onChange={setPlayer} options={options} lockedGame={player.game} training={training} />
+          <PlayerInfoForm value={player} onChange={setPlayer} options={options} lockedGame={player.game} lockedPoints={!training ? reservation.tablemates?.[0]?.points : null} training={training} />
         )}
         {kind === "painting" && (
           <PaintingForm value={painting} onChange={setPainting} options={options} />

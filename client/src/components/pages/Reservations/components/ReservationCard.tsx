@@ -1,6 +1,9 @@
+import { bookedRoster } from "@/utils/bookedRoster";
+import { useAuthStore } from "@/stores/useAuthStore";
+import {PlanButton} from "../../Home/ClubPlans";
+import { BookedGame } from "./BookedGame";
 import { Send } from "lucide-react";
-import { shareToChat } from "@/utils/telegramApp";
-import { openGameShareText } from "@/utils/openGameShare";
+import { inviteToGame } from "@/utils/openGameShare";
 import { canMoveBooking, useStartBooking } from "@/hooks/useStartBooking";
 import { EndOffer } from "./EndOffer";
 import { ExtraTimePlus } from "@/components/booking/ExtraTime";
@@ -105,6 +108,8 @@ export function ReservationCard({
   const mates = reservation.tablemates ?? [];
   const atTable = reservation.tableId != null;
   const isPlayer = isWhPlayerDetails(reservation.details);
+  const viewer=useAuthStore(s=>s.user?.id);
+  const attached=viewer && open ? bookedRoster(viewer,reservation.id) : null;
   const summary = [
     limitedMinutes != null ? "⚠️ время ограничено" : null,
     reservation.tableName,
@@ -243,6 +248,10 @@ export function ReservationCard({
             </p>
           )}
           <BookingDetailsRows details={reservation.details} />
+              {isWhPlayerDetails(reservation.details) && reservation.details.mode && <p className="text-sm text-fg-2">
+                {reservation.details.mode==="league"?"Игра в лигу":"Без рейтинга"}
+                {reservation.details.points && attached?.points!=null ? " · ростер при записи "+attached.points+" / "+reservation.details.points : ""}
+              </p>}
           {clubArmyCount > 0 && (
             <DetailRow
               icon={<UsersRound className="size-4" />}
@@ -299,11 +308,15 @@ export function ReservationCard({
         )}
         {billOpen && <BillSheet reservationId={reservation.id} title={serviceTitle ?? "Запись"} onClose={() => setBillOpen(false)} />}
 
+        {open && isPast && reservation.status==="confirmed" && reservation.serviceSlug==="wh_game" && mates.length===1 && isWhPlayerDetails(reservation.details) &&
+          <div className="px-4 pb-2"><PlanButton kind="again" serviceId={reservation.serviceId} reservationId={reservation.id} details={reservation.details}/></div>}
+        {open && !isPast && reservation.status==="confirmed" && reservation.serviceSlug==="wh_game" && mates.length===1 && isWhPlayerDetails(reservation.details) &&
+          <BookedGame id={reservation.id} details={reservation.details} />}
         {open && !isPast && !isInactive && canMoveBooking(reservation, now) && (
           <div className="flex items-center gap-2 px-4 pb-2">
             {isPlayer && reservation.tableId && !reservation.tablemates?.length && reservation.serviceSlug === 'wh_game' &&
               <button type="button" className="ds-press grid size-11 shrink-0 place-items-center rounded-full border border-white/10" aria-label="Позвать соперника в Telegram" title="Позвать соперника в Telegram"
-                onClick={()=>shareToChat(openGameShareText({serviceTitle: reservation.serviceTitle ?? null, startsAt:reservation.startsAt, endsAt:reservation.endsAt, players:[]}))}>
+                onClick={()=>inviteToGame({serviceTitle: reservation.serviceTitle ?? null, startsAt:reservation.startsAt, endsAt:reservation.endsAt, hostId:reservation.id,player:isWhPlayerDetails(reservation.details)?reservation.details:undefined})}>
                 <Send className="size-5"/>
               </button>}
             <DsButton variant="secondary" className="w-full" disabled={busy || isCancelling}

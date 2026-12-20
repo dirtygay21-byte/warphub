@@ -159,7 +159,7 @@ async function sessionParties(executor: Executor, key: SessionKey) {
     ));
 }
 
-const EXTRA_HOUR_PRICE = 250;
+export const EXTRA_HOUR_PRICE = 250;
 
 async function extensionCharge(executor: Executor, reservationId: string) {
   const [reservation] = await executor.select().from(reservationsTable).where(eq(reservationsTable.id, reservationId)).limit(1);

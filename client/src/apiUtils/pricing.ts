@@ -18,6 +18,7 @@ export type ServicePrice = {
 };
 
 export type PublicServicePricing = {
+  extraHourPrice:number;
   serviceId: number;
   billingMode: BillingMode;
   unitPrice: number;

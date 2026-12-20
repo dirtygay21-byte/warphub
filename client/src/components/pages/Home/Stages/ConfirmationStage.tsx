@@ -16,8 +16,8 @@ import { ConfirmTicket } from "@/components/booking/ConfirmTicket";
 import { ClubLocation } from "@/components/booking/ClubLocation";
 import { s3Url } from "@/utils/s3utils";
 import { pluralizeRu } from "@/utils/plural";
-import { downloadFile, shareToChat } from "@/utils/telegramApp";
-import { openGameShareText } from "@/utils/openGameShare";
+import { downloadFile } from "@/utils/telegramApp";
+import { inviteToGame, gameTerms } from "@/utils/openGameShare";
 
 type ConfirmationStatus = "Success" | "Succes" | "Error";
 
@@ -115,6 +115,8 @@ export default function ConfirmationStage({
               title={formatSelectedDate(selectedDate)}
               facts={[
                 { label: "Время", value: time },
+                ...(lastBooking?.player ? [{label:"Формат",value:gameTerms(lastBooking.player)
+                  +(lastBooking.cost!=null && lastBooking.player.points?" · мой ростер "+lastBooking.cost:"")}] : []),
                 { label: lastBooking?.joined ? "Игроки" : "Места", value: placesLabel },
               ]}
               stub={
@@ -172,7 +174,7 @@ export default function ConfirmationStage({
         </p>}
         <div className="flex items-center justify-center gap-4">
           {isSuccess && canInvite && <button type="button" className={iconClass} title="Позвать соперника в Telegram" aria-label="Позвать соперника в Telegram"
-            onClick={() => shareToChat(openGameShareText({ serviceTitle: activity ?? null, startsAt: lastBooking.startsAt!, endsAt: lastBooking.endsAt ?? lastBooking.startsAt!, players: [] }))}>
+            onClick={() => inviteToGame({ serviceTitle: activity ?? null, startsAt: lastBooking.startsAt!, endsAt: lastBooking.endsAt ?? lastBooking.startsAt!, hostId: lastBooking.id, player:lastBooking.player })}>
             <Send className="size-5" />
           </button>}
           {isSuccess && lastBooking?.id && <button type="button" className={iconClass} title="Добавить в календарь" aria-label="Добавить в календарь"

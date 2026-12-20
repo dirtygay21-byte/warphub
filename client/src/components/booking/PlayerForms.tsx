@@ -90,6 +90,7 @@ export function PlayerInfoForm({
   options,
   playerName,
   lockedGame,
+  lockedPoints,
   moving = false,
   games,
   training = false,
@@ -99,6 +100,7 @@ export function PlayerInfoForm({
   options: BookingOptions;
   playerName?: string;
   lockedGame?: string | null;
+  lockedPoints?: number | null;
   moving?: boolean;
   /** тренировка (21.11.2026): без выбора армии и очков — пожелание текстом; ростер из WarpBuilder — по желанию */
   training?: boolean;
@@ -141,7 +143,7 @@ export function PlayerInfoForm({
             value={value.game}
             onChange={(game) =>
               // другая игра — другой список армий; очки у Kill Team не нужны
-              set({ game: game as PlayerFormValue["game"], army: "", points: gameHasPoints(game) ? value.points : "" })
+              set({ game: game as PlayerFormValue["game"], army: "", roster: undefined, points: gameHasPoints(game) ? value.points : "" })
             }
           />
         )}
@@ -152,7 +154,9 @@ export function PlayerInfoForm({
         game={value.game}
         onPick={(r) => {
           setPicked((n) => n + 1);
-          set({ army: r.army.slice(0, 80), ...(r.points != null && gameHasPoints(value.game) ? { points: String(r.points) } : {}) });
+          const limit = lockedPoints ?? (training ? r.points : r.limit);
+          set({ army: r.army.slice(0, 80), roster: r,
+            points: gameHasPoints(value.game) ? String(limit ?? value.points) : "" });
         }}
       />
 
@@ -193,13 +197,14 @@ export function PlayerInfoForm({
           factions={list}
           groups={groups}
           value={value.army}
-          onChange={(army) => set({ army })}
+          onChange={(army) => set({ army, roster: undefined })}
           placeholder={kt ? "Выберите команду" : wc ? "Выберите фракцию" : "Выберите армию"}
         />
       </Field>
 
       {gameHasPoints(value.game) && (
-      <Field label="Очки">
+      <Field label="Лимит партии" hint={lockedPoints ? "Как у соперника" : "Максимум очков на игрока"}>
+        {lockedPoints ? <strong>{lockedPoints} очков</strong> : (
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
             {options.pointsPresets.map((preset) => (
@@ -232,6 +237,14 @@ export function PlayerInfoForm({
             className={inputClassName}
           />
         </div>
+        )}
+        {value.roster?.points != null && (
+          <p className={value.roster.points > Number(value.points) && value.points ? "mt-2 text-sm text-danger" : "mt-2 text-sm text-fg-2"}>
+            В ростере {value.roster.points}{Number(value.points)>0 && (value.roster.points > Number(value.points)
+              ? " · превышение на " + (value.roster.points - Number(value.points))
+              : " · осталось " + (Number(value.points) - value.roster.points))}
+          </p>
+        )}
       </Field>
       )}
 

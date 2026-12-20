@@ -7,6 +7,7 @@ import type { GameEvent, Seat } from './game';
 
 export type OnlinePlayer = { name: string; username: string | null } | null;
 export type OnlineGame = {
+  bookingSystem?: import('./bookingRosters').BookingGame | null;
   id: string;
   code: string;
   seat: Seat | null;

@@ -429,6 +429,8 @@ export function poolFreeSeats(
 
 export type WhPlayerDetails = {
   kind: 'wh_player';
+  /** Отсутствует у прежних записей и тренировок. */
+  mode?: 'friendly' | 'league';
   /** игра (24.10.2026); в записях до этого поля нет — значит 40K */
   game?: WhGame;
   /** армия (40K, AoS) или команда (Kill Team) */
@@ -538,6 +540,8 @@ export function validateDetails(
     const game = data.game === undefined || data.game === null ? '40k' : data.game;
     if (!isWhGame(game)) throw new DetailsValidationError('game must be 40k, aos, kt or warcry');
     // у Kill Team и Warcry очков нет — поле не нужно и не сохраняется (Warcry — решение владельца 15.11.2026)
+    if (!opts.training && data.mode !== undefined && data.mode !== 'friendly' && data.mode !== 'league')
+      throw new DetailsValidationError('Неизвестный режим партии');
     let points: number | null = null;
     // тренировки (21.11.2026): армия и очки необязательны — только из приложенного ростера
     const trainingNoPoints = opts.training && (data.points === undefined || data.points === null || data.points === '');
@@ -571,6 +575,7 @@ export function validateDetails(
       kind,
       game,
       army,
+      ...(!opts.training && (data.mode === 'friendly' || data.mode === 'league') ? { mode: data.mode } : {}),
       points,
       experienceLevel: data.experienceLevel,
       ...(clubArmyPoints !== null ? { clubArmyPoints } : {}),

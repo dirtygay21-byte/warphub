@@ -78,6 +78,7 @@ export const experienceLabelOf = (
 export type WhGame = "40k" | "aos" | "kt" | "warcry";
 
 export type WhPlayerDetails = {
+  mode?: "friendly" | "league";
   kind?: "wh_player";
   /** игра; в старых записях нет — 40K */
   game?: WhGame;
@@ -182,6 +183,7 @@ export type AvailabilitySegment = {
 };
 
 export type SessionPlayer = {
+  mode?: "friendly" | "league";
   firstName: string;
   /** ник в Telegram без «@»; null — не указан (или запрос без входа) */
   username?: string | null;
@@ -194,6 +196,7 @@ export type SessionPlayer = {
 };
 
 export type TableSession = {
+  hostId?: string;
   extraHours?: number;
   tableId: number;
   tableName: string;
@@ -266,6 +269,9 @@ export const getAvailability = async (
 export type CreateBookingPayload = {
   replaceId?: string;
   extraHours?: number;
+  hostId?: string;
+  planId?:string;
+  expectedEnd?: string;
   expectedExtraHours?: number;
   serviceId: number;
   startsAt: string;
@@ -326,6 +332,9 @@ export type OpenGame = TableSession & {
   hasTrainer: boolean;
 };
 
+export type GameInvite = {status:"open";game:OpenGame} | {status:"mine";reservationId:string} |
+ {status:"moved"|"full"|"unavailable"|"past";alternatives?:OpenGame[]};
+export const getGameInvite = (id: string) => apiRequest<GameInvite>("/open-games/" + id);
 export const getOpenGames = () => apiRequest<OpenGame[]>("/open-games");
 
 // -------------------------- Лист ожидания (этап 2, 15.11.2026) --------------------------

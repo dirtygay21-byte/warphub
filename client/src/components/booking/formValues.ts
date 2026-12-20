@@ -2,6 +2,7 @@ import { gameHasPoints } from "@/apiUtils/booking";
 import type { PaintingDetails, WhGame, WhPlayerDetails } from "@/apiUtils/booking";
 
 export type PlayerFormValue = {
+  roster?: import("@/features/roster/bookingRosters").BookingRoster;
   game: WhGame;
   army: string;
   points: string;
@@ -41,6 +42,8 @@ export const validatePlayerForm = (
     if (value.comment.length > 300) return "Пожелание — не длиннее 300 символов";
     return value.experienceLevel ? null : "Выберите уровень опыта";
   }
+  if (gameHasPoints(value.game) && value.roster?.points != null && Number(value.points)>0 && value.roster.points > Number(value.points))
+    return "Ростер превышает лимит. Измените состав или выберите другую армию";
   if (!value.army.trim()) return value.game === "kt" ? "Укажите команду" : value.game === "warcry" ? "Укажите варбанду" : "Укажите армию";
   // у Kill Team и Warcry очков нет (15.11.2026)
   if (gameHasPoints(value.game)) {

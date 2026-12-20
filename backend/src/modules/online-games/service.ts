@@ -3,7 +3,7 @@
  * (seq). Телефон отправляет событие с ожидаемым номером; если журнал ушёл вперёд — конфликт, телефон берёт свежий
  * журнал, проигрывает его движком и сверяет действие. Для Warcry v4 сервер повторно проверяет ход общим движком. Ограничение варианта A: тайный выбор и seed лежат в журнале, их можно увидеть в сырых данных.
  */
-import { and, asc, desc, eq, gt, or, lte, isNull } from 'drizzle-orm';
+import { inArray, and, asc, desc, eq, gt, or, lte, isNull } from 'drizzle-orm';
 import { randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ import { rosterDataDir } from '../roster/data';
 import { WARCRY_BATTLE_SCHEMA, type WcEvent, type WarcryGameData } from '../../warcry/engine';
 import { checkBattle, checkWarcryAppend, checkWarcryTurn } from './warcry';
 import { db } from '../../db';
-import { gameEventsTable, gameSessionsTable, usersTable } from '../../db/schema';
+import { reservationsTable, servicesTable, gameEventsTable, gameSessionsTable, usersTable } from '../../db/schema';
 import type { User } from '../users/service';
 import { checkAppend, generateCode, normalizeCode, type Seat } from './rules';
 
@@ -52,7 +52,8 @@ async function view(s: Session, user: User) {
     code: s.code,
     seat: actingSeat(s, user),
     playerSeat: seatOf(s, user),
-    lineups: s.lineups,
+    bookingSystem: s.bookingSystem,
+    lineups: visibleLineups(s,seatOf(s,user)),
     // Both players explicitly accepted a master. Each player still sees only their own private choices.
     choices: s.masterApprovals === 3 && s.masterUserId && s.p2UserId
       ? isMaster(s,user) ? s.masterChoices : { [seatOf(s,user)!]: s.masterChoices?.[seatOf(s,user)!] }
@@ -86,22 +87,23 @@ export async function joinOnlineGame(user: User, rawCode: unknown) {
     const code = rawCode.trim().toUpperCase();
     const s = await db.transaction(async tx => {
       const [room] = await tx.select().from(gameSessionsTable).where(eq(gameSessionsTable.masterCode,code)).for('update');
-      if (!room || !room.p2UserId || seatOf(room,user)) throw new OnlineGameError('BAD_CODE','Код мастера недоступен');
+      if (!room || room.revoked || !room.p2UserId || seatOf(room,user)) throw new OnlineGameError('BAD_CODE','Код мастера недоступен');
       if (isMaster(room,user)) return room;
       if (!openRequest(room) || (room.masterUserId && room.masterUserId !== user.id))
         throw new OnlineGameError('BAD_CODE','Код уже использован или истёк');
       if (!room.masterUserId) await tx.update(gameSessionsTable).set({masterUserId:user.id, masterApprovals:0}).where(eq(gameSessionsTable.id,room.id));
       return null;
     });
-    if (!s) throw new OnlineGameError('CONFLICT','Заявка отправлена обоим игрокам. После их согласия нажмите «Войти» ещё раз.');
+    if (!s || s.revoked) throw new OnlineGameError('CONFLICT','Заявка отправлена обоим игрокам. После их согласия нажмите «Войти» ещё раз.');
     return view(s,user);
   }
   const code = normalizeCode(rawCode);
   if (!code) throw new OnlineGameError('BAD_CODE', 'Код игры — 5 символов');
   const [s] = await db.select().from(gameSessionsTable).where(eq(gameSessionsTable.code, code)).limit(1);
+  if (s?.revoked) throw new OnlineGameError('FORBIDDEN','Состав стола изменился. Откройте актуальный билет');
   if (!s) throw new OnlineGameError('NOT_FOUND', 'Игра с таким кодом не найдена');
   if (actingSeat(s, user)) return view(s, user);
-  if (s.p2UserId) throw new OnlineGameError('FULL_GAME', 'В этой игре уже два игрока');
+  if (s.p2UserId || s.bookingA) throw new OnlineGameError('FULL_GAME', 'В этой игре уже два игрока');
   const [joined] = await db
     .update(gameSessionsTable)
     .set({ p2UserId: user.id, updatedAt: new Date() })
@@ -117,6 +119,7 @@ export async function joinOnlineGame(user: User, rawCode: unknown) {
 
 async function memberSession(user: User, id: string) {
   const [s] = await db.select().from(gameSessionsTable).where(eq(gameSessionsTable.id, id)).limit(1);
+  if (s?.revoked) throw new OnlineGameError('FORBIDDEN','Состав стола изменился. Откройте актуальный билет');
   if (!s) throw new OnlineGameError('NOT_FOUND', 'Игра не найдена');
   if (!actingSeat(s, user)) throw new OnlineGameError('FORBIDDEN', 'Вы не участник этой игры');
   return s;
@@ -137,7 +140,8 @@ export async function getOnlineEvents(user: User, id: string, after: number) {
 export async function appendOnlineEvent(user: User, id: string, expectedSeq: number, event: unknown) {
   return db.transaction(async (tx) => {
     const [s] = await tx.select().from(gameSessionsTable).where(eq(gameSessionsTable.id, id)).for('update').limit(1);
-    if (!s) throw new OnlineGameError('NOT_FOUND', 'Игра не найдена');
+    if (s?.revoked) throw new OnlineGameError('FORBIDDEN','Состав стола изменился. Откройте актуальный билет');
+  if (!s) throw new OnlineGameError('NOT_FOUND', 'Игра не найдена');
     const seat = actingSeat(s, user);
     if (!seat) throw new OnlineGameError('FORBIDDEN', 'Вы не участник этой игры');
     const err = checkAppend({ lastSeq: s.lastSeq, expectedSeq, authorSeat: seat, event });
@@ -184,8 +188,8 @@ export async function listOnlineGames(user: User) {
   const rows = await db
     .select()
     .from(gameSessionsTable)
-    .where(or(eq(gameSessionsTable.p1UserId, user.id), eq(gameSessionsTable.p2UserId, user.id),
-      and(eq(gameSessionsTable.masterUserId,user.id),eq(gameSessionsTable.masterApprovals,3))))
+    .where(and(eq(gameSessionsTable.revoked,false),or(eq(gameSessionsTable.p1UserId, user.id), eq(gameSessionsTable.p2UserId, user.id),
+      and(eq(gameSessionsTable.masterUserId,user.id),eq(gameSessionsTable.masterApprovals,3)))))
     .orderBy(desc(gameSessionsTable.updatedAt))
     .limit(20);
   return { games: await Promise.all(rows.map((s) => view(s, user))) };
@@ -195,7 +199,7 @@ export type MasterAction = 'invite' | 'request' | 'approve' | 'revoke' | 'p1' | 
 export async function masterAction(user: User, id: string, action: MasterAction, code?: string) {
   const room = await db.transaction(async tx => {
     const [s] = await tx.select().from(gameSessionsTable).where(eq(gameSessionsTable.id,id)).for('update');
-    if (!s || !s.p2UserId || !actingSeat(s,user)) throw new OnlineGameError('FORBIDDEN','Нужны два участника игры');
+    if (!s || s.revoked || !s.p2UserId || !actingSeat(s,user)) throw new OnlineGameError('FORBIDDEN','Нужны два участника игры');
     const side = seatOf(s,user);
     const bit = side === 'p1' ? 1 : 2;
     let changes: Partial<Session>;
@@ -228,8 +232,16 @@ export async function setLineup(user: User, id: string, lineup: NonNullable<Sess
   return db.transaction(async tx => {
     const [s] = await tx.select().from(gameSessionsTable).where(eq(gameSessionsTable.id,id)).for('update');
     const side = s && seatOf(s,user);
-    if (!s || !side) throw new OnlineGameError('FORBIDDEN','Поделиться может только сам игрок');
+    if (!s || s.revoked || !side) throw new OnlineGameError('FORBIDDEN','Поделиться может только сам игрок');
+    if (lineup && s.bookingSystem && lineup.system !== s.bookingSystem)
+      throw new OnlineGameError('CONFLICT','Выберите ростер этой игровой системы');
     const lineups = {...s.lineups};
+    if (s.bookingSystem && lineups.p1 && lineups.p2 && lineup && lineup.code !== lineups[side]?.code)
+      throw new OnlineGameError('CONFLICT','Сначала закройте обмен составами');
+    if (!lineup && s.bookingSystem && lineups.p1 && lineups.p2) {
+      delete lineups.p1;
+      delete lineups.p2;
+    }
     if (lineup) lineups[side]=lineup;
     else delete lineups[side];
     await tx.update(gameSessionsTable).set({lineups,updatedAt:new Date()}).where(eq(gameSessionsTable.id,id));
@@ -240,7 +252,7 @@ export async function setLineup(user: User, id: string, lineup: NonNullable<Sess
 export async function masterChoice(user: User, id:string, code:string, side:Seat, choice:NonNullable<NonNullable<Session['masterChoices']>['p1']>, initial=false) {
   return db.transaction(async tx=>{
     const [s]=await tx.select().from(gameSessionsTable).where(eq(gameSessionsTable.id,id)).for('update');
-    if (!s || !s.p2UserId || !s.masterUserId || s.masterApprovals!==3 || s.masterCode!==code ||
+    if (!s || s.revoked || !s.p2UserId || !s.masterUserId || s.masterApprovals!==3 || s.masterCode!==code ||
         (initial ? seatOf(s,user) : actingSeat(s,user))!==side)
       throw new OnlineGameError('FORBIDDEN','Мастер или активная сторона изменились');
     if(!initial || !s.masterChoices?.[side]){
@@ -248,4 +260,51 @@ export async function masterChoice(user: User, id:string, code:string, side:Seat
     }
     return {ok:true};
   });
+}
+
+// Players opt in individually. The first snapshot stays private, including from the master.
+export function visibleLineups(room:Pick<Session,'bookingSystem'|'lineups'>, side:Seat|null){
+  const pair=room.lineups;
+  if (!room.bookingSystem || (pair?.p1 && pair.p2)) return pair;
+  return side && pair?.[side] ? { [side]:pair[side] } : null;
+}
+
+const versions:Record<string,number> = {'40k':1, aos:1, kt:2, warcry:WARCRY_BATTLE_SCHEMA};
+export async function bookedGame(user:User, reservationId:string) {
+  const R=reservationsTable;
+  const result=await db.transaction(async tx=>{
+    const fail=()=>new OnlineGameError('FORBIDDEN','Для начала нужны две подтверждённые записи за одним столом');
+    const [mine]=await tx.select({table:R.tableId,start:R.startsAt,service:R.serviceId}).from(R)
+      .innerJoin(servicesTable,eq(servicesTable.id,R.serviceId))
+      .where(and(eq(R.id,reservationId),eq(R.userId,user.id),eq(servicesTable.slug,'wh_game'),eq(servicesTable.hasTrainer,false)));
+    if (!mine?.start || !mine.table) throw fail();
+    const rows=await tx.select().from(R).where(and(eq(R.tableId,mine.table),eq(R.serviceId,mine.service),
+      eq(R.startsAt,mine.start),inArray(R.status,['pending','confirmed']))).orderBy(asc(R.id)).for('update');
+    const [a,b]=rows;
+    if (rows.length!==2 || !a || !b || a.userId===b.userId || !rows.some(r=>r.id===reservationId && r.userId===user.id)
+        || rows.some(r=>r.status!=='confirmed' || (r.partySize??1)!==1 || r.details?.kind!=='wh_player')) throw fail();
+    const system=a.details?.kind==='wh_player' ? (a.details.game ?? '40k') : '';
+    if (!versions[system] || b.details?.kind!=='wh_player' || (b.details.game??'40k')!==system) throw fail();
+    const [existing]=await tx.select().from(gameSessionsTable).where(and(eq(gameSessionsTable.bookingA,a.id),
+      eq(gameSessionsTable.bookingB,b.id),eq(gameSessionsTable.revoked,false)));
+    if (existing) return existing;
+    if (!a.endsAt || a.endsAt.getTime()<Date.now()) throw new OnlineGameError('CONFLICT','Время игры прошло');
+    const people=await tx.select({id:usersTable.id,name:usersTable.firstName}).from(usersTable)
+      .where(inArray(usersTable.id,[a.userId,b.userId]));
+    const names={p1:people.find(p=>p.id===a.userId)?.name||'Игрок 1',p2:people.find(p=>p.id===b.userId)?.name||'Игрок 2'};
+    for(let i=0;i<8;i++){
+      const [room]=await tx.insert(gameSessionsTable).values({bookingA:a.id,bookingB:b.id,bookingSystem:system,
+        code:generateCode(),p1UserId:a.userId,p2UserId:b.userId,lastSeq:1}).onConflictDoNothing().returning();
+      if(!room)continue;
+      // Use the existing game-created wire format of each engine.
+      const event={type:'game-created',id:crypto.randomUUID(),seq:1,at:new Date().toISOString(),
+        seed:randomInt(1,2147483647),names,schema:versions[system],
+        ...(system==='aos'?{system,seat:null}:system==='40k'?{seat:null}:{game:system}),
+        ...(system==='warcry'?{cooperative:true}:{})};
+      await tx.insert(gameEventsTable).values({gameId:room.id,seq:1,authorUserId:user.id,event});
+      return room;
+    }
+    throw new OnlineGameError('CONFLICT','Повторите вход в партию');
+  });
+  return view(result,user);
 }

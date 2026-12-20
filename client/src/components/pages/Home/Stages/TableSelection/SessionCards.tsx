@@ -1,3 +1,4 @@
+import {gameTerms} from "@/utils/openGameShare";
 import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { getWindowLimit, hoursLabel } from "@/utils/slots";
 import clsx from "clsx";
@@ -46,7 +47,7 @@ export function OpenSessionCard({
   const experienceLabel = first?.experienceLabel ?? level?.label ?? null;
   const experience = experienceLabel ? [experienceLabel, level?.hint].filter(Boolean).join(" · ") : null;
   const name = first?.firstName || "Игрок";
-  const subtitle = [army, points != null ? `${points} очк.` : null].filter(Boolean).join(" · ") || experienceLabel || "Армия не указана";
+  const subtitle = [army, gameTerms(first)].filter(Boolean).join(" · ") || experienceLabel || "Армия не указана";
 
   return (
     <article className={clsx("overflow-hidden rounded-[22px] border bg-app-elevated transition-colors duration-200", open ? "border-accent" : "border-accent/35")}>

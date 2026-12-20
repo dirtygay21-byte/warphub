@@ -21,3 +21,5 @@ export * from './waitlist';
 export * from './game-results';
 export * from './tournaments';
 export * from './reliability';
+
+export * from './club-plans';
