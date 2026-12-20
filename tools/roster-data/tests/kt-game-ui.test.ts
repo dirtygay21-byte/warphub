@@ -115,7 +115,7 @@ test('экран использует библиотеку, карту, online c
   for (const token of ['StartCard', 'KtSavedList', 'SetupStep', 'KtMapPanel', 'OnlineBar', 'secret-revealed', 'Секреты соперника скрыты', 'joinOnline: joinAndOpen', 'Раскрыть мой секрет', 'finishLocalBattle', 'Ростер соперника', 'manualTacOp: true']) assert.ok(screen.includes(token), token);
   const online = readFileSync(join(import.meta.dirname, '../../../client/src/features/roster/ui/skirmish/useSkirmishOnline.ts'), 'utf8');
   assert.ok(online.includes('const leave = useCallback'));
-  assert.ok(online.includes('setOnline({ ...result.data.game, seat: online.seat })'), 'polling обновляет сведения о вошедшем сопернике');
+  assert.ok(online.includes('setOnline({ ...result.data.game, seat:onlineRef.current.seat })') && online.includes('onlineRef.current.seat=result.data.game.seat'), 'polling обновляет сведения о вошедшем сопернике');
   assert.ok(screen.includes("state.stage === 'battle' && state.round === 1 && !state.initiativeRolls"), 'выбор ростера и секрета доступен только до первой инициативы');
 });
 
@@ -127,7 +127,9 @@ test('игра с ростера из редактора: число опера�
 
 test('режим мастера и карта в игре Kill Team (07.11.2026)', () => {
   const screen = readFileSync(new URL('../../../client/src/features/roster/ui/kt/KtFullGameScreen.tsx', import.meta.url), 'utf8');
-  for (const token of ["const MASTER_KEY = 'warphub.game.master'", 'master={master}', 'onMaster={toggleMaster}', '<RosterButton rosterId={p.rosterId} />', 'viewOnly', '<BattleMap state={state} data={data} />', '<FieldView data={data} />', 'Ростер не сохранён на этом телефоне'])
+  const online = readFileSync(new URL('../../../client/src/features/roster/ui/game/Online.tsx', import.meta.url), 'utf8');
+  assert.ok(online.includes('<MasterControl room={o}') && !screen.includes('warphub.game.master'), 'права выдаёт сервер, локальная настройка их не даёт');
+  for (const token of ['<TableGuide system="kt"', 'room={onlineGame.online}', 'room?.master?.active', '<RosterButton rosterId={p.rosterId} />', 'viewOnly', '<BattleMap state={state} data={data} />', '<FieldView data={data} />', 'Ростер не сохранён на этом телефоне'])
     assert.ok(screen.includes(token), token);
   const editor = readFileSync(new URL('../../../client/src/features/roster/ui/kt/KtEditor.tsx', import.meta.url), 'utf8');
   assert.ok(editor.includes('useState(viewOnly)') && editor.includes('if (!team || viewOnly) return;'), 'просмотр ростера не меняет его и не открывает редактирование');

@@ -1,3 +1,5 @@
+import { clientMetrics } from './plugins/client-metrics';
+import { publicRosterShares } from './modules/roster/shares';
 import { offlineModule } from './modules/roster/offline';
 import { cors } from '@elysiajs/cors';
 import { Elysia } from 'elysia';
@@ -42,6 +44,8 @@ export function createApp() {
         description: 'Возвращает `{ ok: true }`, если сервер работает.',
       },
     })
+    .use(clientMetrics)
+    .use(publicRosterShares)
     .use(authModule)
     .use(internalModule)
     .use(adminModule)

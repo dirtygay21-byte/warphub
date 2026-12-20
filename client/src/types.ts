@@ -129,6 +129,7 @@ export type TelegramAuthResponse = {
 // -------------------------- Записи --------------------------
 
 export type Reservation = {
+  canMove?: boolean;
   replyUntil?: string;
   serverOffsetMs?: number;
   id: string;
@@ -239,6 +240,7 @@ export type RegisteredEvent = Event & {
 };
 
 export type MyReservations = {
+  events: RegisteredEvent[];
   reservations: Reservation[];
   event: RegisteredEvent | null;
 };

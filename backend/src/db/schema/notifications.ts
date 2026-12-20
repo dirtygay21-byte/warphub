@@ -35,6 +35,7 @@ export const notificationOutboxTable = pgTable(
     imageUrl: text('image_url'),
     buttons: jsonb('buttons').$type<NotificationButton[]>(),
     broadcastId: integer('broadcast_id'),
+    waitlistId: uuid('waitlist_id'),
     notBefore: timestamp('not_before', { withTimezone: true }).defaultNow().notNull(),
     attempts: integer('attempts').default(0).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

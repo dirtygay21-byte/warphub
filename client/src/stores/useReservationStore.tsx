@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { AvailabilitySegment, SessionPlayer, WhPlayerDetails } from "@/apiUtils/booking";
-import type { Table } from "@/types";
+import type { Reservation, Table } from "@/types";
 import { getToday } from "@/utils/date";
 
 /**
@@ -48,6 +48,7 @@ export type LastBooking = {
   id?: string;
   startsAt: string | null;
   endsAt: string | null;
+  moved?: boolean;
   joined: boolean;
   partySize: number;
 };
@@ -55,6 +56,9 @@ export type LastBooking = {
 export type DndInitialView = "home" | "trial";
 
 type ReservationStore = {
+  receivedId: string | null;
+  moving: Reservation | null;
+  suggestedStart: string | null;
   disciplineId: number | null;
   serviceId: number | null;
   tableId: number | null;
@@ -85,6 +89,8 @@ type ReservationStore = {
 };
 
 export const useReservationStore = create<ReservationStore>((set) => ({
+  receivedId: null,
+  moving: null, suggestedStart: null,
   disciplineId: null,
   serviceId: null,
   tableId: null,
@@ -106,7 +112,7 @@ export const useReservationStore = create<ReservationStore>((set) => ({
       selectedSlot: null,
     }),
   setServiceId: (id: number | null) =>
-    set({ serviceId: id, tableId: null, selectedTable: null, selectedSlot: null }),
+    set({ serviceId: id, moving: null, suggestedStart: null, tableId: null, selectedTable: null, selectedSlot: null }),
   setTableId: (id: number | null) => set({ tableId: id }),
   setSelectedDate: (date: Date) =>
     set({ selectedDate: date, tableId: null, selectedTable: null, selectedSlot: null }),
@@ -126,6 +132,7 @@ export const useReservationStore = create<ReservationStore>((set) => ({
   setPrefillDetails: (details: WhPlayerDetails | null) => set({ prefillDetails: details }),
   resetReservation: () =>
     set({
+      moving: null, suggestedStart: null,
       disciplineId: null,
       serviceId: null,
       tableId: null,

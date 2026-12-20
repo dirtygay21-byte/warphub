@@ -114,7 +114,7 @@ export async function handleBotUpdate(u: BotUpdate): Promise<void> {
 async function myBookings(telegramId: number, now = new Date()): Promise<MyBooking[] | null> {
   const user = await findUserByTelegramId(telegramId);
   if (!user) return null;
-  const { reservations } = await getUserReservations(user.id);
+  const { reservations, events } = await getUserReservations(user.id);
   const upcoming = reservations
     .filter((r) => r.status !== 'cancelled' && r.startsAt && new Date(r.endsAt ?? r.startsAt) > now)
     .sort((a, b) => Date.parse(a.startsAt!) - Date.parse(b.startsAt!));
@@ -129,7 +129,7 @@ async function myBookings(telegramId: number, now = new Date()): Promise<MyBooki
           .where(inArray(servicesTable.id, serviceIds))
       : [],
   ]);
-  return upcoming.map((r) => {
+  const bookings: MyBooking[] = upcoming.map((r) => {
     const service = services.find((s) => s.id === r.serviceId);
     const seats = service ? seatsOf(service) : 0;
     const start = new Date(r.startsAt!);
@@ -143,6 +143,14 @@ async function myBookings(telegramId: number, now = new Date()): Promise<MyBooki
       mates: r.tablemates,
     };
   });
+  for (const event of events) {
+    const startsAt = new Date(event.startsAt);
+    if (new Date(event.endsAt) > now) bookings.push({
+      id: 'event-' + event.id, what: event.title, when: formatClubDateTime(startsAt, new Date(event.endsAt)),
+      startsAt, table: 'Мероприятие', state: 'Мест: ' + event.partySize, mates: [],
+    });
+  }
+  return bookings.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
 
 export async function dataReply(command: string, telegramId: number): Promise<BotReply> {

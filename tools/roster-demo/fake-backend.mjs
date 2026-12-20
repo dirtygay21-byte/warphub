@@ -379,9 +379,10 @@ function buildSeed(demoUsers, now = new Date()) {
   R(U.maria, 6, D1, '15:30', { party: 2, details: paint('Death Guard', 'Plague Marines', 'own', false), status: 'pending', createdH: 10 });
   R(U.egor, 6, D1, '19:00', { details: paint('Blood Angels', 'Sanguinary Guard', 'own', false), status: 'pending', createdH: 8 });
   R(U.sergey, 1, D1, '16:00', { party: 4, createdH: 33 });
-  R(U.ivan, 1, D1, '20:00', { party: 20, status: 'pending', createdH: 5 });
+  R(U.ivan, 1, D1, '20:00', { party: 2, status: 'confirmed', createdH: 5 });
   // D2
-  R(U.ivan, 2, D2, '15:00', { table: 2, details: wh('Death Guard', 1000, 'player'), status: 'pending', createdH: 12 });
+  R(U.sergey, 2, D2, '15:00', { table: 2, details: wh('Necrons', 1000, 'player'), status: 'confirmed', createdH: 10 });
+  R(U.ivan, 2, D2, '15:00', { table: 2, details: wh('Death Guard', 1000, 'player'), status: 'confirmed', createdH: 12 });
   R(U.artem, 2, D2, '19:00', { table: 1, details: wh("T'au Empire", 1500, 'experienced'), createdH: 14 });
   R(U.anna, 6, D2, '14:00', { party: 5, details: paint('Tyranids', 'Termagants', 'club', false), createdH: 60 });
   R(U.maria, 1, D2, '13:00', { party: 2, createdH: 22 });
@@ -711,7 +712,7 @@ export function createFakeBackend({ users }) {
     const { openAt, closeAt } = sessionBounds(p);
     const make = (tableId) => ({
       id: uuid('a0000000', ++S.seq.rn), userId: user.id, serviceId: s.id, tableId, partySize, seatClubArmyOptions, buyArmyOptions,
-      details, startsAt, endsAt, status: 'pending', cancelledAt: null, createdAt: new Date(),
+      details, startsAt, endsAt, status: 'confirmed', cancelledAt: null, createdAt: new Date(),
     });
 
     if (mode.mode === 'pool') {
@@ -866,7 +867,7 @@ export function createFakeBackend({ users }) {
       eventId, game: '40k', rounds: 3, status: 'running', players,
       games: [
         G('tg1', 1, 1, 'tp1', 'tp4', 'a', 72, 48), G('tg2', 1, 2, 'tp2', 'tp5', 'b', 40, 61), G('tg3', 1, 3, 'tp3', 'tp6', 'draw', 55, 55),
-        G('tg4', 2, 1, 'tp1', 'tp5', null, null, null), G('tg5', 2, 2, 'tp3', 'tp2', 'a', 66, 50), G('tg6', 2, 3, 'tp6', 'tp4', null, null, null),
+        G('tg4', 2, 1, 'tp1', 'tp2', null, null, null), G('tg5', 2, 2, 'tp3', 'tp5', 'a', 66, 50), G('tg6', 2, 3, 'tp6', 'tp4', null, null, null),
       ],
     };
     return S.tournament;
@@ -1028,15 +1029,39 @@ export function createFakeBackend({ users }) {
   }
 
   // [method, pattern, access, handler({ user, m, q, body })]
+  const summary = (q) => ({
+    from: q.from, to: q.to, days: 1, workDays: 1, received: 0, count: 0, total: 0, average: null,
+    uncertain: 0, cancelled: [], excluded: [], sessions: [], cash: [],
+  });
+  const demoGames = ['runner', 'dice', 'egg', 'cards'].map((key, i) => ({
+    key, title: ['Раннер', 'Кости', 'Яйцо', 'Карты'][i], description: 'Демо клуба',
+    scoreUnit: 'очки', tiers: [], bestScore: null, plays: 0, weekReward: null,
+  }));
   const routes = [
+    ['GET', /^\/events\/upcoming$/, 'public', () => S.events.filter(e => e.startsAt > new Date()).sort((a,b) => a.startsAt - b.startsAt).map(publicEventView)],
+    ['GET', /^\/me\/progress$/, 'user', () => ({ categories: [], total: 0, supporter: null })],
+    ['GET', /^\/minigames$/, 'user', () => demoGames],
+    ['GET', /^\/minigames\/rewards\/my$/, 'user', () => []],
+    ['GET', /^\/minigames\/points\/my$/, 'user', () => ({ balance: 0, history: [] })],
+    ['GET', /^\/minigames\/cards$/, 'user', () => ({ enabled: true, catalog: [], collection: {}, rarities: [],
+      cardsPerPack: 3, packsPerDay: 1, packsLeft: 0, nextPackAt: null, balance: 0, lifetimePoints: 0,
+      nextPromoMilestone: 25000, packsOpened: 0, lastPack: null })],
+    ['GET', /^\/admin\/attention$/, 'admin', () => ({ generatedAt: iso(new Date()), items: [], blockedBot24h: 0 })],
+    ['GET', /^\/admin\/analytics$/, 'admin', ({ q }) => ({
+      selected: summary(q), previous: summary(q), month: summary(q),
+      goal: { closed: false, target: 0, gap: 0, required: null, needed: null, openDays: 0, pace: null, shortage: null, slots: [] },
+    })],
+    ['GET', /^\/admin\/(?:pricing\/services|table-holds|supporters|broadcasts)$/, 'admin', () => []],
+    ['GET', /^\/admin\/dominatus\/campaign$/, 'admin', () => ({ campaign: null })],
+    ['GET', /^\/admin\/minigames\/stats$/, 'admin', () => ({ weekKey: 'demo', games: [], rejectedLast7Days: 0 })],
+    ['GET', /^\/admin\/notifications\/catalog$/, 'admin', () => ({
+      canEdit: true, config: { quietFrom: 22, quietTo: 9, dailyLimit: 2, images: false }, kinds: [],
+    })],
     // --- публичные ---
     ['GET', /^\/booking-options$/, 'public', () => ({ ...OPTIONS, allowedWeekdays: CFG.allowedWeekdays, timeZone: CFG.timeZone, timezoneOffsetMinutes: CFG.tzMin })],
     ['GET', /^\/disciplines$/, 'public', () => [...S.disciplines].sort((a, b) => a.sortOrder - b.sortOrder)],
     ['GET', /^\/services$/, 'public', ({ q }) => {
-      // На бэкенде disciplineId обязателен (t.Number) — без него Elysia отвечает 422.
-      // Демо отдаёт все услуги, чтобы админка оставалась рабочей (см. отчёт: баг клиента).
       const disciplineId = num(q.disciplineId, 'disciplineId');
-      if (disciplineId === undefined) log('⚠ GET /services без disciplineId: настоящий бэкенд вернёт 422');
       return S.services.filter((s) => disciplineId === undefined || s.disciplineId === disciplineId).sort((a, b) => a.sortOrder - b.sortOrder);
     }],
     ['GET', /^\/services\/(\d+)$/, 'public', ({ m }) => service(m[1]) ?? fail(404, 'Service not found')],
@@ -1086,11 +1111,11 @@ export function createFakeBackend({ users }) {
       }
       return out.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
     }],
-    ['GET', /^\/waitlist\/my$/, 'user', ({ user }) => (S.waitlist ??= []).filter((w) => w.userId === user.id).map(({ serviceId, date }) => ({ serviceId, date }))],
+    ['GET', /^\/waitlist\/my$/, 'user', ({ user }) => (S.waitlist ??= []).filter((w) => w.userId === user.id).map(({ serviceId, date, partySize, earliestHour }) => ({ serviceId, date, partySize, earliestHour }))],
     ['POST', /^\/waitlist$/, 'user', ({ user, body }) => {
       if (typeof body.serviceId !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(body.date ?? '')) invalid('Expected serviceId and date');
       S.waitlist ??= [];
-      if (!S.waitlist.some((w) => w.userId === user.id && w.serviceId === body.serviceId && w.date === body.date)) S.waitlist.push({ userId: user.id, serviceId: body.serviceId, date: body.date });
+      if (!S.waitlist.some((w) => w.userId === user.id && w.serviceId === body.serviceId && w.date === body.date)) S.waitlist.push({ userId: user.id, serviceId: body.serviceId, date: body.date, partySize: body.partySize, earliestHour: body.earliestHour });
       return { serviceId: body.serviceId, date: body.date, waiting: true };
     }],
     ['DELETE', /^\/waitlist$/, 'user', ({ user, q }) => {
@@ -1177,18 +1202,45 @@ export function createFakeBackend({ users }) {
       return tournamentView(Number(m[1]), user);
     }],
     ['GET', /^\/reservations\/my$/, 'user', ({ user }) => {
-      const e = nearestEvent();
-      const reg = e && S.registrations.find((r) => r.eventId === e.id && r.userId === user.id);
+      const events = S.registrations.filter(r => r.userId === user.id).flatMap(r => {
+        const e = S.events.find(x => x.id === r.eventId);
+        return e ? [{ ...publicEventView(e), isRegistered: true, partySize: r.partySize }] : [];
+      }).sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
       return {
-        reservations: listReservations({ userId: user.id }),
-        event: reg ? { ...publicEventView(e), isRegistered: true, partySize: reg.partySize } : null,
+        reservations: listReservations({ userId: user.id }).map(r => ({
+          ...r,
+          canMove: r.status === 'confirmed' && Date.parse(r.startsAt) > Date.now() &&
+            r.serviceSlug !== 'dnd_game' && (!r.tableId || r.partySize === 1),
+          tablemates: r.tableId && r.status !== 'cancelled' ? S.reservations.filter(other =>
+            other.tableId === r.tableId && other.serviceId === r.serviceId && other.userId !== r.userId &&
+            iso(other.startsAt) === r.startsAt && other.status !== 'cancelled').map(other => ({
+              firstName: userById(other.userId)?.firstName ?? 'Игрок', username: userById(other.userId)?.username,
+              game: other.details?.game ?? '40k', army: other.details?.army, points: other.details?.points,
+              experienceLevel: other.details?.experienceLevel, experienceLabel: expLabel(other.details?.experienceLevel),
+            })) : [],
+        })),
+        events, event: events.find(e => Date.parse(e.startsAt) > Date.now()) ?? null,
       };
     }],
     ['POST', /^\/reservations$/, 'user', ({ user, body }) => {
       if (!(Number(body.serviceId) >= 1) || typeof body.serviceId !== 'number') invalid('Expected serviceId');
       for (const k of ['tableId', 'partySize']) if (body[k] !== undefined && typeof body[k] !== 'number') invalid(`Expected number for ${k}`);
       if (body.startsAt !== undefined && typeof body.startsAt !== 'string') invalid('Expected string for startsAt');
-      return createReservation(user, body);
+      const key = body.operationId && user.id + ':' + body.operationId;
+      const ops = (S.operations ??= new Map());
+      if (key && ops.has(key)) return ops.get(key);
+      const previous = body.replaceId && S.reservations.find(r => r.id === body.replaceId && r.userId === user.id);
+      if (body.replaceId && (!previous || previous.status !== 'confirmed' || previous.serviceId !== body.serviceId ||
+        Date.parse(body.startsAt) === previous.startsAt.getTime())) fail(409, 'Бронь изменилась');
+      if (previous) previous.status = 'cancelled';
+      try {
+        const result = createReservation(user, body);
+        if (key) ops.set(key, result);
+        return result;
+      } catch (error) {
+        if (previous) previous.status = 'confirmed';
+        throw error;
+      }
     }],
     ['DELETE', /^\/reservations\/([^/]+)\/cancel$/, 'user', ({ user, m }) => {
       const r = S.reservations.find((x) => x.id === m[1] && x.userId === user.id) ?? fail(404, 'Reservation not found');

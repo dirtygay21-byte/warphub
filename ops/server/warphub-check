@@ -62,3 +62,15 @@ iptables -S INPUT 2>/dev/null | head -10
 echo "== 11 disk"
 df -h / 2>&1
 echo "== end"
+
+echo "-- database recovery status"
+dbdir=/root/warphub-backup/db
+latest=$(ls -1t "$dbdir"/db-*.sql.gz 2>/dev/null | head -1)
+if [ -s "$latest" ]; then
+  age=$(( $(date +%s) - $(stat -c %Y "$latest") ))
+  echo "latest dump age: $age seconds"
+  if [ "$age" -gt 86400 ] || [ "$age" -lt 0 ]; then echo "ALERT: stale backup"; fi
+else
+  echo "ALERT: no backup"
+fi
+if [ -s "$dbdir/.verified" ]; then echo "last restore drill (unix time and filename): $(cat "$dbdir/.verified")"; else echo "restore drill not confirmed"; fi

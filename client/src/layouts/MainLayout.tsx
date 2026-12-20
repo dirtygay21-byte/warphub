@@ -1,3 +1,5 @@
+import { useReservationStore } from "@/stores/useReservationStore";
+import { Link } from "react-router-dom";
 import Home from "@/components/pages/Home/Home";
 import Header from "@/components/ui/Header/Header";
 import Navigation from "@/components/ui/Navigation/Navigation";
@@ -20,6 +22,7 @@ import { RefreshCw } from "lucide-react";
  * вместо нижней, контент в широкой колонке по центру.
  */
 export default function MainLayout() {
+  const receivedId = useReservationStore(s => s.receivedId);
   const { pathname } = useLocation();
   const isHomeRoute = pathname === "/";
 
@@ -60,7 +63,7 @@ export default function MainLayout() {
           className={clsx(!isHomeRoute && "hidden", "relative z-[1]", screenMotion)}
           aria-hidden={!isHomeRoute}
         >
-          <Home />
+          {(isHomeRoute || currentStage !== "Home") && <Home />}
         </div>
 
         {!isHomeRoute && (
@@ -72,6 +75,10 @@ export default function MainLayout() {
         )}
       </div>
 
+      {receivedId && <div role="status" className="fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-[18px] border border-accent/60 bg-app-elevated p-4 text-fg shadow-xl">
+        <Link className="ds-hit font-semibold text-accent" to="/reservations" onClick={() => useReservationStore.setState({ receivedId: null })}>Запись принята · Открыть записи</Link>
+        <button type="button" className="ds-hit text-sm" onClick={() => useReservationStore.setState({ receivedId: null })}>Закрыть</button>
+      </div>}
       <div className="fixed bottom-0 left-0 right-0 z-[2] lg:hidden">
         <Navigation />
       </div>

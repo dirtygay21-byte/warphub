@@ -12,14 +12,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run = check only; apply = install; rollback = restore a deploy backup; list = show backups; backup = database dump now"
+        description: "dry-run = check only; apply = install; rollback = restore a deploy backup; list = show backups; backup = database dump now; verify-backup = isolated restore"
         type: choice
-        options: [dry-run, apply, rollback, list, backup]
+        options: [dry-run, apply, rollback, list, backup, verify-backup]
         default: dry-run
       parts:
         description: "What to update (data = roster data, client = Mini App, backend = API code)"
         type: choice
-        options: ["data,client", "data", "client", "backend", "data,client,backend"]
+        options: ["data,client", "data", "client", "backend", "backend,client", "data,client,backend"]
         default: "data,client"
       ref:
         description: "Commit or branch to deploy (apply: must be on main)"
@@ -91,6 +91,7 @@ jobs:
           printf '%s\n' "$CLIENT_ENV" > .env
           grep -qx 'VITE_EXECUTION_CONFIG=production' .env || { echo "::error::CLIENT_ENV must contain VITE_EXECUTION_CONFIG=production"; exit 1; }
           bun install --frozen-lockfile
+          export VITE_BUILD_ID="$(git rev-parse --short=12 HEAD)"
           bunx tsc -p tsconfig.app.json --noEmit
           bun run lint
           bun run build
@@ -165,6 +166,7 @@ jobs:
             rollback) [[ "$RB_ID" =~ ^[0-9]{8}-[0-9]{6}$ ]] || { echo "::error::rollback_id must look like 20261023-101500"; exit 1; }
                       CMD="warphub-deploy rollback $RB_ID"; IN=/dev/null ;;
             list) CMD="warphub-deploy list"; IN=/dev/null ;;
+            verify-backup) CMD="warphub-deploy verify-backup"; IN=/dev/null ;;
             backup) CMD="warphub-deploy backup"; IN=/dev/null ;;
             *) echo "::error::unknown mode $MODE"; exit 1 ;;
           esac
@@ -175,7 +177,15 @@ jobs:
           ssh -i ~/.ssh/warphub_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
               -o UserKnownHostsFile=~/.ssh/known_hosts -o ConnectTimeout=20 -o BatchMode=yes \
               "root@$SERVER_HOST" "$CMD" < "$IN" > output.txt 2>&1
-          echo "SSH_EXIT=$?" >> "$GITHUB_ENV"
+          rc=$?
+          if [[ "$MODE" = backup || "$MODE" = verify-backup ]]; then
+            if ! grep -Fxq 'helper: backup-v2' output.txt; then
+              echo "::error::Update the installed /usr/local/bin/warphub-deploy from ops/server. App deploys do not install helpers."
+              rc=1
+            fi
+            if [[ "$MODE" = backup ]]; then grep -Fxq 'BACKUP OK' output.txt || rc=1; else grep -q '^RESTORE VERIFIED ' output.txt || rc=1; fi
+          fi
+          echo "SSH_EXIT=$rc" >> "$GITHUB_ENV"
           rm -f ~/.ssh/warphub_deploy
           echo "CMD=$CMD" >> "$GITHUB_ENV"
 

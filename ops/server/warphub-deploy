@@ -7,6 +7,7 @@
 #   warphub-deploy rollback <deploy-id>         restore the parts saved by that deploy (no package needed)
 #   warphub-deploy list                         list deploy backups
 #   warphub-deploy backup                       daily database dump to /root/warphub-backup/db (keeps the newest 14)
+#   warphub-deploy verify-backup               isolated restore of the newest dump (off-host copy if configured)
 #   <parts>   = comma list of data, client, backend   (data = roster data, client = Mini App, backend = API code)
 #   <migrate> = yes | no   (yes needs the backend part; a database dump is taken first)
 #
@@ -28,7 +29,7 @@ PM2_NAME=warphub-api
 KEEP=5
 MAX_BYTES=300000000
 
-say() { echo "$*"; [ -n "${LOG:-}" ] && echo "$*" >> "$LOG"; }
+say() { echo "$*"; if [ -n "${LOG:-}" ]; then echo "$*" >> "$LOG"; fi; }
 die() { say "ERROR: $*"; exit 1; }
 
 # ---------- arguments: from the SSH command (forced command) or the command line ----------
@@ -39,8 +40,8 @@ elif [[ "$CMD" =~ ^warphub-deploy\ rollback\ ([0-9]{8}-[0-9]{6})$ ]]; then
   MODE=rollback; RB_ID=${BASH_REMATCH[1]}; PARTS=""; MIGRATE=no
 elif [[ "$CMD" =~ ^warphub-deploy\ list$ ]]; then
   MODE=list; PARTS=""; MIGRATE=no
-elif [[ "$CMD" =~ ^warphub-deploy\ backup$ ]]; then
-  MODE=backup; PARTS=""; MIGRATE=no
+elif [[ "$CMD" =~ ^warphub-deploy\ (backup|verify-backup)$ ]]; then
+  MODE=${BASH_REMATCH[1]}; PARTS=""; MIGRATE=no
 else
   die "unsupported command: $CMD"
 fi
@@ -52,12 +53,87 @@ flock -n 9 || die "another deploy is running"
 
 say "WarpHub deploy — $(hostname) — $(date -u '+%Y-%m-%d %H:%M:%S UTC') — mode=$MODE parts=${PARTS:-none} migrate=$MIGRATE"
 
+# Database operations must remain available when the application is down.
+say "helper: backup-v2"
+database_container() {
+  local candidates
+  candidates=$(docker ps --format '{{.Names}} {{.Image}}' | awk '/postgres/{print $1}') || return 1
+  [ -n "$candidates" ] && [[ "$candidates" != *$'\n'* ]] || return 1
+  [ "$(docker exec "$candidates" psql -XAt -U postgres -d postgres -c "select to_regclass('public.reservations') is not null and to_regclass('public.users') is not null")" = t ] || return 1
+  echo "$candidates"
+}
 # ---------- environment checks ----------
 pm2_cwd() {
   pm2 jlist 2>/dev/null | python3 -c 'import json,sys
 for p in json.load(sys.stdin):
     if p.get("name")=="'"$PM2_NAME"'": print(p.get("pm2_env",{}).get("pm_cwd","")); break' 2>/dev/null
 }
+# ---------- database backup (scheduled daily by .github/workflows/deploy.yml) ----------
+if [ "$MODE" = backup ] || [ "$MODE" = verify-backup ]; then
+  umask 077
+  DBK=$BACKUPS/db; DB_KEEP=14
+  mkdir -p "$DBK" && chmod 700 "$DBK" || die "cannot create $DBK"
+  PG=$(database_container) || die "cannot uniquely identify WarpHub database"
+  [ -n "$PG" ] || die "expected one running WarpHub database"
+  LAST=$(ls -1t "$DBK"/db-*.sql.gz 2>/dev/null | head -1)
+  NEED_KB=$(( $( [ -n "$LAST" ] && du -k "$LAST" | cut -f1 || echo 0 ) * 3 + 512000 ))
+  FREE_KB=$(df -Pk "$DBK" | awk 'NR==2{print $4}')
+  [ "${FREE_KB:-0}" -gt "$NEED_KB" ] || die "not enough free disk space for a dump (free ${FREE_KB} KB, need ${NEED_KB} KB) — skipped"
+  # The owner provisions an independent, encrypted, root-only mount. Never
+  # fall back to writing into its local mount point if disconnected.
+  MIRROR=$ROOT/mnt/warphub-db
+  mirror_ready() { mountpoint -q "$MIRROR" && [ "$(stat -c %u:%a "$MIRROR")" = 0:700 ]; }
+  if [ "$MODE" = verify-backup ]; then
+    if [ -f "$BACKUPS/require-mirror" ]; then
+      mirror_ready || die "independent mount missing or permissions incorrect"
+      [ -n "$LAST" ] || die "no local dump to compare"
+      remote="$MIRROR/$(basename "$LAST")"
+      cmp -s "$LAST" "$remote" || die "independent copy missing or different"
+      LAST=$remote
+    fi
+    [ -s "$LAST" ] && gzip -t "$LAST" || die "no valid database dump"
+    age=$(( $(date +%s) - $(stat -c %Y "$LAST") ))
+    [ "$age" -ge 0 ] && [ "$age" -le 86400 ] || die "dump is not fresh"
+    image=$(docker inspect -f '{{.Image}}' "$PG") || die "cannot identify database image"
+    # Disposable database, no network, no production volumes or credentials.
+    size=$(docker exec "$PG" psql -XAt -U postgres -d postgres -c "select pg_database_size(current_database())/1024") || die "database size unavailable"
+    [[ "$size" =~ ^[0-9]+$ ]] && [ "$FREE_KB" -gt "$((size*3+1048576))" ] || die "insufficient space for restore drill"
+    probe=$(docker run --network none --memory 512m --cpus 1 --detach --env POSTGRES_HOST_AUTH_METHOD=trust "$image") || die "cannot start isolated postgres"
+    trap 'docker rm -fv "$probe" >/dev/null' EXIT
+    ready=0
+    for i in $(seq 1 60); do
+      docker exec "$probe" pg_isready -h 127.0.0.1 -U postgres >/dev/null && { ready=1; break; }
+      sleep 1
+    done
+    [ "$ready" = 1 ] || die "isolated postgres did not start"
+    gzip -dc "$LAST" | docker exec -i "$probe" psql -Xq -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 || die "isolated restore failed"
+    check=$(docker exec "$probe" psql -XAt -U postgres -d postgres -c "select exists(select 1 from users) and not exists(select 1 from reservations r left join users u on u.id=r.user_id where r.user_id is not null and u.id is null)") || die "restore checks failed"
+    [ "$check" = t ] || die "restore integrity check failed"
+    printf '%s %s\n' "$(date +%s)" "$(basename "$LAST")" > "$DBK/.verified" || die "cannot record restore"
+    say "RESTORE VERIFIED age=${age}s duration=${SECONDS}s"
+    exit 0
+  fi
+  F=$DBK/db-$(date -u +%Y%m%d-%H%M%S).sql.gz
+  if docker exec "$PG" pg_dump -U postgres postgres | gzip -c > "$F.part" && [ -s "$F.part" ] && gzip -t "$F.part"; then
+    mv "$F.part" "$F" && chmod 600 "$F" || die "cannot finalize dump"
+  else
+    rm -f "$F.part"; die "database dump failed"
+  fi
+  ls -1t "$DBK"/db-*.sql.gz | tail -n +$((DB_KEEP + 1)) | xargs -r rm -f
+  say "backup: $(basename "$F") $(du -h "$F" | cut -f1); kept $(ls -1 "$DBK"/db-*.sql.gz | wc -l) dumps; free disk $(df -Ph "$DBK" | awk 'NR==2{print $4}')"
+  if [ -f "$BACKUPS/require-mirror" ]; then
+    mirror_ready || die "local dump saved, independent mount missing or permissions incorrect"
+    remote="$MIRROR/$(basename "$F")"
+    cp -p "$F" "$remote.part" && cmp -s "$F" "$remote.part" && mv "$remote.part" "$remote" ||
+      die "local dump saved, independent copy failed"
+    say "independent copy verified"
+  else
+    say "independent copy not configured"
+  fi
+  say "BACKUP OK"
+  exit 0
+fi
+
 [ -d "$B/src" ] || die "backend folder $B not found"
 [ -d "$W" ] || die "Mini App folder $W not found"
 CWD=$(pm2_cwd)
@@ -66,44 +142,39 @@ grep -qE '^ROSTER_DATA_DIR=' "$B/.env" 2>/dev/null && die "ROSTER_DATA_DIR is se
 D=$B/roster-data
 PORT=$(grep -E '^PORT=' "$B/.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -dc '0-9'); PORT=${PORT:-4000}
 
-# ---------- database backup (scheduled daily by .github/workflows/deploy.yml) ----------
-if [ "$MODE" = backup ]; then
-  DBK=$BACKUPS/db; DB_KEEP=14
-  mkdir -p "$DBK" && chmod 700 "$DBK" || die "cannot create $DBK"
-  PG=$(docker ps --format '{{.Names}} {{.Image}}' | awk '/postgres/{print $1; exit}')
-  [ -n "$PG" ] || die "no running postgres container found"
-  LAST=$(ls -1t "$DBK"/db-*.sql.gz 2>/dev/null | head -1)
-  NEED_KB=$(( $( [ -n "$LAST" ] && du -k "$LAST" | cut -f1 || echo 0 ) * 3 + 512000 ))
-  FREE_KB=$(df -Pk "$DBK" | awk 'NR==2{print $4}')
-  [ "${FREE_KB:-0}" -gt "$NEED_KB" ] || die "not enough free disk space for a dump (free ${FREE_KB} KB, need ${NEED_KB} KB) — skipped"
-  F=$DBK/db-$(date -u +%Y%m%d-%H%M%S).sql.gz
-  if docker exec "$PG" pg_dump -U postgres postgres | gzip -c > "$F.part" && [ -s "$F.part" ] && gzip -t "$F.part"; then
-    mv "$F.part" "$F" && chmod 600 "$F"
-  else
-    rm -f "$F.part"; die "database dump failed"
-  fi
-  ls -1t "$DBK"/db-*.sql.gz | tail -n +$((DB_KEEP + 1)) | xargs -r rm -f
-  say "backup: $(basename "$F") $(du -h "$F" | cut -f1); kept $(ls -1 "$DBK"/db-*.sql.gz | wc -l) dumps; free disk $(df -Ph "$DBK" | awk 'NR==2{print $4}')"
-  say "BACKUP OK"
-  exit 0
-fi
-
 # ---------- list / rollback ----------
 if [ "$MODE" = list ]; then
   ls -1d "$BACKUPS"/deploy-* 2>/dev/null | while read -r d; do echo "$(basename "$d")  parts: $(cat "$d/parts" 2>/dev/null)  commit: $(cat "$d/commit" 2>/dev/null)  result: $(cat "$d/result" 2>/dev/null)"; done
   exit 0
 fi
 
-health() { # $1 = expected sha256 of roster-data/aos/index.json (or empty)
+health() { # $1 = packed roster-data directory (or empty)
   local ok=1 code body i
   for i in $(seq 1 20); do body=$(curl -s -m 3 "http://127.0.0.1:$PORT/health" 2>/dev/null); [ "$body" = '{"ok":true}' ] && break; sleep 1; done
   [ "$body" = '{"ok":true}' ] && say "health: /health ok" || { say "health: /health FAILED ($body)"; ok=0; }
   code=$(curl -s -m 3 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/roster/access" 2>/dev/null)
   [ "$code" = 401 ] && say "health: /roster/access 401 ok" || { say "health: /roster/access returned $code (expected 401)"; ok=0; }
-  [ -f "$W/index.html" ] && say "health: Mini App index.html present" || { say "health: Mini App index.html MISSING"; ok=0; }
-  if [ -n "${1:-}" ]; then
-    [ "$(sha256sum "$D/aos/index.json" | cut -d' ' -f1)" = "$1" ] && say "health: roster data matches package" || { say "health: roster data does NOT match package"; ok=0; }
+  if python3 - "$W" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+for entry in ('index.html', 'offline/index.html'):
+    with open(os.path.join(root, entry), encoding='utf8') as page:
+        assets = re.findall(r'["\'](/assets/[^"\']+\.(?:css|js))["\']', page.read())
+    if not any(asset.endswith('.js') for asset in assets):
+        sys.exit(1)
+    if not all(os.path.getsize(os.path.join(root, asset.lstrip('/'))) for asset in assets):
+        sys.exit(1)
+PY
+  then say "health: app and offline entry assets present"
+  else say "health: invalid Mini App installation"; ok=0
   fi
+  for index in index.json aos/index.json kt/index.json warcry/index.json; do
+    if [ -n "${1:-}" ] && ! cmp -s "$1/$index" "$D/$index"; then
+      say "health: installed $index does not match package"; ok=0
+    fi
+    python3 -c 'import json,sys; data=json.load(open(sys.argv[1], encoding="utf-8-sig")); sys.exit(not (isinstance(data,dict) and data.get("edition") and isinstance(data.get("factions"),list) and data["factions"]))' "$D/$index" ||
+      { say "health: incomplete $index"; ok=0; }
+  done
   [ "$ok" = 1 ]
 }
 
@@ -189,7 +260,7 @@ if [ "$MODE" = dry-run ]; then say "DRY RUN — nothing was changed"; exit 0; fi
 
 # ---------- apply ----------
 BK=$BACKUPS/deploy-$ID
-mkdir -p "$BK" || die "cannot create backup folder"
+mkdir -m 700 -p "$BK" || die "cannot create backup folder"
 LOG=$BK/deploy.log
 echo "$PARTS" > "$BK/parts"; echo "$COMMIT" > "$BK/commit"; echo "started" > "$BK/result"
 [ "$LOCK_CHANGED" = yes ] && touch "$BK/lock-changed"
@@ -201,7 +272,7 @@ for p in $(tr ',' ' ' <<< "$PARTS"); do
   esac
 done
 if [ "$MIGRATE" = yes ]; then
-  PG=$(docker ps --format '{{.Names}} {{.Image}}' | awk '/postgres/{print $1; exit}')
+  PG=$(database_container) || die "cannot uniquely identify WarpHub database"
   [ -n "$PG" ] && docker exec "$PG" pg_dump -U postgres postgres > "$BK/db.sql" && [ -s "$BK/db.sql" ] || die "database dump failed"
   say "backup: database dump $(du -h "$BK/db.sql" | cut -f1)"
 fi
@@ -227,7 +298,7 @@ for p in $(tr ',' ' ' <<< "$PARTS"); do
   esac
 done
 
-EXPECT=""; has data && EXPECT=$(sha256sum "$PKG/roster-data/aos/index.json" | cut -d' ' -f1)
+EXPECT=""; has data && EXPECT="$PKG/roster-data"
 health "$EXPECT" || fail "health checks"
 echo "ok" > "$BK/result"
 ls -1d "$BACKUPS"/deploy-* 2>/dev/null | sort | head -n -"$KEEP" | while read -r old; do rm -rf "$old"; done

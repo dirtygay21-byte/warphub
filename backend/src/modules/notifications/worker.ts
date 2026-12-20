@@ -1,3 +1,4 @@
+import { rotateOffers } from '../booking/waitlist';
 /**
  * Фоновая работа уведомлений (14.11.2026): очередь — каждые 15 с, рассылки по расписанию — каждую минуту,
  * автоматические проверки (jobs.ts) — каждые 5 минут. Выключить: NOTIFICATION_WORKER=off (тестовый сервер).
@@ -18,6 +19,7 @@ export function startNotificationWorker(): void {
   const endings = safe('booking-end', notifyBookingEnds);
   endings();
   setInterval(endings, 15_000);
+  setInterval(safe('waitlist', rotateOffers), 60_000);
   setInterval(safe('outbox', () => processOutbox()), 15_000);
   setInterval(safe('broadcasts', () => runDueBroadcasts()), 60_000);
   setInterval(safe('jobs', () => runScheduledJobs()), 5 * 60_000);

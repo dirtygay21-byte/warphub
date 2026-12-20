@@ -1,3 +1,4 @@
+import { RetryNotice } from "@/components/ui/RetryNotice";
 import { getEventTournament } from "@/apiUtils/tournaments";
 import { LimeHero, LimeChip, SectionLabel, Segmented, Skeleton } from "@/components/ui/ds";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
@@ -51,7 +52,8 @@ export default function TournamentPage() {
 
       <div className="flex flex-col gap-5 px-5 pt-1">
         {query.isLoading && <Skeleton className="h-[160px] rounded-[20px]" />}
-        {(query.isError || (query.isSuccess && !t)) && (
+        {query.isError && <RetryNotice message={t ? "Пары могут быть устаревшими" : "Не удалось загрузить турнир"} retry={query.refetch} busy={query.isFetching} />}
+        {query.isSuccess && !t && (
           <p className="rounded-[16px] bg-white/[0.05] px-4 py-3 text-sm text-fg-2">У этого ивента нет турнира.</p>
         )}
         {t && (

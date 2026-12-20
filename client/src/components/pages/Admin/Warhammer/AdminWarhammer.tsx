@@ -97,6 +97,7 @@ export default function AdminWarhammer() {
         </button>
         <input
           type="date"
+          aria-label="Дата расписания"
           value={dateKey}
           onChange={(event) => event.target.value && setDateKey(event.target.value)}
           className="h-10 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none focus:border-accent [color-scheme:dark]"

@@ -45,6 +45,7 @@ import { aos } from '../../aos/aosTerms';
 
 /** Редактор ростера Age of Sigmar: загрузка данных фракции. */
 export function AosEditor(props: {
+  viewOnly?: boolean;
   roster: AosRoster;
   index: AosIndex;
   onBack: () => void;
@@ -88,6 +89,7 @@ export function AosEditor(props: {
 }
 
 function Editor({
+  viewOnly = false,
   roster,
   index,
   L,
@@ -99,6 +101,7 @@ function Editor({
   onDuplicate,
   onDelete,
 }: {
+  viewOnly?: boolean;
   roster: AosRoster;
   index: AosIndex;
   L: AosLookup;
@@ -119,7 +122,7 @@ function Editor({
   const [moving, setMoving] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
   // режим просмотра: только чтение, без кнопок изменения (как просмотр ростера в приложениях-конструкторах)
-  const [view, setView] = useState(false);
+  const [view, setView] = useState(viewOnly);
   const [spellsOpen, toggleSpells] = useSpellsOpen();
   const [manifOpen, setManifOpen] = useState(true);
   /** открыт гид «Как ставить террейн» — id варскролла террейна */
@@ -225,12 +228,12 @@ function Editor({
             ) : (
               <NameInput value={roster.name} onChange={(name) => set({ name })} />
             )}
-            <IconButton
+            {!viewOnly && <IconButton
               icon={view ? 'edit' : 'eye'}
               label={view ? 'Редактировать' : 'Режим просмотра'}
               onClick={() => (setView((v) => !v), setExpanded(null), setPicker(null))}
               className={cx('size-9', view && 'bg-accent/15 text-accent')}
-            />
+            />}
             {!view && <IconButton icon="more" label="Меню" onClick={() => setSheet('menu')} className="size-9" />}
           </div>
           <div className="mt-3 flex items-end justify-between gap-3">
@@ -418,8 +421,8 @@ function Editor({
         <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-app via-app/95 to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
           <div className="mx-auto flex max-w-lg gap-2 lg:max-w-3xl lg:px-4">
             {view ? (
-              <Button variant="outline" className="h-12 flex-1 text-base" onClick={() => setView(false)}>
-                <Icon name="edit" /> <span className="whitespace-nowrap">Редактировать</span>
+              <Button variant="outline" className="h-12 flex-1 text-base" onClick={() => viewOnly ? onBack() : setView(false)}>
+                {viewOnly ? 'Вернуться' : 'Редактировать'}
               </Button>
             ) : (
               <Button variant="primary" className="h-12 flex-1 text-base" onClick={() => setPicker({ kind: 'leader' })}>

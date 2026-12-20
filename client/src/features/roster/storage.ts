@@ -71,7 +71,7 @@ function createStore<T extends Stored>(keys: StoreKeys, sanitize: (raw: unknown)
     try {
       deviceStorage().setItem(LS_KEY, JSON.stringify(list));
     } catch {
-      /* приватный режим и т.п. */
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('warphub-storage-error'));
     }
   }
 

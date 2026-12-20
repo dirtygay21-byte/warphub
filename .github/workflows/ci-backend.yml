@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "ops/server/warphub-deploy"
+      - "ops/test-backup.sh"
       - ".github/workflows/ci-backend.yml"
   workflow_dispatch:
 
@@ -66,6 +68,8 @@ jobs:
       - name: Install
         working-directory: backend
         run: bun install --frozen-lockfile
+      - name: Check backup and isolated restore commands with a simulated Docker runtime
+        run: bash ops/test-backup.sh
       - name: Unit tests (without the e2e environment, as before)
         working-directory: backend
         run: env -i PATH="$PATH" HOME="$HOME" bun test tests
@@ -106,7 +110,7 @@ jobs:
           cat api.log; exit 1
       - name: E2E tests
         working-directory: backend
-        run: WARPHUB_E2E=1 bun test tests/admins-e2e.test.ts tests/pricing-e2e.test.ts tests/booking-short-e2e.test.ts tests/online-games-e2e.test.ts tests/dnd-flexible-e2e.test.ts tests/booking-game-e2e.test.ts tests/table-holds-e2e.test.ts tests/progress-e2e.test.ts tests/supporters-e2e.test.ts tests/club-closure-e2e.test.ts tests/dominatus-e2e.test.ts tests/tactical-tables-e2e.test.ts tests/dominatus-export-e2e.test.ts tests/dominatus-export-e2e.test.ts tests/reminders.test.ts tests/notifications-e2e.test.ts tests/bot-e2e.test.ts
+        run: WARPHUB_E2E=1 bun test tests/admins-e2e.test.ts tests/pricing-e2e.test.ts tests/booking-short-e2e.test.ts tests/online-games-e2e.test.ts tests/dnd-flexible-e2e.test.ts tests/booking-game-e2e.test.ts tests/table-holds-e2e.test.ts tests/progress-e2e.test.ts tests/supporters-e2e.test.ts tests/club-closure-e2e.test.ts tests/dominatus-e2e.test.ts tests/tactical-tables-e2e.test.ts tests/dominatus-export-e2e.test.ts tests/reminders.test.ts tests/notifications-e2e.test.ts tests/bot-e2e.test.ts tests/miniapp-e2e.test.ts
       - name: API log on failure
         if: failure()
         working-directory: backend

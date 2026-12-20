@@ -61,6 +61,16 @@ export const NOTIFICATION_KINDS: NotificationKind[] = [
     vars: { ...BOOKING_VARS, соперник: 'Игрок: Иван Петров (@ivan)\nИгра: Kill Team\nКоманда: Kommandos (Orks)\nОпыт: Игрок' },
   },
   {
+    id: 'opponent_moved',
+    group: 'bookings',
+    title: 'Соперник перенёс запись',
+    when: 'Оставшимся участникам после успешного переноса',
+    category: null,
+    announcement: false,
+    defaultText: '🎲 <b>Соперник перенёс запись · {что}</b>\n{соперник}\n\nВаша игра остаётся в расписании.\n{стол}\n{когда}\n\n{подсказка}',
+    vars: { ...BOOKING_VARS, соперник: SAMPLE_OPPONENT, подсказка: 'Вы остались за столом одни. Позовите соперника в чат клуба.' },
+  },
+  {
     id: 'opponent_cancelled',
     group: 'bookings',
     title: 'Соперник отменил запись',

@@ -1,3 +1,4 @@
+import { ShareSnapshot } from './ShareSnapshot';
 import { useMemo, useState } from 'react';
 import type { ComputedRoster, DataLookup } from '../engine/compute';
 import { exportCompact, exportGw } from '../engine/export';
@@ -69,6 +70,7 @@ export function ExportSheet({ open, onClose, roster, L, cr, dataVersion, credit 
         <p className="mb-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-[13px] text-danger">{t(`В ростере есть ошибки (${cr.errors}) — список не пройдёт проверку.`, `The roster has errors (${cr.errors}) — the list will not pass validation.`)}</p>
       )}
       {fmt === 'code' && <p className="mb-3 text-sm text-fg-3">{t('Код целиком содержит ростер — вставьте его в «Импорт по коду» на другом устройстве.', 'The code contains the whole roster — paste it into “Import by code” on another device.')}</p>}
+      {open && fmt !== 'code' && <ShareSnapshot key={fmt} system="40k" text={text} rosterCode={encodeRoster(roster)} />}
       <pre className="whitespace-pre-wrap break-words rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-[12px] leading-relaxed text-fg">{text}</pre>
     </Sheet>
   );

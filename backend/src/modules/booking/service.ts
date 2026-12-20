@@ -28,6 +28,11 @@ import {
 import { db } from '../../db';
 import {
   disciplinesTable,
+  bookingOperations,
+  bookingWaitlistTable,
+  notificationOutboxTable,
+  reservationDiscountsTable,
+  reservationChargesTable,
   notificationMarksTable,
   reservationPricingTable,
   reservationsTable,
@@ -39,7 +44,7 @@ import { getTableBlocks, listHoldsBetween, type TableHoldView } from '../table-h
 import { paintingBookedDuring, tacticalBusyForPainting } from './tactical';
 import { closuresAsPoolBookings, getClubClosures } from '../club-closure/service';
 import {
-  getNearestUpcomingEventForUser,
+  listUserEvents,
   type EventTableBlock,
   type UserUpcomingEventView,
 } from '../events/service';
@@ -50,10 +55,10 @@ import {
   notifyAdmins,
   notifyUser,
 } from '../notifications/service';
-import { notifyKind, notifyKindAdmins } from '../notifications/hub';
+import { notifyKind, notifyKindAdmins, renderKind } from '../notifications/hub';
 import { announceMatch } from '../notifications/jobs';
 import { isUrgentForAdmins } from '../notifications/admin-schedule';
-import { notifyWaitlist } from './waitlist';
+import { offerNext } from './waitlist';
 import { bookingVars, playerLine, tableLabel, tableState, whatOf } from '../notifications/booking-vars';
 import {
   checkTableSession,
@@ -733,6 +738,8 @@ export class BookingError extends Error {
 }
 
 export type CreateReservationInput = {
+  operationId?: string;
+  replaceId?: string;
   userId: string;
   serviceId: number;
   startsAt?: Date;
@@ -756,8 +763,8 @@ export type CreateReservationInput = {
  */
 export const MAX_FUTURE_BOOKINGS = Math.max(1, Number(process.env.BOOKING_MAX_FUTURE) || 5);
 
-async function assertBookingLimit(userId: string) {
-  const [row] = await db
+async function assertBookingLimit(userId: string, executor: Executor = db) {
+  const [row] = await executor
     .select({ n: count() })
     .from(reservationsTable)
     .where(
@@ -882,7 +889,67 @@ export type CreateReservationResult = Reservation & {
 export async function createReservation(
   input: CreateReservationInput,
 ): Promise<CreateReservationResult> {
-  const service = await loadService(db, input.serviceId);
+  const effects: Array<() => void> = [];
+  const result = await db.transaction(async (tx) => {
+    // All requests from one player share the same limit and replay check.
+    await tx.execute(sql`select pg_advisory_xact_lock(3, hashtext(${input.userId}))`);
+    if (input.operationId) {
+      const [old] = await tx.select({ row: reservationsTable, joined: bookingOperations.joined })
+        .from(bookingOperations).innerJoin(reservationsTable, eq(bookingOperations.reservationId, reservationsTable.id))
+        .where(and(eq(bookingOperations.userId, input.userId), eq(bookingOperations.key, input.operationId)));
+      if (old) {
+        if (old.row.status === 'cancelled') throw new BookingError('RESERVATION_ALREADY_CANCELLED', 'Эта запись уже отменена');
+        return { ...old.row, joinedSession: old.joined };
+      }
+    }
+    if (input.replaceId) {
+      const [original] = await tx.select().from(reservationsTable)
+        .where(and(eq(reservationsTable.id, input.replaceId), eq(reservationsTable.userId, input.userId))).for('update');
+      if (!original || original.status !== 'confirmed' || !original.startsAt || original.startsAt <= new Date()
+          || original.serviceId !== input.serviceId || original.startsAt.getTime() === input.startsAt?.getTime()) {
+        throw new BookingError('INVALID_TIME', 'Проверьте исходную запись и выберите другое время');
+      }
+      const source = original.details as ReservationDetails | null;
+      const requested = input.details as ReservationDetails | undefined;
+      if (source?.kind === 'wh_player' && (source.game ?? '40k') !== (requested && 'game' in requested ? requested.game ?? '40k' : '40k')) {
+        throw new BookingError('INVALID_DETAILS', 'При переносе сохраните игровую систему');
+      }
+      if (original.tableId !== null && (original.partySize ?? 1) > 1) {
+        throw new BookingError('INVALID_DETAILS', 'Групповую бронь стола переносит администратор');
+      }
+      const [bill] = await tx.select().from(reservationPricingTable).where(eq(reservationPricingTable.reservationId, original.id)).for('update');
+      const [discount] = await tx.select().from(reservationDiscountsTable).where(eq(reservationDiscountsTable.reservationId, original.id)).limit(1);
+      const [charge] = await tx.select().from(reservationChargesTable).where(and(eq(reservationChargesTable.reservationId, original.id), eq(reservationChargesTable.auto, false))).limit(1);
+      if (bill?.paidAmount || bill?.membershipRequestedAt || discount || charge) throw new BookingError('INVALID_DETAILS', 'Запись с оплатой, скидкой или изменённым счётом переносит администратор');
+      const [cancelled] = await tx.update(reservationsTable).set({ status: 'cancelled', cancelledAt: new Date() })
+        .where(eq(reservationsTable.id, original.id)).returning();
+      await refreshSessionPricing(tx, cancelled!);
+      await offerNext(tx, cancelled!);
+      await queueMoveNotice(tx,cancelled!);
+      effects.push(() => void notifyAfterCancel(cancelled!, 'move'));
+    }
+    const created = await reserve(tx, input, effects);
+    if (created.startsAt) {
+      const completed = await tx.delete(bookingWaitlistTable).where(and(
+        eq(bookingWaitlistTable.serviceId, created.serviceId),
+        eq(bookingWaitlistTable.offerStart, created.startsAt),
+        eq(bookingWaitlistTable.userId, created.userId),
+      )).returning({ id: bookingWaitlistTable.id });
+      if (completed.length) await tx.delete(notificationOutboxTable)
+        .where(inArray(notificationOutboxTable.waitlistId, completed.map(row => row.id)));
+    }
+    if (input.operationId) await tx.insert(bookingOperations).values({
+      userId: input.userId, key: input.operationId, reservationId: created.id, joined: created.joinedSession,
+    });
+    return created;
+  });
+  for (const effect of effects) effect();
+  return result;
+}
+
+async function reserve(executor: Tx, input: CreateReservationInput, effects: Array<() => void>): Promise<CreateReservationResult> {
+  const within = <T>(run: (tx: Tx) => Promise<T>) => run(executor);
+  const service = await loadService(executor, input.serviceId);
 
   if (!service || !service.isActive || service.disciplineActive === false) {
     throw new BookingError('SERVICE_NOT_FOUND', 'Service not found');
@@ -901,7 +968,7 @@ export async function createReservation(
       (extraHours > 0 && (mode.mode !== 'table' || !canExtendService(service.slug)))) {
     throw new BookingError('INVALID_DETAILS', 'Дополнительное время недоступно для этой записи');
   }
-  if (!input.skipBookingLimit) await assertBookingLimit(input.userId);
+  if (!input.skipBookingLimit) await assertBookingLimit(input.userId, executor);
 
   if (input.startsAt === undefined) {
     throw new BookingError(
@@ -985,7 +1052,7 @@ export async function createReservation(
       );
     }
 
-    const reservation = await db.transaction(async (tx) => {
+    const reservation = await within(async (tx) => {
       await lockKey(tx, LOCK_POOL, service.id);
       const bookings = await getPoolBusy(tx, service.id, mode.capacity, openAt, closeAt, service.slug === PAINTING_SLUG);
       const free = poolFreeSeats({ startsAt, endsAt: new Date(startsAt.getTime() + 1) }, bookings, mode.capacity);
@@ -1028,7 +1095,7 @@ export async function createReservation(
       return created!;
     });
 
-    void notifyAfterCreate(service, reservation, { joined: false, others: [] });
+    effects.push(() => void notifyAfterCreate(service, reservation, { joined: false, others: [] }));
     return { ...reservation, joinedSession: false };
   }
 
@@ -1040,7 +1107,7 @@ export async function createReservation(
   }
   const tableId = input.tableId;
 
-  const result = await db.transaction(async (tx) => {
+  const result = await within(async (tx) => {
     await lockKey(tx, LOCK_TABLE, tableId);
 
     const [table] = await tx
@@ -1151,11 +1218,11 @@ export async function createReservation(
     };
   });
 
-  void notifyAfterCreate(service, result.reservation, {
+  effects.push(() => void notifyAfterCreate(service, result.reservation, {
     joined: result.joined,
     others: result.others,
     seatsPerTable: mode.seatsPerTable,
-  });
+  }));
 
   return { ...result.reservation, joinedSession: result.joined };
 }
@@ -1191,11 +1258,11 @@ async function refreshPricingSafely(run: () => Promise<unknown>) {
 }
 
 async function loadUsersForReservations(
-  reservationIds: string[],
+  reservationIds: string[], executor: Executor = db,
 ): Promise<Array<{ reservationId: string; user: UserBrief; details: ReservationDetails | null }>> {
   if (reservationIds.length === 0) return [];
 
-  const rows = await db
+  const rows = await executor
     .select({
       reservationId: reservationsTable.id,
       details: reservationsTable.details,
@@ -1223,9 +1290,9 @@ async function loadUsersForReservations(
 }
 
 /** Подпись стола для уведомлений: «Стол 1 · полномасштабный варгейм» (20.11.2026 — тип стола везде). */
-async function getTableName(tableId: number | null): Promise<string> {
+async function getTableName(tableId: number | null, executor: Executor = db): Promise<string> {
   if (tableId === null) return '—';
-  const [table] = await db
+  const [table] = await executor
     .select({ name: tablesTable.name, category: tablesTable.category })
     .from(tablesTable)
     .where(eq(tablesTable.id, tableId))
@@ -1345,9 +1412,41 @@ async function notifyPlayerOf(reservation: Reservation, kind: 'booking_time_chan
   }
 }
 
+// Enqueue under the booking transaction: a conflict or a retried operation cannot send a false notice.
+async function queueMoveNotice(tx: Tx, original: Reservation) {
+  if (original.tableId === null || !original.startsAt) return;
+  const service = await loadService(tx, original.serviceId);
+  if (!service || !isWhService(service.slug)) return;
+  const mode = resolveMode(service);
+  if (mode.mode !== 'table' || mode.seatsPerTable < 2) return;
+  const rows = await tx.select({id:reservationsTable.id}).from(reservationsTable).where(and(
+    eq(reservationsTable.tableId,original.tableId), eq(reservationsTable.serviceId,original.serviceId),
+    eq(reservationsTable.startsAt,original.startsAt), ne(reservationsTable.userId,original.userId),
+    inArray(reservationsTable.status,[...ACTIVE_RESERVATION_STATUSES])
+  ));
+  if (!rows.length) return;
+  const [booker] = await loadUsersForReservations([original.id], tx);
+  const remaining = await loadUsersForReservations(rows.map(r=>r.id),tx);
+  const tableName = await getTableName(original.tableId,tx);
+  for (const mate of remaining) {
+    if (!mate.user.telegramId) continue;
+    const text = await renderKind('opponent_moved',{
+      ...bookingVars({service,details:mate.details,startsAt:original.startsAt,endsAt:original.endsAt,tableName}),
+      соперник:booker ? playerLine(booker.user,booker.details) : 'Игрок',
+      подсказка:remaining.length === 1
+        ? 'Вы остались за столом одни. Позовите нового соперника в чат клуба.'
+        : 'Остальные игроки остаются за столом. Предложите свободное место в чате клуба.',
+    }, tx);
+    if (text) await tx.insert(notificationOutboxTable).values({
+      telegramId:mate.user.telegramId, kind:'opponent_moved', text,
+      buttons:[{text:'Открыть мою игру',path:'/reservations?booking='+mate.reservationId}],
+    });
+  }
+}
+
 async function notifyAfterCancel(
   reservation: Reservation,
-  cancelledBy: 'user' | 'admin',
+  cancelledBy: 'user' | 'admin' | 'move',
 ): Promise<void> {
   try {
     const service = await loadService(db, reservation.serviceId);
@@ -1378,7 +1477,7 @@ async function notifyAfterCancel(
         );
       remaining = await loadUsersForReservations(sessionMates.map((r) => r.id));
 
-      for (const mate of remaining) {
+      if (cancelledBy !== 'move') for (const mate of remaining) {
         void notifyKind('opponent_cancelled', mate.user.telegramId, {
           ...bookingVars({ service, details: mate.details, startsAt: reservation.startsAt, endsAt: reservation.endsAt, tableName: cancelTable }),
           соперник: booker ? playerLine(booker.user, booker.details) : '',
@@ -1397,8 +1496,8 @@ async function notifyAfterCancel(
     if (!isUrgentForAdmins(reservation.startsAt, new Date())) return;
     void notifyKindAdmins('admin_booking', {
       текст: [
-        `❌ <b>Отмена: ${escapeHtml(whatOf(service, booker?.details ?? (reservation.details as ReservationDetails | null)))}</b>${
-          cancelledBy === 'admin' ? ' (отменил администратор)' : ' (отменил игрок)'
+        `ℹ️ <b>${cancelledBy === 'move' ? 'Перенос' : 'Отмена'}: ${escapeHtml(whatOf(service, booker?.details ?? (reservation.details as ReservationDetails | null)))}</b>${
+          cancelledBy === 'admin' ? ' (отменил администратор)' : cancelledBy === 'move' ? '' : ' (отменил игрок)'
         }`,
         `Когда: ${when}`,
         cancelTable ? `Стол: ${escapeHtml(cancelTable)}` : '',
@@ -1419,6 +1518,7 @@ async function notifyAfterCancel(
 // ----------------------------------------------------------------------------
 
 export type UserReservationView = {
+  canMove?: boolean;
   id: string;
   userId: string;
   serviceId: number;
@@ -1450,6 +1550,7 @@ export type UserMyReservationsView = {
   serverNow: string;
   reservations: (ReservationWithTablemates & { replyUntil?: string })[];
   event: UserUpcomingEventView | null;
+  events: UserUpcomingEventView[];
 };
 
 export type ListReservationsFilters = {
@@ -1587,8 +1688,20 @@ export async function listReservations(
   const limit = Math.min(Math.max(filters.limit ?? 50, 1), 100);
   const offset = Math.max(filters.offset ?? 0, 0);
 
-  const rows = await db
+  const query = db
     .select({
+      canMove: filters.userId ? sql<boolean>`case when
+        ${reservationsTable.status} = 'confirmed' and ${reservationsTable.startsAt} > now()
+        and ${servicesTable.isActive} and ${servicesTable.slug} <> 'dnd_game'
+        and (${servicesTable.slug} = 'club_visit' or ${servicesTable.poolCapacity} is not null
+          or ${servicesTable.seatsPerTable} is not null or ${servicesTable.tableCapacityProfile} is not null)
+        and (${reservationsTable.tableId} is null or ${reservationsTable.partySize} = 1)
+        then not exists (select 1 from ${reservationPricingTable} where ${reservationPricingTable.reservationId} = ${reservationsTable.id}
+              and (${reservationPricingTable.paidAmount} <> 0 or ${reservationPricingTable.membershipRequestedAt} is not null))
+          and not exists (select 1 from ${reservationDiscountsTable} where ${reservationDiscountsTable.reservationId} = ${reservationsTable.id})
+          and not exists (select 1 from ${reservationChargesTable} where ${reservationChargesTable.reservationId} = ${reservationsTable.id}
+              and ${reservationChargesTable.auto} = false)
+        else false end` : sql<boolean>`false`,
       id: reservationsTable.id,
       userId: reservationsTable.userId,
       serviceId: reservationsTable.serviceId,
@@ -1615,11 +1728,12 @@ export async function listReservations(
     .innerJoin(usersTable, eq(reservationsTable.userId, usersTable.id))
     .leftJoin(tablesTable, eq(reservationsTable.tableId, tablesTable.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(buildReservationOrderBy(filters))
-    .limit(limit)
+    .orderBy(buildReservationOrderBy(filters), desc(reservationsTable.id))
     .offset(offset);
+  const rows = await (filters.userId && filters.limit == null ? query : query.limit(limit));
 
   return rows.map((row) => ({
+    ...(filters.userId ? { canMove: row.canMove } : {}),
     id: row.id,
     userId: row.userId,
     serviceId: row.serviceId,
@@ -1662,9 +1776,9 @@ export async function countReservations(
 export async function getUserReservations(
   userId: string,
 ): Promise<UserMyReservationsView> {
-  const [reservations, event] = await Promise.all([
+  const [reservations, events] = await Promise.all([
     listReservations({ userId }),
-    getNearestUpcomingEventForUser(userId),
+    listUserEvents(userId),
   ]);
 
   const items = await withTablemates(userId, reservations);
@@ -1685,7 +1799,7 @@ export async function getUserReservations(
     }
     result.push(r);
   }
-  return { reservations: result, serverNow: new Date(now).toISOString(), event };
+  return { reservations: result, serverNow: new Date(now).toISOString(), events, event: events.find(e => Date.parse(e.startsAt) > now) ?? null };
 }
 
 /** Соперники за тем же столом в той же игре — как сессии в доступности (groupSessions: стол + начало + услуга). */
@@ -1871,18 +1985,21 @@ export async function cancelReservation(
     throw new BookingError('RESERVATION_STARTED', 'The booking has already started');
   }
 
-  const [updated] = await db
-    .update(reservationsTable)
-    .set({
-      status: 'cancelled',
-      cancelledAt: new Date(),
-    })
-    .where(eq(reservationsTable.id, reservationId))
-    .returning();
-
-  await refreshPricingSafely(() => db.transaction((tx) => refreshSessionPricing(tx, updated!)));
+  const updated = await db.transaction(async tx => {
+    const [updated] = await tx
+      .update(reservationsTable)
+      .set({
+        status: 'cancelled',
+        cancelledAt: new Date(),
+      })
+      .where(and(eq(reservationsTable.id, reservationId), ne(reservationsTable.status, 'cancelled')))
+      .returning();
+    if (!updated) throw new BookingError('RESERVATION_ALREADY_CANCELLED', 'Reservation is already cancelled');
+    await offerNext(tx, updated);
+    return updated;
+  });
+  await refreshPricingSafely(() => db.transaction((tx) => refreshSessionPricing(tx, updated)));
   void notifyAfterCancel(updated!, 'user');
-  void notifyWaitlist(updated!);
 
   return updated!;
 }
@@ -2020,18 +2137,21 @@ export async function rejectReservation(
     );
   }
 
-  const [updated] = await db
-    .update(reservationsTable)
-    .set({
-      status: 'cancelled',
-      cancelledAt: new Date(),
-    })
-    .where(eq(reservationsTable.id, reservationId))
-    .returning();
-
-  await refreshPricingSafely(() => db.transaction((tx) => refreshSessionPricing(tx, updated!)));
+  const updated = await db.transaction(async tx => {
+    const [updated] = await tx
+      .update(reservationsTable)
+      .set({
+        status: 'cancelled',
+        cancelledAt: new Date(),
+      })
+      .where(and(eq(reservationsTable.id, reservationId), ne(reservationsTable.status, 'cancelled')))
+      .returning();
+    if (!updated) throw new BookingError('RESERVATION_ALREADY_CANCELLED', 'Reservation is already cancelled');
+    await offerNext(tx, updated);
+    return updated;
+  });
+  await refreshPricingSafely(() => db.transaction((tx) => refreshSessionPricing(tx, updated)));
   void notifyAfterCancel(updated!, 'admin');
-  void notifyWaitlist(updated!);
 
   return updated!;
 }

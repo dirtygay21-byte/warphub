@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, lt, ne, sum } from 'drizzle-orm';
 import { eventsConfig } from '../../config/events';
 import { db } from '../../db';
+type EventDb = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 import {
   eventsTable,
   eventsTablesTable,
@@ -120,11 +121,12 @@ async function assertEventTablesAvailable(
   tableIds: number[],
   startsAt: Date,
   endsAt: Date,
+  executor: EventDb,
   excludeEventId?: number,
 ): Promise<void> {
   if (tableIds.length === 0) return;
 
-  const [conflictingReservation] = await db
+  const [conflictingReservation] = await executor
     .select({ tableId: reservationsTable.tableId })
     .from(reservationsTable)
     .where(
@@ -144,7 +146,7 @@ async function assertEventTablesAvailable(
     );
   }
 
-  const conflictingEvents = await db
+  const conflictingEvents = await executor
     .select({ tableId: eventsTablesTable.tableId })
     .from(eventsTablesTable)
     .innerJoin(eventsTable, eq(eventsTablesTable.eventId, eventsTable.id))
@@ -161,7 +163,7 @@ async function assertEventTablesAvailable(
     .limit(1);
 
   // брони столов администратором (table_holds) — ивент поверх них не ставим
-  const [conflictingHold] = await db
+  const [conflictingHold] = await executor
     .select({ tableId: tableHoldsTable.tableId })
     .from(tableHoldsTable)
     .where(and(inArray(tableHoldsTable.tableId, tableIds), lt(tableHoldsTable.startsAt, endsAt), gt(tableHoldsTable.endsAt, startsAt)))
@@ -171,7 +173,7 @@ async function assertEventTablesAvailable(
   }
 
   // игра D&D закрывает весь клуб (31.10.2026) — ивент на это время (с часом после игры) не ставим
-  const [closure] = await getClubClosures(startsAt, endsAt);
+  const [closure] = await getClubClosures(startsAt, endsAt, executor);
   if (closure) {
     throw new EventError('TABLES_UNAVAILABLE', `The club is closed for the D&D game «${closure.title}» at this time (plus one hour after it)`);
   }
@@ -186,9 +188,8 @@ async function assertEventTablesAvailable(
 
 async function assertCapacityFitsRegistrations(
   eventId: number,
-  capacity: number,
-): Promise<void> {
-  const registeredSeats = await getEventRegisteredSeats(eventId);
+  capacity: number, executor: EventDb = db): Promise<void> {
+  const registeredSeats = await getEventRegisteredSeats(eventId, executor);
   if (registeredSeats > capacity) {
     throw new EventError(
       'EVENT_CAPACITY_BELOW_REGISTRATIONS',
@@ -214,15 +215,15 @@ function normalizeTableIds(tableIds: number[] | undefined): number[] {
   return [...new Set(tableIds)];
 }
 
-async function assertValidTableIds(tableIds: number[]): Promise<void> {
+async function assertValidTableIds(tableIds: number[], executor: EventDb): Promise<void> {
   if (tableIds.length === 0) return;
 
-  const rows = await db
+  const rows = await executor
     .select({ id: tablesTable.id })
     .from(tablesTable)
     .where(
       and(inArray(tablesTable.id, tableIds), eq(tablesTable.isActive, true)),
-    );
+    ).orderBy(asc(tablesTable.id)).for('update');
 
   if (rows.length !== tableIds.length) {
     throw new EventError('INVALID_TABLES', 'One or more tables are invalid');
@@ -231,15 +232,14 @@ async function assertValidTableIds(tableIds: number[]): Promise<void> {
 
 async function replaceEventTables(
   eventId: number,
-  tableIds: number[],
-): Promise<void> {
-  await db
+  tableIds: number[], executor: EventDb = db): Promise<void> {
+  await executor
     .delete(eventsTablesTable)
     .where(eq(eventsTablesTable.eventId, eventId));
 
   if (tableIds.length === 0) return;
 
-  await db.insert(eventsTablesTable).values(
+  await executor.insert(eventsTablesTable).values(
     tableIds.map((tableId) => ({
       eventId,
       tableId,
@@ -247,8 +247,8 @@ async function replaceEventTables(
   );
 }
 
-async function getEventTableIds(eventId: number): Promise<number[]> {
-  const rows = await db
+async function getEventTableIds(eventId: number, executor: EventDb = db): Promise<number[]> {
+  const rows = await executor
     .select({ tableId: eventsTablesTable.tableId })
     .from(eventsTablesTable)
     .where(eq(eventsTablesTable.eventId, eventId));
@@ -276,8 +276,8 @@ function toEventView(
   };
 }
 
-async function getEventRegisteredSeats(eventId: number): Promise<number> {
-  const [row] = await db
+async function getEventRegisteredSeats(eventId: number, executor: EventDb = db): Promise<number> {
+  const [row] = await executor
     .select({
       value: sum(usersEventsTable.partySize),
     })
@@ -325,34 +325,34 @@ export type UserUpcomingEventView = PublicEventView & {
   partySize: number | null;
 };
 
-export async function getNearestUpcomingEventForUser(
-  userId: string,
-): Promise<UserUpcomingEventView | null> {
-  const event = await getNearestUpcomingEvent();
-  if (!event) {
-    return null;
+/** Start with the player's registrations, including completed events for history. */
+export async function listUserEvents(userId: string): Promise<UserUpcomingEventView[]> {
+  const rows = await db.select({ event: eventsTable, partySize: usersEventsTable.partySize })
+    .from(usersEventsTable).innerJoin(eventsTable, eq(eventsTable.id, usersEventsTable.eventId))
+    .where(eq(usersEventsTable.userId, userId)).orderBy(asc(eventsTable.startsAt), asc(eventsTable.id));
+  if (!rows.length) return [];
+  const ids = rows.map(r => r.event.id);
+  const [tables, counts] = await Promise.all([
+    db.select().from(eventsTablesTable).where(inArray(eventsTablesTable.eventId, ids)),
+    db.select({ id: usersEventsTable.eventId, seats: sum(usersEventsTable.partySize) })
+      .from(usersEventsTable).where(inArray(usersEventsTable.eventId, ids)).groupBy(usersEventsTable.eventId),
+  ]);
+  const totals = new Map(counts.map(row => [row.id, Number(row.seats)]));
+  const byEvent = new Map<number, number[]>();
+  for (const row of tables) {
+    const group = byEvent.get(row.eventId) ?? [];
+    group.push(row.tableId);
+    byEvent.set(row.eventId, group);
   }
+  return rows.map(({ event, partySize }) => {
+    const base = toEventView(event, byEvent.get(event.id) ?? []);
+    const registeredCount = totals.get(event.id) ?? 0;
+    return { ...base, registeredCount, freeSeats: Math.max(0, base.capacity - registeredCount), isRegistered: true, partySize };
+  });
+}
 
-  const [registration] = await db
-    .select({ partySize: usersEventsTable.partySize })
-    .from(usersEventsTable)
-    .where(
-      and(
-        eq(usersEventsTable.eventId, event.id),
-        eq(usersEventsTable.userId, userId),
-      ),
-    )
-    .limit(1);
-
-  if (!registration) {
-    return null;
-  }
-
-  return {
-    ...event,
-    isRegistered: true,
-    partySize: registration.partySize,
-  };
+export async function getNearestUpcomingEventForUser(userId: string) {
+  return (await listUserEvents(userId)).find(event => Date.parse(event.startsAt) > Date.now()) ?? null;
 }
 
 export async function getEventById(
@@ -401,118 +401,122 @@ export async function registerForEvent(
   eventId: number,
   partySize = 1,
 ): Promise<UserEventRegistrationView> {
-  if (partySize <= 0) {
-    throw new EventError(
-      'INVALID_PARTY_SIZE',
-      'partySize must be greater than 0',
-    );
-  }
+  return db.transaction(async (tx) => {
+    if (partySize <= 0) {
+      throw new EventError(
+        'INVALID_PARTY_SIZE',
+        'partySize must be greater than 0',
+      );
+    }
 
-  const [event] = await db
-    .select()
-    .from(eventsTable)
-    .where(eq(eventsTable.id, eventId))
-    .limit(1);
+    const [event] = await tx
+      .select()
+      .from(eventsTable)
+      .where(eq(eventsTable.id, eventId))
+      .limit(1).for('update');
 
-  if (!event) {
-    throw new EventError('EVENT_NOT_FOUND', 'Event not found');
-  }
+    if (!event) {
+      throw new EventError('EVENT_NOT_FOUND', 'Event not found');
+    }
 
-  const now = new Date();
-  if (event.startsAt.getTime() <= now.getTime()) {
-    throw new EventError(
-      'EVENT_REGISTRATION_CLOSED',
-      'Event registration is closed',
-    );
-  }
+    const now = new Date();
+    if (event.startsAt.getTime() <= now.getTime()) {
+      throw new EventError(
+        'EVENT_REGISTRATION_CLOSED',
+        'Event registration is closed',
+      );
+    }
 
-  const [existingRegistration] = await db
-    .select({ userId: usersEventsTable.userId })
-    .from(usersEventsTable)
-    .where(
-      and(
-        eq(usersEventsTable.eventId, eventId),
-        eq(usersEventsTable.userId, userId),
-      ),
-    )
-    .limit(1);
+    const [existingRegistration] = await tx
+      .select({ userId: usersEventsTable.userId })
+      .from(usersEventsTable)
+      .where(
+        and(
+          eq(usersEventsTable.eventId, eventId),
+          eq(usersEventsTable.userId, userId),
+        ),
+      )
+      .limit(1);
 
-  if (existingRegistration) {
-    throw new EventError(
-      'ALREADY_REGISTERED',
-      'You are already registered for this event',
-    );
-  }
+    if (existingRegistration) {
+      throw new EventError(
+        'ALREADY_REGISTERED',
+        'You are already registered for this event',
+      );
+    }
 
-  const registeredSeats = await getEventRegisteredSeats(eventId);
-  const tableIds = await getEventTableIds(eventId);
-  const capacity = computeEventCapacity(tableIds, event.seatsPerTable);
-  if (registeredSeats + partySize > capacity) {
-    throw new EventError('EVENT_FULL', 'Not enough seats available');
-  }
+    const registeredSeats = await getEventRegisteredSeats(eventId, tx);
+    const tableIds = await getEventTableIds(eventId, tx);
+    const capacity = computeEventCapacity(tableIds, event.seatsPerTable);
+    if (registeredSeats + partySize > capacity) {
+      throw new EventError('EVENT_FULL', 'Not enough seats available');
+    }
 
-  const [registration] = await db
-    .insert(usersEventsTable)
-    .values({
-      userId,
-      eventId,
-      partySize,
-    })
-    .returning();
+    const [registration] = await tx
+      .insert(usersEventsTable)
+      .values({
+        userId,
+        eventId,
+        partySize,
+      })
+      .returning();
 
-  return {
-    eventId: registration.eventId,
-    userId: registration.userId,
-    partySize: registration.partySize,
-    createdAt: registration.createdAt.toISOString(),
-  };
+    return {
+      eventId: registration.eventId,
+      userId: registration.userId,
+      partySize: registration.partySize,
+      createdAt: registration.createdAt.toISOString(),
+    };
+  });
 }
 
 export async function cancelEventRegistration(
   userId: string,
   eventId: number,
 ): Promise<UserEventRegistrationView> {
-  const [event] = await db
-    .select()
-    .from(eventsTable)
-    .where(eq(eventsTable.id, eventId))
-    .limit(1);
+  return db.transaction(async (tx) => {
+    const [event] = await tx
+      .select()
+      .from(eventsTable)
+      .where(eq(eventsTable.id, eventId))
+      .limit(1).for('update');
 
-  if (!event) {
-    throw new EventError('EVENT_NOT_FOUND', 'Event not found');
-  }
+    if (!event) {
+      throw new EventError('EVENT_NOT_FOUND', 'Event not found');
+    }
 
-  const now = new Date();
-  if (event.startsAt.getTime() <= now.getTime()) {
-    throw new EventError(
-      'EVENT_REGISTRATION_CLOSED',
-      'Event registration is closed',
-    );
-  }
+    const now = new Date();
+    if (event.startsAt.getTime() <= now.getTime()) {
+      throw new EventError(
+        'EVENT_REGISTRATION_CLOSED',
+        'Event registration is closed',
+      );
+    }
 
-  const [registration] = await db
-    .delete(usersEventsTable)
-    .where(
-      and(
-        eq(usersEventsTable.eventId, eventId),
-        eq(usersEventsTable.userId, userId),
-      ),
-    )
-    .returning();
+    const [registration] = await tx
+      .delete(usersEventsTable)
+      .where(
+        and(
+          eq(usersEventsTable.eventId, eventId),
+          eq(usersEventsTable.userId, userId),
+        ),
+      )
+      .returning();
 
-  if (!registration) {
-    throw new EventError(
-      'NOT_REGISTERED',
-      'You are not registered for this event',
-    );
-  }
+    if (!registration) {
+      throw new EventError(
+        'NOT_REGISTERED',
+        'You are not registered for this event',
+      );
+    }
 
-  return {
-    eventId: registration.eventId,
-    userId: registration.userId,
-    partySize: registration.partySize,
-    createdAt: registration.createdAt.toISOString(),
-  };
+    return {
+      eventId: registration.eventId,
+      userId: registration.userId,
+      partySize: registration.partySize,
+      createdAt: registration.createdAt.toISOString(),
+    };
+  });
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventView> {
@@ -522,85 +526,89 @@ export async function createEvent(input: CreateEventInput): Promise<EventView> {
 
   const tableIds = normalizeTableIds(input.tableIds);
   assertEventHasTables(tableIds);
-  await assertValidTableIds(tableIds);
-  await assertEventTablesAvailable(tableIds, input.startsAt, endsAt);
+  return db.transaction(async tx => {
+    await assertValidTableIds(tableIds, tx);
+    await assertEventTablesAvailable(tableIds, input.startsAt, endsAt, tx);
 
-  const [event] = await db
-    .insert(eventsTable)
-    .values({
-      title: input.title,
-      description: input.description ?? null,
-      startsAt: input.startsAt,
-      endsAt,
-      seatsPerTable: input.seatsPerTable,
-      bannerUrl: input.bannerUrl ?? null,
-      bannerCrop: input.bannerCrop ?? null,
-    })
-    .returning();
+    const [event] = await tx
+      .insert(eventsTable)
+      .values({
+        title: input.title,
+        description: input.description ?? null,
+        startsAt: input.startsAt,
+        endsAt,
+        seatsPerTable: input.seatsPerTable,
+        bannerUrl: input.bannerUrl ?? null,
+        bannerCrop: input.bannerCrop ?? null,
+      })
+      .returning();
 
-  await replaceEventTables(event.id, tableIds);
+    await replaceEventTables(event.id, tableIds, tx);
 
-  return toEventView(event, tableIds);
+    return toEventView(event, tableIds);
+  });
 }
 
 export async function updateEvent(
   eventId: number,
   input: UpdateEventInput,
 ): Promise<EventView> {
-  const [existing] = await db
-    .select()
-    .from(eventsTable)
-    .where(eq(eventsTable.id, eventId))
-    .limit(1);
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(eventsTable)
+      .where(eq(eventsTable.id, eventId))
+      .limit(1).for('update');
 
-  if (!existing) {
-    throw new EventError('EVENT_NOT_FOUND', 'Event not found');
-  }
+    if (!existing) {
+      throw new EventError('EVENT_NOT_FOUND', 'Event not found');
+    }
 
-  const startsAt = input.startsAt ?? existing.startsAt;
-  const endsAt = input.endsAt ?? existing.endsAt;
-  assertValidTimeRange(startsAt, endsAt);
+    const startsAt = input.startsAt ?? existing.startsAt;
+    const endsAt = input.endsAt ?? existing.endsAt;
+    assertValidTimeRange(startsAt, endsAt);
 
-  const seatsPerTable = input.seatsPerTable ?? existing.seatsPerTable;
-  assertPositiveSeatsPerTable(seatsPerTable);
+    const seatsPerTable = input.seatsPerTable ?? existing.seatsPerTable;
+    assertPositiveSeatsPerTable(seatsPerTable);
 
-  const tableIds =
-    input.tableIds !== undefined
-      ? normalizeTableIds(input.tableIds)
-      : await getEventTableIds(eventId);
+    const tableIds =
+      input.tableIds !== undefined
+        ? normalizeTableIds(input.tableIds)
+        : await getEventTableIds(eventId, tx);
 
-  assertEventHasTables(tableIds);
-  await assertValidTableIds(tableIds);
-  await assertEventTablesAvailable(tableIds, startsAt, endsAt, eventId);
-  await assertCapacityFitsRegistrations(
-    eventId,
-    computeEventCapacity(tableIds, seatsPerTable),
-  );
+    assertEventHasTables(tableIds);
+    await assertValidTableIds(tableIds, tx);
+    await assertEventTablesAvailable(tableIds, startsAt, endsAt, tx, eventId);
+    await assertCapacityFitsRegistrations(
+      eventId,
+      computeEventCapacity(tableIds, seatsPerTable), tx,
+    );
 
-  const [updated] = await db
-    .update(eventsTable)
-    .set({
-      title: input.title ?? existing.title,
-      description:
-        input.description !== undefined
-          ? input.description
-          : existing.description,
-      startsAt,
-      endsAt,
-      seatsPerTable,
-      bannerUrl:
-        input.bannerUrl !== undefined ? input.bannerUrl : existing.bannerUrl,
-      bannerCrop:
-        input.bannerCrop !== undefined ? input.bannerCrop : existing.bannerCrop,
-    })
-    .where(eq(eventsTable.id, eventId))
-    .returning();
+    const [updated] = await tx
+      .update(eventsTable)
+      .set({
+        title: input.title ?? existing.title,
+        description:
+          input.description !== undefined
+            ? input.description
+            : existing.description,
+        startsAt,
+        endsAt,
+        seatsPerTable,
+        bannerUrl:
+          input.bannerUrl !== undefined ? input.bannerUrl : existing.bannerUrl,
+        bannerCrop:
+          input.bannerCrop !== undefined ? input.bannerCrop : existing.bannerCrop,
+      })
+      .where(eq(eventsTable.id, eventId))
+      .returning();
 
-  if (input.tableIds !== undefined) {
-    await replaceEventTables(updated.id, tableIds);
-  }
+    if (input.tableIds !== undefined) {
+      await replaceEventTables(updated.id, tableIds, tx);
+    }
 
-  return toEventView(updated, tableIds);
+    return toEventView(updated, tableIds);
+  });
 }
 
 export type EmptyTableView = {

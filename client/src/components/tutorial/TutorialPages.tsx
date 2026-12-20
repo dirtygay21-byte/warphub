@@ -1,3 +1,4 @@
+import { Rich } from "./Rich";
 import { DsButton, LimeHero, SectionLabel } from "@/components/ui/ds";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
@@ -5,7 +6,7 @@ import { useReservationStore } from "@/stores/useReservationStore";
 import { haptic } from "@/utils/haptic";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, List, RotateCcw, X } from "lucide-react";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { TUTORIAL_GAMES, TUTORIAL_SOON, tutorialOf, type TutorialStep } from "./content";
 import { learnDone, markLearnDone } from "./progress";
@@ -105,23 +106,6 @@ export function TutorialHub() {
         <p className="text-[13px] leading-snug text-fg-3">Правила пересказаны кратко. Источник и редакция — на последней карточке.</p>
       </div>
     </div>
-  );
-}
-
-/** Текст пункта: **жирный** — термин. */
-function Rich({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
-        part.startsWith("**") ? (
-          <b key={i} className="font-bold text-fg">
-            {part.slice(2, -2)}
-          </b>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
-    </>
   );
 }
 

@@ -1,4 +1,5 @@
-import { apiRequest } from "@/apiUtils/general";
+import { measure } from "@/utils/clientMetrics";
+import { ApiError, apiRequest } from "@/apiUtils/general";
 
 // -------------------------- Справочники --------------------------
 
@@ -263,6 +264,7 @@ export const getAvailability = async (
 // -------------------------- Запись --------------------------
 
 export type CreateBookingPayload = {
+  replaceId?: string;
   extraHours?: number;
   expectedExtraHours?: number;
   serviceId: number;
@@ -280,11 +282,29 @@ export type CreatedBooking = {
   joinedSession?: boolean;
 };
 
-export const createBooking = (payload: CreateBookingPayload) =>
-  apiRequest<CreatedBooking>("/reservations", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+// Only clear the key on a definitive response. A lost reply can safely be retried.
+const attempts = new Map<string, string>();
+export async function createBooking(payload: CreateBookingPayload) {
+  const key = JSON.stringify(payload);
+  const operationId = attempts.get(key) ?? crypto.randomUUID();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  attempts.set(key, operationId);
+  try {
+    const result = await apiRequest<CreatedBooking>("/reservations", {
+      method: "POST", signal: controller.signal, body: JSON.stringify({ ...payload, operationId }),
+    });
+    attempts.delete(key);
+    measure("booking_received");
+    return result;
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) {
+      attempts.delete(key);
+      throw error;
+    }
+    throw new Error("Ответ не получен. Проверьте «Мои записи» или повторите отправку без изменения формы.", { cause: error });
+  } finally { clearTimeout(timer); }
+}
 
 export const updateBookingDetails = (
   reservationId: string,
@@ -310,11 +330,11 @@ export const getOpenGames = () => apiRequest<OpenGame[]>("/open-games");
 
 // -------------------------- Лист ожидания (этап 2, 15.11.2026) --------------------------
 
-export type WaitlistEntry = { serviceId: number; date: string };
+export type WaitlistEntry = { serviceId: number; date: string; partySize?: number; earliestHour?: number; serviceTitle?: string; offerStart?: string; offerUntil?: string };
 
 export const getMyWaitlist = () => apiRequest<WaitlistEntry[]>("/waitlist/my");
-export const joinWaitlist = (serviceId: number, date: string) =>
-  apiRequest<WaitlistEntry & { waiting: boolean }>("/waitlist", { method: "POST", body: JSON.stringify({ serviceId, date }) });
+export const joinWaitlist = (serviceId: number, date: string, partySize = 1, earliestHour = 0) =>
+  apiRequest<WaitlistEntry & { waiting: boolean }>("/waitlist", { method: "POST", body: JSON.stringify({ serviceId, date, partySize, earliestHour }) });
 export const leaveWaitlist = (serviceId: number, date: string) =>
   apiRequest<WaitlistEntry & { waiting: boolean }>(`/waitlist?serviceId=${serviceId}&date=${encodeURIComponent(date)}`, { method: "DELETE" });
 

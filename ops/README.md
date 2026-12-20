@@ -24,7 +24,7 @@ Output goes to the issues "Server check" and "Deploys".
 
 `deploy.yml` also runs every day at 22:17 UTC with `mode=backup` (and by hand: Run workflow → mode `backup`):
 `warphub-deploy backup` dumps the database (`pg_dump` in the postgres container, gzip) to `/root/warphub-backup/db/`,
-keeps the newest 14 and refuses when free disk space is low. Dumps never leave the server (the repository is public).
+keeps the newest 14 and refuses when free disk space is low. Dumps stay local unless the owner enables an independent mount. No dump is sent to GitHub.
 A scheduled run posts to the "Deploys" issue only on failure; `warphub-check` shows the newest dumps.
 After changing `ops/server/warphub-deploy` or `warphub-check`, the owner copies them to `/usr/local/bin/` on the server.
 
@@ -66,3 +66,18 @@ Each job is billed rounded up to a whole minute. To spend less:
   client type check and lint when `client/node_modules` exists).
 - Group related small changes into one PR and one deploy.
 - Adding an e2e test: append it to the "E2E tests" step of `ci-backend.yml`.
+
+## Проверка резервирования перед выпуском
+
+1. Сверить установленный обработчик с репозиторием. Обычная установка клиента и API не копирует серверные обработчики. Из корня проверенного исходного дерева на сервере установить их от имени владельца сервера. Сохранить прежние исполняемые файлы для отката. Использовать файлы с LF.
+
+```bash
+bash -n ops/server/warphub-deploy && bash -n ops/server/warphub-check
+install -m 0750 ops/server/warphub-deploy /usr/local/bin/warphub-deploy
+install -m 0750 ops/server/warphub-check /usr/local/bin/warphub-check
+```
+
+2. Выполнить Deploy с режимом `backup`. Признаки успеха — `helper: backup-v2` и `BACKUP OK`. При неоднозначном выборе PostgreSQL выполнение прерывается. Определить правильный контейнер до повтора.
+3. Выполнить `verify-backup`. Проверяется свежесть до 24 ч, gzip и восстановление во временном PostgreSQL без внешней сети, портов и томов рабочей базы. Нужен запас диска и памяти. Проверка читает последнюю копию с подключённого независимого тома при включённом зеркалировании или локальный файл в остальных случаях, не отправляет сообщения, не заменяет рабочую базу. Ожидается `RESTORE VERIFIED` и время выполнения. Проверять статус также после очередного планового запуска через Server check.
+4. Хранение 14 файлов на том же сервере не защищает от потери сервера. Для независимой копии подключить защищённое хранилище владельца с шифрованием и отдельной политикой хранения в `/mnt/warphub-db` (точка монтирования root, 0700, поддержка прав и времени изменения файлов). После настройки создать пустой файл `/root/warphub-backup/require-mirror`. Следующий backup сверит файлы побайтно. При потере монтирования локальный дамп сохранится и задание сообщит об ошибке. Проверочное восстановление читает независимую копию. Автоматическая ротация на 14 файлов действует только в локальной папке. Реквизиты и дампы в репозиторий и журнал Actions не помещать.
+5. Для выпуска без замены каталога выбрать новый вариант `backend,client` с миграциями. Он применит миграцию 0040 до запуска нового API, затем установит клиент. Предыдущий клиент может использовать поле event. Для отката файлов оставить добавленные таблицы и колонки, автоматического отката БД нет. Проверить все четыре индекса, вход и сценарии игрока и администратора.

@@ -34,7 +34,7 @@ export default {
         subtle: 'var(--color-text-subtle)',
       },
       fontFamily: {
-        display: ['Oswald', 'sans-serif'],
+        display: ['Oswald', 'Oswald Variable', 'sans-serif'],
       },
       transitionTimingFunction: {
         'out-soft': 'cubic-bezier(0.2, 0.8, 0.2, 1)',

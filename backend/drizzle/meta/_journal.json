@@ -281,6 +281,20 @@
       "when": 1797379200000,
       "tag": "0039_warcry_offline",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797724800000,
+      "tag": "0040_reliability",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797811200000,
+      "tag": "0041_game_access",
+      "breakpoints": true
     }
   ]
 }

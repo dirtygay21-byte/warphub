@@ -1,3 +1,5 @@
+import { measure } from "@/utils/clientMetrics";
+import { RetryNotice } from "@/components/ui/RetryNotice";
 import { useSearchParams } from "react-router-dom";
 import { getDisciplines, getServiceById } from "@/apiUtils/disciplines";
 import { unregisterFromEvent } from "@/apiUtils/events";
@@ -51,7 +53,8 @@ export default function Reservation() {
   const [reservationToCancel, setReservationToCancel] = useState<string | null>(
     null
   );
-  const [showEventCancelDialog, setShowEventCancelDialog] = useState(false);
+  const [cancelEventId, setCancelEventId] = useState<number | null>(null);
+  const [historySize, setHistorySize] = useState(20);
   const [reservationToEdit, setReservationToEdit] = useState<string | null>(
     null
   );
@@ -143,7 +146,7 @@ export default function Reservation() {
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
       queryClient.invalidateQueries({ queryKey: ["nearest-event"] });
       queryClient.invalidateQueries({ queryKey: ["event", eventId] });
-      setShowEventCancelDialog(false);
+      setCancelEventId(null);
       toast.success("Вы отказались от участия");
     },
   });
@@ -180,7 +183,12 @@ export default function Reservation() {
     [disciplinesQuery.data]
   );
 
-  const registeredEvent = reservationsQuery.data?.event ?? null;
+  const events = reservationsQuery.data?.events ?? [];
+  const registeredEvent = events.find(event => event.id === cancelEventId);
+  useEffect(() => {
+    if (dndQuery.isError) measure("partial");
+  }, [dndQuery.isError]);
+  const partial = dndQuery.isError || dndQuery.isPending;
 
   const reservations = useMemo(
     () =>
@@ -213,14 +221,14 @@ export default function Reservation() {
   );
   const visibleDndBookings = dndBookings.filter((booking) => isDndBookingInactive(booking) === showPast);
   const visibleTrials = trialRequests.filter((request) => (request.status === "cancelled") === showPast);
-  const visibleEvent = registeredEvent && isPastEvent(registeredEvent) === showPast ? registeredEvent : null;
+  const visibleEvents = events.filter(event => isPastEvent(event) === showPast);
 
   const visibleCount =
     visibleReservations.length +
-    (visibleEvent ? 1 : 0) +
+    visibleEvents.length +
     visibleDndBookings.length +
     visibleTrials.length;
-  const inactiveCount = useMemo(
+  const inactiveCount = events.filter(isPastEvent).length + useMemo(
     () =>
       reservations.filter((reservation) => isInactiveReservation(reservation))
         .length +
@@ -229,7 +237,7 @@ export default function Reservation() {
     [reservations, dndBookings, trialRequests]
   );
   const activeCount =
-    reservations.length + dndBookings.length + trialRequests.length + (registeredEvent ? 1 : 0) - inactiveCount;
+    reservations.length + dndBookings.length + trialRequests.length + events.length - inactiveCount;
   const reservationBeingEdited = reservationToEdit
     ? reservations.find((reservation) => reservation.id === reservationToEdit)
     : undefined;
@@ -286,13 +294,13 @@ export default function Reservation() {
   // одна лента по времени (15.11.2026): ивенты, D&D и записи вперемешку по дате; прошедшие — сначала последние.
   // Заявки «Хочу попробовать» без даты — сверху, D&D без даты — после датированных.
   const timeline: { key: string; at: number; el: ReactNode }[] = [];
-  if (visibleEvent) {
-    timeline.push({ key: "event", at: Date.parse(visibleEvent.startsAt), el: (
+  for (const visibleEvent of visibleEvents) {
+    timeline.push({ key: "event:" + visibleEvent.id, at: Date.parse(visibleEvent.startsAt), el: (
       <EventReservationCard
         event={visibleEvent}
         isPast={isPastEvent(visibleEvent)}
         isCancelling={cancelEventMutation.isPending}
-        onCancel={() => setShowEventCancelDialog(true)}
+        onCancel={() => setCancelEventId(visibleEvent.id)}
       />
     ) });
   }
@@ -336,6 +344,7 @@ export default function Reservation() {
     timeline.push({ key: `res:${reservation.id}`, at: Date.parse(reservation.startsAt), el: (
       <ReservationCard
       reservation={reservation}
+      initiallyOpen={!decision && reservation.id === bookingId}
       intent={reservation.id === bookingId ? intent : undefined}
       isPast={isPastReservation(reservation)}
       onEdit={() => setReservationToEdit(reservation.id)}
@@ -394,13 +403,15 @@ export default function Reservation() {
           value={tab}
           onChange={setTab}
           options={[
-            { value: "active", label: `Активные${activeCount > 0 ? ` · ${activeCount}` : ""}` },
-            { value: "past", label: `Прошедшие${inactiveCount > 0 ? ` · ${inactiveCount}` : ""}` },
+            { value: "active", label: `Активные${!partial && activeCount > 0 ? ` · ${activeCount}` : ""}` },
+            { value: "past", label: `Прошедшие${!partial && inactiveCount > 0 ? ` · ${inactiveCount}` : ""}` },
           ]}
         />
       </div>
 
-      {visibleCount === 0 ? (
+      {dndQuery.isError && <RetryNotice message="Не удалось обновить записи и заявки D&D. Список может быть неполным." retry={dndQuery.refetch} busy={dndQuery.isFetching} />}
+      {dndQuery.isPending && <p role="status" className="py-2 text-sm text-fg-2">Загружаем записи D&D…</p>}
+      {visibleCount === 0 && !partial ? (
         <div className="ds-enter rounded-[18px] border border-white/10 bg-app-elevated px-6 py-10 text-center">
           <CalendarDays className="mx-auto size-10 text-accent" />
           <p className="mt-4 text-base font-semibold">{showPast ? "Прошедших записей нет" : "Активных записей нет"}</p>
@@ -410,14 +421,17 @@ export default function Reservation() {
         </div>
       ) : (
         <div className="ds-stagger flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-          {timeline.map((item) => (
+          {timeline.slice(0, showPast ? historySize : undefined).map((item) => (
             <Fragment key={item.key}>{item.el}</Fragment>
           ))}
+          {showPast && timeline.length > historySize && (
+            <button type="button" className="ds-press min-h-11 rounded-[14px] bg-app-elevated font-semibold" onClick={() => setHistorySize(n => n + 20)}>Показать ещё · {timeline.length - historySize}</button>
+          )}
         </div>
       )}
 
       <AnimatePresence>
-        {registeredEvent && showEventCancelDialog && (
+        {registeredEvent && (
           <EventCancelConfirmDialog
             eventTitle={registeredEvent.title}
             dateLabel={formatReservationDate(registeredEvent.startsAt)}
@@ -433,7 +447,7 @@ export default function Reservation() {
             }
             onClose={() => {
               if (!cancelEventMutation.isPending) {
-                setShowEventCancelDialog(false);
+                setCancelEventId(null);
                 cancelEventMutation.reset();
               }
             }}

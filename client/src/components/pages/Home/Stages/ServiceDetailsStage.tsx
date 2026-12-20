@@ -1,12 +1,12 @@
 import { ExtraTimeNotice } from "@/components/booking/ExtraTime";
-import { clubArmyLabel, createBooking, detailsKindForSlug, gameHasPoints } from "@/apiUtils/booking";
+import { isPaintingDetails, isWhPlayerDetails, clubArmyLabel, createBooking, detailsKindForSlug, gameHasPoints } from "@/apiUtils/booking";
 import { getDisciplines, getServiceById } from "@/apiUtils/disciplines";
 import { FieldLabel, NumberChips } from "@/components/booking/FormControls";
 import { DayBar, TimeChips } from "@/components/booking/TimeChips";
 import { DsButton, ToggleRow } from "@/components/ui/ds";
 import { PaintingForm, PlayerInfoForm } from "@/components/booking/PlayerForms";
 import {
-  emptyPaintingForm,
+  paintingFormFromDetails,
   emptyPlayerForm,
   playerFormFromDetails,
   type PlayerFormValue,
@@ -19,7 +19,7 @@ import { useBookingOptions } from "@/hooks/useBookingOptions";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
 import { useReservationStore } from "@/stores/useReservationStore";
-import { formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
+import { formatClubDate, formatClubTime, formatClubTimeRange } from "@/utils/clubTime";
 import { formatSelectedDate } from "@/utils/date";
 import { s3Url } from "@/utils/s3utils";
 import { HOUR_MS, supportsExtraTime, getSlotEnd, getStartTimeOptions, getWindowLimit, hoursLabel, minFreeSeats } from "@/utils/slots";
@@ -46,8 +46,11 @@ export default function ServiceDetailsStage() {
     partyCount,
     setPartyCount,
     setLastBooking,
+    moving,
+    suggestedStart,
     prefillDetails,
   } = useReservationStore();
+  const replaceId = moving?.id;
   const { nextStage } = useRegistrationStageStore();
   const options = useBookingOptions();
   const user = useAuthStore((state) => state.user);
@@ -89,19 +92,17 @@ export default function ServiceDetailsStage() {
       durationMinutes,
       partySize: selectedSlot.kind === "pool" ? partyCount : 1,
       minMinutes: selectedSlot.minMinutes,
-    });
-  }, [selectedSlot, durationMinutes, partyCount]);
+    }).filter(time => !moving || Date.parse(time) !== Date.parse(moving.startsAt));
+  }, [selectedSlot, durationMinutes, partyCount, moving]);
 
-  const [chosenStart, setChosenStart] = useState<string | null>(null);
+  const [chosenStart, setChosenStart] = useState<string | null>(suggestedStart);
   const [extra, setExtra] = useState({ start: "", hours: 0 });
 
   // Присоединение — время игры фиксировано; иначе — время с барабана (B2), по умолчанию первое доступное
   const startsAt =
     selectedSlot?.kind === "join"
       ? selectedSlot.startsAt
-      : chosenStart && timeOptions.includes(chosenStart)
-        ? chosenStart
-        : (timeOptions[0] ?? null);
+      : (timeOptions.find(time => chosenStart && Date.parse(time) === Date.parse(chosenStart)) ?? timeOptions[0] ?? null);
   // B1: конец — полная длительность или раньше, если дальше стол/места заняты; присоединение — время сессии
   const endOf = (start: string) =>
     selectedSlot?.kind === "join"
@@ -145,16 +146,16 @@ export default function ServiceDetailsStage() {
   // «Записаться снова»: армия, очки и опыт из прошлой записи
   const [playerDraft, setPlayer] = useState(() => (prefillDetails ? playerFormFromDetails(prefillDetails) : emptyPlayerForm()));
   // присоединение к столу: игра — как у первого игрока (сервер проверяет то же)
-  const lockedGame =
+  const lockedGame = isWhPlayerDetails(moving?.details) ? (moving.details.game ?? "40k") :
     selectedSlot?.kind === "join" ? ((selectedSlot.players.find((p) => p.game)?.game as PlayerFormValue["game"] | undefined) ?? "40k") : null;
   const player = lockedGame && playerDraft.game !== lockedGame ? { ...playerDraft, game: lockedGame } : playerDraft;
   // категория стола (Full-scale Wargaming: 40K, AoS; Tactical Games: Kill Team, Warcry) — только свои игры
   const slotCategory = selectedSlot && (selectedSlot.kind === "new" || selectedSlot.kind === "join") ? selectedSlot.category : undefined;
   const gamesForSlot = slotCategory ? options.games.filter((g) => GAMES_BY_CATEGORY[slotCategory].includes(g.value)) : undefined;
-  const [clubArmy, setClubArmy] = useState(false);
+  const [clubArmy, setClubArmy] = useState(() => !!moving?.seatClubArmyOptions.some(Boolean));
   // армия клуба (решение владельца 14.11.2026): обучающая игра — всегда 1000 очков, обычная игра — игрок выбирает очки
   const isTraining = TRAINING_SLUGS.has(service?.slug ?? "");
-  const [clubArmyPointsDraft, setClubArmyPoints] = useState("");
+  const [clubArmyPointsDraft, setClubArmyPoints] = useState(() => String(moving && prefillDetails?.clubArmyPoints || ""));
   // Kill Team и Warcry — без очков: команда/варбанда клуба стандартная (решение владельца 15.11.2026)
   const hasPoints = gameHasPoints(player.game);
   const pickArmyPoints = clubArmy && !isTraining && hasPoints;
@@ -163,7 +164,7 @@ export default function ServiceDetailsStage() {
     pickArmyPoints && (!Number.isInteger(clubArmyPoints) || clubArmyPoints < 1 || clubArmyPoints > options.maxPoints)
       ? "Укажите, на сколько очков нужна армия клуба"
       : null;
-  const [painting, setPainting] = useState(emptyPaintingForm);
+  const [painting, setPainting] = useState(() => paintingFormFromDetails(isPaintingDetails(moving?.details) ? moving.details : null));
   const [showErrors, setShowErrors] = useState(false);
 
   const formError =
@@ -181,6 +182,7 @@ export default function ServiceDetailsStage() {
         throw new Error("Не выбрано время");
       }
       return createBooking({
+        replaceId: replaceId ?? undefined,
         serviceId,
         startsAt,
         extraHours: extraHours || undefined,
@@ -197,15 +199,24 @@ export default function ServiceDetailsStage() {
       });
     },
     onSuccess: (result) => {
+      const current = useReservationStore.getState();
+      queryClient.invalidateQueries({ queryKey: ["service-availability"] });
+      queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      queryClient.invalidateQueries({ queryKey: ["waitlist"] });
+      if (useRegistrationStageStore.getState().currentStage !== "ServiceDetails" || current.selectedSlot !== selectedSlot) {
+        useReservationStore.setState({ receivedId: result.id });
+        return;
+      }
+      useReservationStore.setState({ moving: null, suggestedStart: null });
       setLastBooking({
+        moved: !!moving,
         id: result.id,
         startsAt: result.startsAt ?? startsAt,
         endsAt: result.endsAt ?? endsAt,
         joined: result.joinedSession ?? false,
         partySize: selectedSlot?.kind === "pool" ? partyCount : 1,
       });
-      queryClient.invalidateQueries({ queryKey: ["service-availability"] });
-      queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      if (window.location.pathname !== import.meta.env.BASE_URL) useReservationStore.setState({ receivedId: result.id });
       nextStage();
     },
   });
@@ -304,6 +315,9 @@ export default function ServiceDetailsStage() {
               <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{formatClubTimeRange(startsAt, displayEnd)}</span>
             )}
           </div>
+          {suggestedStart && chosenStart === suggestedStart && startsAt && Date.parse(startsAt) !== Date.parse(suggestedStart) && (
+            <p className="text-sm text-warn" role="status">Время из уведомления недоступно. Проверьте другой вариант перед подтверждением.</p>
+          )}
           {timeOptions.length === 0 ? (
             <p className="text-sm text-fg-2">В этом окне не помещается запись. Вернитесь и выберите другое время.</p>
           ) : (
@@ -335,6 +349,7 @@ export default function ServiceDetailsStage() {
             value={player}
             onChange={setPlayer}
             lockedGame={lockedGame}
+            moving={!!moving}
             options={options}
             games={gamesForSlot}
             training={isTraining}
@@ -410,9 +425,15 @@ export default function ServiceDetailsStage() {
 
       {limited && <LimitedTimeBanner minutes={limited.minutes} until={limited.until} fullMinutes={durationMinutes} place={selectedSlot.kind === "pool" ? "место" : "стол"} compact />}
 
+      {moving && <div className="rounded-[16px] border border-white/10 bg-app-elevated p-4 text-sm">
+        <p className="text-fg-2">Сейчас{moving.tableName && " · " + moving.tableName} · {formatClubDate(moving.startsAt)} · {formatClubTimeRange(moving.startsAt, moving.endsAt)}</p>
+        {startsAt && displayEnd && <p className="mt-1 font-semibold text-accent">Будет{placeLabel && " · " + placeLabel} · {formatClubDate(startsAt)} · {formatClubTimeRange(startsAt, displayEnd)}</p>}
+        <p className="mt-2">Если время займут, старая запись сохранится.</p>
+        {!!moving.tablemates?.length && <p className="mt-1 text-warn">Соперник останется в прежней игре.</p>}
+      </div>}
       <DsButton variant="primary" size="lg" onClick={handleSubmit} disabled={mutation.isPending || serviceQuery.isLoading} className="w-full">
         {isJoin ? <Swords className="size-5" /> : <Dice6 className="size-5" />}
-        {mutation.isPending ? "Записываем…" : isJoin ? "Присоединиться к игре" : "Записаться"}
+        {mutation.isPending ? "Записываем…" : replaceId ? "Подтвердить перенос" : isJoin ? "Присоединиться к игре" : "Записаться"}
       </DsButton>
     </div>
   );

@@ -193,3 +193,26 @@ test('уловки: стратегическая — в Strategy phase, боев
   state = dispatch(state, { ...ploy, cp: 0 });
   assert.equal(state.players.p1.ploys?.filter((x) => x.ployId === 'AEL-COR-S-ME').length, 2, 'в новом turning point — снова можно');
 });
+
+test('online selection replays both team snapshots and waits for the second player before initiative',()=>{
+  seq=0;
+  const header=created();
+  const host=setup();
+  assert.ok(host.type==='setup');
+  host.awaitingGuest=true;
+  const one={name:'One',code:'one'},two={name:'Two',code:'two'};
+  host.rosters.p1.snapshot=one;
+  host.rosters.p2={id:'',operatives:0,tacOp:'rout'};
+  const waiting=replayKt([header,host],data);
+  assert.ok(waiting.ok && waiting.state);
+  assert.deepEqual(waiting.state.players.p1.roster,one);
+  assert.equal(applyKtEvent(waiting.state,ev({type:'initiative',round:1,attempt:0}),data).ok,false);
+  seq=2;
+  const guest=ev({type:'player-set',seat:'p2',rosterId:'b',operatives:7,snapshot:two});
+  const result=replayKt([header,host,guest],data);
+  assert.ok(result.ok && result.state);
+  assert.deepEqual(result.state.players.p1.roster,one);
+  assert.deepEqual(result.state.players.p2.roster,two);
+  assert.equal(applyKtEvent(result.state,ev({type:'initiative',round:1,attempt:0}),data).ok,true);
+  assert.equal(dispatch(result.state,{type:'player-set',seat:'p2',rosterId:'c',operatives:9}).players.p2.roster,undefined);
+});

@@ -107,7 +107,7 @@ export function IconButton({ icon, onClick, label, className }: { icon: string; 
 }
 
 /** Нижняя шторка. */
-export function Sheet({ open, onClose, title, children, footer, tall }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; tall?: boolean }) {
+export function Sheet({ open, onClose, title, children, footer, tall, hideHandles }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; tall?: boolean; hideHandles?: boolean }) {
   const t = useT();
   useEffect(() => {
     if (!open) return;
@@ -152,13 +152,13 @@ export function Sheet({ open, onClose, title, children, footer, tall }: { open: 
         style={{ transform: dy ? `translateY(${dy}px)` : undefined, transition: drag ? 'none' : 'transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1)' }}
       >
         <div className="touch-none select-none" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
-          <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" />
+          {!hideHandles && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" />}
           <div className="flex items-center gap-3 px-4 pb-2 pt-3">
             <h2 className="font-display min-w-0 flex-1 truncate text-lg font-semibold uppercase">{title}</h2>
             <IconButton icon="close" label={t('Закрыть', 'Close')} onClick={onClose} className="size-9" />
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+        <div className={cx('min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4', hideHandles && 'no-scrollbar')}>{children}</div>
         {footer && <div className="border-t border-white/10 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>

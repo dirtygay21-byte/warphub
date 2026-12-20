@@ -15,6 +15,13 @@ export const gameSessionsTable = pgTable(
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
     p2UserId: uuid('p2_user_id').references(() => usersTable.id, { onDelete: 'set null' }),
+    masterCode: varchar('master_code', { length: 8 }).unique(),
+    masterUntil: timestamp('master_until', { withTimezone: true }),
+    masterUserId: uuid('master_user_id').references(() => usersTable.id, { onDelete: 'set null' }),
+    masterApprovals: integer('master_approvals').notNull().default(0),
+    masterChoices: jsonb('master_choices').$type<Partial<Record<'p1' | 'p2',{tacOp:string;primaryOp:'crit'|'kill'|'tac'|null}>>>(),
+    masterSide: varchar('master_side', { length: 2 }).notNull().default('p1'),
+    lineups: jsonb('lineups').$type<Partial<Record<'p1' | 'p2', { system: string; code: string; name: string }>>>(),
     /** номер последнего события журнала (0 — пусто) */
     lastSeq: integer('last_seq').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

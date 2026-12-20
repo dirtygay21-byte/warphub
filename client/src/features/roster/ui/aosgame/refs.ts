@@ -12,7 +12,7 @@ export function rosterRefOf(r: AosRoster, source: 'own' | 'code', index: AosInde
     factionId: r.factionId,
     points: r.summary?.points,
     auxiliaries: r.auxiliaries.length,
-    code: source === 'code' ? encodeAosRoster(r) : undefined,
+    code: encodeAosRoster(r),
   };
 }
 

@@ -546,13 +546,14 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     '/waitlist',
     async ({ user, body }) => {
       try {
-        return await joinWaitlist(user.id, body.serviceId, body.date);
+        return await joinWaitlist(user.id, body.serviceId, body.date, body.partySize, body.earliestHour);
       } catch (error) {
         if (error instanceof WaitlistError) return status(400, { error: error.message });
         throw error;
       }
     },
-    { body: t.Object({ serviceId: t.Integer(), date: t.String() }), detail: { tags: ['Booking'], summary: 'Встать в лист ожидания на день' } },
+    { body: t.Object({ serviceId: t.Integer(), date: t.String(), partySize: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
+      earliestHour: t.Optional(t.Integer({ minimum: 0, maximum: 23 })) }), detail: { tags: ['Booking'], summary: 'Встать в лист ожидания на день' } },
   )
   .delete('/waitlist', async ({ user, query }) => leaveWaitlist(user.id, query.serviceId, query.date), {
     query: t.Object({ serviceId: t.Numeric(), date: t.String() }),
@@ -563,7 +564,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       tags: ['Booking'],
       summary: 'Мои бронирования',
       description:
-        'Бронирования пользователя и ближайший предстоящий ивент, если пользователь на него записан.',
+        'Бронирования пользователя и все его мероприятия. Поле event содержит ближайшее предстоящее.',
     },
   })
   .get('/dnd/my', async ({ user }) => getMyDnd(user.id), {
@@ -732,6 +733,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     async ({ user, body }) => {
       try {
         const reservation = await createReservation({
+          operationId: body.operationId, replaceId: body.replaceId,
           userId: user.id,
           skipBookingLimit: isAdminUser(user),
           serviceId: body.serviceId,

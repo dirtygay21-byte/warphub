@@ -1,4 +1,4 @@
-import { apiRequest } from "@/apiUtils/general";
+import { ApiError, apiRequest } from "@/apiUtils/general";
 import type { Event, RegisteredEvent } from "@/types";
 
 export type EventApi = {
@@ -100,7 +100,7 @@ export const getUpcomingEvents = async (): Promise<Event[]> => {
     const data = await apiRequest<EventApi[]>("/events/upcoming");
     return data.map(mapEvent);
   } catch (error) {
-    if (error instanceof Error && error.message.includes("404")) {
+    if (error instanceof ApiError && error.status === 404) {
       const nearest = await getNearestEvent();
       return nearest ? [nearest] : [];
     }
