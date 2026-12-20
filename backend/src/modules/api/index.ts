@@ -1,3 +1,11 @@
+import {PlanError, activePlans, createPlan, planTimes, showPlan, votePlan} from '../booking/plans';
+
+async function planResponse<T>(fn:()=>Promise<T>){
+  try{return await fn()}
+  catch(e){if(e instanceof PlanError)return status(409,{error:e.message});throw e}
+}
+const planId=t.Object({id:t.String({format:'uuid'})});
+const choices=t.Array(t.String({minLength:1,maxLength:42}),{maxItems:12,minItems:1});
 import { Elysia, status, t } from 'elysia';
 import { apiModels } from '../../lib/api-schemas';
 import {
@@ -7,6 +15,7 @@ import {
   getServiceAvailability,
   getUserReservations,
   listOpenGamesCached,
+  resolveGameInvite,
   parseIsoDateTime,
   toReservationResponse,
   playerExtension,
@@ -61,7 +70,7 @@ import { getCardsState, getPointsHistory, openPack } from '../minigames/cards';
 import { getNewsById, listPublishedNews } from '../news/service';
 import { getPartnerShowcase } from '../partners/service';
 import { reservationIcs } from '../booking/calendar';
-import { currentServicePrice, PricingError } from '../pricing/service';
+import { currentServicePrice, PricingError, EXTRA_HOUR_PRICE } from '../pricing/service';
 import { getPlayerBill, playerApplyReward, playerApplyTraining, playerRequestMembership } from '../pricing/player-bill';
 import { servicePricingDefaults } from '../pricing/rules';
 import { jwtPlugin } from '../../plugins/jwt-plugin';
@@ -151,6 +160,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
         const bearer = headers.authorization?.replace(/^Bearer\s+/i, '');
         if (!(await findUserFromBearer(bearer, jwt))) {
           for (const session of availability.sessions) {
+            delete session.hostId;
             for (const player of session.players) player.username = null;
           }
         }
@@ -279,6 +289,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       const [price, defaults] = await Promise.all([currentServicePrice(serviceId), Promise.resolve(servicePricingDefaults(service.slug))]);
       return {
         serviceId,
+        extraHourPrice: EXTRA_HOUR_PRICE,
         billingMode: price?.billingMode ?? defaults.billingMode,
         unitPrice: price?.unitPrice ?? defaults.unitPrice,
         armyRentalPricePer1000: price?.armyRentalPricePer1000 ?? defaults.armyRentalPricePer1000,
@@ -457,7 +468,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     async ({ params, query }) => {
       try {
         const png = await resultCardPng(params.id, query.side);
-        return new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=300' } });
+        return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=300' } });
       } catch (error) {
         if (error instanceof LeagueError) return status(404, { error: error.message });
         throw error;
@@ -510,6 +521,24 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       summary: 'Прогресс игрока',
       description: 'Сыгранные игры и ранг по категориям (Warhammer, D&D, покраска, посещение): только подтверждённые и прошедшие записи.',
     },
+  })
+  .get('/club-plans',({user})=>activePlans(user.id))
+  .get('/club-plans/times',({query:q})=>planResponse(()=>planTimes(q.game,q.day,q.serviceId)),{
+    query:t.Object({game:t.String({maxLength:10}),day:t.String({format:'date'}),serviceId:t.Optional(t.Numeric())})
+  })
+  .post('/club-plans',({user,body})=>planResponse(()=>createPlan(user.id,body)),{
+    body:t.Object({kind:t.Union([t.Literal('find'),t.Literal('again'),t.Literal('dnd')]),
+      serviceId:t.Optional(t.Integer({minimum:1})),reservationId:t.Optional(t.String({format:'uuid'})),
+      game:t.Optional(t.Union([t.Literal('40k'),t.Literal('aos'),t.Literal('kt'),t.Literal('warcry')])),
+      mode:t.Optional(t.Union([t.Literal('friendly'),t.Literal('league')])),beginner:t.Optional(t.Boolean()),
+      limit:t.Optional(t.Integer({minimum:1})),times:choices})
+  })
+  .get('/club-plans/:id',({user,params})=>planResponse(()=>showPlan(user.id,params.id)),{params:planId})
+  .post('/club-plans/:id',({user,params,body})=>planResponse(()=>votePlan(user.id,params.id,body.times)),{
+    params:planId,body:t.Object({times:t.Nullable(choices)})
+  })
+  .get('/open-games/:id', ({user,params}) => resolveGameInvite(user.id, params.id), {
+    params: t.Object({ id: t.String({ format: 'uuid' }) }),
   })
   .get('/open-games', async () => listOpenGamesCached(), {
     detail: { summary: 'Игры, где ждут соперника, на 7 дней (доска «Ищут соперника»)' },
@@ -734,6 +763,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
       try {
         const reservation = await createReservation({
           operationId: body.operationId, replaceId: body.replaceId,
+          planId: body.planId, hostId: body.hostId, expectedEnd: body.expectedEnd,
           userId: user.id,
           skipBookingLimit: isAdminUser(user),
           serviceId: body.serviceId,

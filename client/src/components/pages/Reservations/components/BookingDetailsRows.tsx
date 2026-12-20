@@ -33,7 +33,7 @@ export function BookingDetailsRows({
         {details.points != null && gameHasPoints(game) && (
           <DetailRow
             icon={<Swords className="size-4" />}
-            label="Очки"
+            label={details.mode?"Лимит партии":"Очки"}
             value={String(details.points)}
             isLoading={false}
           />

@@ -12,6 +12,7 @@ import { getToday } from "@/utils/date";
 export type SelectedSlot =
   | {
       kind: "new";
+      plan?:{id:string;game:NonNullable<WhPlayerDetails["game"]>;points:number|null;mode:"friendly"|"league"};
       tableId: number;
       /** категория стола: задаёт список игр в анкете */
       category?: "wh" | "small";
@@ -24,6 +25,7 @@ export type SelectedSlot =
     }
   | {
       kind: "join";
+      hostId?: string;
       extraHours?: number;
       tableId: number;
       category?: "wh" | "small";
@@ -44,6 +46,8 @@ export type SelectedSlot =
     };
 
 export type LastBooking = {
+  cost?:number|null;
+  player?: WhPlayerDetails;
   /** id записи — для файла календаря (15.11.2026) */
   id?: string;
   startsAt: string | null;

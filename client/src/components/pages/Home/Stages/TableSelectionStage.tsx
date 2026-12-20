@@ -1,3 +1,4 @@
+import {PlanButton} from "../ClubPlans";
 import { getAvailability, isWhPlayerDetails } from "@/apiUtils/booking";
 import { getDisciplines, getServices } from "@/apiUtils/disciplines";
 import { useBookingOptions } from "@/hooks/useBookingOptions";
@@ -272,6 +273,10 @@ export default function TableSelectionStage() {
 
     return (
       <div className="space-y-7">
+        {!moving && serviceId && service.slug==="wh_game" && <div className="flex items-center justify-between gap-2">
+          <span className="text-sm text-fg-2">Нужен соперник?</span>
+          <PlanButton kind="find" serviceId={serviceId} day={selectedDateKey}/>
+        </div>}
         {/* перестройка 15.11.2026: пустой блок «Ищут соперника» не показываем — сразу свободное время */}
         {isMultiplayer && openSessions.length > 0 && (
           <section>
@@ -305,6 +310,7 @@ export default function TableSelectionStage() {
                         occupied: session.occupied,
                         capacity: session.capacity,
                         players: session.players,
+                        hostId: session.hostId,
                       });
                       nextStage();
                     }}

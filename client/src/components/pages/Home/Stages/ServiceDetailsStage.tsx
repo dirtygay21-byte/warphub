@@ -1,3 +1,6 @@
+import { seatEstimate } from "@/utils/seatEstimate";
+import { getServicePricing } from "@/apiUtils/pricing";
+import { bookedRoster, rememberRoster } from "@/utils/bookedRoster";
 import { ExtraTimeNotice } from "@/components/booking/ExtraTime";
 import { isPaintingDetails, isWhPlayerDetails, clubArmyLabel, createBooking, detailsKindForSlug, gameHasPoints } from "@/apiUtils/booking";
 import { getDisciplines, getServiceById } from "@/apiUtils/disciplines";
@@ -146,9 +149,19 @@ export default function ServiceDetailsStage() {
   // «Записаться снова»: армия, очки и опыт из прошлой записи
   const [playerDraft, setPlayer] = useState(() => (prefillDetails ? playerFormFromDetails(prefillDetails) : emptyPlayerForm()));
   // присоединение к столу: игра — как у первого игрока (сервер проверяет то же)
-  const lockedGame = isWhPlayerDetails(moving?.details) ? (moving.details.game ?? "40k") :
+  const plan=selectedSlot?.kind==="new"?selectedSlot.plan:null;
+  const lockedGame = plan ? plan.game : isWhPlayerDetails(moving?.details) ? (moving.details.game ?? "40k") :
     selectedSlot?.kind === "join" ? ((selectedSlot.players.find((p) => p.game)?.game as PlayerFormValue["game"] | undefined) ?? "40k") : null;
-  const player = lockedGame && playerDraft.game !== lockedGame ? { ...playerDraft, game: lockedGame } : playerDraft;
+  const host = plan ?? (selectedSlot?.kind === "join" ? selectedSlot.players[0] : null);
+  const ordinary = service?.slug === "wh_game";
+  const lockedPoints = ordinary ? host?.points : null;
+  const player = { ...playerDraft, game: lockedGame ?? playerDraft.game,
+    points: lockedPoints ? String(lockedPoints) : playerDraft.points };
+  const [choice, setChoice] = useState<"friendly"|"league">(moving && prefillDetails?.mode || "friendly");
+  const [accepted, setAccepted] = useState(false);
+  const mode = ordinary ? (host ? (host.mode ?? "league") : choice) : undefined;
+  const needsConsent = !!host && mode === "league";
+  const terms = { ...playerFormToDetails(player, TRAINING_SLUGS.has(service?.slug ?? "")), mode };
   // категория стола (Full-scale Wargaming: 40K, AoS; Tactical Games: Kill Team, Warcry) — только свои игры
   const slotCategory = selectedSlot && (selectedSlot.kind === "new" || selectedSlot.kind === "join") ? selectedSlot.category : undefined;
   const gamesForSlot = slotCategory ? options.games.filter((g) => GAMES_BY_CATEGORY[slotCategory].includes(g.value)) : undefined;
@@ -160,6 +173,11 @@ export default function ServiceDetailsStage() {
   const hasPoints = gameHasPoints(player.game);
   const pickArmyPoints = clubArmy && !isTraining && hasPoints;
   const clubArmyPoints = isTraining ? CLUB_ARMY_TRAINING_POINTS : Number(clubArmyPointsDraft || player.points || 0);
+  const pricing = useQuery({ queryKey:["service-pricing",serviceId],queryFn:()=>getServicePricing(serviceId!),enabled:!!serviceId && ordinary });
+  const price = pricing.data;
+  const seats = selectedSlot?.kind==="join" ? selectedSlot.occupied+1 : 1;
+  const hours = selectedSlot?.kind==="join" ? selectedSlot.extraHours ?? 0 : extraHours;
+  const estimate = seatEstimate(price, seats, hours, clubArmy ? (hasPoints ? clubArmyPoints : 1000) : 0);
   const clubArmyError =
     pickArmyPoints && (!Number.isInteger(clubArmyPoints) || clubArmyPoints < 1 || clubArmyPoints > options.maxPoints)
       ? "Укажите, на сколько очков нужна армия клуба"
@@ -174,7 +192,7 @@ export default function ServiceDetailsStage() {
         ? validatePaintingForm(painting)
         : null;
   const timeError = startsAt ? null : "Выберите время начала";
-  const validationError = timeError ?? formError;
+  const validationError = timeError ?? formError ?? (needsConsent && !accepted ? "Подтвердите участие в лиге" : null);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -186,19 +204,29 @@ export default function ServiceDetailsStage() {
         serviceId,
         startsAt,
         extraHours: extraHours || undefined,
+        planId: plan?.id,
+        hostId: selectedSlot.kind === "join" ? selectedSlot.hostId : undefined,
+        expectedEnd: selectedSlot.kind === "join" ? selectedSlot.endsAt : undefined,
         expectedExtraHours: selectedSlot.kind === "join" ? selectedSlot.extraHours : undefined,
         tableId: selectedSlot.kind === "pool" ? undefined : selectedSlot.tableId,
         partySize: selectedSlot.kind === "pool" ? partyCount : 1,
         seatClubArmyOptions: detailsKind === "wh_player" ? [clubArmy] : undefined,
         details:
           detailsKind === "wh_player"
-            ? { ...playerFormToDetails(player, isTraining), ...(clubArmy && hasPoints ? { clubArmyPoints } : {}) }
+            ? { ...terms, ...(clubArmy && hasPoints ? { clubArmyPoints } : {}) }
             : detailsKind === "painting"
               ? paintingFormToDetails(painting)
               : undefined,
       });
     },
     onSuccess: (result) => {
+      if (user && ordinary) {
+        const previous = moving && prefillDetails?.army === player.army ? bookedRoster(user.id,moving.id) : null;
+        rememberRoster(user.id,result.id,player.roster ?? previous);
+        if(moving)rememberRoster(user.id,moving.id);
+      }
+      queryClient.invalidateQueries({queryKey:["club-plans"]});
+      queryClient.invalidateQueries({queryKey:["open-games"]});
       const current = useReservationStore.getState();
       queryClient.invalidateQueries({ queryKey: ["service-availability"] });
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
@@ -209,6 +237,8 @@ export default function ServiceDetailsStage() {
       }
       useReservationStore.setState({ moving: null, suggestedStart: null });
       setLastBooking({
+        cost: player.roster?.points,
+        player: ordinary ? terms : undefined,
         moved: !!moving,
         id: result.id,
         startsAt: result.startsAt ?? startsAt,
@@ -286,7 +316,7 @@ export default function ServiceDetailsStage() {
           {selectedSlot.players.map((p, index) => (
             <p key={index} className="mt-2 text-[15px] text-fg">
               <span className="font-semibold">{p.firstName}</span>
-              {p.army ? <span className="text-fg-2"> · {p.gameLabel ?? "Warhammer 40,000"} · {p.army}{p.points != null ? ` · ${p.points} очков` : ""} · {p.experienceLabel}</span> : null}
+              {p.army ? <span className="text-fg-2"> · {p.gameLabel ?? "Warhammer 40,000"} · {p.army}{p.points != null ? ` · до ${p.points} очков` : ""} · {p.experienceLabel}</span> : null}
             </p>
           ))}
         </div>
@@ -307,7 +337,7 @@ export default function ServiceDetailsStage() {
       )}
 
       {selectedSlot.kind === "join" && <ExtraTimeNotice hours={selectedSlot.extraHours ?? 0} />}
-      {!isJoin && (
+      {!isJoin && !plan && (
         <section>
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
             <FieldLabel>{isClubVisit ? "Время прихода" : "Время начала"}</FieldLabel>
@@ -345,10 +375,23 @@ export default function ServiceDetailsStage() {
 
       {detailsKind === "wh_player" && (
         <>
+          {ordinary && <section className="space-y-2">
+            {host ? needsConsent ? <ToggleRow title="Согласен на игру в лигу" checked={accepted} onChange={setAccepted} />
+              : <p className="text-sm font-semibold">{mode === "friendly" ? "Дружеская · без рейтинга" : "Партия участвует в лиге"}</p>
+              : <div className="flex gap-1 rounded-2xl bg-app-elevated p-1">
+                {(["friendly","league"] as const).map(item=><button type="button" key={item}
+                  aria-pressed={choice===item} onClick={()=>setChoice(item)}
+                  className="min-h-11 flex-1 rounded-xl text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-foreground">
+                  {item==="friendly"?"Без рейтинга":"В лигу"}</button>)}
+              </div>}
+            {mode==="league" && <p className="text-sm text-fg-2">Подтверждённый результат повлияет на рейтинг обоих игроков.</p>}
+            {showErrors && needsConsent && !accepted && <p role="alert" className="text-sm text-danger">Подтвердите участие в лиге</p>}
+          </section>}
           <PlayerInfoForm
             value={player}
             onChange={setPlayer}
             lockedGame={lockedGame}
+            lockedPoints={lockedPoints}
             moving={!!moving}
             options={options}
             games={gamesForSlot}
@@ -431,6 +474,9 @@ export default function ServiceDetailsStage() {
         <p className="mt-2">Если время займут, старая запись сохранится.</p>
         {!!moving.tablemates?.length && <p className="mt-1 text-warn">Соперник останется в прежней игре.</p>}
       </div>}
+      {ordinary && <p className="text-sm text-fg-2">{estimate!=null
+        ? "За ваше место ≈ " + estimate+" · до скидок"+(seats===1 && price?.billingMode==="per_table"?" · пока вы один":"")
+        : pricing.isLoading ? "Уточняем цену…" : "Не удалось уточнить тариф"}</p>}
       <DsButton variant="primary" size="lg" onClick={handleSubmit} disabled={mutation.isPending || serviceQuery.isLoading} className="w-full">
         {isJoin ? <Swords className="size-5" /> : <Dice6 className="size-5" />}
         {mutation.isPending ? "Записываем…" : replaceId ? "Подтвердить перенос" : isJoin ? "Присоединиться к игре" : "Записаться"}

@@ -1,4 +1,5 @@
-import { index, integer, jsonb, pgTable, primaryKey, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { sql } from "drizzle-orm";
+import { boolean, uniqueIndex, index, integer, jsonb, pgTable, primaryKey, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 import { usersTable } from './users';
 
 /**
@@ -9,6 +10,10 @@ export const gameSessionsTable = pgTable(
   'game_sessions',
   {
     id: uuid('id').defaultRandom().primaryKey(),
+    bookingA: uuid('booking_a'),
+    bookingB: uuid('booking_b'),
+    bookingSystem: varchar('booking_system',{length:12}),
+    revoked: boolean('revoked').notNull().default(false),
     /** код для второго игрока (5 символов) */
     code: varchar('code', { length: 8 }).notNull().unique(),
     p1UserId: uuid('p1_user_id')
@@ -27,7 +32,8 @@ export const gameSessionsTable = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index('game_sessions_p1_idx').on(t.p1UserId), index('game_sessions_p2_idx').on(t.p2UserId)],
+  (t) => [uniqueIndex('game_sessions_booking_pair').on(t.bookingA,t.bookingB).where(sql`${t.revoked} = false`),
+    index('game_sessions_p1_idx').on(t.p1UserId), index('game_sessions_p2_idx').on(t.p2UserId)],
 );
 
 export const gameEventsTable = pgTable(

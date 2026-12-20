@@ -113,3 +113,8 @@ export function mineOf(isA: boolean, outcome: 'a' | 'b' | 'draw'): 'win' | 'loss
 /** Через сколько после конца игры спрашивать результат и когда неоспоренный результат засчитывается. */
 export const ASK_AFTER_MS = 60 * 60 * 1000;
 export const AUTO_CONFIRM_MS = 48 * 60 * 60 * 1000;
+
+/** Two legacy tickets keep their original league policy. Never infer consent from silence on a new ticket. */
+export function countsForLeague(a?: 'friendly'|'league', b?: 'friendly'|'league'){
+  return (a===undefined && b===undefined) || (a==='league' && b==='league');
+}

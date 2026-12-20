@@ -1,3 +1,4 @@
+import {useBookedJoin} from '../../bookedGame';
 import { encodeAosRoster } from '../../aos/roster';
 import { TableGuide } from '../common/TableGuide';
 import { LoadingBlock } from '@/components/ui/ds';
@@ -24,6 +25,7 @@ import { useAosGame, type AosGameHook } from './useAosGame';
 export function AosGameScreen({ onBack, rosters, index, initialRosterId }: { onBack: () => void; rosters: AosRoster[]; index: AosIndex; initialRosterId?: string }) {
   const game = useAosGame();
   const { bp, loadError, state } = game;
+  useBookedJoin('aos',!!bp,game.joinOnline);
   const initial = (): AosEventBody[] => {
     const r = initialRosterId ? rosters.find((x) => x.id === initialRosterId) : undefined;
     return r ? [{ type: 'player-set', target: 'p1', patch: { roster: rosterRefOf(r, 'own', index) } }] : [];
@@ -48,7 +50,7 @@ export function AosGameScreen({ onBack, rosters, index, initialRosterId }: { onB
       title="Игра"
       className="pb-28"
     >
-      {state && state.stage !== 'setup' && <TableGuide system="aos" round={state.round} players={state.players} room={game.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeAosRoster(item)}))} />}
+      {state && (state.stage !== 'setup' || game.online?.bookingSystem) && <TableGuide system="aos" round={state.round} players={state.players} room={game.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeAosRoster(item)}))} />}
       <OnlineBar game={game} system="aos" />
       {game.online && !state ? (
         <LoadingBlock rows={4} className="mt-6" />

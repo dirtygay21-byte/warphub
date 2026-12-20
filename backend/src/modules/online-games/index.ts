@@ -1,7 +1,7 @@
 import { Elysia, status, t } from 'elysia';
 import { authMiddleware } from '../../plugins/auth-middleware';
 import { hasRosterAccess } from '../roster/service';
-import { masterChoice, masterAction, setLineup, appendOnlineEvent, createOnlineGame, getOnlineEvents, joinOnlineGame, listOnlineGames, OnlineGameError } from './service';
+import { bookedGame, masterChoice, masterAction, setLineup, appendOnlineEvent, createOnlineGame, getOnlineEvents, joinOnlineGame, listOnlineGames, OnlineGameError } from './service';
 
 const CODES = { NOT_FOUND: 404, FORBIDDEN: 403, FULL_GAME: 409, BAD_CODE: 400, CONFLICT: 409, BAD_EVENT: 400, SEAT: 403, TOO_LARGE: 413, FULL: 409 } as const;
 
@@ -21,6 +21,9 @@ export const onlineGamesModule = new Elysia({ prefix: '/roster/games', tags: ['R
   .guard({ detail: { security: [{ bearerAuth: [] }] } })
   .get('/', ({ user }) => guard(user, () => listOnlineGames(user)), { detail: { summary: 'Мои игры на двух телефонах' } })
   .post('/', ({ user }) => guard(user, () => createOnlineGame(user)), { detail: { summary: 'Создать игру на двух телефонах (вы — игрок 1)' } })
+  .post('/booking/:id', ({user,params})=>guard(user,()=>bookedGame(user,params.id)),{
+    params:t.Object({id:t.String({format:'uuid'})}),
+  })
   .post('/join', ({ user, body }) => guard(user, () => joinOnlineGame(user, body.code)), {
     body: t.Object({ code: t.String({ maxLength: 16 }) }),
     detail: { summary: 'Войти в игру по коду (игрок 2)' },

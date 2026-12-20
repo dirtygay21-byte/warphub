@@ -1,3 +1,4 @@
+import {useBookedJoin} from '../../bookedGame';
 import { call } from '../../online';
 import type { KtSecret } from '../../ktgame/secrets';
 import { encodeKtRoster } from '../../kt/roster';
@@ -166,6 +167,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
     }
     return joined;
   };
+  useBookedJoin('kt',!!data,joinAndOpen);
   const openSaved = async (entry: KtSavedEntry) => {
     setError(null);
     if (entry.kind === 'local') {
@@ -242,10 +244,12 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
       {view === 'field' && <FieldView data={data} />}
       {view === 'saved' && <KtSavedList entries={library} onClose={closeGame} onOpen={openSaved} onRemove={(key) => { removeKtSaved(key); refreshLibrary(); }} />}
       {view === 'game' && !state && <Spinner />}
+      {view === 'game' && state && (state.stage !== 'setup' || onlineGame.online?.bookingSystem) && (
+          <TableGuide system="kt" reference={index.weaponRules} round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeKtRoster(item)}))} />
+      )}
       {view === 'game' && state && state.stage === 'setup' && <Setup rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} online={onlineGame.online} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && (
         <>
-          <TableGuide system="kt" reference={index.weaponRules} round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeKtRoster(item)}))} />
           <RoundDots round={state.round} rounds={data.game.turningPoints} finished={state.stage === 'finished'} />
           {onlineGame.online && state.stage === 'battle' && state.round === 1 && !state.initiativeRolls && <OnlinePlayerSetup rosters={rosters} index={index} data={data} key={onlineGame.online.seat} onlineSeat={onlineGame.online.seat} selected={state.players[onlineGame.online.seat].rosterId || initialRosterId} onRoster={r => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, rosterId:r.id, operatives:r.operatives.length, snapshot:ktSnapshot(r) })} onTac={(tacOp) => dispatch({ type: 'tac-set', seat: onlineGame.online!.seat, tacOp })} />}
           {state.players.p2.rosterId ? <>

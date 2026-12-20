@@ -1,3 +1,4 @@
+import {PlanButton} from "../ClubPlans";
 import {
   bookDndGame,
   createTrialRequest,
@@ -144,7 +145,10 @@ function DndHome({
       </section>
 
       <section>
-        <h2 className="mb-1 text-2xl font-medium">Игры по расписанию</h2>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-medium">Игры по расписанию</h2>
+          <PlanButton kind="dnd"/>
+        </div>
         <p className="mb-3 text-sm text-fg-3">
           Конкретная игра с датой и временем — запишитесь сами или с друзьями.
         </p>
@@ -395,7 +399,7 @@ function TrialForm({
   );
 }
 
-function JoinForm({
+export function JoinForm({
   game,
   onBack,
   onDone,

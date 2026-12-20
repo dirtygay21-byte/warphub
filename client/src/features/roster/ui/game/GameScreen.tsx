@@ -1,3 +1,4 @@
+import {useBookedJoin} from '../../bookedGame';
 import { encodeRoster } from '../../engine/roster';
 import { TableGuide } from '../common/TableGuide';
 import { LoadingBlock } from '@/components/ui/ds';
@@ -38,6 +39,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
   useEn(); // подписка на язык: при смене всё дерево «Начать игру» перерисовывается (tx)
   const game = useGame();
   const { data, loadError, state } = game;
+  useBookedJoin('40k',!!data,game.joinOnline);
   // ростер из меню «Начать игру с этим ростером» — первым событием подготовки (если в нём есть детачмент)
   const [starting, setStarting] = useState(false);
   const initialEvents = async (): Promise<EventBody[]> => {
@@ -98,7 +100,7 @@ export function GameScreen({ onBack, rosters, index, initialRosterId }: { onBack
           className="pb-24 lg:max-w-4xl lg:pt-8"
           undoClassName="mb-0.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-fg-2 active:bg-white/10"
         >
-          {state && state.stage !== 'setup' && <TableGuide system="40k" round={state.round} players={state.players} room={game.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeRoster(item)}))} />}
+          {state && (state.stage !== 'setup' || game.online?.bookingSystem) && <TableGuide system="40k" round={state.round} players={state.players} room={game.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeRoster(item)}))} />}
           <OnlineBar game={game} />
           {game.online && !state ? (
             <LoadingBlock rows={4} className="mt-6" />

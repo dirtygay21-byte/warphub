@@ -1,3 +1,4 @@
+import {gameLaunch} from "../bookedGame";
 import { Suspense } from 'react';
 import { lazyPage } from '@/utils/lazyPage';
 import { androidShell } from '../../../offline/android';
@@ -161,7 +162,7 @@ export function RosterBuilder({ onExit }: { onExit: () => void }) {
 }
 
 function BuilderContent({ onExit }: { onExit: () => void }) {
-  const [system, setSystemState] = useState<GameSystem>(readSystem);
+  const [system, setSystemState] = useState<GameSystem>(()=>gameLaunch()?.system ?? readSystem());
   const [index, setIndex] = useState<DataIndex | null>(null);
   const [aosIndex, setAosIndex] = useState<AosIndex | null>(null);
   const [ktIndex, setKtIndex] = useState<KtIndex | null>(null);
@@ -171,7 +172,12 @@ function BuilderContent({ onExit }: { onExit: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [rosters, setRosters] = useState<Roster[] | null>(null);
   const [aosRosters, setAosRosters] = useState<AosRoster[] | null>(null);
-  const [route, setRoute] = useState<Route>({ screen: 'home' });
+  const [route, setRoute] = useState<Route>(() => {
+    const launch=gameLaunch();
+    if (!launch) return {screen:'home'};
+    const screens={'40k':'game', aos:'aos-game', kt:'kt-game', warcry:'warcry-game'} as const;
+    return {screen:screens[launch.system],back:{screen:'home'}};
+  });
 
   // «Продолжить» на главной WarpBuilder (14.11.2026): последняя игра или Test Army — одним нажатием
   useEffect(() => {

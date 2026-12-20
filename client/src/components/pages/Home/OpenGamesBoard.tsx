@@ -1,13 +1,11 @@
-import { getOpenGames, type OpenGame } from "@/apiUtils/booking";
+import {useJoinGame} from "./useJoinGame";
+import { getOpenGames } from "@/apiUtils/booking";
 import type { Discipline } from "@/types";
 import { DateTile, SectionLabel } from "@/components/ui/ds";
-import { useRegistrationStageStore } from "@/stores/useRegistrationStageStore";
-import { useReservationStore } from "@/stores/useReservationStore";
 import { formatClubTimeRange } from "@/utils/clubTime";
-import { openGameShareText } from "@/utils/openGameShare";
+import { gameTerms, inviteToGame } from "@/utils/openGameShare";
 import { haptic } from "@/utils/haptic";
 import { s3Url } from "@/utils/s3utils";
-import { shareToChat } from "@/utils/telegramApp";
 import { useQuery } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useState } from "react";
@@ -20,36 +18,10 @@ import { useState } from "react";
 export default function OpenGamesBoard({ disciplines }: { disciplines: Discipline[] }) {
   const query = useQuery({ queryKey: ["open-games"], queryFn: getOpenGames, staleTime: 30_000 });
   const [all, setAll] = useState(false);
-  const { setDisciplineId, setServiceId, setSelectedDate, setSelectedSlot, setPartyCount, setPrefillDetails } = useReservationStore();
-  const { nextStage } = useRegistrationStageStore();
-
+  const join = useJoinGame();
   const games = query.data ?? [];
   if (games.length === 0) return null;
   const shown = all ? games : games.slice(0, 3);
-
-  const join = (g: OpenGame) => {
-    haptic.tap();
-    const [y, m, d] = g.date.split("-").map(Number);
-    setPrefillDetails(null);
-    setDisciplineId(g.disciplineId);
-    setServiceId(g.serviceId);
-    setSelectedDate(new Date(y!, m! - 1, d!));
-    setPartyCount(1);
-    setSelectedSlot({
-      kind: "join",
-      extraHours: g.extraHours,
-      tableId: g.tableId,
-      category: g.tableCategory,
-      startsAt: g.startsAt,
-      endsAt: g.endsAt,
-      occupied: g.occupied,
-      capacity: g.capacity,
-      players: g.players,
-    });
-    nextStage();
-    nextStage();
-    nextStage();
-  };
 
   return (
     <section>
@@ -58,7 +30,7 @@ export default function OpenGamesBoard({ disciplines }: { disciplines: Disciplin
         {shown.map((g) => {
           const discipline = disciplines.find((x) => x.id === g.disciplineId);
           const p = g.players[0];
-          const sub = [p?.firstName, p?.experienceLabel, p?.army].filter(Boolean).join(" · ");
+          const sub = [p?.gameLabel, gameTerms(p), p?.firstName, p?.army].filter(Boolean).join(" · ");
           return (
             <article key={`${g.serviceId}-${g.tableId}-${g.startsAt}`} className="flex items-center gap-3 rounded-[18px] border border-accent/40 bg-app-elevated p-3">
               <DateTile date={g.startsAt} tone="lime" />
@@ -76,7 +48,7 @@ export default function OpenGamesBoard({ disciplines }: { disciplines: Disciplin
                 </button>
                 <button
                   type="button"
-                  onClick={() => (haptic.tap(), shareToChat(openGameShareText(g)))}
+                  onClick={() => (haptic.tap(), inviteToGame(g))}
                   aria-label="Позвать друга в чате"
                   className="ds-press flex min-h-9 items-center justify-center gap-1 rounded-[11px] bg-white/[0.07] px-3 text-[12.5px] font-semibold text-fg-2"
                 >

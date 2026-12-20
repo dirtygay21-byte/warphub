@@ -1,3 +1,7 @@
+import { PlanView } from "../ClubPlans";
+import { GameInvite } from "../GameInvite";
+import { launchTarget, clearTarget } from "../launchTarget";
+import { useState as useLaunchState } from "react";
 import { WaitlistOffer } from "../WaitlistOffer";
 import { useStartBooking } from "@/hooks/useStartBooking";
 import NearestEventBanner from "@/components/pages/Home/NearestEventBanner";
@@ -34,6 +38,8 @@ export default function HomeStage() {
   const { nextStage } = useRegistrationStageStore();
   const { setDisciplineId, setPrefillDetails } = useReservationStore();
   const options = useBookingOptions();
+  const [launch,setLaunch] = useLaunchState(launchTarget);
+  const closeLaunch = () => {if(launch)clearTarget(launch.id);setLaunch(null)};
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const navigate = useNavigate();
 
@@ -83,7 +89,9 @@ export default function HomeStage() {
     <div className="ds-enter relative z-[50] flex flex-col gap-5 px-5 py-3 pb-8 text-fg lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pb-12 lg:pt-4">
       <div className="flex flex-col gap-5">
         <HomeScreenHint bookings={reservationsQuery.data?.reservations.length ?? 0} />
-        {isAuthenticated && reservationsQuery.isSuccess && disciplinesQuery.isSuccess &&
+        {isAuthenticated && launch?.key==="plan" && <PlanView id={launch.id} close={closeLaunch}/>}
+        {isAuthenticated && launch?.key==="invite" && <GameInvite id={launch.id} close={closeLaunch}/>}
+        {isAuthenticated && !launch && reservationsQuery.isSuccess && disciplinesQuery.isSuccess &&
           <WaitlistOffer reservations={reservationsQuery.data.reservations} />}
         {next && (
           <section>

@@ -1,3 +1,7 @@
+import {deviceStorage,standalone} from '../../device';
+import {tg} from '../../telegram';
+import {useAuthStore} from '@/stores/useAuthStore';
+import {readMemo, writeMemo} from './privateMemo';
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Star } from 'lucide-react';
 import { Rich } from '@/components/tutorial/Rich';
@@ -70,17 +74,45 @@ function BlockTable(){
   </section>;
 }
 
-export function TableGuide({system,round,players,rosters=[],room,reference}:Props){
-  const [open,setOpen]=useState(false);
+export function TableGuide(props:Props){
+  const {system,room,players,rosters=[]}=props;
+  const user=useAuthStore(s=>s.user?.id);
+  const seat=room ? playerSeat(room) : 'p1';
+  const self=seat ? players[seat] : null;
+  const shared = room && seat ? room.lineups?.[seat] : null;
+  const localId=useMemo(()=>self?.roster?.rosterId ?? self?.rosterId ?? (shared
+    ? rosters.find(r=>r.name===shared.name && r.encode()===shared.code)?.id : undefined),[self,shared,rosters]);
+  const account=standalone ? 'device' : tg?.initDataUnsafe.user?.id ?? user;
+  const master=!!room?.master?.me && !room.playerSeat;
+  const local=!master && account!=null ? rosters.find(r=>r.id===localId) : undefined;
+  const [picked,setPicked]=useState('');
+  const [editing,edit]=useState(false);
+  const chosen=local ?? (!master && account!=null ? rosters.find(r=>r.id===picked) : undefined);
+  const memoKey=chosen ? JSON.stringify(['wh.guide.v1',account,system,chosen.id]) : '';
+  return <GuideContent {...props} key={memoKey} memoKey={memoKey} editing={editing} edit={edit}
+    choose={!master && account!=null && !local ? setPicked : undefined} selectedId={chosen?.id}/>;
+}
+
+function GuideContent({system,round,players,rosters=[],room,reference,memoKey,choose,selectedId,editing,edit}:Props & {
+  editing:boolean;edit:(b:boolean)=>void;memoKey:string;choose?:(id:string)=>void;selectedId?:string
+}){
+  const [open,setOpen]=useState(editing);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState('');
-  const [pins,setPins]=useState<string[]>([]);
+  const [memory,save]=useState(()=>readMemo(memoKey,deviceStorage));
+  const [failed,fail]=useState(false);
+  const [draft,setDraft]=useState(memory.note);
+  const {pins}=memory;
+  const persist=(next:typeof memory)=>{
+    save(next);
+    fail(!!memoKey && !writeMemo(memoKey,next,deviceStorage));
+  };
   const [glossary,setGlossary]=useState<Glossary>();
   const [loadFailed,setLoadFailed]=useState(false);
   const [attempt,retry]=useState(0);
   const [preview,setPreview]=useState('');
   const closePreview=useCallback(()=>setPreview(''),[]);
-  const close=useCallback(()=>{setOpen(false);setQuery('')},[]);
+  const close=useCallback(()=>{setOpen(false);edit(false);setQuery('')},[edit]);
   const activeTab=useRef<HTMLButtonElement>(null);
   const game=tutorialOf(system)!;
   useEffect(()=>{
@@ -114,8 +146,37 @@ export function TableGuide({system,round,players,rosters=[],room,reference}:Prop
             </button>;
           })}
         </div>
+        {failed && <p role="status" className="text-sm text-warn">Хранилище недоступно. Изменения останутся до выхода.</p>}
+        {editing ? <section className="space-y-3">
+          <h3 className="font-bold">К следующей игре</h3>
+          {choose && <select className="min-h-11 w-full rounded-xl bg-app-elevated px-3" value={selectedId??""}
+            onChange={e=>choose(e.target.value)} aria-label="Мой ростер">
+            <option value="">Выберите свой ростер</option>
+            {rosters.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>}
+          {memoKey && <>
+            <textarea maxLength={240} className="w-full rounded-xl bg-white/5 p-3" rows={3}
+              aria-label="Заметка к следующей игре" placeholder="Что важно вспомнить?" value={draft} onChange={e=>setDraft(e.target.value)}/>
+            <p className="text-xs text-fg-2">Заметка и звёзды остаются на вашем устройстве. В состав и QR они не входят.</p>
+            <div className="flex items-center justify-between gap-3">
+              <button className="min-h-11 text-accent" onClick={()=>{persist({...memory,note:draft.trim()});edit(false)}}>Сохранить</button>
+              {memory.note && <button className="min-h-11" onClick={()=>{persist({...memory,note:""});setDraft("");edit(false)}}>Удалить заметку</button>}
+            </div>
+            {pins.map(id=><button key={id} className="block min-h-11 text-left text-sm"
+              onClick={()=>{if(cards.some(c=>c.id===id)){setSelected(id);setQuery("");edit(false)}
+                else if(system!=="40k" || glossary)persist({...memory,pins:pins.filter(p=>p!==id)})}}>
+              ★ {cards.find(c=>c.id===id)?.title ?? (system==="40k"&&!glossary?"Загрузка…":"Правило недоступно · убрать")}
+            </button>)}
+          </>}
+          <button className="min-h-11 text-sm text-fg-2" onClick={()=>edit(false)}>Назад к правилам</button>
+        </section> : <>
+        <div className="flex gap-2">
         <input aria-label="Найти в памятке" placeholder="Найти в памятке" type="search" value={query} onChange={e=>{setQuery(e.target.value);setSelected('')}}
-          className="min-h-11 w-full rounded-[14px] bg-white/5 px-3 text-fg" />
+          className="min-h-11 min-w-0 grow rounded-[14px] bg-white/5 px-3 text-fg" />
+        {(memoKey || (choose && rosters.length>0)) && <button type="button" aria-label="Заметка и закреплённые правила"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-accent"
+          onClick={()=>{setDraft(memory.note);edit(true)}}><Star className="size-5" fill={memory.note || pins.length?"currentColor":"none"}/></button>}
+        </div>
         {query.trim() && system==='40k' && !glossary && <div role="status" className="text-sm text-fg-2">
           {loadFailed ? <>Не удалось загрузить глоссарий. <button className="min-h-11 text-accent" onClick={()=>{setLoadFailed(false);retry(n=>n+1)}}>Повторить</button></> : 'Загружаем глоссарий…'}
         </div>}
@@ -142,7 +203,7 @@ export function TableGuide({system,round,players,rosters=[],room,reference}:Prop
           <div className="flex items-center justify-between gap-2">
             <h3 className="min-w-0 break-words text-base font-bold">{tip.title}</h3>
             <button type="button" aria-pressed={!!pinned} className="flex min-h-11 shrink-0 items-center gap-1 font-semibold text-accent"
-              onClick={()=>setPins(old=>pinned?old.filter(id=>id!==tip.id):[tip.id,...old])}>
+              onClick={()=>persist({...memory,pins:pinned?pins.filter(id=>id!==tip.id):[tip.id,...pins]})}>
               <Star className="size-4" fill={pinned?'currentColor':'none'}/>{pinned?'Открепить':'Закрепить'}
             </button>
           </div>
@@ -153,6 +214,7 @@ export function TableGuide({system,round,players,rosters=[],room,reference}:Prop
           {tip.note && <p className="text-warn"><Rich text={tip.note}/></p>}
         </article> : system==='40k' && !glossary ? null : <p className="text-sm text-fg-2">Совпадений нет</p>}
         <p className="text-xs text-fg-3">{tip?.extra ? (system==='40k'? 'Глоссарий WarpBuilder · wh-rules.ru' : 'Справочник WarpBuilder · '+game.title) : game.source}</p>
+        </>}
       </div>
     </Sheet>
     {preview && <RosterPreview key={preview} system={system} code={preview} onClose={closePreview}/>}

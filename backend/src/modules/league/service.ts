@@ -14,6 +14,7 @@ import {
   ASK_AFTER_MS,
   AUTO_CONFIRM_MS,
   computeLeague,
+  countsForLeague,
   isLeagueGame,
   mineOf,
   outcomeFor,
@@ -89,6 +90,9 @@ export async function askForResults(now = new Date()) {
     if (players.length !== 2 || players.some((p) => p.status !== 'confirmed' || (p.partySize ?? 1) !== 1)) continue;
     const [a, b] = players as [(typeof rows)[number], (typeof rows)[number]];
     if (a.userId === b.userId) continue;
+    const mode = (p: typeof a) => p.details?.kind === 'wh_player' ? p.details.mode : undefined;
+    // У старых пар сохраняется прежний порядок. Для новых нужны два согласия.
+    if (!countsForLeague(mode(a), mode(b))) continue;
     const gameOf = (d: ReservationDetails | null) => (d?.kind === 'wh_player' ? (d.game ?? '40k') : null);
     const game = gameOf(a.details);
     if (!game || game !== gameOf(b.details) || !isLeagueGame(game)) continue;
