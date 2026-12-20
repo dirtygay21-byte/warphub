@@ -26,7 +26,7 @@ export type WcAction = 'move' | 'attack' | 'disengage' | 'wait';
 export type WcAbilityCost = 'double' | 'triple' | 'quad' | 'reaction' | 'passive';
 export type WcAbilityRef = { id: string; cost: WcAbilityCost };
 export type WcFighterInfo = { points?: number; marks?: string[]; name: string; factionId: string; fighterId: string; abilities: WcAbilityRef[] };
-export type WcRosterSetup = { id: string; color: Color; fighters: string[]; groups: Record<string, Group>; fighterData?: Record<string, WcFighterInfo> };
+export type WcRosterSetup = { id: string; snapshot?: { name: string; code: string }; color: Color; fighters: string[]; groups: Record<string, Group>; fighterData?: Record<string, WcFighterInfo> };
 export type WcAbilityDie = { value: number; rank: Rank; used: boolean };
 export type WcWildImprove = { from: 1 | 2 | 3; value: number };
 export type WcActivation = { actions: WcAction[]; abilityId?: string; diceIndex?: number; abilityAfter?: 0 | 1 | 2 };
@@ -34,6 +34,7 @@ export type WcActivation = { actions: WcAction[]; abilityId?: string; diceIndex?
 export interface WcPlayer {
   name: string;
   rosterId: string;
+  roster?: WcRosterSetup['snapshot'];
   fighters: string[];
   fighterData: Record<string, WcFighterInfo>;
   groups: Record<string, Group>;
@@ -134,6 +135,7 @@ const validateRoster = (roster: WcRosterSetup): string | null => {
   return null;
 };
 const setRoster = (p: WcPlayer, roster: WcRosterSetup, deployment: WarcryGameData['deployments'][number]) => {
+  p.roster = roster.snapshot;
   p.rosterId = roster.id;
   p.fighters = [...roster.fighters];
   p.fighterData = roster.fighterData ? structuredClone(roster.fighterData) : {};

@@ -151,6 +151,13 @@ test('старые журналы завершаются по прежним п�
 test('снимок бойца содержит реальные faction и universal способности без длинных текстов', () => {
   const source: WarcryRoster = { system: 'warcry', id: 'visual', name: 'Visual', factionId: faction.id, fighters: [{ uid: 'f1', factionId: faction.id, fighterId: faction.fighters[0]!.id, role: 'warband', name: '', group: 'dagger' }], dataVersion: 'test', createdAt: 1, updatedAt: 1 };
   const setupData = buildWarcryRosterSetup(source, 'red', new Map([[faction.id, faction]]), index.universal);
+  assert.ok(setupData.snapshot?.code);
+  const event = setup();
+  assert.ok(event.type === 'setup');
+  event.rosters.p1.snapshot = setupData.snapshot;
+  const played = replayWarcry([created(), event], data);
+  assert.ok(played.ok && played.state);
+  assert.deepEqual(played.state.players.p1.roster, setupData.snapshot);
   const fighter = setupData.fighterData!.f1!;
   assert.equal(fighter.name, faction.fighters[0]!.name);
   assert.ok(fighter.abilities.some((ability) => ability.id === '48f97b6e' && ability.cost === 'double'));

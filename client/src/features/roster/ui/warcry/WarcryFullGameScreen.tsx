@@ -171,7 +171,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
       {view === 'game' && state && state.stage === 'setup' && <Setup key={onlineGame.online?.id ?? 'local'} room={state.cooperative ? onlineGame.online : null} state={state} rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} ensureFactions={ensureFactions} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && deployment && victory && (
         <>
-          <TableGuide system="warcry" round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeWarcryRoster(item)}))} />
+          <TableGuide system="warcry" reference={index.universal} round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeWarcryRoster(item)}))} />
           <RoundDots round={state.round} rounds={state.endRound ?? 4} finished={state.stage === 'finished'} />
           {onlineGame.online && !state.cooperative && state.stage === 'battle' && state.round === 1 && !state.initiativeDice && <OnlinePlayerSetup rosters={rosters} index={index} seat={onlineGame.online.seat} player={state.players[onlineGame.online.seat]} ensureFactions={ensureFactions} universal={index.universal} onRoster={(roster) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, roster })} />}
           {state.battle && state.phase!=='combat' && <MissionHint id={state.victoryId} />}
@@ -204,7 +204,7 @@ export function WarcryFullGameScreen({ onBack, rosters, index, initialRosterId }
           </ScoreboardGrid>
           {state.battle ? <BattleFlow factions={factions} s={state} data={data} me={onlineGame.online?.seat ?? null} send={dispatch} catalog={catalog} /> : <>
           <div className="space-y-3">
-            {SEATS.map((seat) => <Player key={seat} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} deployment={deployment} canAct={!onlineGame.online || onlineGame.online.seat === seat} catalog={catalog} dispatch={dispatch} />)}
+            {SEATS.map((seat) => <Player key={seat} state={state} seat={seat} rosterName={state.players[seat].roster?.name ?? rosterName(state.players[seat].rosterId)} deployment={deployment} canAct={!onlineGame.online || onlineGame.online.seat === seat} catalog={catalog} dispatch={dispatch} />)}
           </div>
           {state.stage === 'battle' && state.phase === 'combat' && state.passes >= 2 && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'end-round' })}>Завершить {wc('Battle round')} {state.round}</Button>}
           {state.stage === 'battle' && (state.endRound ? state.round > state.endRound : state.phase === 'combat') && <Button variant="primary" className="mt-3 w-full" onClick={() => dispatch({ type: 'finish' })}>Завершить битву</Button>}

@@ -12,6 +12,7 @@ export type Stage = 'setup' | 'battle' | 'finished';
 export interface KtPlayer {
   name: string;
   rosterId: string;
+  roster?: KtSnapshot;
   startingOperatives: number;
   tacOp: string;
   primaryOp: Op | null;
@@ -65,9 +66,11 @@ export interface KtState {
   winner: Seat | 'draw' | null;
 }
 
+export type KtSnapshot = { name: string; code: string };
+export type KtSelection = { id: string; operatives: number; tacOp: string; snapshot?: KtSnapshot };
 export type KtEventBody =
   | { type: 'game-created'; schema: number; seed: string; game?: 'kt'; names: Record<Seat, string> }
-  | { type: 'setup'; missionId: string; killzone: string; map: number; dropZoneLoser: Seat; rosters: Record<Seat, { id: string; operatives: number; tacOp: string }> }
+  | { type: 'setup'; missionId: string; killzone: string; map: number; dropZoneLoser: Seat; rosters: Record<Seat, KtSelection>; awaitingGuest?: boolean }
   | {
       type: 'initiative';
       round: number;
@@ -80,7 +83,7 @@ export type KtEventBody =
   | { type: 'incapacitated'; seat: Seat; wounds: number; within6: boolean; marker?: string; manualTacOp?: boolean }
   | { type: 'tac-score'; seat: Seat; points: 1 | 2 }
   | { type: 'primary-op'; seat: Seat; op: Op }
-  | { type: 'player-set'; seat: Seat; rosterId: string; operatives: number }
+  | { type: 'player-set'; seat: Seat; rosterId: string; operatives: number; snapshot?: KtSnapshot }
   | { type: 'tac-set'; seat: Seat; tacOp: string }
   | { type: 'secret-revealed'; seat: Seat; tacOp: string; op: Op }
   | { type: 'phase-advanced' }
@@ -136,8 +139,13 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       if (!data.missionPack.killzones.includes(ev.killzone) || ev.map < 1 || ev.map > data.missionPack.mapsPerKillzone) return fail(s, `Неверная ${kt('Killzone')} или карта`);
       for (const seat of SEATS) {
         const r = ev.rosters[seat];
+        if (ev.awaitingGuest && seat === 'p2') {
+          s.players.p2.tacOp = data.tacOps[0]!.id;
+          continue;
+        }
         if (!r.id || r.operatives < 1 || !data.tacOps.some((t) => t.id === r.tacOp)) return fail(s, `Игрок ${seat}: ростер или ${kt('Tac Op')} не выбран`);
         const p = s.players[seat];
+        p.roster = r.snapshot;
         p.rosterId = r.id; p.startingOperatives = r.operatives; p.tacOp = r.tacOp;
       }
       s.players[ev.dropZoneLoser].rerollCard = true;
@@ -145,6 +153,7 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       return { ok: true, state: s };
     }
     case 'initiative': {
+      if (!s.players.p1.rosterId || !s.players.p2.rosterId) return fail(s, 'Сначала оба игрока выбирают составы');
       if (s.stage !== 'battle' || ev.round !== s.round || s.initiativeRolls) return fail(s, `Инициатива в этом ${kt('Turning point')} уже определена`);
       if (ev.manual) {
         if (!SEATS.includes(ev.manual.winner)) return fail(s, 'Выберите, кто выиграл инициативу');
@@ -205,6 +214,7 @@ export function applyKtEvent(current: KtState | null, ev: KtEvent, data: KtGameD
       if (s.stage !== 'battle' || s.round !== 1 || s.initiativeRolls) return fail(s, 'Ростер меняется только до первой инициативы');
       const p = s.players[ev.seat];
       if (!ev.rosterId || ev.operatives < 1) return fail(s, 'Ростер не выбран');
+      p.roster = ev.snapshot;
       p.rosterId = ev.rosterId;
       p.startingOperatives = ev.operatives;
       return { ok: true, state: s };

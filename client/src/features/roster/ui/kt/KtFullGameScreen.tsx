@@ -2,6 +2,7 @@ import { call } from '../../online';
 import type { KtSecret } from '../../ktgame/secrets';
 import { encodeKtRoster } from '../../kt/roster';
 import { deviceStorage } from '../../device';
+import type { KtSelection } from '../../ktgame';
 import { TableGuide } from '../common/TableGuide';
 /* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingBlock } from '@/components/ui/ds';
@@ -244,9 +245,10 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
       {view === 'game' && state && state.stage === 'setup' && <Setup rosters={rosters} index={index} initialRosterId={initialRosterId} data={data} online={onlineGame.online} onSetup={(body) => dispatch(body)} />}
       {view === 'game' && state && state.stage !== 'setup' && (
         <>
-          <TableGuide system="kt" round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeKtRoster(item)}))} />
+          <TableGuide system="kt" reference={index.weaponRules} round={state.round} players={state.players} room={onlineGame.online} rosters={rosters.map(item => ({id:item.id,name:item.name,encode:()=>encodeKtRoster(item)}))} />
           <RoundDots round={state.round} rounds={data.game.turningPoints} finished={state.stage === 'finished'} />
-          {onlineGame.online && state.stage === 'battle' && state.round === 1 && !state.initiativeRolls && <OnlinePlayerSetup rosters={rosters} index={index} data={data} onlineSeat={onlineGame.online.seat} onRoster={(rosterId, operatives) => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, rosterId, operatives })} onTac={(tacOp) => dispatch({ type: 'tac-set', seat: onlineGame.online!.seat, tacOp })} />}
+          {onlineGame.online && state.stage === 'battle' && state.round === 1 && !state.initiativeRolls && <OnlinePlayerSetup rosters={rosters} index={index} data={data} key={onlineGame.online.seat} onlineSeat={onlineGame.online.seat} selected={state.players[onlineGame.online.seat].rosterId || initialRosterId} onRoster={r => dispatch({ type: 'player-set', seat: onlineGame.online!.seat, rosterId:r.id, operatives:r.operatives.length, snapshot:ktSnapshot(r) })} onTac={(tacOp) => dispatch({ type: 'tac-set', seat: onlineGame.online!.seat, tacOp })} />}
+          {state.players.p2.rosterId ? <>
           <BattleHeader state={state} data={data} onInitiative={(cards, manual) => dispatch({ type: 'initiative', round: state.round, attempt: 0, cards, ...(manual ? { manual } : {}) })} onPhase={() => dispatch({ type: 'phase-advanced' })} />
           <ScoreboardGrid className="mb-3 text-center">
             {SEATS.map((seat) => {
@@ -271,7 +273,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
             })}
           </ScoreboardGrid>
           <div className="space-y-3">
-            {SEATS.map((seat) => <Player key={seat} roster={rosters.find((r) => r.id === state.players[seat].rosterId)} state={state} seat={seat} rosterName={rosterName(state.players[seat].rosterId)} tacOpName={data.tacOps.find((t) => t.id === state.players[seat].tacOp)?.name ?? state.players[seat].tacOp} reveal={state.stage === 'finished' || !onlineGame.online || onlineGame.online.seat === seat || !!(room?.master?.me && room.choices?.[seat])} dispatch={dispatch} />)}
+            {SEATS.map((seat) => <Player key={seat} roster={rosters.find((r) => r.id === state.players[seat].rosterId)} state={state} seat={seat} rosterName={state.players[seat].roster?.name ?? rosterName(state.players[seat].rosterId)} tacOpName={data.tacOps.find((t) => t.id === state.players[seat].tacOp)?.name ?? state.players[seat].tacOp} reveal={state.stage === 'finished' || !onlineGame.online || onlineGame.online.seat === seat || !!(room?.master?.me && room.choices?.[seat])} dispatch={dispatch} />)}
           </div>
           <div className="mt-3">
             <BattleMap state={state} data={data} />
@@ -296,6 +298,7 @@ export function KtFullGameScreen({ onBack, rosters, index, initialRosterId }: { 
             </div>
           )}
           <Rules state={state} data={data} onlineSeat={onlineGame.online?.seat ?? 'p1'} />
+          </> : <p className="p-3 text-center text-sm text-fg-2">Ждём состав второго игрока. Он появится в памятке автоматически.</p>}
         </>
       )}
       {data && <button type="button" onClick={() => openExternal(data.source.url)} className="mt-5 w-full rounded-xl px-2 py-2 text-left text-[12px] text-fg-3">Источник правил и карт: {data.source.name} · {data.source.checked}</button>}
@@ -360,35 +363,47 @@ const rosterChoices = (rosters: KtRoster[], index: KtIndex): Choice<string>[] =>
   rosters.map((r) => ({ value: r.id, label: r.name, sub: `${index.teams.find((team) => team.id === r.teamId)?.name ?? r.teamId} · ${r.operatives.length} опер.` }));
 const tacChoices = (data: KtData): Choice<string>[] => data.tacOps.map((t) => ({ value: t.id, label: t.name, sub: t.archetype }));
 
+const ktSnapshot = (r: KtRoster) => ({ name:r.name, code:encodeKtRoster(r) });
 function Setup({ rosters, index, initialRosterId, data, online, onSetup }: { rosters: KtRoster[]; index: KtIndex; initialRosterId?: string; data: KtData; online: ReturnType<typeof useSkirmishOnline>['online']; onSetup: (body: KtEventBody) => boolean }) {
   const [missionId, setMission] = useState(data.critOps[0]!.id);
   const [killzone, setKillzone] = useState(data.missionPack.killzones[0]!);
   const [map, setMap] = useState(1);
   const [dropZoneLoser, setLoser] = useState<Seat>('p2');
-  const [selection, setSelection] = useState<Record<Seat, { id: string; operatives: number; tacOp: string }>>({
+  const [selection, setSelection] = useState<Record<Seat, KtSelection>>({
     // ростер, с которого начали игру (меню редактора): число оперативников сразу — иначе «ростер не выбран» до повторного выбора
     p1: { id: initialRosterId ?? '', operatives: rosters.find((r) => r.id === initialRosterId)?.operatives.length ?? 0, tacOp: data.tacOps[0]!.id },
     p2: { id: '', operatives: 0, tacOp: data.tacOps[0]!.id },
   });
   const chooseRoster = (seat: Seat, id: string) => {
     const r = rosters.find((x) => x.id === id);
-    setSelection((s) => ({ ...s, [seat]: { ...s[seat], id, operatives: r?.operatives.length ?? 0 } }));
+    setSelection((s) => ({ ...s, [seat]: { ...s[seat], id, operatives: r?.operatives.length ?? 0, snapshot: undefined } }));
   };
   const chooseCode = (seat: Seat, code: string) => {
     try {
       const r = decodeKtRoster(code.trim(), index.teams.map((team) => team.id));
-      setSelection((s) => ({ ...s, [seat]: { ...s[seat], id: r.id, operatives: r.operatives.length } }));
+      setSelection((s) => ({ ...s, [seat]: { ...s[seat], id: r.id, operatives: r.operatives.length, snapshot:ktSnapshot(r) } }));
       return null;
     } catch (e) {
       return e instanceof Error ? e.message : 'Код не распознан';
     }
   };
-  const ready = selection.p1.id && selection.p2.id && selection.p1.tacOp && selection.p2.tacOp;
+  const seats = online ? ['p1'] as const : SEATS;
+  const ready = seats.every(seat => selection[seat].id && selection[seat].tacOp);
+  const confirm = () => {
+    const chosen = {...selection};
+    for (const seat of seats) {
+      const row = selection[seat];
+      const local = rosters.find(r=>r.id===row.id);
+      if (!row.snapshot && local) chosen[seat] = {...row, snapshot:ktSnapshot(local)};
+    }
+    onSetup({ type:'setup', missionId, killzone, map, dropZoneLoser, rosters:chosen, awaitingGuest:!!online });
+  };
+  if (online?.seat==='p2') return <p className="text-sm text-fg-2">Первый игрок выбирает карту и свой состав. Затем выберите свою команду.</p>;
   const mapData = data.maps.find((item) => item.killzone === killzone && item.map === map) ?? null;
   return (
     <section className="space-y-3">
-      <SetupStep n={1} title="Игроки и ростеры" done={!!selection.p1.id && !!selection.p2.id}>
-        {SEATS.map((seat) => (
+      <SetupStep n={1} title={online?"Ваш ростер":"Игроки и ростеры"} done={ready}>
+        {seats.map((seat) => (
           <RosterChoice key={seat} seat={seat} rosters={rosters} index={index} selected={selection[seat].id} onSelect={(id) => chooseRoster(seat, id)} onCode={(code) => chooseCode(seat, code)} />
         ))}
       </SetupStep>
@@ -422,16 +437,17 @@ function Setup({ rosters, index, initialRosterId, data, online, onSetup }: { ros
       </SetupStep>
       <SetupStep n={4} title={`${kt('Drop zone')} и начало`} done={false}>
         <ChoiceField label={`Проиграл ${kt('Roll-off')} и получил ${kt('Re-roll initiative')}`} value={dropZoneLoser} onChange={setLoser} options={SEAT_CHOICES} />
-        <Button variant="primary" className="h-12 w-full" disabled={!ready} onClick={() => onSetup({ type: 'setup', missionId, killzone, map, dropZoneLoser, rosters: selection })}>
-          Начать битву
+        <Button variant="primary" className="h-12 w-full" disabled={!ready} onClick={confirm}>
+          {online ? 'Подтвердить состав и карту' : 'Начать битву'}
         </Button>
       </SetupStep>
     </section>
   );
 }
 
-function OnlinePlayerSetup({ rosters, index, data, onlineSeat, onRoster, onTac }: { rosters: KtRoster[]; index: KtIndex; data: KtData; onlineSeat: Seat; onRoster: (id: string, operatives: number) => boolean; onTac: (tacOp: string) => boolean }) {
-  const [rosterId, setRosterId] = useState('');
+function OnlinePlayerSetup({ rosters, index, data, onlineSeat, selected, onRoster, onTac }: { rosters: KtRoster[]; index: KtIndex; data: KtData; onlineSeat: Seat; selected?:string; onRoster: (r: KtRoster) => boolean; onTac: (tacOp: string) => boolean }) {
+  const [rosterId, setRosterId] = useState(selected ?? '');
+  const chosen=rosters.find(r=>r.id===rosterId);
   const [tacOp, setTacOp] = useState(data.tacOps[0]!.id);
   const [saved, setSaved] = useState(false);
   return (
@@ -440,7 +456,7 @@ function OnlinePlayerSetup({ rosters, index, data, onlineSeat, onRoster, onTac }
       <ChoiceField label={kt('Kill team')} placeholder="Выберите команду" value={rosterId} onChange={(id) => (setRosterId(id), setSaved(false))} options={rosterChoices(rosters, index)} inlineMax={0} />
       <ChoiceField label={kt('Tac Op')} value={tacOp} onChange={(id) => (setTacOp(id), setSaved(false))} options={tacChoices(data)} />
       <div className="grid grid-cols-2 gap-2">
-        <Button disabled={!rosterId} onClick={() => onRoster(rosterId, rosters.find((r) => r.id === rosterId)?.operatives.length ?? 0)}>
+        <Button disabled={!chosen} onClick={() => chosen && onRoster(chosen)}>
           Сохранить ростер
         </Button>
         <Button variant="primary" onClick={() => {

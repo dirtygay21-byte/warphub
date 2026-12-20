@@ -1,4 +1,4 @@
-import { abilitiesFor, autoGroups, universalFor, type WarcryRoster } from '../warcry/roster';
+import { abilitiesFor, autoGroups, encodeWarcryRoster, universalFor, type WarcryRoster } from '../warcry/roster';
 import type { WarcryAbility, WarcryFaction } from '../warcry/types';
 import type { Color, WcFighterInfo, WcRosterSetup } from './index';
 
@@ -29,6 +29,7 @@ export function buildWarcryRosterSetup(
   }
   return {
     id: roster.id,
+    snapshot: { name: roster.name, code: encodeWarcryRoster(roster) },
     color,
     fighters: roster.fighters.map((fighter) => fighter.uid),
     groups: Object.fromEntries(roster.fighters.map((fighter) => [fighter.uid, fighter.group ?? 'dagger'])),

@@ -151,6 +151,29 @@ suite('Mini App · проверка целостности', () => {
     expect(await run(20)).toBe(0);
   });
 
+  test('selected snapshots travel in the game log to both seats and an approved master without a second upload',async()=>{
+    const [one,two,guest]=await players();
+    const a=one!, b=two!, c=guest!;
+    const {id,code}=await createOnlineGame(a);
+    await appendOnlineEvent(a,id,0,{type:'game-created',id:'start',seq:1,game:'kt',seat:null});
+    const p1={name:'Team 1',code:'kt-a'},p2={name:'Team 2',code:'kt-b'};
+    const setup={type:'setup',id:'setup',seq:2,awaitingGuest:true,rosters:{p1:{id:'a',snapshot:p1},p2:{id:''}}};
+    await appendOnlineEvent(a,id,1,setup);
+    await joinOnlineGame(b,code);
+    expect((await getOnlineEvents(b,id,0)).events[1]).toEqual(setup);
+    const selection={type:'player-set',id:'guest',seq:3,seat:'p2',rosterId:'b',snapshot:p2};
+    await appendOnlineEvent(b,id,2,selection);
+    expect((await getOnlineEvents(a,id,2)).events).toEqual([selection]);
+    const key=(await masterAction(a,id,'invite'))!.master!.code!;
+    await expect(joinOnlineGame(c,key)).rejects.toThrow('Заявка');
+    await masterAction(a,id,'approve',key);
+    await expect(getOnlineEvents(c,id,0)).rejects.toThrow();
+    await masterAction(b,id,'approve',key);
+    expect((await getOnlineEvents(c,id,0)).events.slice(1)).toEqual([setup,selection]);
+    await masterAction(a,id,'revoke',key);
+    await expect(getOnlineEvents(c,id,0)).rejects.toThrow();
+  });
+
   test('an invited master needs two distinct players, can change sides and loses access on revocation', async () => {
     const [one,two,guest]=await players();
     const a=one!, b=two!, c=guest!;
