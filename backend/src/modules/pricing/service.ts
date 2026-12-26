@@ -218,11 +218,15 @@ export async function refreshReservationPricing(tx: Tx, reservationId: string) {
   if (pricing.itemized) {
     // счёт по позициям: свои позиции администратора не трогаем, автоматические — по текущему столу (доли)
     const charges = await tx.select().from(reservationChargesTable).where(eq(reservationChargesTable.reservationId, reservationId)).orderBy(asc(reservationChargesTable.position));
-    if (charges.every((c) => c.auto)) {
-      const table = charges.find((c) => c.kind === 'table');
+    if (!charges.length || charges.some((c) => c.auto)) {
+      const table = charges.find((c) => c.auto && c.kind === 'table');
       const lines = await autoLinesFor(tx, reservation, { unitPrice, billingMode: pricing.billingMode as PricingBillingMode, tableGuests, tableUnitPrice: table?.unitPrice ?? null });
-      await replaceCharges(tx, reservationId, lines, { auto: true, createdBy: null });
-      baseAmount = sumCharges(lines);
+      // Refresh only automatic rows. Added services keep their IDs, tariff and author.
+      await tx.delete(reservationChargesTable).where(and(eq(reservationChargesTable.reservationId, reservationId), eq(reservationChargesTable.auto, true)));
+      if (lines.length) await tx.insert(reservationChargesTable).values(lines.map((line, position) => ({
+        ...line, position, reservationId, auto: true, createdBy: null,
+      })));
+      baseAmount = sumCharges([...lines, ...charges.filter(c => !c.auto)]);
     } else baseAmount = sumCharges(charges);
   }
   await tx.update(reservationPricingTable).set({
@@ -588,6 +592,9 @@ export async function listChargeCatalog(): Promise<ChargeCatalogItem[]> {
   for (const p of prices) {
     const title = p.title ?? p.slug;
     items.push({ id: `svc:${p.id}`, kind: 'service', serviceId: p.id, title, unitPrice: p.unitPrice });
+    if (p.slug === 'wh_game') {
+      items.push({ id: 'army:1000', kind: 'service', serviceId: p.id, title: 'Аренда армии · 1000 очков', unitPrice: p.armyRentalPricePer1000 });
+    }
     if (p.slug === 'wh_painting') {
       items.push({ id: `svc:${p.id}:own`, kind: 'service', serviceId: p.id, title: `${title} · свои краски`, unitPrice: p.ownMaterialsPrice });
       items.push({ id: `svc:${p.id}:club`, kind: 'service', serviceId: p.id, title: `${title} · краски клуба`, unitPrice: p.clubMaterialsPrice });
@@ -629,6 +636,42 @@ export async function resetReservationCharges(reservationId: string) {
     await replaceCharges(tx, reservationId, lines, { auto: true, createdBy: null });
     await tx.update(reservationPricingTable).set({ itemized: true, baseAmount: sumCharges(lines), updatedAt: new Date() }).where(eq(reservationPricingTable.reservationId, reservationId));
     await recalculateReservationTotal(tx, reservationId, { allowBelowPaid: true });
+    return getReservationPricing(reservationId, tx);
+  });
+}
+
+/** Add services without re-pricing the player's existing lines. */
+export async function appendReservationCharges(reservationId: string, input: {
+  lines: Array<{ catalogId: string; share: number; unitPrice: number }>;
+  manualIds: string[];
+  baseAmount: number;
+  paidAmount: number;
+  totalAmount: number;
+}, createdBy: string) {
+  const catalog = await listChargeCatalog();
+  const stale = () => new PricingError('BILL_CHANGED', 'Счёт или тариф изменился. Откройте счёт заново.');
+  const lines = input.lines.map(row => {
+    const item = catalog.find(c => c.id === row.catalogId);
+    if (!item || item.unitPrice !== row.unitPrice) throw stale();
+    if (!(row.share > 0 && row.share <= 10)) throw new PricingError('CHARGE_SHARE', 'Проверьте количество');
+    return chargeLine({ kind: item.kind, serviceId: item.serviceId, title: item.title, unitPrice: item.unitPrice, share: row.share });
+  });
+  return db.transaction(async tx => {
+    await lockReservation(tx, reservationId);
+    const bill = await getReservationPricing(reservationId, tx);
+    if (!bill?.charges.length || bill.baseAmount !== input.baseAmount || bill.paidAmount !== input.paidAmount) throw stale();
+    const ids = bill.charges.filter(c => !c.auto).map(c => c.id);
+    if (ids.length !== input.manualIds.length || ids.some((id, i) => id !== input.manualIds[i])) throw stale();
+    if (!lines.length || bill.charges.length + lines.length > 10) throw new PricingError('CHARGES_TOO_MANY', 'В счёте допускается до 10 позиций');
+    const start = Math.max(10, ...bill.charges.map(c => c.position + 1));
+    await tx.insert(reservationChargesTable).values(lines.map((line, i) => ({
+      ...line, reservationId, createdBy, auto: false, position: start + i,
+    })));
+    const baseAmount = sumCharges([...bill.charges, ...lines]);
+    await tx.update(reservationPricingTable).set({ baseAmount, updatedAt: new Date() })
+      .where(eq(reservationPricingTable.reservationId, reservationId));
+    const result = await recalculateReservationTotal(tx, reservationId, { allowBelowPaid: true });
+    if (result.totalAmount !== input.totalAmount) throw stale();
     return getReservationPricing(reservationId, tx);
   });
 }

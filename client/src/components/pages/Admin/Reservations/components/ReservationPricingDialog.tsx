@@ -144,6 +144,7 @@ export function ReservationPricingDialog({
     const focusableSelector = "button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex='0']";
     dialog?.querySelector<HTMLElement>(focusableSelector)?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
+      if (dialog?.querySelector("dialog[open]")) return;
       if (event.key === "Escape" && !pendingRef.current) onCloseRef.current();
       if (event.key !== "Tab" || !dialog) return;
       const items = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
@@ -299,7 +300,9 @@ export function ReservationPricingDialog({
                 reservationId={reservation.id}
                 pricing={pricing}
                 onUpdated={(data) => {
+                  setPaymentAmount("");
                   queryClient.setQueryData(queryKey, data);
+                  for (const key of ["my-bill", "club-analytics"]) void queryClient.invalidateQueries({ queryKey: [key] });
                   queryClient.invalidateQueries({ queryKey: ["admin-reservations"] });
                 }}
               />

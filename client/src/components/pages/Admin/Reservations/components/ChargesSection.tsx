@@ -1,3 +1,4 @@
+import { AddServices } from "./AddServices";
 /**
  * Позиции счёта (20.11.2026, решение владельца): какая услуга и аренда стола посчитаны системой и сколько стоят;
  * администратор может заменить услугу из списка (с поиском), поменять долю и вернуть автоматический расчёт.
@@ -28,7 +29,6 @@ const shareLabel = (share: number) => {
   if (known) return share === 1 ? "" : known.value < 1 ? known.label.replace(/^.*\((.)\)$/, "$1") : known.label;
   return `×${Math.round(share * 100) / 100}`;
 };
-const closestShare = (share: number) => SHARES.reduce((best, s) => (Math.abs(s.value - share) < Math.abs(best - share) ? s.value : best), 1);
 
 type Row = { key: number; catalogId: string; share: number };
 
@@ -71,8 +71,8 @@ export function ChargesSection({
     setRows(
       charges.map((c, i) => ({
         key: i,
-        catalogId: c.kind === "table" ? "table" : `svc:${c.serviceId}${c.title.endsWith("свои краски") ? ":own" : c.title.endsWith("краски клуба") ? ":club" : ""}`,
-        share: closestShare(c.share),
+        catalogId: c.kind === "table" ? "table" : c.title === "Аренда армии · 1000 очков" ? "army:1000" : `svc:${c.serviceId}${c.title.endsWith("свои краски") ? ":own" : c.title.endsWith("краски клуба") ? ":club" : ""}`,
+        share: c.share,
       })),
     );
     setFilter("");
@@ -83,7 +83,7 @@ export function ChargesSection({
     const q = filter.trim().toLowerCase();
     return items.filter((i) => i.id === row.catalogId || !q || i.title.toLowerCase().includes(q));
   };
-  const amountOf = (row: Row) => (byId.get(row.catalogId)?.unitPrice ?? 0) * row.share;
+  const amountOf = (row: Row) => Math.round(((byId.get(row.catalogId)?.unitPrice ?? 0) * row.share + Number.EPSILON) * 100) / 100;
   const total = rows.reduce((sum, r) => sum + amountOf(r), 0);
   const invalid = rows.length === 0 || rows.some((r) => !byId.has(r.catalogId));
 
@@ -120,6 +120,9 @@ export function ChargesSection({
         )}
       </div>
 
+      {!editing && charges.length > 0 && !reset.isPending && (
+        <AddServices bill={pricing} onUpdated={onUpdated} />
+      )}
       {!editing && charges.length === 0 && (
         <p className="px-4 py-3 text-xs leading-5 text-fg-2">
           Старый счёт — по тарифу услуги ({money.format(pricing.baseAmount)}). «Разбить на позиции» посчитает его по новому правилу: услуга + аренда стола.
@@ -177,6 +180,7 @@ export function ChargesSection({
                 onChange={(e) => setRows((rs) => rs.map((r) => (r.key === row.key ? { ...r, share: Number(e.target.value) } : r)))}
                 className={field}
               >
+                {!SHARES.some(s => s.value === row.share) && <option value={row.share}>{shareLabel(row.share)}</option>}
                 {SHARES.map((s) => (
                   <option key={s.label} value={s.value}>{s.label}</option>
                 ))}

@@ -203,3 +203,11 @@ export const applyMyTraining = (reservationId: string) => apiRequest<PlayerBill>
 export const applyMyReward = (reservationId: string, code: string) =>
   apiRequest<PlayerBill>(`/reservations/${reservationId}/bill/reward`, { method: "POST", body: JSON.stringify({ code }) });
 export const requestMyMembership = (reservationId: string) => apiRequest<PlayerBill>(`/reservations/${reservationId}/bill/membership`, { method: "POST" });
+
+export function appendCharges(bill: ReservationPricing, lines: Array<{ catalogId: string; share: number; unitPrice: number }>, totalAmount: number) {
+  return apiRequest<ReservationPricing>(`/admin/reservations/${bill.reservationId}/charges/add`, {
+    method: "POST",
+    body: JSON.stringify({ lines, totalAmount, baseAmount: bill.baseAmount, paidAmount: bill.paidAmount,
+      manualIds: (bill.charges ?? []).filter(c => !c.auto).map(c => c.id) }),
+  });
+}
