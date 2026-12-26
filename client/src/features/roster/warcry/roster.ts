@@ -214,6 +214,14 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const ROLES: WarcryRole[] = ['warband', 'ally', 'thrall', 'monster'];
 
+// December 2026. Preserve fighter IDs, including retired profiles so the
+// existing validation can flag them without silently changing a player's list.
+function currentFaction(id: string) {
+  if (id === 'fyreslayers') return 'khazalite-holds';
+  if (id === 'maggotkin-of-nurgle-daemons' || id === 'maggotkin-of-nurgle-rotbringers') return 'maggotkin-of-nurgle';
+  return id;
+}
+
 export function sanitizeWarcryRoster(raw: unknown): WarcryRoster | null {
   if (!isObj(raw) || raw.system !== 'warcry' || typeof raw.factionId !== 'string' || !ID.test(raw.factionId)) return null;
   const seen = new Set<string>();
@@ -224,7 +232,7 @@ export function sanitizeWarcryRoster(raw: unknown): WarcryRoster | null {
     seen.add(u);
     const role = ROLES.includes(o.role as WarcryRole) ? (o.role as WarcryRole) : 'warband';
     const group = WARCRY_GROUPS.includes(o.group as WarcryGroup) ? (o.group as WarcryGroup) : null;
-    return [{ uid: u, factionId: o.factionId, fighterId: o.fighterId, role, name: str(o.name).slice(0, 40), group }];
+    return [{ uid: u, factionId: currentFaction(o.factionId), fighterId: o.fighterId, role, name: str(o.name).slice(0, 40), group }];
   });
   const now = Date.now();
   const s = raw.summary;
@@ -233,7 +241,7 @@ export function sanitizeWarcryRoster(raw: unknown): WarcryRoster | null {
     system: 'warcry',
     id: str(raw.id) || uid(),
     name: str(raw.name).slice(0, 80) || 'Варбанда',
-    factionId: raw.factionId,
+    factionId: currentFaction(raw.factionId),
     fighters,
     dataVersion: str(raw.dataVersion) || null,
     ...(okSummary ? { summary: { fighters: s.fighters as number, points: s.points as number, errors: s.errors as number, warnings: s.warnings as number } } : {}),

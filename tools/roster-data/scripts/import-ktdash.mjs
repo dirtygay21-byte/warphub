@@ -22,12 +22,13 @@ const date = git('log', '-1', '--format=%cs');
 const report = { errors: [], warnings: [], info: [] };
 const num = (v) => (v === '' || v == null || v === 'None' ? null : Number(v));
 const bool = (v) => v === true || v === 'True';
-const str = (v) => (v == null || v === 'None' ? '' : String(v)).replace(/\r\n/g, '\n').trim();
+const str = (v) => (v == null || v === 'None' ? '' : String(v)).replace(/[’‘]/g, "'").replace(/\r\n/g, '\n').trim();
 const bySeq = (a, b) => num(a.seq) - num(b.seq);
 const group = (list, key) => list.reduce((m, x) => m.set(x[key], [...(m.get(x[key]) ?? []), x]), new Map());
 
 const WEP = { R: 'ranged', M: 'melee', E: 'equipment' };
-const PLOY = { S: 'strategy', T: 'firefight', F: 'rule' };
+// KTDash switched firefight ploys from T to F in December 2026.
+const PLOY = { S: 'strategy', T: 'firefight', F: d.ploys.some(p => p.ployType === 'T') ? 'rule' : 'firefight' };
 const profilesBy = group(d.weaponprofiles, 'wepId');
 const weaponsBy = group(d.weapons, 'opTypeId');
 const abilitiesBy = group(d.abilities, 'opTypeId');
@@ -125,7 +126,7 @@ const title = (k) => k.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, p, c) => p
 // Команды без группового ключевого слова в данных ktdash — группа по меню команд Wahapedia (wahapedia.ru/kill-team3,
 // тот же источник, что и список команд формы записи: backend/src/config/booking.ts → killTeamGroups). Только когда
 // по ключевым словам группа не нашлась; иначе ключевые слова важнее.
-const GROUP_FALLBACK = { 'IMP-TEMPAQ': 'Astra Militarum', 'IMP-INQ': 'Agents of the Imperium', 'IMP-ESS': 'Agents of the Imperium' };
+const GROUP_FALLBACK = { 'AEL-EXO': 'Exodites', 'ORK-NOB': 'Orks', 'IMP-TEMPAQ': 'Astra Militarum', 'IMP-INQ': 'Agents of the Imperium', 'IMP-ESS': 'Agents of the Imperium' };
 // Решение владельца 30.10.2026: команды «Agents of the Imperium» — одной группой, как в меню Wahapedia, хотя по ключевым
 // словам у них свои группы (ADEPTUS ARBITES, NAVIS, ADEPTUS MINISTORUM). Здесь Wahapedia важнее ключевых слов.
 const GROUP_WAHAPEDIA = { 'IMP-AES': 'Agents of the Imperium', 'IMP-INB': 'Agents of the Imperium', 'IMP-SANC': 'Agents of the Imperium' };
