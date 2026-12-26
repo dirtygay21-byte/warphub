@@ -67,6 +67,9 @@ const weaponNorm = (value: string) => norm(value).replace(/klaw/g, 'claw');
 /** Explicit keywords win. Fallback is only the single operative named by the first composition bullet. */
 export function isLeaderOperative(team: KtTeam, operative: KtOperative): boolean {
   if (team.operatives.some((o) => o.keywords.includes('LEADER'))) return operative.keywords.includes('LEADER');
+  // Mandatory picks are not automatically leaders. Only these two legacy
+  // entries lack the keyword in the source.
+  if (!['ORK-KOM-NOB', 'NEC-CAN-GEO'].includes(operative.id)) return false;
   const first = team.composition.split('\n').find((line) => line.trim().startsWith('-'));
   if (!first || !/^\s*-\s*1\s+(?!if\b)/i.test(first) || !/operative\b/i.test(first)) return false;
   return norm(first).includes(norm(operative.name));

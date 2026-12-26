@@ -396,9 +396,12 @@ describe('details validation', () => {
 });
 
 describe('Kill Team: список команд по фракциям (Wahapedia)', () => {
-  test('47 команд, без повторов, у каждой фракции есть команды', async () => {
+  test('50 команд, без повторов, у каждой фракции есть команды', async () => {
     const { bookingOptions, killTeams, killTeamFaction, armyLine } = await import('../src/config/booking');
-    expect(killTeams.length).toBe(47);
+    expect(killTeams.length).toBe(50);
+    expect(killTeamFaction('Exodite Dragon Masters')).toBe('Exodites');
+    expect(killTeamFaction('Nobz Mob')).toBe('Orks');
+    expect(killTeamFaction('Legion Of The Damned')).toBe('Space Marines');
     expect(new Set(killTeams).size).toBe(killTeams.length);
     for (const g of bookingOptions.killTeamGroups) for (const f of g.factions) expect(f.teams.length).toBeGreaterThan(0);
     expect(bookingOptions.killTeamGroups.map((g) => g.group)).toEqual(['Imperium', 'Chaos', 'Aeldari', 'Xenos', 'Tyranids']);
