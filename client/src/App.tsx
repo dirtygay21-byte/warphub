@@ -1,3 +1,4 @@
+import { getInitData } from "@/utils/telegramLaunch";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import TelegramInitializer from "@/components/TelegramInitializer";
@@ -45,7 +46,7 @@ const TutorialViewer = lazyPage(() => import("@/components/tutorial/TutorialPage
 const TutorialRound = lazyPage(() => import("@/components/tutorial/TutorialPages").then((m) => ({ default: m.TutorialRound })));
 
 export default function App() {
-  const start = new URLSearchParams(window.Telegram?.WebApp?.initData ?? '').get('start_param');
+  const start = new URLSearchParams(getInitData()).get('start_param');
   const shared = start?.match(/^roster_([a-f0-9-]{36})$/i)?.[1];
   return (
     <TanstackProvider>

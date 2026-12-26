@@ -1,3 +1,4 @@
+import { getInitData } from "@/utils/telegramLaunch";
 import { measure } from "@/utils/clientMetrics";
 import { useMiniAppResume } from "@/hooks/useMiniAppResume";
 import { useEffect, type ReactNode } from "react";
@@ -12,7 +13,7 @@ import { LoadingScreen } from "./ui/ds";
 
 export default function TelegramInitializer({ children }: { children: ReactNode }) {
   useMiniAppResume();
-  const initData = window.Telegram?.WebApp?.initData ?? "";
+  const initData = getInitData();
   const login = useQuery({
     queryKey: ["telegram-init-data"],
     queryFn: () => validateInitData(initData),
