@@ -163,4 +163,20 @@ describe('уведомления', () => {
     expect(warns.filter((w) => w.includes('[notify-jobs]'))).toEqual([]);
     expect(sql(`select count(*) from notification_marks where key = 'init:content'`)).toBe('1');
   });
+
+  test('release: two workers, one queue per recipient, news and promo opt-outs',async()=>{
+    const {queueRelease} = await import('../src/modules/notifications/release');
+    await api('PUT','/me/notifications/prefs',T.busy,{news:false});
+    await api('PUT','/me/notifications/prefs',T.sub,{news:true,promos:false});
+    await api('PUT','/me/notifications/prefs',T.seeker,{news:true,promos:true});
+    const note={id:'guide-test-01',title:'Guide',text:'Club guide',subscription:'Boosty details'};
+    await Promise.all([queueRelease(note),queueRelease(note)]);
+    expect(await queueRelease(note)).toBe(0);
+    const queued=(id:number)=>sql("select count(*) from notification_outbox where text like '%Club guide%' and telegram_id="+id);
+    expect(queued(ID.busy)).toBe('0');
+    expect(queued(ID.seeker)).toBe('1');
+    expect(queued(ID.sub)).toBe('1');
+    expect(sql("select count(*) from notification_outbox where text like '%Boosty details%' and telegram_id="+ID.sub)).toBe('0');
+    expect(sql("select count(*) from notification_outbox where buttons::text like '%boosty.to/wbg%' and telegram_id="+ID.seeker)).toBe('1');
+  });
 });

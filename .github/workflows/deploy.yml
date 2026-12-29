@@ -115,6 +115,17 @@ jobs:
             mkdir -p pkg/backend
             for x in src drizzle package.json bun.lock tsconfig.json drizzle.config.ts env.d.ts; do cp -a "backend/$x" pkg/backend/; done ;;
           esac
+          # Include the reviewed Telegram copy with the exact deployed revision.
+          if [ -f release-note.json ]; then
+            node - <<'NODE'
+          const fs = require('node:fs');
+          const note = JSON.parse(fs.readFileSync('release-note.json','utf8'));
+          const commit = require('node:child_process').execSync('git rev-parse HEAD').toString().trim();
+          for (const dir of ['pkg/backend/src','pkg/client-dist','pkg/roster-data']) {
+            if (fs.existsSync(dir)) fs.writeFileSync(dir+'/warphub-release.json',JSON.stringify({commit,note}));
+          }
+          NODE
+          fi
           cd pkg
           { echo "commit=$(git rev-parse HEAD)"; echo "parts=$PARTS"; echo "created=$(date -u +%FT%TZ)"; } > manifest.txt
           find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS

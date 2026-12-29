@@ -1,3 +1,4 @@
+import { checkRelease } from './release';
 import { queueClosures, deliver } from '../orders/service';
 import { rotateOffers } from '../booking/waitlist';
 /**
@@ -17,6 +18,7 @@ export function startNotificationWorker(): void {
   started = true;
   const safe = (name: string, fn: () => Promise<unknown>) => () =>
     void fn().catch((error) => console.warn(`[notify-worker] ${name} failed:`, (error as Error).message));
+  setInterval(safe('release', checkRelease), 30_000);
   const queueJanuary = safe('holiday', queueClosures);
   const sendOrders = safe('orders', deliver);
   queueJanuary();

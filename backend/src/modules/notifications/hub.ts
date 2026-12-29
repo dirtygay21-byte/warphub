@@ -195,7 +195,7 @@ export async function announce(
   kindId: string,
   recipients: Recipient[],
   text: string | null,
-  options: { imageUrl?: string | null; buttons?: MessageButton[]; game?: string | null; broadcastId?: number | null; category?: NotificationCategory; now?: Date } = {},
+  options: { enqueue?: Pick<typeof db,'insert'>; imageUrl?: string | null; buttons?: MessageButton[]; game?: string | null; broadcastId?: number | null; category?: NotificationCategory; now?: Date } = {},
 ): Promise<number> {
   if (!text || !recipients.length) return 0;
   const now = options.now ?? new Date();
@@ -239,7 +239,7 @@ export async function announce(
   if (!list.length) return 0;
   const notBefore = nextAllowedTime(now, config);
   for (let i = 0; i < list.length; i += 500) {
-    await db.insert(notificationOutboxTable).values(
+    await (options.enqueue ?? db).insert(notificationOutboxTable).values(
       list.slice(i, i + 500).map((r) => ({
         telegramId: r.telegramId,
         kind: kindId,
