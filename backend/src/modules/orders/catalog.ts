@@ -32,9 +32,13 @@ export function parseProduct(url: string, html: string): Product {
   const title = plain(product?.name || meta.get('og:title') || heading).split(/\s+[–—-]\s+купить|\s*\|\s*Wako/i)[0].slice(0,120);
   const raw = offer?.price ?? offer?.lowPrice ?? meta.get('product:price:amount') ?? meta.get('price') ?? heading.match(/купить за\s*([\d\s.,]+)\s*₽/i)?.[1];
   const price = Math.round(Number(String(raw).replace(/\s/g,'').replace(',','.'))*100);
-  if (!title || !Number.isSafeInteger(price) || price < 1 || price > 100000000 || (offer?.priceCurrency || meta.get('product:price:currency') || 'RUB') !== 'RUB')
+  // Wako-Lab uses RUR in both AggregateOffer and its nested Offer for current ruble prices.
+  const variants = Array.isArray(offer?.offers) ? offer.offers : [];
+  const currencies = [offer?.priceCurrency, meta.get('product:price:currency'), ...variants.map((v: {priceCurrency?:string} | null) => v?.priceCurrency)];
+  const foreignCurrency = currencies.some(code => code != null && !/^RU[BR]$/i.test(String(code).trim()));
+  if (!title || !Number.isSafeInteger(price) || price < 1 || price > 100000000 || foreignCurrency)
     throw new OrderError('Магазин не вернул название или точную цену в рублях. Проверьте ссылку и повторите позже.');
-  const availability = String(offer?.availability || meta.get('product:availability') || '').split('/').pop() || '';
+  const availability = String(offer?.availability || (variants.length === 1 && variants[0]?.availability) || meta.get('product:availability') || '').split('/').pop() || '';
   if (/out.?of.?stock|discontinued|sold.?out/i.test(availability)) throw new OrderError('Сейчас товара нет в наличии');
   let image = null;
   try {
@@ -42,7 +46,7 @@ export function parseProduct(url: string, html: string): Product {
     const src = img?.url || img || meta.get('og:image');
     if (src) {
       const u = new URL(src,url);
-      if (u.protocol === 'https:' && !u.username && !u.password && /(^|\.)(wako-lab\.ru|insales\.ru|insales-cdn\.com|insales-cdn\.ru)$/.test(u.hostname)) image = u.href;
+      if (u.protocol === 'https:' && !u.username && !u.password && (u.hostname === 'cdn.insales-shop.ru' || /(^|\.)(wako-lab\.ru|insales\.ru|insales-cdn\.com|insales-cdn\.ru)$/.test(u.hostname))) image = u.href;
     }
   } catch { /* Optional image */ }
   return {url,title,price,image,sku:plain(product?.sku || meta.get('sku')).slice(0,50),availability:availability.slice(0,40)};
