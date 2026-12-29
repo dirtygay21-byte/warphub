@@ -321,7 +321,20 @@ describe('pricing: тарифы и создание записей', () => {
     expect(a.json).toMatchObject({ baseAmount: 500, totalAmount: 500, paidAmount: 1000, remainingAmount: 0, overpaidAmount: 500, status: 'paid' });
     expect(b.json).toMatchObject({ baseAmount: 500, totalAmount: 500, remainingAmount: 500 });
 
+    const path = `/admin/reservations/${first.json.id}/charges/add`;
+    const item = (await api('GET', '/admin/pricing/charge-catalog', T.admin)).json.find((c: any) => c.id === 'army:1000');
+    const add = { manualIds: [], baseAmount: 500, paidAmount: 1000, totalAmount: 500 + item.unitPrice,
+      lines: [{ catalogId: item.id, share: 1, unitPrice: item.unitPrice }] };
+    expect((await api('POST', path, T.split1, add)).status).toBe(403);
+    expect((await api('POST', path, T.admin, { ...add, totalAmount: 1 })).status).toBe(409);
+    const results = await Promise.all([api('POST', path, T.admin, add), api('POST', path, T.admin, add)]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await api('GET', `/admin/reservations/${second.json.id}/pricing`, T.admin)).json.totalAmount).toBe(500);
     expect((await api('DELETE', `/reservations/${second.json.id}/cancel`, T.split2)).status).toBe(200);
+    const changed = await api('GET', `/admin/reservations/${first.json.id}/pricing`, T.admin);
+    expect(changed.json.totalAmount).toBe(1000 + item.unitPrice);
+    expect(changed.json.charges).toHaveLength(2);
+    expect((await api('POST', `/admin/reservations/${first.json.id}/charges/reset`, T.admin, {})).status).toBe(200);
     const alone = await api('GET', `/admin/reservations/${first.json.id}/pricing`, T.admin);
     expect(alone.json).toMatchObject({ baseAmount: 1000, totalAmount: 1000, overpaidAmount: 0, status: 'paid' });
 

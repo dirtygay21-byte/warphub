@@ -123,6 +123,7 @@ import { createTableHold, deleteTableHold, HoldError, listTableHolds } from '../
 import { createPartnerCard, deletePartnerCard, getPartnerShowcase, PartnerError, updatePartnerCard, updatePartnerSettings } from '../partners/service';
 import { fetchPartnerMetadata } from '../partners/metadata';
 import {
+  appendReservationCharges,
   addReservationPayment,
   applyManualDiscount,
   applyRewardDiscount,
@@ -247,7 +248,7 @@ function mapPartnerError(error: PartnerError) {
 
 function mapPricingError(error: PricingError) {
   const notFound = ['SERVICE_NOT_FOUND', 'RESERVATION_NOT_FOUND', 'PRICING_NOT_FOUND', 'DISCOUNT_NOT_FOUND', 'REWARD_NOT_FOUND'];
-  const conflict = ['REWARD_USED', 'PAYMENT_EXCEEDED', 'DISCOUNT_BELOW_PAID', 'DISCOUNT_FORBIDDEN', 'TRAINING_DISCOUNT_EXISTS', 'TRAINING_LIMIT_REACHED', 'MEMBERSHIP_DISCOUNT_EXISTS'];
+  const conflict = ['BILL_CHANGED', 'REWARD_USED', 'PAYMENT_EXCEEDED', 'DISCOUNT_BELOW_PAID', 'DISCOUNT_FORBIDDEN', 'TRAINING_DISCOUNT_EXISTS', 'TRAINING_LIMIT_REACHED', 'MEMBERSHIP_DISCOUNT_EXISTS'];
   const code = notFound.includes(error.code) ? 404 : conflict.includes(error.code) ? 409 : 400;
   return status(code, { error: error.message, code: error.code });
 }
@@ -397,6 +398,24 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
   })
   .get('/pricing/charge-catalog', async () => listChargeCatalog(), {
     detail: { tags: ['Admin'], summary: 'Услуги для позиций счёта: аренда стола и все услуги с текущими ценами' },
+  })
+  .post('/reservations/:id/charges/add', async ({ params, body, user }) => {
+    try {
+      return await appendReservationCharges(params.id, body, user.id);
+    } catch (error) {
+      if (error instanceof PricingError) return mapPricingError(error);
+      throw error;
+    }
+  }, {
+    params: t.Object({ id: t.String({ format: 'uuid' }) }),
+    body: t.Object({
+      lines: t.Array(t.Object({
+        catalogId: t.String({ minLength: 1 }), share: t.Number({ minimum: 0.01, maximum: 10 }), unitPrice: t.Number({ minimum: 0 }),
+      }), { minItems: 1, maxItems: 10 }),
+      manualIds: t.Array(t.String({ format: 'uuid' }), { maxItems: 10 }),
+      baseAmount: t.Number({ minimum: 0 }), paidAmount: t.Number({ minimum: 0 }), totalAmount: t.Number({ minimum: 0 }),
+    }),
+    detail: { tags: ['Admin'], summary: 'Добавить услуги к счёту игрока' },
   })
   .put('/reservations/:id/charges', async ({ params, body, user }) => {
     try {
