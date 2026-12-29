@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOrders, post, labels, date, money, input, btn, primary, panel, eta, type Campaign, type Item, type Order } from "./api";
 
-type Receipt = {id:string; total:number; state:string; duplicate:boolean};
+type Receipt = {id:string; total:number; state:string; duplicate:boolean; order?:Order};
 
 export function OrderEvents(){
   const {data,isError,refetch} = useOrders();
@@ -10,6 +10,8 @@ export function OrderEvents(){
   const [selected,setSelected]=useState("");
   const [saved,setSaved]=useState<Receipt|null>(null);
   const [history,setHistory]=useState(false);
+  const [campaign,setCampaign]=useState("");
+  const current=saved && (data?.orders.find(o=>o.id===saved.id) ?? saved.order);
   return <div className="mb-4 space-y-3">
     {now<Date.parse("2027-01-11T00:00:00+05:00") && <div className={panel}>
       <strong>Новогоднее расписание</strong>
@@ -26,29 +28,48 @@ export function OrderEvents(){
       <p className="text-sm">{saved.duplicate?"Повторный заказ не создан. Если нужно изменить количество, напиши организатору.":"Деньги не списаны. Наличие подтвердит организатор. Статус — в «Моих заказах»."}</p>
       <a className="text-accent" href="https://t.me/KorenevEgor" target="_blank" rel="noreferrer">Написать организатору ↗</a>
     </section>}
+    {current && <History key={current.id} orders={[current]}/>}
     {data?.events.map(e=><section className={panel} key={e.id}>
       <p className="text-xs font-bold uppercase tracking-widest text-accent">Ивент · Заказ · −{e.discount}%</p>
       <h3 className="text-xl font-semibold">{e.title}</h3>
       <p className="text-sm text-fg-2">Приём до {date(e.deadline)} по Екатеринбургу. Готовность примерно через {e.days} дн. после окончания сбора.</p>
-      {selected===e.id ? <Cart event={e} done={result=>{setSelected("");setSaved(result);setHistory(true)}} close={()=>setSelected("")}/> :
-      <button className={primary} onClick={()=>{setSelected(e.id);setSaved(null)}}>Открыть заказ</button>}
+      {selected===e.id ? <Cart event={e} done={result=>{setSelected("");setSaved(result);setHistory(false)}} close={()=>setSelected("")}/> :
+      <>{data.orders.some(o=>o.campaign===e.id && o.state!=="cancelled") ?
+        <div className="space-y-2">
+          <button className={primary} onClick={()=>{setCampaign(e.id);setHistory(true);setSaved(null);setSelected("");requestAnimationFrame(()=>document.getElementById("wh-my-orders")?.scrollIntoView?.({block:"start"}))}}>Посмотреть мои заказы</button>
+          <button className={btn+" w-full"} onClick={()=>{setSelected(e.id);setSaved(null)}}>Оформить другой заказ</button>
+        </div> :
+        <button className={primary} onClick={()=>{setSelected(e.id);setSaved(null)}}>Открыть заказ</button>}</>}
     </section>)}
-    {!!data?.orders.length && <><button className={btn+" w-full"} onClick={()=>setHistory(!history)}>Мои заказы · {data.orders.length}</button>
-      {history && <History orders={data.orders}/>}</>}
+    {!!data?.orders.length && <><button id="wh-my-orders" className={btn+" w-full scroll-mt-28"} aria-expanded={history} onClick={()=>{setCampaign("");setSaved(null);setHistory(!!campaign||!history)}}>{campaign?"Все мои заказы":"Мои заказы"} · {data.orders.length}</button>
+      {history && <History key={campaign} orders={campaign?data.orders.filter(o=>o.campaign===campaign):data.orders}/>}</>}
   </div>;
 }
 
+// Round the cumulative cost so the displayed line totals always add up to the receipt.
+function lineTotal(o:Order,index:number){
+  const before=o.items.slice(0,index).reduce((n,i)=>n+i.price*i.qty,0);
+  const item=o.items[index];
+  const discounted=(v:number)=>Math.round(v*(100-o.discount)/100);
+  return discounted(before+item.price*item.qty)-discounted(before);
+}
+
 function History({orders}:{orders:Order[]}){
-  return <div className="space-y-3">{orders.map(o=><details key={o.id} className={panel}>
+  return <div className="space-y-3">{orders.map((o,index)=><details open={index===0} key={o.id} className={panel}>
     <summary className="cursor-pointer break-words">
       <b>{o.title} · №{o.id.slice(0,8)}</b>
       <span className="block text-sm">{date(o.created_at)} · {labels[o.state]} · {money(o.total)}</span>
       {o.deadline && (o.state==="new" || o.state==="accepted") &&
         <span className="block text-sm text-accent">Ориентир готовности — {eta(o.deadline,o.days)}</span>}
+      <span className="block text-xs text-fg-2">Состав заказа · {Array.isArray(o.items)?o.items.length:0} поз.</span>
     </summary>
-    {!Array.isArray(o.items) || !o.items.length ? <p>Состав недоступен. Напиши @KorenevEgor.</p> : o.items.map(i=>
-      <a className="block break-words border-t border-white/10 pt-2 text-sm" key={i.url} href={i.url} target="_blank" rel="noreferrer">
-        {i.title} ↗<span className="block text-fg-2">{i.sku} · {money(i.price)} × {i.qty} = {money(i.price*i.qty)}</span>
+    {!Array.isArray(o.items) || !o.items.length ? <p>Состав недоступен. Напиши @KorenevEgor.</p> : o.items.map((i,idx)=>
+      <a className="flex items-center gap-3 break-words border-t border-white/10 pt-2 text-sm" key={i.url} href={i.url} target="_blank" rel="noreferrer">
+        {i.image && <img loading="lazy" className="size-14 shrink-0 rounded-lg bg-white object-contain" src={i.image} referrerPolicy="no-referrer" alt="" onError={ev=>{ev.currentTarget.hidden=true}}/>}
+        <span className="min-w-0">{i.title} ↗
+          <span className="block text-fg-2">{i.sku} · {i.qty} шт. × {money(i.price)}</span>
+          <b className="block">До скидки {money(i.price*i.qty)} · со скидкой {money(lineTotal(o,idx))}</b>
+        </span>
       </a>)}
     <p className="text-sm">По каталогу {money(o.subtotal)} · скидка {o.discount}% (−{money(o.subtotal-o.total)})</p>
     <b className="block">Итого {money(o.total)}</b>
@@ -92,7 +113,7 @@ function Cart({event,done,close}:{event:Campaign;done:(result:Receipt)=>void;clo
     if(attempt.current?.key!==key) attempt.current={key,id:crypto.randomUUID()};
     const result=await post<Receipt>("/orders",{...payload,id:attempt.current.id});
     if(!result?.id) throw new Error("Подтверждение не получено.");
-    return {...result,total:result.total??total,state:result.state??"new"};
+    return result;
   },onSuccess:r=>{
       void cache.invalidateQueries({queryKey:["order-events"]});done(r);
     },onError:()=>{
