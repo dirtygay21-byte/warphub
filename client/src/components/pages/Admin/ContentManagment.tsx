@@ -1,3 +1,4 @@
+import { ManageOrders } from "@/features/orders/ManageOrders";
 import clsx from "clsx";
 import { useState } from "react";
 import EventsList from "./Content/EventsList";
@@ -6,6 +7,7 @@ import AdminPartners from "./Content/AdminPartners";
 
 const CONTENT_TABS = [
   { id: "events", label: "Список ивентов" },
+  { id: "orders", label: "Заказы" },
   { id: "news", label: "Список новостей" },
   { id: "partners", label: "Партнёры" },
 ] as const;
@@ -14,6 +16,7 @@ type ContentTabId = (typeof CONTENT_TABS)[number]["id"];
 
 const TAB_CONTENT: Record<ContentTabId, () => React.ReactNode> = {
   events: EventsList,
+  orders: ManageOrders,
   news: NewsList,
   partners: AdminPartners,
 };

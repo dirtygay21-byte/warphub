@@ -1,3 +1,4 @@
+import { queueClosures, deliver } from '../orders/service';
 import { rotateOffers } from '../booking/waitlist';
 /**
  * Фоновая работа уведомлений (14.11.2026): очередь — каждые 15 с, рассылки по расписанию — каждую минуту,
@@ -16,6 +17,11 @@ export function startNotificationWorker(): void {
   started = true;
   const safe = (name: string, fn: () => Promise<unknown>) => () =>
     void fn().catch((error) => console.warn(`[notify-worker] ${name} failed:`, (error as Error).message));
+  const queueJanuary = safe('holiday', queueClosures);
+  const sendOrders = safe('orders', deliver);
+  queueJanuary();
+  setInterval(queueJanuary, 60000);
+  setInterval(sendOrders, 15000);
   const endings = safe('booking-end', notifyBookingEnds);
   endings();
   setInterval(endings, 15_000);

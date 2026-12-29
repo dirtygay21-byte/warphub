@@ -121,3 +121,27 @@ describe('игра D&D закрывает клуб', () => {
     expect(other.status).toBe(409);
   });
 });
+
+describe('Январь и сбор заказов',()=>{
+  test('праздничное расписание, исключение и закрытие заказа', async()=>{
+    sql(await Bun.file(new URL('../drizzle/0044_order_events.sql',import.meta.url)).text());
+    const available=async (date:string,token:string)=>await api('GET','/services/'+game+'/availability?date='+date,token);
+    expect((await available('2027-01-03',T.player)).json.dateAllowed).toBe(false);
+    expect((await available('2027-01-06',T.player)).json.dateAllowed).toBe(true);
+    const grant={telegram:'4501',day:'2027-01-03',allow:true};
+    expect((await api('POST','/admin/orders/access',T.player,grant)).status).toBe(403);
+    expect((await api('POST','/admin/orders/access',T.admin,grant)).status).toBe(200);
+    expect((await available(grant.day,T.player)).json.dateAllowed).toBe(true);
+    expect((await available(grant.day,T.admin)).json.dateAllowed).toBe(false);
+    await api('POST','/admin/orders/access',T.admin,{...grant,allow:false});
+    expect((await available(grant.day,T.player)).json.dateAllowed).toBe(false);
+    expect((await api('POST','/admin/orders',T.admin,{title:'Wako test',discount:25,days:20,deadline:new Date(Date.now()+3600000).toISOString()})).status).toBe(200);
+    const events=(await api('GET','/orders',T.player)).json.events;
+    const event=events.find((e:any)=>e.title==='Wako test');
+    expect(event.discount).toBe(25);
+    expect((await api('GET','/admin/orders',T.player)).status).toBe(403);
+    expect((await api('POST','/orders/item',T.player,{url:'https://example.com/product/anything'})).status).toBe(400);
+    expect((await api('POST','/admin/orders/state',T.admin,{action:'close',id:event.id})).status).toBe(200);
+    expect((await api('GET','/orders',T.player)).json.events.some((e:any)=>e.id===event.id)).toBe(false);
+  });
+});

@@ -1,3 +1,4 @@
+import { useOrders } from "@/features/orders/api";
 import {PlanButton} from "../ClubPlans";
 import { getAvailability, isWhPlayerDetails } from "@/apiUtils/booking";
 import { getDisciplines, getServices } from "@/apiUtils/disciplines";
@@ -66,22 +67,23 @@ export default function TableSelectionStage() {
   const selectedDiscipline = disciplinesQuery.data?.find(
     (discipline) => discipline.id === disciplineId,
   );
+  const exceptions = useOrders().data?.access ?? [];
   const allowedWeekdays = intersectWeekdays(
     options.allowedWeekdays,
     selectedDiscipline?.scheduleWeekdays,
   );
-  const isSelectedDateAllowed = isDateInSchedule(selectedDate, allowedWeekdays);
+  const isSelectedDateAllowed = isDateInSchedule(selectedDate, allowedWeekdays, exceptions);
 
   // Если сегодня запись закрыта (например, понедельник), сразу выбираем
   // ближайший разрешённый день.
-  const allowedKey = allowedWeekdays.join(",");
+  const allowedKey = allowedWeekdays.join(",") + exceptions.join(",");
   useEffect(() => {
     if (isSelectedDateAllowed || allowedWeekdays.length === 0) return;
     const today = getToday();
     for (let offset = 0; offset < 15; offset++) {
       const candidate = new Date(today);
       candidate.setDate(today.getDate() + offset);
-      if (isDateInSchedule(candidate, allowedWeekdays)) {
+      if (isDateInSchedule(candidate, allowedWeekdays, exceptions)) {
         setSelectedDate(candidate);
         return;
       }
@@ -90,7 +92,7 @@ export default function TableSelectionStage() {
   }, [serviceId, allowedKey]);
 
   const availabilityQuery = useQuery({
-    queryKey: ["service-availability", serviceId, selectedDateKey],
+    queryKey: ["service-availability", serviceId, selectedDateKey, allowedKey],
     queryFn: () => getAvailability(serviceId!, selectedDateKey),
     enabled: isSelectedDateAllowed && serviceId !== null,
   });
@@ -406,6 +408,7 @@ export default function TableSelectionStage() {
       )}
       <div className="sticky top-[60px] z-40 -mx-5 bg-app/95 px-5 pb-3 pt-2 backdrop-blur">
         <DateSelector
+          exceptions={exceptions}
           selectedDate={selectedDate}
           scheduleWeekdays={allowedWeekdays}
           onDateSelected={setSelectedDate}

@@ -1,3 +1,4 @@
+import { checkHoliday } from '../booking/holiday';
 import { assertClubFreeForDnd, ClubClosureError } from '../club-closure/service';
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql, sum } from 'drizzle-orm';
 import {
@@ -346,6 +347,7 @@ export async function bookDndGame(
     if (game.status !== 'open') {
       throw new DndError('GAME_NOT_OPEN', 'Booking for this game is closed');
     }
+    if (game.startsAt && !await checkHoliday(game.startsAt, userId, tx)) throw new DndError('GAME_NOT_OPEN', 'Клуб закрыт с 1 по 5 января');
     if (gameStarted(game)) {
       throw new DndError('GAME_STARTED', 'This game has already started');
     }

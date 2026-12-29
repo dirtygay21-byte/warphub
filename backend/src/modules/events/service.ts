@@ -1,3 +1,4 @@
+import { checkHoliday } from '../booking/holiday';
 import { and, asc, eq, gt, inArray, lt, ne, sum } from 'drizzle-orm';
 import { eventsConfig } from '../../config/events';
 import { db } from '../../db';
@@ -420,6 +421,7 @@ export async function registerForEvent(
     }
 
     const now = new Date();
+    if (event.startsAt && !await checkHoliday(event.startsAt, userId, tx)) throw new EventError('EVENT_REGISTRATION_CLOSED', 'Клуб закрыт с 1 по 5 января');
     if (event.startsAt.getTime() <= now.getTime()) {
       throw new EventError(
         'EVENT_REGISTRATION_CLOSED',

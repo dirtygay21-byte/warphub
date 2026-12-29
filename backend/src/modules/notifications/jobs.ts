@@ -1,3 +1,4 @@
+import { checkHoliday } from '../booking/holiday';
 /**
  * Автоматические уведомления по расписанию (14.11.2026). Раз в 5 минут сервер проверяет, что пора отправить;
  * каждое событие отправляется один раз (notification_marks). Время — клуба (UTC+5).
@@ -175,7 +176,7 @@ async function eveReminders(now: Date) {
   if (!rows.length) return;
   const prefs = await getPrefs([...new Set(rows.map((r) => r.userId))]);
   for (const r of rows) {
-    if (!prefs.get(r.userId)?.eveReminder) continue;
+    if (!r.startsAt || !await checkHoliday(r.startsAt,r.userId,db) || !prefs.get(r.userId)?.eveReminder) continue;
     if (!(await markOnce(`eve:${r.id}`))) continue;
     const opponents =
       r.tableId === null || !r.startsAt
@@ -430,7 +431,7 @@ async function eventReminders(now: Date) {
         .innerJoin(usersTable, eq(usersEventsTable.userId, usersTable.id))
         .where(eq(usersEventsTable.eventId, e.id));
       for (const p of people) {
-        if (!(await markOnce(`${w.tag}:${e.id}:${p.userId}`))) continue;
+        if (!await checkHoliday(e.startsAt,p.userId,db) || !(await markOnce(`${w.tag}:${e.id}:${p.userId}`))) continue;
         await notifyKind('event_reminder', p.telegramId, { через: w.label, название: escapeHtml(e.title), когда: formatClubDateTime(e.startsAt, e.endsAt) });
       }
     }

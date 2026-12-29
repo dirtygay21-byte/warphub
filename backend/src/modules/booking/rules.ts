@@ -118,7 +118,7 @@ export function getClubSessionBounds(dateParts: DateParts): {
   closeAt: Date;
 } {
   const nextDay = addCalendarDays(dateParts, 1);
-  const openHour =
+  const openHour = /^2027-01-(0[6-9]|10)$/.test(formatDateKey(dateParts)) ? bookingConfig.openHour :
     bookingConfig.openHourByWeekday[isoWeekday(dateParts)] ??
     bookingConfig.openHour;
 
@@ -211,6 +211,9 @@ export function isDateAllowed(
   parts: DateParts,
   disciplineWeekdays?: number[] | null,
 ): boolean {
+  const day = formatDateKey(parts);
+  if (/^2027-01-0[1-5]$/.test(day)) return false;
+  if (/^2027-01-(0[6-9]|10)$/.test(day)) return true;
   return getAllowedWeekdays(disciplineWeekdays).includes(isoWeekday(parts));
 }
 

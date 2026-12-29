@@ -1,3 +1,4 @@
+import { closed, holidayKey } from './holiday';
 /**
  * Лист ожидания (этап 2, 15.11.2026): игрок просит написать, если на выбранный день освободится место в услуге.
  * Отмена записи этой услуги на этот день (игроком или администратором) — приглашения уходят по очереди через общую очередь уведомлений.
@@ -14,6 +15,7 @@ export class WaitlistError extends Error {}
 
 export async function joinWaitlist(userId: string, serviceId: number, date: string, partySize = 1, earliestHour = 0) {
   if (!Number.isInteger(serviceId) || !DATE_RE.test(date)) throw new WaitlistError('Неверная услуга или дата');
+  if (closed(date)) throw new WaitlistError('Клуб закрыт с 1 по 5 января');
   if (date < clubDateKey(new Date())) throw new WaitlistError('Этот день уже прошёл');
   const [service] = await db.select({ id: servicesTable.id }).from(servicesTable).where(eq(servicesTable.id, serviceId)).limit(1);
   if (!service) throw new WaitlistError('Услуга не найдена');
@@ -56,7 +58,7 @@ const queue = bookingWaitlistTable;
 // checks remain authoritative, including for groups and shared tables.
 export async function offerNext(tx: Tx, slot: FreeSlot) {
   const { startsAt, endsAt, serviceId } = slot;
-  if (!startsAt || startsAt <= new Date()) return;
+  if (!startsAt || closed(holidayKey(startsAt)) || startsAt <= new Date()) return;
   const [service] = await tx.select().from(servicesTable).where(eq(servicesTable.id, serviceId));
   if (!service) return;
   const text = await renderKind('waitlist_free', {
