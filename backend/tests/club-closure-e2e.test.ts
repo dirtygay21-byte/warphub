@@ -150,6 +150,10 @@ describe('Январь и сбор заказов',()=>{
       .map(request=>place(uid,request,fixture)));
     const saved=parallel[0]!.id;
     expect(parallel[1]!.id).toBe(saved);
+    for(const result of parallel){
+      expect(result.order.items[0]?.qty).toBe(2);
+      expect(result.total).toBe(1284000);
+    }
     expect(parallel.filter(r=>!r.duplicate)).toHaveLength(1);
     expect((await place(uid,body,fixture)).id).toBe(saved);
     expect(sql("select count(*) from wh_orders where campaign='"+event.id+"'")).toBe('1');
