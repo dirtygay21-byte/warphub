@@ -1,3 +1,4 @@
+import { OrderEvents } from "@/features/orders/Orders";
 import { PlanView } from "../ClubPlans";
 import { GameInvite } from "../GameInvite";
 import { launchTarget, clearTarget } from "../launchTarget";
@@ -157,6 +158,7 @@ export default function HomeStage() {
 
       <div className="flex flex-col gap-5">
         <section>
+          {isAuthenticated && <OrderEvents />}
           <SectionLabel>Ближайший ивент</SectionLabel>
           <NearestEventBanner />
         </section>

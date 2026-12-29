@@ -43,7 +43,8 @@ function sql(query: string): string {
 // ближайшее воскресенье не раньше чем через 2 дня; время клуба UTC+5
 const day = (() => {
   const d = new Date(Date.now() + 2 * 86400_000);
-  while (new Date(d.getTime() + 5 * 3600_000).getUTCDay() !== 0) d.setTime(d.getTime() + 86400_000);
+  // Holiday closure is covered separately. Use the next available weekend here.
+  while (/^2027-01-0[1-5]$/.test(new Date(d.getTime()+5*3600000).toISOString().slice(0,10)) || new Date(d.getTime() + 5 * 3600_000).getUTCDay() !== 0) d.setTime(d.getTime() + 86400_000);
   return new Date(d.getTime() + 5 * 3600_000).toISOString().slice(0, 10);
 })();
 const local = (hh: string) => new Date(`${day}T${hh}:00+05:00`).toISOString();

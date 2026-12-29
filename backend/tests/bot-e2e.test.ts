@@ -37,8 +37,11 @@ function sql(query: string): string {
 
 // ближайшие сб или вс с завтрашнего дня — в пределах недели, которую показывает «Ищут соперника»
 const day = (() => {
-  for (let i = 1; i <= 7; i++) {
+  for (let i = 1; i <= 14; i++) {
     const d = new Date(Date.now() + i * 86400_000 + 5 * 3600_000);
+    const key=d.toISOString().slice(0,10);
+    if (/^2027-01-0[1-5]$/.test(key)) continue;
+    if (/^2027-01-0[67]$/.test(key)) return key;
     if (d.getUTCDay() === 6 || d.getUTCDay() === 0) return d.toISOString().slice(0, 10);
   }
   throw new Error('no weekend day');
@@ -85,7 +88,13 @@ describe('бот', () => {
   test('/games видит стол, ждущий соперника; /builder и /league отвечают', async () => {
     const { dataReply } = await import('../src/modules/bot');
     const games = await dataReply('games', ID);
-    expect(games.text).toContain('E2E стол бота');
+    const horizon = new Date(Date.now()+6*86400000+5*3600000).toISOString().slice(0,10);
+    if (day<=horizon) expect(games.text).toContain('E2E стол бота');
+    else {
+      expect(games.text).not.toContain('E2E стол бота');
+      const {listOpenGames}=await import('../src/modules/booking/service');
+      expect((await listOpenGames(new Date(local('12:00')),1)).some(g=>g.tableId===tableId)).toBe(true);
+    }
     expect((await dataReply('builder', ID)).text).toContain('WarpBuilder');
     expect((await dataReply('league', ID)).text).toContain('Лига');
     expect((await dataReply('my', 999_999)).text).toContain('ещё не заходили');

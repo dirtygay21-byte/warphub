@@ -1,3 +1,9 @@
+import * as orders from '../orders/service';
+import { OrderError } from '../orders/catalog';
+async function orderResult<T>(run:()=>Promise<T>){
+  try { return await run(); }
+  catch(e) { if(e instanceof OrderError) return status(400,{error:e.message}); throw e; }
+}
 import { periods } from '../analytics/report';
 import { clubReport } from '../analytics/service';
 import { Elysia, status, t } from 'elysia';
@@ -296,6 +302,19 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
     detail: {
       security: [{ bearerAuth: [] }],
     },
+  })
+  .get('/orders', ({adminAreas,set})=>{
+    set.headers['cache-control']='private, no-store';
+    return adminAreas===null ? orders.dashboard() : status(403,{error:'Требуется полный доступ'});
+  })
+  .post('/orders', ({adminAreas,body})=>adminAreas===null ? orderResult(()=>orders.publish(body)) : status(403),{
+    body:t.Object({title:t.String({minLength:1,maxLength:85}),discount:t.Integer({minimum:0,maximum:100}),days:t.Integer({minimum:1,maximum:365}),deadline:t.String({format:'date-time'})}),
+  })
+  .post('/orders/state', ({adminAreas,body})=>adminAreas===null ? orders.manage(body) : status(403), {
+    body:t.Object({id:t.String({format:'uuid'}),action:t.Union([t.Literal('close'),t.Literal('new'),t.Literal('accepted'),t.Literal('ready'),t.Literal('given'),t.Literal('cancelled')])}),
+  })
+  .post('/orders/access', ({adminAreas,body})=>adminAreas===null ? orderResult(()=>orders.exception(body)) : status(403), {
+    body:t.Object({telegram:t.String({maxLength:16}),day:t.String({maxLength:10}),allow:t.Boolean()}),
   })
   .get('/analytics', async ({ query, set, adminAreas }) => {
     if (adminAreas !== null) return status(403, { error: 'Требуется полный доступ' });

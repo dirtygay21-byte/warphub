@@ -309,6 +309,13 @@
       "when": 1797984000000,
       "tag": "0043_club_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798502400000,
+      "tag": "0044_order_events",
+      "breakpoints": true
     }
   ]
 }

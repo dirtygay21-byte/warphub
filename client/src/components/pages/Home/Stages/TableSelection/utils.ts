@@ -50,7 +50,11 @@ export const getApiWeekday = (date: Date) => {
 export const isDateInSchedule = (
   date: Date,
   scheduleWeekdays?: number[],
+  exceptions: string[] = [],
 ) => {
+  const key = getDateKey(date);
+  if (/^2027-01-0[1-5]$/.test(key)) return exceptions.includes(key);
+  if (/^2027-01-(0[6-9]|10)$/.test(key)) return true;
   if (scheduleWeekdays == null) return true;
   if (scheduleWeekdays.length === 0) return false;
 

@@ -10,6 +10,7 @@ import {
 
 type DateSelectorProps = {
   selectedDate: Date;
+  exceptions?: string[];
   scheduleWeekdays?: number[];
   onDateSelected: (date: Date) => void;
   /** строка под лентой: выбранный день и что в нём свободно */
@@ -21,6 +22,7 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 export default function DateSelector({
   selectedDate,
+  exceptions,
   scheduleWeekdays,
   onDateSelected,
   info,
@@ -114,6 +116,7 @@ export default function DateSelector({
             key={date.toISOString()}
             selectedDate={selectedDate}
             date={date}
+            exceptions={exceptions}
             scheduleWeekdays={scheduleWeekdays}
             onClick={() => {
               haptic.select();
@@ -130,18 +133,20 @@ export default function DateSelector({
 function DateSelectorItem({
   date,
   selectedDate,
+  exceptions,
   scheduleWeekdays,
   onClick,
 }: {
   date: Date;
   selectedDate: Date;
+  exceptions?: string[];
   scheduleWeekdays?: number[];
   onClick: () => void;
 }) {
   const dayName = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"][date.getDay()];
   const isToday = getDateKey(date) === getDateKey(getToday());
   const isSelected = getDateKey(date) === getDateKey(selectedDate);
-  const isAllowed = isDateInSchedule(date, scheduleWeekdays);
+  const isAllowed = isDateInSchedule(date, scheduleWeekdays, exceptions);
 
   return (
     <button

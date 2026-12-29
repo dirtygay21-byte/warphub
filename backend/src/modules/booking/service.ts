@@ -1,3 +1,4 @@
+import { allowedException, holidayKey } from './holiday';
 import {
   and,
   asc,
@@ -588,6 +589,7 @@ async function loadPlayersByReservation(
 export async function getServiceAvailability(
   serviceId: number,
   date: string,
+  viewerId?: string,
 ): Promise<ServiceAvailability | undefined> {
   const service = await loadService(db, serviceId);
   if (!service || !service.isActive) return undefined;
@@ -596,7 +598,7 @@ export async function getServiceAvailability(
   const durationMinutes = serviceDuration(service);
   const mode = resolveMode(service);
   const allowedWeekdays = getAllowedWeekdays(service.scheduleWeekdays);
-  const dateAllowed = isDateAllowed(dateParts, service.scheduleWeekdays);
+  const dateAllowed = isDateAllowed(dateParts, service.scheduleWeekdays) || await allowedException(date, viewerId);
 
   const base: ServiceAvailability = {
     date,
@@ -1010,7 +1012,7 @@ async function reserve(executor: Tx, input: CreateReservationInput, effects: Arr
   }
 
   const dateParts = toLocalDateParts(startsAt);
-  if (!isDateAllowed(dateParts, service.scheduleWeekdays)) {
+  if (!isDateAllowed(dateParts, service.scheduleWeekdays) && !await allowedException(holidayKey(startsAt), input.userId, executor)) {
     throw new BookingError(
       'DATE_NOT_ALLOWED',
       'This activity can only be booked on Friday, Saturday or Sunday',

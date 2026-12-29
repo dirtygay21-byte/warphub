@@ -1,3 +1,4 @@
+import { checkHoliday } from './holiday';
 /**
  * Напоминания о визите (14.11.2026): раз в 5 минут сервер ищет записи, до начала которых осталось не больше
  * REMIND_BEFORE (3 ч), и пишет игроку в Telegram — что, когда, стол, соперник. Одно напоминание на запись:
@@ -60,7 +61,7 @@ export async function sendDueReminders(now = new Date()): Promise<number> {
         .leftJoin(tablesTable, eq(reservationsTable.tableId, tablesTable.id))
         .where(eq(reservationsTable.id, r.id))
         .limit(1);
-      if (!row?.telegramId || !r.startsAt) continue;
+      if (!row?.telegramId || !r.startsAt || !await checkHoliday(r.startsAt, r.userId, db)) continue;
       // соперники — другие записи той же игры за столом (та же услуга, стол, начало)
       const opponents =
         r.tableId === null

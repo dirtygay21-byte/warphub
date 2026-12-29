@@ -1,3 +1,9 @@
+import * as orders from '../orders/service';
+import { OrderError } from '../orders/catalog';
+async function orderResult<T>(run:()=>Promise<T>){
+  try { return await run(); }
+  catch(e) { if(e instanceof OrderError) return status(400,{error:e.message}); throw e; }
+}
 import {PlanError, activePlans, createPlan, planTimes, showPlan, votePlan} from '../booking/plans';
 
 async function planResponse<T>(fn:()=>Promise<T>){
@@ -148,17 +154,18 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     '/services/:serviceId/availability',
     async ({ params, query, headers, jwt }) => {
       try {
+        const viewer = await findUserFromBearer(headers.authorization?.replace(/^Bearer\s+/i, ''),jwt);
         const availability = await getServiceAvailability(
           params.serviceId,
           query.date,
+          viewer?.id,
         );
         if (!availability) {
           return status(404, { error: 'Service not found' });
         }
 
         // ники Telegram игроков — только вошедшим пользователям Mini App (31.10.2026); без входа — без ников
-        const bearer = headers.authorization?.replace(/^Bearer\s+/i, '');
-        if (!(await findUserFromBearer(bearer, jwt))) {
+        if (!viewer) {
           for (const session of availability.sessions) {
             delete session.hostId;
             for (const player of session.players) player.username = null;
@@ -485,6 +492,15 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     detail: {
       security: [{ bearerAuth: [] }],
     },
+  })
+  .get('/orders', ({user,set})=>{ set.headers['cache-control']='private, no-store'; return orders.activeOrders(user.id); })
+  .post('/orders/item', ({body})=>orderResult(()=>orders.lookup(body.url)), {
+    body:t.Object({url:t.String({maxLength:500})}),
+  })
+  .post('/orders', ({user,body})=>orderResult(()=>orders.place(user.id,body)),{
+    body:t.Object({id:t.String({format:'uuid'}),campaign:t.String({format:'uuid'}),discount:t.Integer({minimum:0,maximum:100}),
+      lines:t.Array(t.Object({url:t.String({maxLength:500}),qty:t.Integer({minimum:1,maximum:99}),price:t.Integer({minimum:1,maximum:100000000})}),{minItems:1,maxItems:20}),
+      note:t.String({maxLength:300})}),
   })
   .get('/me', ({ user }) => user, {
     detail: {

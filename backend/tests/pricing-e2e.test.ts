@@ -33,7 +33,8 @@ function sql(query: string): string {
 
 const day = (() => {
   const date = new Date(Date.now() + 2 * 86_400_000);
-  while (new Date(date.getTime() + 5 * 3_600_000).getUTCDay() !== 0) date.setTime(date.getTime() + 86_400_000);
+  // Holiday closure is covered separately. Use the next available weekend here.
+  while (/^2027-01-0[1-5]$/.test(new Date(date.getTime()+5*3600000).toISOString().slice(0,10)) || new Date(date.getTime() + 5 * 3_600_000).getUTCDay() !== 0) date.setTime(date.getTime() + 86_400_000);
   return new Date(date.getTime() + 5 * 3_600_000).toISOString().slice(0, 10);
 })();
 const local = (hh: string) => new Date(`${day}T${hh}:00+05:00`).toISOString();
