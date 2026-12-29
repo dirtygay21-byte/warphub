@@ -62,10 +62,11 @@ export async function place(player:string, input:{id:string;campaign:string;line
   throttle('request:'+player,20);
   const key=cartKey(input.lines);
   input={...input,id:input.id.toLowerCase(),campaign:input.campaign.toLowerCase()};
-  const receipt=(row:Record<string,unknown>)=>({id:String(row.id),total:Number(row.total),state:String(row.state),duplicate:true});
-  const previous=sql`select id,campaign,items,total,state from wh_orders
-    where player=${player} and (id=${input.id} or (campaign=${input.campaign} and state in ('new','accepted','ready')))
-    order by (id=${input.id}) desc, created_at desc`;
+  const receipt=(row:Record<string,unknown>)=>({id:String(row.id),total:Number(row.total),state:String(row.state),duplicate:true,order:readOrder(row)});
+  const previous=sql`select o.id,o.campaign,o.items,o.total::float8,o.subtotal::float8,o.state,o.note,o.created_at,o.days,o.discount,e.title,e.deadline
+    from wh_orders o join wh_order_events e on e.id=o.campaign
+    where o.player=${player} and (o.id=${input.id} or (o.campaign=${input.campaign} and o.state in ('new','accepted','ready')))
+    order by (o.id=${input.id}) desc, o.created_at desc`;
   function match(rows:Record<string,unknown>[]) {
     for(const row of rows) {
       const sameId=row.id===input.id.toLowerCase();
@@ -101,7 +102,7 @@ export async function place(player:string, input:{id:string;campaign:string;line
     const {subtotal,total}=amounts(items,Number(e.discount));
     const [row]=await tx.execute(sql`insert into wh_orders(id,campaign,player,items,subtotal,total,discount,days,note)
       values(${input.id},${input.campaign},${player},${JSON.stringify(items)}::text::jsonb,${subtotal},${total},${e.discount},${e.days},${input.note})
-      on conflict do nothing returning id`);
+      on conflict do nothing returning id,created_at`);
     if(!row) throw new OrderError('Обновите форму заказа');
     const caption='Заказ №'+input.id.slice(0,8)+' · '+escapeHtml(String(e.title))+'\n'+
       escapeHtml(String(u!.first_name))+' '+(u!.username?'@'+escapeHtml(String(u!.username)):'ID '+u!.telegram_id)+
@@ -119,12 +120,16 @@ export async function place(player:string, input:{id:string;campaign:string;line
     const eta=new Date(new Date(String(e.deadline)).getTime()+Number(e.days)*86400000)
       .toLocaleDateString('ru-RU',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'long',day:'numeric'});
     const confirmation='✅ Заказ №'+input.id.slice(0,8)+' оформлен\n'+escapeHtml(String(e.title))+
+      '\n'+items.map(i=>escapeHtml(i.title.slice(0,70))+' × '+i.qty+' · '+rub(i.price*i.qty)).join('\n')+
       '\nТоваров: '+items.reduce((n,i)=>n+i.qty,0)+' · скидка '+e.discount+'% · итого <b>'+rub(total)+'</b>'+
       '\nДеньги не списаны. Наличие подтвердит организатор. Срок — около '+e.days+
       ' дн. после завершения сбора (ориентир — '+eta+'). Статус — в профиле WarpHub → «Мои заказы».';
     await tx.execute(sql`insert into wh_delivery(key,recipient,body)
       values(${'receipt:'+input.id},${u.telegram_id},${confirmation})`);
-    return {id:input.id,total,state:'new',duplicate:false};
+    return {id:input.id,total,state:'new',duplicate:false,order:{
+      id:input.id,total,subtotal,items,state:'new',campaign:input.campaign,created_at:row.created_at,
+      title:e.title,deadline:e.deadline,discount:e.discount,days:e.days,note:input.note,
+    }};
   });
 }
 
