@@ -1,3 +1,4 @@
+import { ProfileOrders } from "@/features/orders/Orders";
 import { getMe } from "@/apiUtils/user";
 import { CATEGORY_LABELS, getMyProgress, RANK_ORDER, SUPPORTER_LABELS, type ProgressCategory } from "@/apiUtils/progress";
 import AvatarFrame from "@/components/ui/AvatarFrame/AvatarFrame";
@@ -217,6 +218,7 @@ export default function Profile() {
                 />
               )}
 
+              {isAuthenticated && <ProfileOrders />}
               {isAuthenticated && <LeagueStatsCard />}
 
               <section>
