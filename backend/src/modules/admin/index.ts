@@ -306,7 +306,7 @@ export const adminModule = new Elysia({ prefix: '/admin', tags: ['Admin'] })
     set.headers['cache-control']='private, no-store';
     return adminAreas===null ? orders.dashboard() : status(403,{error:'Требуется полный доступ'});
   })
-  .post('/orders', ({user,adminAreas,body})=>adminAreas===null ? orderResult(()=>orders.publish(user.id,body)) : status(403),{
+  .post('/orders', ({adminAreas,body})=>adminAreas===null ? orderResult(()=>orders.publish(body)) : status(403),{
     body:t.Object({title:t.String({minLength:1,maxLength:85}),discount:t.Integer({minimum:0,maximum:100}),days:t.Integer({minimum:1,maximum:365}),deadline:t.String({format:'date-time'})}),
   })
   .post('/orders/state', ({adminAreas,body})=>adminAreas===null ? orders.manage(body) : status(403), {

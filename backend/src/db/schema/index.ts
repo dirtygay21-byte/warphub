@@ -23,3 +23,5 @@ export * from './tournaments';
 export * from './reliability';
 
 export * from './club-plans';
+
+export * from './orders';

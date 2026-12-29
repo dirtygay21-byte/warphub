@@ -12,6 +12,7 @@ type Dashboard = {
 };
 
 export function ManageOrders(){
+  const [now]=useState(Date.now);
   const user=useAuthStore(s=>s.user);
   const cache=useQueryClient();
   const [day,setDay]=useState("2027-01-01");
@@ -38,7 +39,7 @@ export function ManageOrders(){
   return <fieldset disabled={save.isPending} className="mx-auto max-w-2xl min-w-0 space-y-4">
     {save.error && <p role="alert" className="text-warn">{save.error.message}</p>}
     {save.isSuccess && <p role="status" className="text-accent">Изменения сохранены</p>}
-    {Date.now()<Date.parse("2027-01-06T00:00:00+05:00") && <details className={panel}>
+    {now<Date.parse("2027-01-06T00:00:00+05:00") && <details className={panel}>
       <summary className="cursor-pointer font-semibold">1–5 января · Доступ по согласованию</summary>
       <p className="text-sm">Уведомления о закрытии доставлены ботом {data.notices.delivered} из {data.notices.affected}. Брони сохранены.</p>
       <p className="text-xs text-fg-2">Разрешить игроку самостоятельно записаться на выбранный день. Занятость и лимиты сохраняются.</p>
@@ -63,13 +64,13 @@ export function ManageOrders(){
         <label>Срок, дней<input className={input} type="number" min="1" max="365" required value={days} onChange={e=>setDays(e.target.value)}/></label>
       </div>
       <label className="block">Приём до · Екатеринбург<input className={input} type="datetime-local" value={deadline} required onChange={e=>setDeadline(e.target.value)}/></label>
-      <p className="text-xs text-fg-2">Срок считается с окончания сбора. Скидка применяется к текущим ценам Wako-Lab. Бот отправит заявки вам ({user?.username ? "@"+user.username : user?.firstName}).</p>
+      <p className="text-xs text-fg-2">Срок считается с окончания сбора. Скидка применяется к текущим ценам Wako-Lab. Бот отправит заявки @KorenevEgor.</p>
       <button className={primary}>Опубликовать на главной</button>
     </form>}
     {data.events.map(e=>{
       const list=data.orders.filter(o=>o.campaign===e.id);
       const valid=list.filter(o=>o.state!=="cancelled");
-      const active=e.active && Date.parse(e.deadline)>Date.now();
+      const active=e.active && Date.parse(e.deadline)>now;
       return <section className={panel} key={e.id}>
         <p className="text-xs font-bold uppercase text-accent">{active?"Идёт сбор":"Сбор закрыт"} · −{e.discount}%</p>
         <h3 className="text-lg font-semibold">{e.title}</h3>

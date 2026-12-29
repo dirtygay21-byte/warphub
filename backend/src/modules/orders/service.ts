@@ -18,20 +18,28 @@ export async function activeOrders(player:string) {
   return {events,orders,access:access.map(r=>r.day)};
 }
 
-export async function publish(owner:string, input:Omit<Campaign,'id'|'active'>) {
+export async function publish(input:Omit<Campaign,'id'|'active'>) {
   if (!input.title.trim() || !(Date.parse(input.deadline)>Date.now())) throw new OrderError('Укажите название и будущую дату окончания');
+  // Resolve only a verified full administrator. Pin this ID for the entire collection.
+  const users=await db.execute(sql`select id,telegram_id from users where lower(username)='korenevegor'`);
+  const admins=users.filter(u=>{
+    const account={telegramId:Number(u.telegram_id)};
+    return isAdminUser(account) && adminAreasOf(account)===null;
+  });
+  if(admins.length!==1) throw new OrderError('Попросите @KorenevEgor войти в WarpHub и проверьте полный доступ администратора');
+  const owner=admins[0]!.id;
   await db.execute(sql`insert into wh_order_events(owner_id,title,discount,days,deadline)
     values(${owner},${input.title.trim()},${input.discount},${input.days},${input.deadline})`);
   return {ok:true};
 }
-export async function place(player:string, input:{id:string;campaign:string;lines:Line[];note:string;discount:number}) {
+export async function place(player:string, input:{id:string;campaign:string;lines:Line[];note:string;discount:number}, getProduct=fetchProduct) {
   const [existing] = await db.execute(sql`select id from wh_orders where id=${input.id} and player=${player}`);
   if(existing) return {id:input.id};
   const [active] = await db.execute(sql`select id from wh_order_events where id=${input.campaign} and active and deadline>now()`);
   if(!active) throw new OrderError('Приём заказов завершён');
   const items:Array<Product & {qty:number}> = [];
   for(const line of input.lines){
-    const p = await fetchProduct(line.url);
+    const p = await getProduct(line.url);
     if(p.price!==line.price) throw new OrderError('Цена изменилась. Удалите товар и добавьте заново.');
     if(items.some(i=>i.url===p.url)) throw new OrderError('Укажите количество одинаковых товаров в одной строке');
     items.push({...p,qty:line.qty});

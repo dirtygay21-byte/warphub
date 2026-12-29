@@ -4,11 +4,12 @@ import { useOrders, post, labels, date, money, input, btn, primary, panel, type 
 
 export function OrderEvents(){
   const {data} = useOrders();
+  const [now]=useState(Date.now);
   const [selected,setSelected]=useState("");
   const [saved,setSaved]=useState("");
   const [history,setHistory]=useState(false);
   return <div className="mb-4 space-y-3">
-    {Date.now()<Date.parse("2027-01-11T00:00:00+05:00") && <div className={panel}>
+    {now<Date.parse("2027-01-11T00:00:00+05:00") && <div className={panel}>
       <strong>Новогоднее расписание</strong>
       <p className="text-sm">1–5 января клуб закрыт. 6–10 января работаем каждый день с 12:00. С 11 января — обычное расписание.</p>
       <a className="text-accent" href="https://t.me/KorenevEgor">Согласовать визит с Егором ↗</a>
