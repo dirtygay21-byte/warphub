@@ -2,9 +2,9 @@
 
 Источник: варскроллы AoS 4 (Wahapedia, выгрузка 2026-11-22 21:15:57), сопоставление по названию в том же альянсе. Генерирует `scripts/warcry-bases.mjs`.
 
-Бойцов: 1337. С базой: 500 (точно 230, без снаряжения 27, мн. число 243). Неоднозначно: 0. Нет данных: 837.
+Бойцов: 1362. С базой: 511 (точно 238, без снаряжения 25, мн. число 248). Неоднозначно: 1. Нет данных: 850.
 
-## Проверить: совпадение по множественному числу (243)
+## Проверить: совпадение по множественному числу (248)
 
 - chaos — Chaos Warhound → Chaos Warhounds (Beasts of Chaos): 60 × 35mm
 - Beasts of Chaos — Gor with Pair of Gor Blades → Gors (Beasts of Chaos): 32mm
@@ -63,12 +63,12 @@
 - Hedonites of Slaanesh: Sybarites — Slaangor Fiendblood → Slaangor Fiendbloods (Hedonites of Slaanesh): 40mm
 - Helsmiths of Hashut — Bull Centaur → Bull Centaurs (Helsmiths of Hashut): 75 × 42mm
 - Helsmiths of Hashut — Anointed Sentinel → Anointed Sentinels (Helsmiths of Hashut): 75 × 42mm
-- Maggotkin of Nurgle: Daemons — Plaguebearer → Plaguebearers (Maggotkin of Nurgle): 32mm
-- Maggotkin of Nurgle: Daemons — Plague Drone → Plague Drones (Maggotkin of Nurgle): 60mm
-- Maggotkin of Nurgle: Rotbringers — Putrid Blightking with Blighted Weapon → Putrid Blightkings (Maggotkin of Nurgle): 40mm
-- Maggotkin of Nurgle: Rotbringers — Putrid Blightking with Filth-encrusted Shield → Putrid Blightkings (Maggotkin of Nurgle): 40mm
-- Maggotkin of Nurgle: Rotbringers — Putrid Blightking with Sonorous Tocsin → Putrid Blightkings (Maggotkin of Nurgle): 40mm
-- Maggotkin of Nurgle: Rotbringers — Pusgoyle Blightlord → Pusgoyle Blightlords (Maggotkin of Nurgle): 60mm
+- Maggotkin of Nurgle — Plaguebearer → Plaguebearers (Maggotkin of Nurgle): 32mm
+- Maggotkin of Nurgle — Plague Drone → Plague Drones (Maggotkin of Nurgle): 60mm
+- Maggotkin of Nurgle — Putrid Blightking with Blighted Weapon → Putrid Blightkings (Maggotkin of Nurgle): 40mm
+- Maggotkin of Nurgle — Putrid Blightking with Filth-encrusted Shield → Putrid Blightkings (Maggotkin of Nurgle): 40mm
+- Maggotkin of Nurgle — Putrid Blightking with Sonorous Tocsin → Putrid Blightkings (Maggotkin of Nurgle): 40mm
+- Maggotkin of Nurgle — Pusgoyle Blightlord → Pusgoyle Blightlords (Maggotkin of Nurgle): 60mm
 - Skaven — Clanrat with Rusty Blade → Clanrats (Skaven): 25mm
 - Skaven — Clanrat with Rusty Spear → Clanrats (Skaven): 25mm
 - Skaven — Night Runner → Night Runners (Skaven): 28.5mm
@@ -117,6 +117,8 @@
 - Ossiarch Bonereapers — Necropolis Stalker with Spirit Blades → Necropolis Stalkers (Ossiarch Bonereapers): 50mm
 - Ossiarch Bonereapers — Morghast Harbinger with Spirit Swords → Morghast Harbingers (Ossiarch Bonereapers): 60mm
 - Ossiarch Bonereapers — Morghast Harbinger with Spirit Halberd → Morghast Harbingers (Ossiarch Bonereapers): 60mm
+- Ossiarch Bonereapers — Mortis Reaper → Mortis Reapers (Ossiarch Bonereapers): 32mm
+- Ossiarch Bonereapers — Mortek Triax → Mortek Triaxes (Ossiarch Bonereapers): 25mm
 - Soulblight Gravelords — Deadwalker Zombie → Deadwalker Zombies (Soulblight Gravelords): 25mm
 - Soulblight Gravelords — Vargheist → Vargheists (Soulblight Gravelords): 50mm
 - Soulblight Gravelords — Blood Knight with Templar Lance → Blood Knights (Soulblight Gravelords): 75 × 42mm
@@ -145,6 +147,8 @@
 - Cities of Sigmar: Castelite Hosts — Freeguild Steelhelm → Freeguild Steelhelms (Cities of Sigmar): 25mm
 - Cities of Sigmar: Castelite Hosts — Freeguild Fusilier → Freeguild Fusiliers (Cities of Sigmar): 28.5mm
 - Cities of Sigmar: Castelite Hosts — Freeguild Cavalier → Freeguild Cavaliers (Cities of Sigmar): 60 × 35mm
+- Cities of Sigmar: Castelite Hosts — Freeguild Gallant → Freeguild Gallants (Cities of Sigmar): 28.5mm
+- Cities of Sigmar: Castelite Hosts — Freeguild Grenadier → Freeguild Grenadiers (Cities of Sigmar): 28.5mm
 - Cities of Sigmar: Darkling Covens — Dreadspear → Dreadspears (Cities of Sigmar): 25mm
 - Cities of Sigmar: Darkling Covens — Bleaksword → Bleakswords (Cities of Sigmar): 25mm
 - Cities of Sigmar: Darkling Covens — Black Ark Corsair with Vicious Blade and Wicked Cutlass → Black Ark Corsairs (Cities of Sigmar): 25mm
@@ -165,8 +169,7 @@
 - Daughters of Khaine — Khinerai Lifetaker → Khinerai Lifetakers (Daughters of Khaine): 40mm
 - Daughters of Khaine — Blood Sister → Blood Sisters (Daughters of Khaine): 40mm
 - Daughters of Khaine — Blood Stalker → Blood Stalkers (Daughters of Khaine): 40mm
-- Fyreslayers — Hearthguard Berzerker with Flamestrike Poleaxe → Hearthguard Berzerkers (Khazalite Holds): 32mm
-- Fyreslayers — Hearthguard Berzerker with Berzerker Broadaxe → Hearthguard Berzerkers (Khazalite Holds): 32mm
+- Daughters of Khaine — Blood Hag → Blood Hags (Daughters of Khaine): 28.5mm
 - Hunters of Huanchi — Terrawing → Terrawings (Seraphon): 32mm
 - Idoneth Deepkin — Namarti Thrall → Namarti Thralls (Idoneth Deepkin): 32mm
 - Idoneth Deepkin — Namarti Reaver → Namarti Reavers (Idoneth Deepkin): 32mm
@@ -186,6 +189,8 @@
 - Kharadron Overlords — Endrinrigger with Skyhook → Endrinriggers (Kharadron Overlords): 32mm
 - Kharadron Overlords — Skywarden with Skyhook → Skywardens (Kharadron Overlords): 32mm
 - Kharadron Overlords — Vongrim Salvager → Vongrim Salvagers (Kharadron Overlords): 32mm
+- Khazalite Holds — Clanshield → Clanshields (Khazalite Holds): 28.5mm
+- Khazalite Holds — Hearthguard Berzerker → Hearthguard Berzerkers (Khazalite Holds): 32mm
 - Lumineth Realm-lords — Vanari Auralan Warden → Vanari Auralan Wardens (Lumineth Realm-lords): 32mm
 - Lumineth Realm-lords — Vanari Auralan Sentinel → Vanari Auralan Sentinels (Lumineth Realm-lords): 32mm
 - Lumineth Realm-lords — Vanari Bladelord → Vanari Bladelords (Lumineth Realm-lords): 32mm
@@ -259,10 +264,11 @@
 - Stormcast Eternals Ruination Chamber — Lord-Terminos → Lord-Terminos: 40mm (спутники/жетоны не учтены: «40mm, Memorian: 25mm»)
 - Stormcast Eternals Thunderstrike Stormcast — Lord-Imperatant → Lord-Imperatant: 40mm (спутники/жетоны не учтены: «40mm, Gryph-hound: 32mm»)
 
-## Неоднозначно — база не задана (0)
+## Неоднозначно — база не задана (1)
 
+- Cities of Sigmar: Castelite Hosts — Jorvan Kreel, Heir of the Kraken → Jorvan Kreel, Heir of the Kraken: несколько частей базы «Jorvan Kreel: 32mm, Thexa: 25mm»
 
-## Нет данных (837)
+## Нет данных (850)
 
 - **chaos** (1): Fury
 - **Beasts of Chaos** (14): Ungor Halfhorn, Ungor Raider Halfhorn, Foe-render, Gouge-horn, Gorehoof, Bloodkine with Bullgor Axe and Bullshield, Bloodkine with Bullgor Great Axe, Bloodkine with Paired Bullgor Axes, Korsh 'the Sneak', Murghoth Half-Horn, Gnarl, Ushkor, Draknar, Grashrak Fellhoof
@@ -282,8 +288,7 @@
 - **Horns of Hashut** (7): Shatterer, Demolisher with Crushing Weapon and Shield, Demolisher with Crushing Weapons, Demolisher with Flamehurler, Ruinator, Ruinator Alpha with Heavy Flail, Ruinator Alpha with War Bident
 - **Iron Golems** (9): Iron Legionary, Iron Legionary with Bolas, Iron Legionary with Twin Hammers, Armator, Signifer, Prefector, Drillmaster, Dominar, Ogor Breacher
 - **Jade Obelisk** (7): Defacer with Antithete Bow, Defacer with Stonecutter Tools, Desecrator with Iconoclast Warpick, Desecrator with Statue-Smasher Hammer, Idolarc, Nephrite Priestess, Obelisk Bearer
-- **Maggotkin of Nurgle: Daemons** (10): Plagueridden, Poxbringer, Sloppity Bilepiper, Spoilpox Scrivener, Plaguebringer, Phleghmus Potbelly, Bug-eye Dripterus, Slunge, Maggoty Strewg, Squort
-- **Maggotkin of Nurgle: Rotbringers** (5): Putrid Blightking Icon Bearer, Putrid Blightking Blightlord, Sepsimus the Plaguesworn, Ghulgoch the Butcher, Fecula Flyblown
+- **Maggotkin of Nurgle** (15): Plagueridden, Poxbringer, Sloppity Bilepiper, Spoilpox Scrivener, Plaguebringer, Phleghmus Potbelly, Bug-eye Dripterus, Slunge, Maggoty Strewg, Squort, Putrid Blightking Icon Bearer, Putrid Blightking Blightlord, Sepsimus the Plaguesworn, Ghulgoch the Butcher, Fecula Flyblown
 - **Rotmire Creed** (7): Mirefolk Outcast with Bilewood Weapons, Mirefolk Outcast with Bilewood Weapon and Shield, Carrion Catcher with Snatcher-hook, Carrion Catcher with Impaler, Bloated one with Raker-claw and Hooked Net, Bloated One with Raker-claws, Witherlord
 - **Scions of the Flame** (11): Initiate with Flameburst Pot, Initiate with Morning Star, Initiate with Brazier Weapon, Initiate with Hooked Axe, Fireborn with Sunblade and Kris, Fireborn with Sunblade and Brazier Axe, Fireborn, Inferno Priest, Immolator, Brazen Champion, Blazing Lord
 - **Skaven** (29): Giant Rat, Packmaster, Skryre Acolyte, Clawleader, Nightleader, Bringer of the Word, Fangleader, Rat Ogor [retired], Skritter, Poxlix, Rikkit, Itchitt, Rabidius Skench, Skabbik Plagueseeker, Krowch't, Skulck, Kreep Kinwhisper, Snyp Padpaw, Slynk Skittershank, Festering Skaven, Hungering Skaven, Krrk the Almost-trusted, Lurking Skaven, Skritch Spiteclaw, Zikkit Rockgnaw, Rittak Verm, Krittatok, Nitch Singe-Snout, Tik Tik
@@ -297,7 +302,7 @@
 - **Askurgan Trueblades** (7): Askurgan Acolyte with Bonehilt Falchion, Askurgan Acolyte with Throat-Taker, Askurgan Pariah, Askurgan Ascetic with Charnel Mace, Askurgan Ascetic with Howling Glaive, Curseblood, Askurgan Exemplar
 - **Flesh-eater Courts** (18): Crypt Ghast, Crypt Haunter, Crypt Infernal, Champion of Morbheg, Crypt Captain with Cursed Blade, Crypt Captain with Cursed Halberd, Valreek The Tracker, Night's Herald, Royal Butcher, Duke's Harriers, Master Talon, Gristlewel, Greatsword, Duke Crakmarrow, Gristla Tenderhooke, Young Master Kretch, Flensemaster Pewdrig, Seddrik the Chain, The Carnskyr
 - **Nighthaunt** (13): Dreadwarden, Craven Huntmaster, Extoller of Shyish, Slasher Crone, Hellwraith, Sharpener of the Blade, Scriptor of the Sentence, Bearer of the Block, Wielder of the Blade, Thorns of the Briar Queen Chainrasp, The Ever-hanged, Varclav the Cruel, Briar Queen
-- **Ossiarch Bonereapers** (8): Mortek Hekatos, Kavalos Deathrider Mortek Hekatos, Senha, Karu, Nohem, Hakor, Binar Khenta, Mir Kainan
+- **Ossiarch Bonereapers** (13): Mortek Hekatos, Kavalos Deathrider Mortek Hekatos, Senha, Karu, Nohem, Hakor, Binar Khenta, Mir Kainan, Thanatek, Tukhar, Sekhmor, Xar-Tamok, Medeb-Ahk
 - **Pyregheists** (7): Deacon of Flames with Brazier Staff, Deacon of Flames with Pyrekeeper's Tongs, Balefire Guard with Scorch Flail, Balefire Guard with Flaming Halberd, Torchwraith, Flamewraith with Brazier-staff, Flamewraith with Balefire Torches
 - **Royal Beastflayers** (5): Ghoul Tracker, Ghoul Gore-Squire, Beastflayer Baron, Offal Hound, Royal Flaymaster
 - **Soulblight Gravelords** (40): Skeleton with Ancient Blade, Skeleton with Ancient Spear, Skeleton Champion with Mace, Skeleton Champion with Halberd, Seneschal, Black Knight, Hell Knight, Kastellan, Vargoyle, Wight King on Skeletal Steed, Helmar the Hewer, Marshal Faulk Velmorn, Thain Fourth-and-Last, Sir Jedran Falseborn, King Morlak Velmorn, Vellas Von Faine, Ennias Curse-Born, Gorath the Enforcer, Prince Duvalle, Regulus, Bault, Ione, Vlash, Coyl, Prentice Marcov, Deintalos the Exile, Petitioner with Sword, The Harvester, Petitioner with Sword and shield, The Champion, The Prince of Dust, The Sepulchral Warden, Zondara Rivenheart, Lost Ferlain, Toyle, Cracktomb, Pikk, Cado Ezechiar, Sissendra, Aurelias
@@ -310,16 +315,16 @@
 - **Kruleboyz Monsta-killaz** (8): Klutcha-grot, Neckslicer with Smasha, Bawla Boy with Stabba, Bawla Boy with Flogga, Neckslicer with Beaststikka Harpoon, Neckslicer with Bonehakka, Gnarlwood Howla, Beastnob
 - **Ogor Mawtribes** (10): Hunter, Sabrefang, Peggz, Mange, Kagey, Shreek, Bushwakka, Quiv, Luggit & Thwak, Thrafnir
 - **Blacktalons** (3): Hendrick, The Silver Wolf, Shakana Goldenblade, Rostus Oxenhammer
-- **Cities of Sigmar: Castelite Hosts** (18): Freeguild Command Corps Mascot Gargoylian, Freeguild Command Corps War Surgeon, Battle Priest, Freeguild Command Corps Soul Shepherd, Prophet, Sergeant at Arms, Freeguild Command Corps Great Herald, Freeguild Command Corps Arch-Knight, Fusil-Sergeant, Freeguild Marshal with Duelling Pistols, Freeguild Marshal with Shield, Freeguild Marshal with Heirloom Weapon, Freeguild Cavalier Arch-Knight, Pater Filius, Friar Galvic, Soror Tazat, Acolyte Arcus, Scorched Yakob
+- **Cities of Sigmar: Castelite Hosts** (20): Freeguild Command Corps Mascot Gargoylian, Freeguild Command Corps War Surgeon, Battle Priest, Freeguild Command Corps Soul Shepherd, Prophet, Sergeant at Arms, Freeguild Command Corps Great Herald, Freeguild Command Corps Arch-Knight, Fusil-Sergeant, Freeguild Marshal with Duelling Pistols, Freeguild Marshal with Shield, Freeguild Marshal with Heirloom Weapon, Freeguild Cavalier Arch-Knight, Pater Filius, Friar Galvic, Soror Tazat, Acolyte Arcus, Scorched Yakob, Freeguild Grenadier Sapper, Cindergout
 - **Cities of Sigmar: Darkling Covens** (7): Lordling, Guardmaster, Black Ark Reaver, Captain of the Black Guard, Draich Master, Dark Rider Herald, Dread Knight
 - **Cities of Sigmar: Dispossessed** (4): Ironbeard with Drakefire Pistol and Cinderblast Bomb, Old Guard with Ancestral Weapon and Gromril Shield, Keeper of the Gate, Ironwarden with Grudgehammer Torpedo
 - **Daughters of Khaine** (27): Sister of Slaughter with Kruiplash and Bladed Buckler, Sister of Slaughter with Kruiplash and Sacrificial Knife, Witch Aelf Hag, Handmaiden, Master of Warlocks, Harridynn, Shryke, Krone, Gorgai, Thrialla, the Lash, Retaria the Entangler, Traxyaa, the Aegis, Kalexis the Silvered Blur, Gryselle the Slaughterer, Khamyss, Kyrssa, Lethyr, Morgwaeth the Bloodied, Kyrae, Sylarc Greyblood, Valyssa Umbrael, Drusylla Vyserax, Slythael Shadestalker, Kaerna Vix, Krieta, Wing of the Crone, Tazari, Azphel, the Hag's Eye
-- **Fyreslayers** (10): Vulkite Berzerker with Fyresteel Weapon and Bladed Slingshield, Vulkite Berzerker with Pair of Fyresteel Handaxes, Vulkite Berzerker Karl, Auric Hearthguard Karl, Hearthguard Berzerker Karl with Berzerker Broadaxe, Hearthguard Berzerker Karl with Flamestrike Poleaxe, Mad Maegrim, Tefk Flamebearer, Vol Orrukbane, Fjul-Grimnir
 - **Hunters of Huanchi** (7): Chameleon Skink with Dartpipe, Chameleon Skink with Moonstone Club, Chameleon Skink Hornblower with Moonstone Club, Chameleon Skink Hornblower with Dartpipe, Huanchi's Claw, Chameleon Skink Alpha with Dartpipe, Chameleon Skink Alpha with Moonstone Club
 - **Idoneth Deepkin** (11): Akhelian Ishlaen Guard Lochian Prince, Akhelian Morrsarr Guard Lochian Prince, Spinefin, Tammael, Fuirann, Duinclaw, Elathain Ill-fated, Cyreni of the Abyss, Alathyrr, Renglaith, Cephanyr
 - **Khainite Shadowstalkers** (7): Shroudblade with Cursed Swords, Shroudblade with Umbral Spear, Darkflame Warlock with Repeater Crossbows, Darkflame Warlock with Doomfire Ring, Slaughtershade with Umbral Spears, Slaughtershade with Shadow Whip, Shroud Queen
 - **Kharadron Overlords** (13): Arkanaut Company Privateer with Privateer Pistol and Arkanaut Cutter, Arkanaut Company Privateer with Skypike, Arkanaut Company Privateer with Aethermatic Volley Gun, Company Captain, Arkanaut Company Privateer with Light Skyhook, Gunnery Sergeant, Custodian, Mizzenmaster, Garodd Alensen, Enrik Ironhail, Dead-eye Lund, Bjorgen Thundrik, Khazgan Drakkskewer
-- **Lumineth Realm-lords** (11): High Sentinel, High Warden, Truestone Seneschal, Bladelord Seneschal with Sunmetal Dual Blades, Bladelord Seneschal with Sunmetal Greatblade, Windspeaker Seneschal, Steedmaster, Senaela, Ailenn the Mind's Edge, Bahannar, Myari Lightcaller
+- **Khazalite Holds** (12): Ormyr, Ashtongue, Clangunner with Thrundok Rifle, Clangunner with Thrundrin Shotcannon, Valayan Guardian with Runic Halberd, Valayan Guardian with Rune Axe and Shield, Gholem of Gazul, Gholem of Valaya, Mad Maegrim, Tefk Flamebearer, Vol Orrukbane, Fjul-Grimnir
+- **Lumineth Realm-lords** (15): High Sentinel, High Warden, Truestone Seneschal, Bladelord Seneschal with Sunmetal Dual Blades, Bladelord Seneschal with Sunmetal Greatblade, Windspeaker Seneschal, Steedmaster, Senaela, Ailenn the Mind's Edge, Bahannar, Myari Lightcaller, Thyrielle, the Howling Gale, Orieth the Guided, Sirikith the Seeker, Anara of the Unseen Path
 - **Order of Azyr** (15): Grotbiter, Ratspike, Brydget Axwold, Aemos Duncarrow, Haskel Hexbane, Quiet Pock, Hanniver Toll, Armand Callis, Valius, The Keeper Aqshian, Mistress Verentia, Lyssa Revenya, Balthus, Galen ven Denst, Doralia ven Denst, Jelsen Darrock
 - **Seraphon** (30): Skink Handler, Skink Alpha with Moonstone Club and Star-buckler, Skink Alpha with Boltspitter and Moonstone Club, Skink Priest, Salamander, Saurus Warrior Alpha, Razordon, Aggradon Lancer Alpha with Celestite Club, Aggradon Lancer Alpha with Celestite Spear, Raptadon Hunter Alpha, Raptadon Charger Alpha, Saurus Knight with Celestite Blade, Saurus Knight with Celestite Warspear, Saurus Guard Alpha, Saurus Sunblood, Saurus Eternity Warden, Saurus Knight Alpha, Terradon Rider Alpha with Starstrike Javelin, Terradon Rider Alpha with Sunleech Bolas, Saurus Scar-Veteran on Cold One, Ripperdactyl Rider Alpha, Xepic, Otapatl, Tok, Huachi, Kixi-Taka, The Diviner, Klaq-Trok, Kro-Jax, the Aegis, So-Kar, Ro-Tak, the Guardian
 - **Stormcast Eternals Questor Soulsworn** (7): Errant-Questor Duelist with Twinblades, Errant-Questor with Grandblade, Errant-Questor with Grandaxe, Errant-Questor with Grandhammer, Soulsworn Knight-Relictor, Questor-Prime, Errant-Questor with Grandspear

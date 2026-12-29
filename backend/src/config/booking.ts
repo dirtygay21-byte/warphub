@@ -113,7 +113,7 @@ export const bookingOptions = {
    * Команды Kill Team (3-я редакция) для поля «Команда» — по фракциям, как в меню Wahapedia (решение владельца, 29.10.2026).
    * Источник: wahapedia.ru/kill-team3 — меню команд (страница NPO); пять команд, которых нет в меню, но есть свои страницы
    * (Celestian Insidiants, Spectre Squad, Wolf Scouts, Murderwing, XV26 Stealth Battlesuits), — по ключевым словам фракции
-   * на их страницах. Названия — как на Wahapedia. Exodite Dragon Masters (август 2026) на Wahapedia ещё нет — «Другая…».
+   * на их страницах. Названия — как на Wahapedia.
    * Новые команды добавлять сюда.
    */
   killTeamGroups: [
@@ -124,7 +124,7 @@ export const bookingOptions = {
         { faction: 'Adeptus Mechanicus', teams: ['Battleclade', 'Hunter Clade'] },
         { faction: 'Agents of the Imperium', teams: ['Elucidian Starstrider', 'Exaction Squad', 'Imperial Navy Breacher', 'Inquisitorial Agent', 'Sanctifiers'] },
         { faction: 'Astra Militarum', teams: ['Death Korps', 'Kasrkin', 'Ratlings', 'Spectre Squad', 'Tempestus Aquilons'] },
-        { faction: 'Space Marines', teams: ['Angel of Death', 'Deathwatch', 'Phobos Strike Team', 'Scout Squad', 'Wolf Scouts'] },
+        { faction: 'Space Marines', teams: ['Angel of Death', 'Deathwatch', 'Legion Of The Damned', 'Phobos Strike Team', 'Scout Squad', 'Wolf Scouts'] },
       ],
     },
     {
@@ -144,6 +144,7 @@ export const bookingOptions = {
         { faction: 'Corsairs', teams: ['Corsair Voidscarred'] },
         { faction: 'Craftworlds', teams: ['Blades of Khaine'] },
         { faction: 'Drukhari', teams: ['Hand of the Archon', 'Mandrakes'] },
+        { faction: 'Exodites', teams: ['Exodite Dragon Masters'] },
         { faction: 'Harlequins', teams: ['Void-dancer Troupe'] },
       ],
     },
@@ -154,7 +155,7 @@ export const bookingOptions = {
         { faction: 'Kroot', teams: ['Farstalker Kinband'] },
         { faction: 'Leagues of Votann', teams: ['Hearthkyn Salvager', 'Hernkyn Yaegir'] },
         { faction: 'Necrons', teams: ['Canoptek Circle', 'Hierotek Circle'] },
-        { faction: 'Orks', teams: ['Kommandos', 'Wrecka Krew'] },
+        { faction: 'Orks', teams: ['Kommandos', 'Nobz Mob', 'Wrecka Krew'] },
         { faction: "T'au Empire", teams: ['Pathfinders', 'Vespid Stingwings', 'XV26 Stealth Battlesuits'] },
       ],
     },

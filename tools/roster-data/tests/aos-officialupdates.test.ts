@@ -109,10 +109,10 @@ test('Krittok’s Clawpack и Volt-Klaw’s Enginecoven: Beasts of Chaos доб�
     assert.ok(rorFit(r, newAosRoster('BoC', 2000), makeAosLookup(byId.BoC!)).ok, r.name);
   }
   assert.equal(byId.BoC!.rors.find((r) => r.id === KRITTOK)!.cost, 350);
-  assert.equal(byId.BoC!.rors.find((r) => r.id === VOLT)!.cost, 380);
+  assert.equal(byId.BoC!.rors.find((r) => r.id === VOLT)!.cost, 360);
 });
 
-test('Magmic Invocations: дата перехода в Legends у лора, лор доступен; Blade-limbs — имя и 20 очков, героическая черта не тронута', () => {
+test('Magmic Invocations: дата перехода в Legends у лора, лор доступен; Blade-limbs — имя и 10 очков, героическая черта не тронута', () => {
   const fy = byId.KH!;
   const lore = fy.lores.find((l) => l.name === 'Magmic Invocations')!;
   assert.equal(lore.legendsDate, '2027-06-01');
@@ -120,7 +120,7 @@ test('Magmic Invocations: дата перехода в Legends у лора, ло
   assert.equal(fy.lores.filter((l) => l.legendsDate).length, 1);
   const items = byId.BoK!.enhancementTypes.flatMap((t) => t.tables.flatMap((tb) => tb.items.map((it) => ({ table: tb.name, ...it }))));
   const bl = items.find((it) => it.id === '000004483:3')!;
-  assert.deepEqual([bl.table, bl.name, bl.points], ['Brazen Mutations', 'BLADE-LIMBS', 20]);
+  assert.deepEqual([bl.table, bl.name, bl.points], ['Brazen Mutations', 'BLADE-LIMBS', 10]);
   assert.match(bl.text, /Eruption of Fury/);
   const trait = items.find((it) => it.id === '000002888:3')!;
   assert.deepEqual([trait.table, trait.name, trait.points], ['Slaughterers of Thousands', 'FRENZIED TASKMASTER', 0]);

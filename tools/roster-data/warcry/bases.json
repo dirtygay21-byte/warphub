@@ -6,12 +6,12 @@
   "decision": "решение владельца 27.11.2026"
  },
  "stats": {
-  "fighters": 1337,
-  "exact": 230,
-  "base": 27,
-  "plural": 243,
-  "problem": 0,
-  "none": 837
+  "fighters": 1362,
+  "exact": 238,
+  "base": 25,
+  "plural": 248,
+  "problem": 1,
+  "none": 850
  },
  "fighters": {
   "20090195": {
@@ -44,6 +44,14 @@
    "from": "Gryph-hounds",
    "fromId": "000000123",
    "fromFaction": "Stormcast Eternals",
+   "match": "plural"
+  },
+  "61177757": {
+   "name": "Freeguild Gallant",
+   "base": "28.5mm",
+   "from": "Freeguild Gallants",
+   "fromId": "000003469",
+   "fromFaction": "Cities of Sigmar",
    "match": "plural"
   },
   "66574123": {
@@ -907,6 +915,14 @@
    "base": "40mm",
    "from": "Lord of Hubris",
    "fromId": "000001628",
+   "fromFaction": "Hedonites of Slaanesh",
+   "match": "exact"
+  },
+  "434ff90f": {
+   "name": "Lord of Hysteria",
+   "base": "40mm",
+   "from": "Lord of Hysteria",
+   "fromId": "000003588",
    "fromFaction": "Hedonites of Slaanesh",
    "match": "exact"
   },
@@ -1918,6 +1934,30 @@
    "fromFaction": "Ossiarch Bonereapers",
    "match": "exact"
   },
+  "66e5f053": {
+   "name": "Liege-Mortek",
+   "base": "32mm",
+   "from": "Liege-Mortek",
+   "fromId": "000003087",
+   "fromFaction": "Ossiarch Bonereapers",
+   "match": "exact"
+  },
+  "f385e780": {
+   "name": "Mortis Reaper",
+   "base": "32mm",
+   "from": "Mortis Reapers",
+   "fromId": "000003086",
+   "fromFaction": "Ossiarch Bonereapers",
+   "match": "plural"
+  },
+  "a655d75e": {
+   "name": "Mortek Triax",
+   "base": "25mm",
+   "from": "Mortek Triaxes",
+   "fromId": "000003085",
+   "fromFaction": "Ossiarch Bonereapers",
+   "match": "plural"
+  },
   "eff9a586": {
    "name": "Deadwalker Zombie",
    "base": "25mm",
@@ -2486,6 +2526,38 @@
    "fromFaction": "Cities of Sigmar",
    "match": "exact"
   },
+  "cfdb1d9b": {
+   "name": "Mallus Forgepriest",
+   "base": "28.5mm",
+   "from": "Mallus Forgepriest",
+   "fromId": "000003468",
+   "fromFaction": "Cities of Sigmar",
+   "match": "exact"
+  },
+  "21803a63": {
+   "name": "Amethyst Knellmage",
+   "base": "32mm",
+   "from": "Amethyst Knellmage",
+   "fromId": "000003444",
+   "fromFaction": "Cities of Sigmar",
+   "match": "exact"
+  },
+  "1d470a76": {
+   "name": "Aqshian Pyrocaster",
+   "base": "32mm",
+   "from": "Aqshian Pyrocaster",
+   "fromId": "000003442",
+   "fromFaction": "Cities of Sigmar",
+   "match": "exact"
+  },
+  "037f52d7": {
+   "name": "Freeguild Grenadier",
+   "base": "28.5mm",
+   "from": "Freeguild Grenadiers",
+   "fromId": "000003470",
+   "fromFaction": "Cities of Sigmar",
+   "match": "plural"
+  },
   "1921c507": {
    "name": "Dreadspear",
    "base": "25mm",
@@ -2742,109 +2814,13 @@
    "fromFaction": "Daughters of Khaine",
    "match": "exact"
   },
-  "fb2ba54f": {
-   "name": "Hearthguard Berzerker with Flamestrike Poleaxe",
-   "base": "32mm",
-   "from": "Hearthguard Berzerkers",
-   "fromId": "000003861",
-   "fromFaction": "Khazalite Holds",
+  "ee5fec93": {
+   "name": "Blood Hag",
+   "base": "28.5mm",
+   "from": "Blood Hags",
+   "fromId": "000003154",
+   "fromFaction": "Daughters of Khaine",
    "match": "plural"
-  },
-  "aa9b9ddb": {
-   "name": "Hearthguard Berzerker with Berzerker Broadaxe",
-   "base": "32mm",
-   "from": "Hearthguard Berzerkers",
-   "fromId": "000003861",
-   "fromFaction": "Khazalite Holds",
-   "match": "plural"
-  },
-  "d56f9da0": {
-   "name": "Auric Flamekeeper",
-   "base": "32mm",
-   "from": "Auric Flamekeeper",
-   "fromId": "000003872",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "bff8e66d": {
-   "name": "Auric Runesmiter",
-   "base": "32mm",
-   "from": "Auric Runesmiter",
-   "fromId": "000003854",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "a599a3f6": {
-   "name": "Auric Hearthguard",
-   "base": "32mm",
-   "from": "Auric Hearthguard",
-   "fromId": "000003850",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "2bf4bd02": {
-   "name": "Auric Runemaster",
-   "base": "32mm",
-   "from": "Auric Runemaster",
-   "fromId": "000003882",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "6ad97821": {
-   "name": "Battlesmith",
-   "base": "32mm",
-   "from": "Battlesmith",
-   "fromId": "000003883",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "556ec979": {
-   "name": "Auric Runeson with Wyrmslayer Javelin",
-   "base": "32mm",
-   "from": "Auric Runeson",
-   "fromId": "000003865",
-   "fromFaction": "Khazalite Holds",
-   "match": "base"
-  },
-  "18cf031a": {
-   "name": "Auric Runeson with Ancestral War-Axe",
-   "base": "32mm",
-   "from": "Auric Runeson",
-   "fromId": "000003865",
-   "fromFaction": "Khazalite Holds",
-   "match": "base"
-  },
-  "cd1ea539": {
-   "name": "Doomseeker",
-   "base": "32mm",
-   "from": "Doomseeker",
-   "fromId": "000003887",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "8b2cb606": {
-   "name": "Grimwrath Berzerker",
-   "base": "32mm",
-   "from": "Grimwrath Berzerker",
-   "fromId": "000003885",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "0c480fe0": {
-   "name": "Auric Runefather",
-   "base": "32mm",
-   "from": "Auric Runefather",
-   "fromId": "000003871",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
-  },
-  "4e68aa26": {
-   "name": "Grimhold Exile",
-   "base": "32mm",
-   "from": "Grimhold Exile",
-   "fromId": "000003859",
-   "fromFaction": "Khazalite Holds",
-   "match": "exact"
   },
   "1f36c1e8": {
    "name": "Terrawing",
@@ -3134,6 +3110,102 @@
    "fromFaction": "Kharadron Overlords",
    "match": "plural"
   },
+  "e75014d2": {
+   "name": "Gotrek Gurnisson",
+   "base": "32mm",
+   "from": "Gotrek Gurnisson",
+   "fromId": "000003847",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "bff8e66d": {
+   "name": "Auric Runesmiter",
+   "base": "32mm",
+   "from": "Auric Runesmiter",
+   "fromId": "000003854",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "d56f9da0": {
+   "name": "Auric Flamekeeper",
+   "base": "32mm",
+   "from": "Auric Flamekeeper",
+   "fromId": "000003872",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "4e68aa26": {
+   "name": "Grimhold Exile",
+   "base": "32mm",
+   "from": "Grimhold Exile",
+   "fromId": "000003859",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "bb60584f": {
+   "name": "Hjulda Drakkblud",
+   "base": "32mm",
+   "from": "Hjulda Drakkblud",
+   "fromId": "000003868",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "327e5dd5": {
+   "name": "Thrynn",
+   "base": "32mm",
+   "from": "Thrynn",
+   "fromId": "000003855",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "0c480fe0": {
+   "name": "Auric Runefather",
+   "base": "32mm",
+   "from": "Auric Runefather",
+   "fromId": "000003871",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "a8590c8c": {
+   "name": "Runewright",
+   "base": "32mm",
+   "from": "Runewright",
+   "fromId": "000003864",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "e74b1f27": {
+   "name": "Auric Runeson",
+   "base": "32mm",
+   "from": "Auric Runeson",
+   "fromId": "000003865",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "03bbd0e8": {
+   "name": "Clanshield",
+   "base": "28.5mm",
+   "from": "Clanshields",
+   "fromId": "000003870",
+   "fromFaction": "Khazalite Holds",
+   "match": "plural"
+  },
+  "a599a3f6": {
+   "name": "Auric Hearthguard",
+   "base": "32mm",
+   "from": "Auric Hearthguard",
+   "fromId": "000003850",
+   "fromFaction": "Khazalite Holds",
+   "match": "exact"
+  },
+  "d0a977d1": {
+   "name": "Hearthguard Berzerker",
+   "base": "32mm",
+   "from": "Hearthguard Berzerkers",
+   "fromId": "000003861",
+   "fromFaction": "Khazalite Holds",
+   "match": "plural"
+  },
   "0e863d75": {
    "name": "Vanari Auralan Warden",
    "base": "32mm",
@@ -3239,6 +3311,14 @@
    "match": "exact"
   },
   "6f24b3ed": {
+   "name": "Vanari Lord Regent",
+   "base": "32mm",
+   "from": "Vanari Lord Regent",
+   "fromId": "000001058",
+   "fromFaction": "Lumineth Realm-lords",
+   "match": "exact"
+  },
+  "1e4b02f9": {
    "name": "Vanari Lord Regent",
    "base": "32mm",
    "from": "Vanari Lord Regent",
@@ -4011,6 +4091,14 @@
    "base": "40mm",
    "from": "Arch-Revenant",
    "fromId": "000000306",
+   "fromFaction": "Sylvaneth",
+   "match": "exact"
+  },
+  "f3eb56e2": {
+   "name": "Grove Guardian",
+   "base": "105 × 70mm",
+   "from": "Grove Guardian",
+   "fromId": "000003136",
    "fromFaction": "Sylvaneth",
    "match": "exact"
   }

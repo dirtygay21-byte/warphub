@@ -2012,6 +2012,102 @@
      "VOT-HKY-WAR"
     ]
    }
+  },
+  "AEL-EXO": {
+   "slots": [
+    {
+     "count": 1,
+     "ops": [
+      "AEL-EXO-CB"
+     ]
+    },
+    {
+     "count": 1,
+     "ops": [
+      "AEL-EXO-LS"
+     ]
+    },
+    {
+     "count": 1,
+     "ops": [
+      "AEL-EXO-SS"
+     ]
+    },
+    {
+     "count": 2,
+     "ops": [
+      "AEL-EXO-DR"
+     ]
+    }
+   ]
+  },
+  "IMP-LOTD": {
+   "slots": [
+    {
+     "count": 1,
+     "ops": [
+      "IMP-LOTD-SGT"
+     ]
+    },
+    {
+     "count": 7,
+     "ops": [
+      "IMP-LOTD-ANC",
+      "IMP-LOTD-GNR",
+      "IMP-LOTD-INC",
+      "IMP-LOTD-SPEC"
+     ]
+    }
+   ],
+   "unique": {
+    "except": [
+     "IMP-LOTD-SPEC"
+    ]
+   }
+  },
+  "ORK-NOB": {
+   "slots": [
+    {
+     "count": 1,
+     "ops": [
+      "ORK-NOB-KILLA"
+     ]
+    },
+    {
+     "count": 1,
+     "ops": [
+      "ORK-NOB-BGROT"
+     ]
+    },
+    {
+     "count": 1,
+     "ops": [
+      "ORK-NOB-GGROT"
+     ]
+    },
+    {
+     "count": 1,
+     "ops": [
+      "ORK-NOB-KGROT"
+     ]
+    },
+    {
+     "count": 4,
+     "ops": [
+      "ORK-NOB-BOSS",
+      "ORK-NOB-DAKKA",
+      "ORK-NOB-HACKA",
+      "ORK-NOB-KLAW",
+      "ORK-NOB-KLOB",
+      "ORK-NOB-SKOR"
+     ]
+    }
+   ],
+   "unique": {
+    "except": [
+     "ORK-NOB-BOSS"
+    ]
+   }
   }
  }
 }

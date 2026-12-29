@@ -14,7 +14,6 @@ export const triggers: Record<string, string[]> = {
     '2857d558',
     '2908288b',
     '387652bc',
-    '3ae55ee5',
     '4aaba4d0',
     '4bs13vtk',
     '4e213d1d',
@@ -52,7 +51,6 @@ export const triggers: Record<string, string[]> = {
   ],
   move: [
     '0639c5be',
-    '18341dd4',
     '2531bf9c',
     '29483e90',
     '2a3d1d3e',
@@ -72,6 +70,7 @@ export const triggers: Record<string, string[]> = {
     'f76c0a5e',
   ],
   both: [
+    '75faf65d',
     '11442553',
     '261f0ed9',
     '46a4129f',
@@ -88,7 +87,7 @@ export const triggers: Record<string, string[]> = {
   ],
   missile: ['16486f1f', '7095764c', 'f9a0b0b3'],
   retreat: ['210d401d', '6964dbf2', '70a5f036', 'bb806355', 'fddbbcf5'],
-  fallen: ['43a7aafc', 'c56b33cb', 'f9471479'],
+  fallen: ['43a7aafc', 'c56b33cb'],
   ability: ['7fb58601'],
   end: ['b353efb0'],
 };

@@ -18,7 +18,7 @@ const errors = (r: KtRoster, t: KtTeam) => checkKtRoster(r, t).filter((i) => i.l
 
 test('у каждой команды игроков есть разобранный состав; все оперативники данных — в слотах', () => {
   const teams = readdirSync(DIR).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8')) as KtTeam).filter((t) => !t.special);
-  assert.equal(teams.length, 48);
+  assert.equal(teams.length, 51);
   for (const t of teams) {
     assert.ok(t.structure, `${t.id}: нет structure`);
     const inSlots = new Set(t.structure!.slots.flatMap((s) => s.ops));
