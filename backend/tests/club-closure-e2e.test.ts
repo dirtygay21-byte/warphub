@@ -146,17 +146,38 @@ describe('Январь и сбор заказов',()=>{
     const url='https://wako-lab.ru/product/indomitus-task-force';
     const body={id,campaign:event.id,lines:[{url,qty:2,price:856000}],note:'Test',discount:25};
     const fixture=async()=>({url,title:'Indomitus Task Force',image:null,sku:'',price:856000,availability:''});
-    await place(uid,body,fixture);
-    await place(uid,body,fixture);
-    expect(sql("select total from wh_orders where id='"+id+"'")).toBe('1284000');
-    expect(sql("select count(*) from wh_delivery where recipient=777 and key like 'order:"+id+":%'")).toBe('1');
+    const parallel=await Promise.all([body,{...body,id:crypto.randomUUID(),note:'repeat'}]
+      .map(request=>place(uid,request,fixture)));
+    const saved=parallel[0]!.id;
+    expect(parallel[1]!.id).toBe(saved);
+    for(const result of parallel){
+      expect(result.order.items[0]?.qty).toBe(2);
+      expect(result.total).toBe(1284000);
+    }
+    expect(parallel.filter(r=>!r.duplicate)).toHaveLength(1);
+    expect((await place(uid,body,fixture)).id).toBe(saved);
+    expect(sql("select count(*) from wh_orders where campaign='"+event.id+"'")).toBe('1');
+    expect(sql("select jsonb_typeof(items) from wh_orders where id='"+saved+"'")).toBe('array');
+    expect(sql("select count(*) from wh_delivery where recipient=4501 and key='receipt:"+saved+"'")).toBe('1');
+    const changed={...body,id:crypto.randomUUID(),lines:[{url,qty:3,price:856000}]};
+    await expect(place(uid,changed,fixture)).rejects.toThrow('30 секунд');
+    // Simulate old Bun SQL writes, which encoded items as a JSON string.
+    sql("update wh_orders set items=to_jsonb(items::text) where id='"+saved+"'");
+    expect((await place(uid,{...body,id:crypto.randomUUID()},fixture)).id).toBe(saved);
+    expect(sql("select total from wh_orders where id='"+saved+"'")).toBe('1284000');
+    expect(sql("select count(*) from wh_delivery where recipient=777 and key like 'order:"+saved+":%'")).toBe('1');
     expect((await api('GET','/orders',T.admin)).json.orders).toHaveLength(0);
-    expect((await api('GET','/orders',T.player)).json.orders[0].id).toBe(id);
+    expect((await api('GET','/orders',T.player)).json.orders[0].id).toBe(saved);
     expect((await api('GET','/admin/orders',T.admin)).json.orders[0].due).toBe(1284000);
+    expect((await api('GET','/admin/orders',T.admin)).json.orders[0].items[0].qty).toBe(2);
     await queueClosures();
     expect((await api('GET','/admin/orders',T.player)).status).toBe(403);
     expect((await api('POST','/orders/item',T.player,{url:'https://example.com/product/anything'})).status).toBe(400);
     expect((await api('POST','/admin/orders/state',T.admin,{action:'close',id:event.id})).status).toBe(200);
+    const history=(await api('GET','/orders',T.player)).json.orders[0];
+    expect(history.items[0].url).toBe(url);
+    expect(history.deadline).toBeTruthy();
+    expect(history.campaign).toBe(event.id);
     expect((await api('GET','/orders',T.player)).json.events.some((e:any)=>e.id===event.id)).toBe(false);
   });
 });

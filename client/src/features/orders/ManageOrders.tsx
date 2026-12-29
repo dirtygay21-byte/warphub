@@ -2,14 +2,75 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/apiUtils/general";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { post, labels, money, date, panel, input, btn, primary, type Campaign, type Order } from "./api";
+import { post, labels, money, date, panel, input, btn, primary, eta, type Item, type Campaign, type Order } from "./api";
 
 type Dashboard = {
   events:Campaign[];
-  orders:(Order & {first_name:string;username:string|null;telegram:string;delivered:boolean;due:number})[];
+  orders:(Order & {first_name:string;username:string|null;telegram:string;delivered:boolean;receipt:string|null;due:number})[];
   access:{day:string;telegram:string;first_name:string}[];
   notices:{affected:number;delivered:number};
 };
+
+type Entry = Dashboard["orders"][number];
+
+function exportOrders(event:Campaign,orders:Entry[]){
+  const rows = [["Сбор","Заказ","Дата (ЕКБ)","Игрок","Telegram","Telegram ID","Статус","Артикул","Товар","Ссылка","Количество","Цена, ₽","Сумма до скидки, ₽","Скидка, %","Итого за заказ, ₽ (один раз)","Ориентир","Комментарий"]];
+  const amount=(n:number)=>(n/100).toFixed(2).replace(".",",");
+  for(const o of orders){
+    if(!Array.isArray(o.items)) continue;
+    o.items.forEach((i,index)=>rows.push([event.title,o.id,date(o.created_at),o.first_name,o.username||"",o.telegram,
+      labels[o.state],i.sku,i.title,i.url,String(i.qty),amount(i.price),amount(i.price*i.qty),String(o.discount),
+      index===0?amount(o.due):"",eta(event.deadline,o.days),o.note]));
+  }
+  const quote=(v:string)=>'"'+String(v??"").replace(/^[\s]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+  const csv=rows.map(row=>row.map(quote).join(";")).join("\r\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+  link.download="WarpHub-"+event.id.slice(0,8)+".csv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+
+function Summary({event,orders}:{event:Campaign;orders:Entry[]}){
+  const [message,setMessage]=useState("");
+  const products=new Map<string,Item>();
+  const players=new Map<string,{name:string;qty:number;sum:number}>();
+  for(const o of orders){
+    const player=players.get(o.telegram)??{name:o.first_name+" · "+(o.username?"@"+o.username:o.telegram),qty:0,sum:0};
+    player.sum+=Number(o.due);
+    if(Array.isArray(o.items)) for(const i of o.items){
+      player.qty+=i.qty;
+      products.set(i.url,{...i,qty:(products.get(i.url)?.qty??0)+i.qty});
+    }
+    players.set(o.telegram,player);
+  }
+  const items=[...products.values()];
+  const total=orders.reduce((n,o)=>n+Number(o.due),0);
+  const original=orders.reduce((n,o)=>n+Number(o.subtotal),0);
+  const missing=orders.some(o=>!Array.isArray(o.items)||!o.items.length);
+  const list=items.map(i=>i.qty+" шт. · "+i.sku+" "+i.title+" · "+i.url).join("\n");
+  return <div className="space-y-2 text-sm">
+    <p>Игроков {players.size} · заказов {orders.length} · позиций {items.length} · штук {items.reduce((n,i)=>n+i.qty,0)}</p>
+    <p>По каталогу {money(original)} · скидка {money(original-total)}</p>
+    <b className="block text-lg">Итого {money(total)}</b>
+    <p className="text-xs text-fg-2">Без отменённых заказов · ориентир {eta(event.deadline,event.days)}</p>
+    {missing && <p role="alert">Не у всех заказов доступен состав. Проверьте перед закупкой.</p>}
+    {!!orders.length && <>
+      <details><summary className="cursor-pointer font-semibold">По игрокам</summary>
+        {[...players].map(([id,p])=><p key={id} className="break-words py-1">{p.name} · {p.qty} шт. · {money(p.sum)}</p>)}
+      </details>
+      <details><summary className="cursor-pointer font-semibold">Список для закупки</summary>
+        {items.map(i=><a className="block break-words py-1" key={i.url} href={i.url} target="_blank" rel="noreferrer">{i.qty} шт. · {i.sku} {i.title} ↗</a>)}
+        <button className={btn} disabled={missing} onClick={async()=>{
+          try {await navigator.clipboard.writeText(event.title+"\n"+list);setMessage("Список скопирован")}
+          catch {setMessage("Не удалось скопировать. Выделите список или скачайте CSV.")}
+        }}>Скопировать список</button>
+        <p role="status">{message}</p>
+      </details>
+      <button className={btn} disabled={missing} onClick={()=>exportOrders(event,orders)}>Скачать CSV по игрокам</button>
+    </>}
+  </div>;
+}
 
 export function ManageOrders(){
   const [now]=useState(Date.now);
@@ -75,13 +136,14 @@ export function ManageOrders(){
         <p className="text-xs font-bold uppercase text-accent">{active?"Идёт сбор":"Сбор закрыт"} · −{e.discount}%</p>
         <h3 className="text-lg font-semibold">{e.title}</h3>
         <p className="text-sm">До {date(e.deadline)} · срок {e.days} дн.</p>
-        <p className="font-bold">{valid.length} заказов · {money(valid.reduce((s,o)=>s+o.due,0))}</p>
+        <Summary event={e} orders={valid}/>
         {list.map(o=><details key={o.id} className="rounded-xl border border-white/10 p-3">
           <summary className="cursor-pointer">{o.first_name} · {money(o.due)} · {labels[o.state]}</summary>
           <div className="mt-3 space-y-2 text-sm">
-            <p>№{o.id.slice(0,8)} · {o.username?"@"+o.username:o.telegram} · {o.delivered?"Бот отправил":"Проверьте доставку"}</p>
-            {o.items.map(i=><a target="_blank" rel="noreferrer" className="block text-accent" href={i.url} key={i.url}>{i.title} × {i.qty} · {money(i.price*i.qty)} ↗</a>)}
-            <p>{o.note}</p>
+            <p>№{o.id.slice(0,8)} · {date(o.created_at)} · {o.username?"@"+o.username:o.telegram} · {o.delivered?"Бот отправил":"Проверьте доставку"}</p>
+            {!Array.isArray(o.items) || !o.items.length ? <p>Состав недоступен</p> : o.items.map(i=><a target="_blank" rel="noreferrer" className="block text-accent" href={i.url} key={i.url}>{i.sku} {i.title} · {money(i.price)} × {i.qty} · {money(i.price*i.qty)} ↗</a>)}
+            <p className="text-xs">Игроку · {o.receipt==="sent"?"отправлено":o.receipt==="queued"?"в очереди":o.receipt==="failed"?"ошибка доставки":"нет данных"}</p>
+            <p className="break-words">{o.note}</p>
             <p>До скидки {money(o.subtotal)} · скидка {money(Number(o.subtotal)-o.due)}</p>
             <select className={input} aria-label="Статус заказа" value={o.state} onChange={v=>state(o.id,v.target.value)}>
               {Object.entries(labels).map(([v,l])=><option value={v} key={v}>{l}</option>)}

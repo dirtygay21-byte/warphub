@@ -494,7 +494,7 @@ export const apiModule = new Elysia({ tags: ['Booking'] })
     },
   })
   .get('/orders', ({user,set})=>{ set.headers['cache-control']='private, no-store'; return orders.activeOrders(user.id); })
-  .post('/orders/item', ({body})=>orderResult(()=>orders.lookup(body.url)), {
+  .post('/orders/item', ({body,user})=>orderResult(()=>orders.lookup(body.url,user.id)), {
     body:t.Object({url:t.String({maxLength:500})}),
   })
   .post('/orders', ({user,body})=>orderResult(()=>orders.place(user.id,body)),{
