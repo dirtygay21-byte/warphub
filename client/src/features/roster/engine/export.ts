@@ -29,6 +29,7 @@ function unitLines(c: ComputedUnit, roster: Roster, extra: string[] = []): strin
   for (const [label, n] of weapons) lines.push(`◦ ${n}x ${label}`);
   const inLoadout = new Set(weapons.map(([w]) => w.toLowerCase()));
   for (const [label, n] of Object.entries(paidWargear(c))) if (!inLoadout.has(label.toLowerCase())) lines.push(`• ${n}x ${label} (paid)`);
+  if (c.binding) lines.push(`• Necrodermal Binding: ${c.binding.name}`);
   if (c.enhancement) lines.push(`• Enhancement: ${c.enhancement.name}${c.enhancement.upgrade ? ' (Upgrade)' : ''}`);
   return lines;
 }
@@ -102,6 +103,7 @@ export function exportCompact(roster: Roster, L: DataLookup, cr: ComputedRoster)
       const opt = x.band?.options.find((o) => o.label === x.unit.size);
       if (opt && opt.models > 1) bits.push(String(opt.models));
       if (roster.warlordUid === x.unit.uid) bits.push('Warlord');
+      if (x.binding) bits.push(x.binding.name);
       if (x.enhancement) bits.push(x.enhancement.name);
       const profiles = modelDefence(x, cr);
       for (const profile of profiles) {

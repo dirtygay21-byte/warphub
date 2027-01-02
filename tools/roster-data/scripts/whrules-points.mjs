@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { applyEnhancementLinks } from "./enhancement-links.mjs";
 /**
  * Обновление 40K kind «whrules-points» (40k/curated.json → updates; применяет scripts/updates-40k.mjs → apply40kUpdates):
  * значения из снимка очков wh-rules.ru (схема whrules-points-snapshot/3) поверх данных приложения — без смены id,
@@ -219,7 +220,7 @@ export function applyWhrulesPoints(files, snap, u) {
 }
 
 /** Все обработчики обновлений 40K: полная конвертация (whrules-faction), значения (whrules-points), платное стандартное снаряжение (whrules-wargear). */
-export const WHRULES_APPLIERS = { ...CONVERT_APPLIERS, 'whrules-linked-sizes': applyLinkedSizes, 'whrules-points': applyWhrulesPoints, 'whrules-wargear': applyWhrulesWargear, 'warmind-leaders': applyWarmindLeaders };
+export const WHRULES_APPLIERS = { ...CONVERT_APPLIERS, 'whrules-enhancement-links': applyEnhancementLinks, 'whrules-linked-sizes': applyLinkedSizes, 'whrules-points': applyWhrulesPoints, 'whrules-wargear': applyWhrulesWargear, 'warmind-leaders': applyWarmindLeaders };
 
 function main() {
   const arg = (k, d) => {

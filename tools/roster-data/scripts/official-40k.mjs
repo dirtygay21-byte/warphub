@@ -95,6 +95,11 @@ export function applyOfficial40kUpdates(files, config, snapshotDir) {
     if (!target || (!newRule && !modelKeywords && !paidDefaults && !hasField)) throw fail();
     const current = hasField ? target[field] : null;
     if (isDeepStrictEqual(current, value)) continue;
+    // Only accept the exact reviewed additions from the subsequent wh-rules 1008 pass.
+    if (army === 'LoV' && field === 'enhancements' && path[0] === 'datasheets') {
+      const extra = config.linkAdditions?.[target.id];
+      if (extra && isDeepStrictEqual(current, [...value, ...extra])) continue;
+    }
     // A corrected list may also replace the exact intermediate list shipped earlier in this MFM.
     const intermediate = field === 'abilities' && Array.isArray(superseded) && isDeepStrictEqual(current, superseded);
     if (!isDeepStrictEqual(current, previous) && !intermediate) throw fail();
