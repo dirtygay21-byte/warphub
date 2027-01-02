@@ -64,9 +64,11 @@ e2e('sendDueReminders (PostgreSQL)', () => {
     process.env.TELEGRAM_NOTIFICATIONS = 'off';
     userId = sql(`insert into users (telegram_id, first_name) values (4409001, 'Напоминание') on conflict (telegram_id) do update set first_name = excluded.first_name returning id`);
     const service = sql(`select id from services order by id limit 1`);
+    // Keep the normal reminder scenario outside holiday closures, even when CI runs in January.
+    const clock = "timestamptz '" + now.toISOString() + "'";
     const insert = (startsInH: number, createdAgoH: number) =>
       sql(
-        `insert into reservations (user_id, service_id, starts_at, ends_at, status, created_at) values ('${userId}', ${service}, now() + interval '${startsInH} hours', now() + interval '${startsInH + 2} hours', 'confirmed', now() - interval '${createdAgoH} hours') returning id`,
+        `insert into reservations (user_id, service_id, starts_at, ends_at, status, created_at) values ('${userId}', ${service}, ${clock} + interval '${startsInH} hours', ${clock} + interval '${startsInH + 2} hours', 'confirmed', ${clock} - interval '${createdAgoH} hours') returning id`,
       );
     ids.push(insert(2, 24), insert(5, 24), insert(2, 0));
   });
@@ -77,12 +79,12 @@ e2e('sendDueReminders (PostgreSQL)', () => {
   test('напоминает только записи в окне 3 часов, созданные заранее; второй проход ничего не шлёт', async () => {
     const { sendDueReminders } = await import('../src/modules/booking/reminders');
     const { recentSends } = await import('../src/modules/notifications/service');
-    await sendDueReminders();
+    await sendDueReminders(now);
     const marked = sql(`select id from reservations where remind_at is not null and id in (${ids.map((id) => `'${id}'`).join(',')})`).split('\n').filter(Boolean);
     expect(marked).toEqual([ids[0]!]);
     expect(recentSends().some((e) => e.chatId === '4409001' && e.kind === 'reminder_3h')).toBe(true);
     const before = recentSends().length;
-    await sendDueReminders();
+    await sendDueReminders(now);
     expect(recentSends().length).toBe(before);
   });
 });
