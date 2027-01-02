@@ -194,6 +194,7 @@ export function UnitDetails({
   const meta = unitMeta(c, en);
   const all = tab === 'all';
   // доступные улучшения
+  const primes = c.promotion === 'trygon' ? cr.units.filter(u => u.promotion === 'trygon' && u.unit.detachmentCharacter).length : 0;
   const houndpackSelected = c.houndpackEligible ? cr.units.filter((u) => u.houndpackEligible && u.unit.houndpackCharacter).length : 0;
   const enhOptions = L.faction.enhancements.filter((e) => roster.detachmentIds.includes(e.detachment) && ds.enhancements.includes(e.id)
     && (!c.grant?.grant.chapterException || c.grant.detachment.id === e.detachment)
@@ -277,6 +278,17 @@ export function UnitDetails({
             </Field>
           )}
 
+          {c.promotion && (
+            <label className="flex items-center gap-2.5 rounded-lg border border-white/10 px-3 py-2 text-[13.5px] font-semibold text-fg">
+              <input type="checkbox" className="size-4 accent-accent"
+                checked={!!c.unit.detachmentCharacter}
+                disabled={!c.unit.detachmentCharacter && primes >= 2}
+                onChange={event => onPatch({ detachmentCharacter: event.currentTarget.checked ? true : undefined })}
+              />
+              {t('Выбрать как CHARACTER', 'Select as CHARACTER')}
+              {c.promotion === 'trygon' && <span>{primes}/2</span>}
+            </label>
+          )}
           {c.houndpackEligible && (
             <label className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[13.5px] font-semibold text-fg">
               <input
@@ -481,6 +493,7 @@ function ReadOnlyChoices({ c, cr, isWarlord, attachedTo, ru }: { c: ComputedUnit
           ))}
         </div>
       )}
+      {c.binding && <RuleText name={c.binding.name} sub={`Necrodermal Binding · +${c.binding.cost} ${t('очк.', 'pts')}`} text={c.binding.text} ru={ruEnhancement(ru, c.binding.id)} open />}
       {c.enhancement && <RuleText name={c.enhancement.name} sub={t(`Улучшение · ${c.enhancement.cost} очк. · ${cr.enhancementsUsed}/${cr.enhancementsLimit}`, `Enhancement · ${c.enhancement.cost} pts · ${cr.enhancementsUsed}/${cr.enhancementsLimit}`)} text={c.enhancement.text} ru={ruEnhancement(ru, c.enhancement.id)} open />}
     </div>
   );

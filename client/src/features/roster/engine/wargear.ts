@@ -782,6 +782,38 @@ export function applyPicks(ds: Datasheet, base: Record<string, number>, picks: P
   };
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
+  // A named subgroup cannot spend copies carried by the rest of the squad.
+  // Keep the squad pool as an additional bound for options open to any model.
+  const remaining = new Map<string, Map<string, number>>();
+  for (const g of groups) {
+    const scoped = info.parsed.filter(o => o.group === g.name);
+    if (!scoped.length || g.count === models) continue;
+    const stock = new Map<string, number>();
+    const add = (it: Item, n: number) => {
+      const k = kv(it.weapon);
+      stock.set(k, (stock.get(k) ?? 0) + n * it.qty);
+    };
+    for (const r of ds.defaultLoadout) {
+      const owner = ruleGroup(r, groups);
+      if (owner ? owner !== g : r.who !== 'all') continue;
+      const n = r.who === 'one' ? 1 : typeof r.who === 'number' ? r.who : g.count;
+      for (const it of r.items) add(it, Math.min(n, g.count));
+    }
+    // A later swap may use equipment obtained by this same group.
+    for (const o of scoped) countsOf(o).forEach((n, i) => {
+      if (n) for (const it of o.choices[i] ?? []) add(it, n);
+    });
+    for (const o of scoped) for (const it of o.from) {
+      if (!stock.has(kv(it.weapon))) continue; // unknown owner: use the squad limit
+      add(it, -sum(countsOf(o)));
+      if (stock.get(kv(it.weapon))! < 0) problems.push(tr(
+        `«${g.name}»: не хватает ${it.weapon} для выбранных замен`,
+        `“${g.name}”: not enough ${it.weapon} for the selected swaps`,
+      ));
+    }
+    remaining.set(g.name, stock);
+  }
+
   // лимиты: моделей на вариант, предметов на вариант (× perModel), общий лимит подпунктов
   const limits: Record<string, number> = {};
   for (const o of info.parsed) limits[o.key] = optionLimit(o, groups, models);
@@ -838,7 +870,11 @@ export function applyPicks(ds: Datasheet, base: Record<string, number>, picks: P
       if (o.oncePerUnit) m = Math.min(m, 1);
       if (o.share) m = Math.min(m, mine + shareLimit.get(o.share)! - shareUsed.get(o.share)!);
       if ((o.requires.some((r) => have(r.weapon) < 1) || o.forbids.some((r) => have(r.weapon) > 0)) && !mine) m = 0;
-      for (const f of o.from) m = Math.min(m, mine + Math.floor(Math.max(0, free(o, f.weapon)) / f.qty));
+      for (const f of o.from) {
+        const local = o.group ? remaining.get(o.group)?.get(kv(f.weapon)) : undefined;
+        const available = Math.min(free(o, f.weapon), local ?? Infinity);
+        m = Math.min(m, mine + Math.floor(Math.max(0, available) / f.qty));
+      }
       // вариант, который закрепляет предмет, — не больше, чем свободных штук этого предмета
       for (const it of o.locks?.[ci] ?? []) {
         const back = o.choices[ci]!.some((x) => kv(x.weapon) === kv(it.weapon)) && o.from.some((x) => kv(x.weapon) === kv(it.weapon));

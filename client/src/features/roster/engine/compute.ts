@@ -17,6 +17,7 @@ export interface Issue {
 
 export interface ComputedUnit {
   houndpackEligible: boolean;
+  promotion?: 'trygon' | 'titanic';
   unit: RosterUnit;
   ds: Datasheet | undefined;
   /** порядковый номер копии этого инфолиста в ростере (1, 2, 3…) */
@@ -25,6 +26,7 @@ export interface ComputedUnit {
   base: number;
   extras: number;
   enhancement: Enhancement | undefined;
+  binding?: Enhancement;
   enhancementCost: number;
   total: number;
   models: number;
@@ -255,7 +257,7 @@ export function priceLoadout(ds: Datasheet | undefined, unit: RosterUnit, band: 
 /** Preview the same copy, equipment and enhancement after changing only the size. */
 export function sizePreview(c: ComputedUnit, option: CostBand['options'][number]) {
   const { base, extras, loadoutInfo } = priceLoadout(c.ds, { ...c.unit, size: option.label, modelCounts: c.unit.size === option.label ? c.unit.modelCounts : undefined }, c.band, option);
-  return { total: base + extras + c.enhancementCost, needsReview: loadoutInfo.problems.length > 0 };
+  return { total: base + extras + c.enhancementCost + (c.binding?.cost ?? 0), needsReview: loadoutInfo.problems.length > 0 };
 }
 
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -301,12 +303,26 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     const baseSheet = L.ds.get(unit.datasheetId);
     const original = baseSheet && withRosterRole(baseSheet, calgar);
     const houndpackEligible = !!(houndpack && original?.group === 'own' && original.keywords.some((k) => k.toUpperCase() === 'WAR DOG'));
+    const promotion: ComputedUnit['promotion'] = original?.group !== 'own' || original.character ? undefined
+      : roster.detachmentIds.includes('000001057') && original.name === 'Trygon' ? 'trygon'
+      : roster.detachmentIds.includes('000001149') && original.keywords.some(k => k.toUpperCase() === 'TITANIC')
+        && original.factionKeywords.some(k => k.toUpperCase() === 'ASTRA MILITARUM') ? 'titanic' : undefined;
     const ds: Datasheet | undefined = original && houndpackEligible && unit.houndpackCharacter ? {
       ...original,
       character: true,
       keywords: [...original.keywords, 'Character'],
       enhancements: [...new Set([...original.enhancements, ...houndpackEnhancements])],
       abilities: [...original.abilities, { type: 'faction', name: 'Strategic Commander', param: '', text: '', ref: commanderRef }],
+    } : original && promotion && unit.detachmentCharacter ? {
+      ...original,
+      character: true,
+      keywords: [...original.keywords, 'Character'],
+      enhancements: L.faction.enhancements.filter(e => !e.outdated && !e.upgrade && (
+        promotion === 'trygon'
+          ? e.detachment === '000001057' && /^(Trygon|Tyranids) model( with the Deep Strike ability)? only\.?$/i.test(e.restriction)
+          : e.detachment === '000001149' && /^ASTRA MILITARUM TITANIC CHARACTER( TRANSPORT)? model only\.?$/i.test(e.restriction)
+            && (!e.restriction.includes('TRANSPORT') || original.keywords.some(k => k.toUpperCase() === 'TRANSPORT'))
+      )).map(e => e.id),
     } : original;
     const key = ds ? copyKey(ds) : unit.datasheetId;
     const copy = (copies.get(key) ?? 0) + 1;
@@ -314,19 +330,26 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     const band = ds ? bandFor(ds, copy, chapter) : undefined;
     const opt = band?.options.find((o) => o.label === unit.size) ?? band?.options[0];
     const { base, extras, loadoutInfo, paidAuto } = priceLoadout(ds, unit, band, opt);
-    const enhancement = unit.enhancementId ? L.enh.get(unit.enhancementId) : undefined;
+    // Pantheon of Woe: mandatory per model, including Epic Heroes. No enhancement slot.
+    const binding = ds?.group === 'own' && roster.detachmentIds.includes('000001129')
+      ? L.faction.enhancements.find(e => e.detachment === '000001129' && !e.outdated
+        && e.restriction.toLowerCase() === ds.name.toLowerCase().replace(/’/g, "'") + ' model only.')
+      : undefined;
+    const enhancement = unit.enhancementId && unit.enhancementId !== binding?.id ? L.enh.get(unit.enhancementId) : undefined;
     const enhancementCost = enhancement?.cost ?? 0;
     return {
       unit,
       ds,
       houndpackEligible,
+      promotion,
       copy,
       band,
       base,
       extras,
       enhancement,
       enhancementCost,
-      total: base + extras + enhancementCost,
+      binding,
+      total: base + extras + enhancementCost + (binding?.cost ?? 0),
       models: opt?.models ?? 0,
       isBattleline: ds ? isBattleline(ds, blGrants) : false,
       loadout: loadoutInfo.loadout,
@@ -337,6 +360,8 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
       attached: [],
     };
   });
+  const primes = units.filter(c => c.promotion === 'trygon' && c.unit.detachmentCharacter);
+  if (primes.length > 2) err('enh-trygon-limit', tr('Можно выбрать не более двух Trygon как CHARACTER.', 'At most two Trygons can be selected as CHARACTER.'), primes.map(c => c.unit.uid));
   if (houndpack) {
     const selected = units.filter((c) => c.houndpackEligible && c.unit.houndpackCharacter);
     if (selected.length !== 3) err('houndpack-characters', tr(
@@ -490,7 +515,7 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
   // ---------- улучшения ----------
   const enhUse = new Map<string, ComputedUnit[]>();
   for (const c of units) {
-    if (c.unit.enhancementId && !c.enhancement)
+    if (c.unit.enhancementId && !c.enhancement && c.unit.enhancementId !== c.binding?.id)
       err('enh-missing', tr(`«${c.ds?.name ?? '?'}»: улучшение ${c.unit.enhancementId} не найдено в данных (возможно, удалено в обновлении) — выберите заново.`, `“${c.ds?.name ?? '?'}”: Enhancement ${c.unit.enhancementId} was not found in the data (possibly removed in an update) — choose it again.`), [c.unit.uid]);
     if (!c.enhancement) continue;
     if (c.enhancement.outdated) warn('enh-outdated', tr(`Улучшение «${c.enhancement.name}» устарело (нет в текущем источнике) — выберите действующее.`, `Enhancement “${c.enhancement.name}” is outdated (not in the current source) — choose a current one.`), [c.unit.uid]);
@@ -508,7 +533,8 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
     if (c.houndpackEligible && e.detachment === houndpackId && !e.upgrade && !c.unit.houndpackCharacter) {
       err('houndpack-enhancement', tr(`«${name}» должен быть выбран как CHARACTER, чтобы получить улучшение.`, `“${name}” must be selected as a CHARACTER to take an Enhancement.`), [c.unit.uid]);
     }
-    if (e.upgrade && c.ds?.character) err('upg-char', tr(`Upgrade «${e.name}» нельзя дать персонажу (${name}).`, `Upgrade “${e.name}” cannot be given to a Character (${name}).`), [c.unit.uid]);
+    if (e.upgrade && c.ds?.character && !(c.ds.name === 'Big Mek with Shokk Attack Gun'
+      && e.restriction === 'BIG MEK WITH SHOKK ATTACK GUN model only.')) err('upg-char', tr(`Upgrade «${e.name}» нельзя дать персонажу (${name}).`, `Upgrade “${e.name}” cannot be given to a Character (${name}).`), [c.unit.uid]);
   }
   for (const [, list] of enhUse) {
     const e = list[0].enhancement!;
@@ -556,6 +582,8 @@ function computeRosterIn(roster: Roster, L: DataLookup): ComputedRoster {
       const leaders = c.attached.map((u) => byUid.get(u.uid)!).filter((x) => x.ds && !x.ds.support);
       const supports = c.attached.map((u) => byUid.get(u.uid)!).filter((x) => x.ds?.support);
       const uids = [unit.uid, ...c.attached.map((u) => u.uid)];
+      if ([unit, ...c.attached].filter(u => byUid.get(u.uid)?.enhancement).length > 1)
+        err('enh-attached', tr(`«${ds.name}»: на объединённый отряд разрешено одно улучшение, включая Upgrade.`, `“${ds.name}”: only one Enhancement, including Upgrades, per attached unit.`), uids);
       if (supports.length > 1) err('attach-support', tr(`К «${ds.name}» присоединено ${supports.length} SUPPORT — можно один.`, `${supports.length} SUPPORT units are attached to “${ds.name}” — only one is allowed.`), uids);
       if (leaders.length > 1 && krootPair(ds, c.models)) {
         const unique = new Set(leaders.map(x => copyKey(x.ds!)));
@@ -660,6 +688,9 @@ export function roleGroup(c: { ds?: Datasheet; isBattleline: boolean }): 'charac
 
 // Only the indicated part of the enhancement depends on this bodyguard.
 const leaderTargets: Record<string, string> = {
+  '000009927003': 'Aspect Warriors', // Mantle of Wisdom
+  '000009927004': 'Aspect Warriors', // Shimmerstone
+  '000009927005': 'Aspect Warriors', // Strategic Savant
   '000010139004': 'Poxwalkers', // Sorrowsyphon
   '000010139005': 'Poxwalkers', // Talisman of Burgeoning
   '000010205004': 'Rubricae', // Lord of the Rubricae

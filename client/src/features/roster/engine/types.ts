@@ -331,6 +331,7 @@ export interface RosterUnit {
   picks?: Record<string, number[]> | null;
   enhancementId: string | null;
   houndpackCharacter?: true;
+  detachmentCharacter?: true;
   /** uid юнита-телохранителя, к которому присоединён этот персонаж */
   attachedTo: string | null;
   /** юнит переведён на другой инфолист при обновлении данных */

@@ -65,7 +65,7 @@ export const pointsLabel = (s: DataSource): string => `${s.mfm ? `MFM ${s.mfm} �
 const wahapedia = (index: Pick<DataIndex, 'lastUpdate'>) => `Wahapedia${index.lastUpdate ? ` · ${ruDate(index.lastUpdate.slice(0, 10))}` : ''}`;
 
 /** Точечные дополнения видны в подробностях, общую версию цен задаёт основной пакет. */
-const NOT_POINTS = new Set(['warmind-leaders', 'whrules-linked-sizes', 'whrules-datasheets']);
+const NOT_POINTS = new Set(['warmind-leaders', 'whrules-linked-sizes', 'whrules-datasheets', 'whrules-enhancement-links']);
 const pointsUpdates = (index: Pick<DataIndex, 'updates'>) => (index.updates ?? []).filter((u) => !NOT_POINTS.has(u.kind));
 
 /** Последнее применённое обновление, которое меняло фракцию (порядок index.updates — порядок применения). */
@@ -104,6 +104,7 @@ const UPDATE_KIND_EN: Record<string, string> = {
   'whrules-points': 'Unit points, per-copy price steps, Detachment DP, Enhancement points, paid wargear',
   'whrules-wargear': 'Paid wargear and wargear options — as in the site’s roster builder',
   'whrules-linked-sizes': 'Unit sizes and prices by model composition',
+  'whrules-enhancement-links': 'Eligible models and units for Enhancements',
   'whrules-datasheets': 'Additional datasheets and Leader options',
   'warmind-leaders': 'Which units Characters can lead (Leader) — completed from the Warmind check',
 };
@@ -114,6 +115,7 @@ const UPDATE_KIND: Record<string, string> = {
   'whrules-points': 'Очки отрядов, ступени цены за копии, DP детачментов, очки улучшений, платное снаряжение',
   'whrules-wargear': 'Платное снаряжение и варианты снаряжения — как в конструкторе ростеров сайта',
   'whrules-linked-sizes': 'Размеры и стоимость отрядов по составу моделей',
+  'whrules-enhancement-links': 'Доступность улучшений для моделей и отрядов',
   'whrules-datasheets': 'Новые инфолисты и варианты присоединения лидеров',
   'warmind-leaders': 'К каким юнитам присоединяются персонажи (Leader) — дополнено по сверке с Warmind',
 };

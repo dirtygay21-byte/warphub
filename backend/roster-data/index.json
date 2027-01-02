@@ -636,6 +636,40 @@
    }
   },
   {
+   "id": "enhancement-links-1008",
+   "kind": "whrules-enhancement-links",
+   "scope": [
+    "AE",
+    "AM",
+    "AS",
+    "AdM",
+    "CD",
+    "DG",
+    "DRU",
+    "EC",
+    "GC",
+    "GK",
+    "LoV",
+    "NEC",
+    "ORK",
+    "QI",
+    "QT",
+    "TAU",
+    "TS",
+    "TYR",
+    "WE"
+   ],
+   "note": "Связи улучшений с моделями по ограничениям wh-rules 1008 и полю upgrade. Сверка Aspect Host и Rangers по Wahapedia 11e.",
+   "source": {
+    "site": "https://wh-rules.ru",
+    "dataVersion": 1008,
+    "mfm": "1.7",
+    "date": "2026-12-10",
+    "snapshot": "whrules-1008-full-30-factions.json",
+    "fingerprint": "3ee68a1253e31c8c15afb35f8bb5d9df7090b47cea0746ef54821846e33b3712"
+   }
+  },
+  {
    "id": "warmind-leaders",
    "kind": "warmind-leaders",
    "scope": [
